@@ -10,8 +10,8 @@
   > (item)
     (slug) comedy
     (label) Comedy
-    (count) 34
-    (logs) 34
+    (count) 35
+    (logs) 35
   > (item)
     (slug) philosophy
     (label) Philosophy
@@ -142,6 +142,11 @@
     (logs) 6
     (projects) 4
   > (item)
+    (slug) indie
+    (label) Indie
+    (count) 13
+    (logs) 13
+  > (item)
     (slug) mystery
     (label) Mystery
     (count) 13
@@ -159,6 +164,12 @@
     (posts) 1
     (logs) 11
     (projects) 1
+  > (item)
+    (slug) animation
+    (label) Animation
+    (count) 12
+    (posts) 1
+    (logs) 11
   > (item)
     (slug) csharp
     (label) C#
@@ -187,11 +198,6 @@
     (logs) 3
     (projects) 1
   > (item)
-    (slug) indie
-    (label) Indie
-    (count) 12
-    (logs) 12
-  > (item)
     (slug) math
     (label) Math
     (count) 12
@@ -208,12 +214,6 @@
     (label) Windows
     (count) 12
     (projects) 12
-  > (item)
-    (slug) animation
-    (label) Animation
-    (count) 11
-    (posts) 1
-    (logs) 10
   > (item)
     (slug) avalonia-ui
     (label) Avalonia UI
@@ -292,6 +292,11 @@
     (posts) 1
     (logs) 8
   > (item)
+    (slug) space
+    (label) Space
+    (count) 9
+    (logs) 9
+  > (item)
     (slug) survival
     (label) Survival
     (count) 9
@@ -340,11 +345,6 @@
   > (item)
     (slug) romance
     (label) Romance
-    (count) 8
-    (logs) 8
-  > (item)
-    (slug) space
-    (label) Space
     (count) 8
     (logs) 8
   > (item)
@@ -456,6 +456,11 @@
     (posts) 2
     (projects) 4
   > (item)
+    (slug) multiplayer
+    (label) Multiplayer
+    (count) 6
+    (logs) 6
+  > (item)
     (slug) piml
     (label) PIML
     (count) 6
@@ -517,8 +522,8 @@
     (posts) 2
     (logs) 3
   > (item)
-    (slug) multiplayer
-    (label) Multiplayer
+    (slug) mafia
+    (label) Mafia
     (count) 5
     (logs) 5
   > (item)
@@ -646,11 +651,6 @@
     (count) 4
     (projects) 4
   > (item)
-    (slug) mafia
-    (label) Mafia
-    (count) 4
-    (logs) 4
-  > (item)
     (slug) maps
     (label) Maps
     (count) 4
@@ -770,6 +770,11 @@
     (label) Firefox
     (count) 3
     (projects) 3
+  > (item)
+    (slug) first-person
+    (label) First person
+    (count) 3
+    (logs) 3
   > (item)
     (slug) gemini
     (label) Gemini
@@ -1106,11 +1111,6 @@
     (label) Ffmpeg
     (count) 2
     (projects) 2
-  > (item)
-    (slug) first-person
-    (label) First person
-    (count) 2
-    (logs) 2
   > (item)
     (slug) football
     (label) Football
@@ -3638,6 +3638,31 @@
     (tag) webdev
 (items)
   > (item)
+    (id) log/game/no-asteroids
+    (type) log
+    (title) No Asteroids
+    (path) /logs/game/no-asteroids
+    (date) 2026-11-29
+    (category) game
+    (description) A first-person mining game about digging up an asteroid before it hits Earth, solo or in online co-op. The most boring game: three of us played it together, all three hated it, an…
+    (tags)
+      > multiplayer
+      > indie
+      > space
+      > first-person
+  > (item)
+    (id) log/movie/shark-tale-2004
+    (type) log
+    (title) Shark Tale (2004)
+    (path) /logs/movie/shark-tale-2004
+    (date) 2026-11-28
+    (category) movie
+    (description) DreamWorks' underwater mob comedy, where a small-time fish takes credit for killing a shark boss's son. Nothing that spectacular, but it has some funny parts. Will Smith is bad. 3…
+    (tags)
+      > animation
+      > comedy
+      > mafia
+  > (item)
     (id) log/video/i-tried-coding-my-own-graphics-library
     (type) log
     (title) I Tried Coding my own Graphics Library
@@ -3668,7 +3693,7 @@
     (title) P vs NP: A Caveman Story
     (path) /blog/p-vs-np-caveman
     (date) 2026-11-27
-    (category) gist
+    (category) essay
     (description) Ugg learns polynomials, sorts rocks, fails the shaman's puzzle and finds a translator stone. Each chapter is followed by the real computer science: P, NP, certificates, reductions…
     (tags)
       > math
@@ -4811,7 +4836,7 @@
     (title) clockt
     (path) /projects/clockt
     (date) 2026-09-12
-    (description) clockt is a terminal emulator and multiplexer for Windows. Sessions live in a background daemon, so a closed window never kills your shell. Workspaces, tabs and splits, developer…
+    (description) clockt is a terminal emulator and multiplexer for Windows. Sessions live in a background daemon, so a closed window never kills your shell. Workspaces, tabs and splits, projects t…
     (tags)
       > desktop-app
       > developer-tools

@@ -1,6 +1,30 @@
 (logs)
   > (item)
     (category) Game
+    (developer) Unruled Games
+    (date) 2026-11-29
+    (link) https://store.steampowered.com/app/5527800/No_Asteroids/
+    (platform) PC, Mac
+    (rating) 2
+    (slug) no-asteroids
+    (tags)
+      > multiplayer
+      > indie
+      > space
+      > first-person
+    (title) No Asteroids
+    (image) /images/discovery/covers/game/no-asteroids.webp
+    (imageSource)
+      (provider) Steam store artwork
+      (page) https://store.steampowered.com/app/5527800/
+      (url) https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5527800/29ca457efc35b4fdaa5d6586fe3de0156df55d03/library_capsule_2x.jpg?t=1795785016
+      (title) No Asteroids
+      (width) 600
+      (height) 900
+    (description) A first-person mining game about digging up an asteroid before it hits Earth, solo or in online co-op. The most boring game: three of us played it together, all three hated it, and we only kept going to see the end.
+
+  > (item)
+    (category) Game
     (developer) Obsidian Entertainment
     (date) 2026-11-22
     (link) https://store.steampowered.com/app/2457220/
