@@ -1,6 +1,27 @@
 (logs)
   > (item)
     (category) Movie
+    (date) 2026-11-28
+    (link) https://www.imdb.com/title/tt0307453/
+    (rating) 3
+    (slug) shark-tale-2004
+    (tags)
+      > animation
+      > comedy
+      > mafia
+    (title) Shark Tale (2004)
+    (image) /images/discovery/covers/movie/shark-tale-2004.webp
+    (imageSource)
+      (provider) Wikipedia article artwork
+      (page) https://en.wikipedia.org/wiki/Shark_Tale
+      (url) https://upload.wikimedia.org/wikipedia/en/0/0d/Movie_poster_Shark_Tale.jpg
+      (title) Shark Tale
+      (width) 260
+      (height) 384
+    (description) DreamWorks' underwater mob comedy, where a small-time fish takes credit for killing a shark boss's son. Nothing that spectacular, but it has some funny parts. Will Smith is bad. 3/5.
+    (director) Vicky Jenson, Bibo Bergeron, Rob Letterman
+  > (item)
+    (category) Movie
     (date) 2026-11-15
     (link) https://www.imdb.com/title/tt35538033/
     (rating) 4
