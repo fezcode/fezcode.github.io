@@ -99,7 +99,7 @@
       > productivity
     (title) clockt
     (style) panes
-    (version) 0.5.25
+    (version) 0.6.1
     (size) 2
     (repo_link) https://github.com/fezcode/clockt
     (demo_link) https://github.com/fezcode/clockt/releases
@@ -112,7 +112,7 @@
       > ConPTY
       > Terminal
       > Windows
-    (shortDescription) clockt is a terminal emulator and multiplexer for Windows. Sessions live in a background daemon, so a closed window never kills your shell. Workspaces, tabs and splits, developer panels, an embedded browser pane, a plugin-driven status bar, and fourteen themes that style the terminal itself - not just the chrome.
+    (shortDescription) clockt is a terminal emulator and multiplexer for Windows. Sessions live in a background daemon, so a closed window never kills your shell. Workspaces, tabs and splits, projects that can run on other machines over SSH, developer panels, a plugin-driven status bar, and 32 themes that style the terminal itself - not just the chrome. Linux and macOS builds ship alongside the Windows installer.
     (date) 2026-09-12
     (image) /images/projects/clockt/terminal.png
 

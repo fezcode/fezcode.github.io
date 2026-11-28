@@ -2,25 +2,27 @@
   "name": "clockt",
   "windowTitle": "clockt",
   "tagline": "Close the window. Keep the shell.",
-  "subtitle": "A terminal emulator and multiplexer for Windows. Sessions live in a background daemon, so closing a window never kills what was running in it.",
+  "subtitle": "A terminal emulator and multiplexer for Windows, with Linux and macOS builds. Sessions live in a background daemon, so closing a window never kills what was running in it, and projects can run on other machines over SSH.",
   "accent": "#6472E8",
   "accent2": "#A5B4FF",
-  "version": "0.5.25",
+  "version": "0.6.1",
   "platforms": [
-    "Windows 10",
-    "Windows 11"
+    "Windows 10/11",
+    "Linux",
+    "macOS"
   ],
+  "themeCount": 32,
   "stack": [
     ".NET 9",
     "Avalonia",
     "ConPTY"
   ],
   "download": "https://github.com/fezcode/clockt/releases",
-  "downloadLabel": "Download installer",
+  "downloadLabel": "Download",
   "repo": "https://github.com/fezcode/clockt",
   "summary": [
-    "Published builds run shells in a separate session host, outside the installation folder. Close a window and the shells keep running; update clockt and the new UI reattaches to the sessions the old one left behind.",
-    "Underneath is a real emulator, not a wrapper: a VT100/xterm state machine with 24-bit colour, synchronized output, OSC 8 hyperlinks, prompt marks, bracketed paste, mouse reporting and scrollback reflow on resize."
+    "Published builds run shells in a separate session host, outside the installation folder. Close a window and the shells keep running; update clockt and the new UI reattaches to the sessions the old one left behind. Remote projects go further: their panes live in tmux on another machine, so even turning the PC off doesn't stop them.",
+    "Underneath is a real emulator, not a wrapper: a VT100/xterm state machine with 24-bit colour, synchronized output, OSC 8 hyperlinks, prompt marks, bracketed paste, mouse reporting, kitty-style keys and scrollback reflow on resize."
   ],
   "panelsHeading": "What sits on top",
   "panelsWindowTitle": "clockt — workspace",
@@ -28,30 +30,51 @@
     {
       "title": "Detachable sessions",
       "body": "window.closeAction decides what closing means: ask, detach, or kill. Detach the whole window deliberately and pick it up from any console.",
-      "keys": "ctrl+shift+alt+d"
+      "keys": "ctrl+shift+alt+d",
+      "icon": "session"
     },
     {
-      "title": "Workspaces",
-      "body": "Group tabs into named workspaces in the sidebar — collapse, rename inline, drag tabs between them.",
-      "keys": "ctrl+shift+g"
+      "title": "Projects",
+      "body": "Terminals, layouts and commands kept in the project's own folder and opened in one go, with its CPU, RAM and todos.md at a glance. Any tab can become a project from its menu.",
+      "icon": "folder"
     },
     {
-      "title": "Tabs and splits",
-      "body": "Split right or down, focus and resize with alt and the arrows, zoom a pane, and get the whole layout back on the next launch.",
-      "keys": "ctrl+shift+d"
+      "title": "Remote projects and machines",
+      "body": "Run a project's panes on a saved SSH machine, inside tmux, over strict SSH: trusted host keys only, nothing forwarded. Close the project, clockt or the PC and your agents keep working. Reopening reattaches.",
+      "icon": "globe"
+    },
+    {
+      "title": "Agents at a glance",
+      "body": "clockt reads each pane's screen to tell whether its coding agent is working, waiting for you or idle. The sidebar shows it, an Inbox gathers the tabs that need you, and Fleet hands tasks to agents on other machines.",
+      "icon": "agent"
+    },
+    {
+      "title": "Workspaces and sidebar",
+      "body": "Group tabs into named workspaces. Pick a sidebar look (Soft, Dense tree, Cards or Spaces) with folding sections and a resizable width.",
+      "keys": "ctrl+shift+g",
+      "icon": "workspace"
+    },
+    {
+      "title": "Tabs, splits and merges",
+      "body": "Split right or down, zoom a pane, drop a tab onto another to merge them, drag a pane by its header to any edge, and get the whole layout back on the next launch.",
+      "keys": "ctrl+shift+d",
+      "icon": "split"
     },
     {
       "title": "Developer panels",
-      "body": "Project tasks for CMake/Ninja, Go, .NET, Maven/Gradle and JS/TS, plus a command timeline, a Problems panel and an agent dashboard.",
-      "keys": "ctrl+alt+j"
+      "body": "Project tasks for CMake/Ninja, Go, .NET, Maven/Gradle and JS/TS, plus a command timeline, a Problems panel and an agent dashboard, in one resizable drawer with live counts.",
+      "keys": "ctrl+alt+j",
+      "icon": "panels"
     },
     {
       "title": "Browser pane",
-      "body": "An embedded WebView2 beside your shells, scriptable with navigate, js and dom."
+      "body": "An embedded WebView2 beside your shells on Windows, scriptable with navigate, js and dom.",
+      "icon": "browser"
     },
     {
-      "title": "Fourteen themes",
-      "body": "The ANSI palette, cursor, selection, tab pills and pane borders are all tokens — the terminal is themed, not just the chrome around it."
+      "title": "32 themes, four icon sets",
+      "body": "The ANSI palette, cursor, selection, tab pills and pane borders are all tokens, so the terminal is themed, not just the chrome. Pick Fluent, Material, Phosphor or Tabler icons, or go true black with OLED mode.",
+      "icon": "palette"
     }
   ],
   "keysHeading": "From the keyboard",
@@ -82,6 +105,10 @@
       "a": "New workspace"
     },
     {
+      "k": "ctrl+alt+j",
+      "a": "Developer panels"
+    },
+    {
       "k": "ctrl+shift+f",
       "a": "Find in scrollback"
     },
@@ -103,11 +130,12 @@
       "clockt send build \"npm test\" # type into a session",
       "clockt read build            # print its screen",
       "clockt cmd pane.split.right  # drive the window from a script",
+      "clockt .                     # open a window in this folder",
       "clockt ssh dev               # hosts from ~\\.ssh\\config"
     ]
   },
   "notesTitle": "Plugins",
-  "notes": "Status bar plugins are `.ckt` bundles loaded into isolated `AssemblyLoadContext`s behind a permission gate; four ship in the box — sessions, working directory, git and clock. Implement `IClocktPlugin` and `IStatusWidget` against `Clockt.Sdk` and pack with `tools/ckt-pack`.\n\nFor scripts and agents, `clockt ls --json | read | send | rename | cmd | browser` drives sessions and windows from the outside, including screenshots and workspace creation.",
+  "notes": "Status bar plugins are `.ckt` bundles loaded into isolated `AssemblyLoadContext`s behind a permission gate; four ship in the box — sessions, working directory, git and clock. Inspect, install, update or disable them from the plugin manager. Implement `IClocktPlugin` and `IStatusWidget` against `Clockt.Sdk` and pack with `tools/ckt-pack`.\n\nFor scripts and agents, `clockt ls --json | read | send | rename | cmd | browser` drives sessions and windows from the outside, including screenshots and workspace creation.",
   "colophon": [
     [
       "Config",
@@ -119,7 +147,15 @@
     ],
     [
       "Themes",
-      "14, terminal included"
+      "32, terminal included"
+    ],
+    [
+      "Icon sets",
+      "Fluent, Material, Phosphor, Tabler"
+    ],
+    [
+      "Remote",
+      "strict SSH + tmux"
     ],
     [
       "Emulator",

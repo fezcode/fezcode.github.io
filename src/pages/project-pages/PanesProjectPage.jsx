@@ -91,6 +91,10 @@ const ICON_PATHS = {
     'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h3a6 6 0 0 0 6-6c0-2-4-4-9-4ZM7 8h.01M12 6h.01M17 8h.01M6 13h.01',
   session: 'M4 9a8 8 0 1 1 0 6m0-11v5h5m3-2v5l3 2',
   plugin: 'M9 3h6v5h5v6h-5v7H9v-7H4V8h5z',
+  folder: 'M3 6h6l2 2h10v11H3z',
+  globe:
+    'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z',
+  agent: 'M12 3v3M7 8h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm2 5h.01M15 13h.01M9.5 16.5h5',
 };
 
 const Icon = ({ name = 'arrow', ...props }) => (
@@ -454,7 +458,7 @@ const PanesProjectPage = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Get clockt for Windows <Icon />
+                Get clockt <Icon />
               </a>
               <a
                 className="ckt-text-link"
@@ -466,14 +470,16 @@ const PanesProjectPage = () => {
               </a>
             </div>
             <p className="ckt-hero-meta">
-              Windows 10 & 11 <span aria-hidden="true">/</span> v{version}{' '}
+              {(cfg.platforms || ['Windows 10 & 11']).join(', ')}{' '}
+              <span aria-hidden="true">/</span> v{version}{' '}
               <span aria-hidden="true">/</span> Built by fezcode
             </p>
           </div>
         </section>
 
         <p className="ckt-intro-line">
-          A terminal emulator and multiplexer for Windows.{' '}
+          A terminal emulator and multiplexer for Windows, with Linux and macOS
+          builds.{' '}
           <span>Built to pick up where you left off.</span>
         </p>
       </div>
@@ -501,10 +507,16 @@ const PanesProjectPage = () => {
               <Icon name="split" /> Tabs & splits
             </span>
             <span>
+              <Icon name="folder" /> Projects
+            </span>
+            <span>
+              <Icon name="globe" /> Remote over SSH
+            </span>
+            <span>
               <Icon name="panels" /> Developer panels
             </span>
             <span>
-              <Icon name="palette" /> 14 built-in themes
+              <Icon name="palette" /> {cfg.themeCount || 14} built-in themes
             </span>
           </div>
           <WorkspaceVideo />
@@ -558,7 +570,7 @@ const PanesProjectPage = () => {
           <div className="ckt-feature-grid">
             {(cfg.panels || []).map((panel, index) => (
               <article className="ckt-feature" key={panel.title}>
-                <Icon name={featureIcons[index]} />
+                <Icon name={panel.icon || featureIcons[index] || 'panels'} />
                 <h3>{panel.title}</h3>
                 <p>{panel.body}</p>
                 {panel.keys && <kbd>{panel.keys}</kbd>}
@@ -581,7 +593,8 @@ const PanesProjectPage = () => {
                 <em>Keep the focus.</em>
               </h2>
               <p>
-                Fourteen built-in themes reach all the way into your terminal:
+                All {cfg.themeCount || 14} built-in themes reach all the way into
+                your terminal:
                 the ANSI palette, cursor, selection, tab pills, and pane
                 borders.
               </p>
@@ -748,7 +761,7 @@ const PanesProjectPage = () => {
               Download clockt <Icon />
             </a>
             <p className="ckt-hero-meta">
-              {(cfg.platforms || []).join(' & ')} · v{version}
+              {(cfg.platforms || []).join(', ')} · v{version}
             </p>
           </div>
         </section>
