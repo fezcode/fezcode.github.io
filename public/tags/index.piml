@@ -158,6 +158,12 @@
     (logs) 4
     (projects) 9
   > (item)
+    (slug) psychology
+    (label) Psychology
+    (count) 13
+    (posts) 9
+    (logs) 4
+  > (item)
     (slug) rpg
     (label) RPG
     (count) 13
@@ -203,12 +209,6 @@
     (count) 12
     (posts) 11
     (logs) 1
-  > (item)
-    (slug) psychology
-    (label) Psychology
-    (count) 12
-    (posts) 9
-    (logs) 3
   > (item)
     (slug) windows
     (label) Windows
@@ -1000,6 +1000,11 @@
     (posts) 1
     (logs) 1
   > (item)
+    (slug) carl-jung
+    (label) Carl jung
+    (count) 2
+    (logs) 2
+  > (item)
     (slug) chess
     (label) Chess
     (count) 2
@@ -1206,6 +1211,11 @@
     (label) Movies
     (count) 2
     (posts) 2
+  > (item)
+    (slug) mythology
+    (label) Mythology
+    (count) 2
+    (logs) 2
   > (item)
     (slug) nietzsche
     (label) Nietzsche
@@ -1663,11 +1673,6 @@
     (label) Card game
     (count) 1
     (projects) 1
-  > (item)
-    (slug) carl-jung
-    (label) Carl jung
-    (count) 1
-    (logs) 1
   > (item)
     (slug) cars
     (label) Cars
@@ -2608,11 +2613,6 @@
     (label) Mvvm
     (count) 1
     (projects) 1
-  > (item)
-    (slug) mythology
-    (label) Mythology
-    (count) 1
-    (logs) 1
   > (item)
     (slug) native
     (label) Native
@@ -3637,6 +3637,18 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) log/quote/only-the-wounded-physician-heals
+    (type) log
+    (title) ""Only the wounded physician heals.""
+    (path) /logs/quote/only-the-wounded-physician-heals
+    (date) 2026-11-30
+    (category) quote
+    (description) Jung's line from the "Psychiatric Activities" chapter of Memories, Dreams, Reflections (1962): "The doctor is effective only when he himself is affected." Set in quotation marks e…
+    (tags)
+      > psychology
+      > carl-jung
+      > mythology
   > (item)
     (id) log/game/no-asteroids
     (type) log
