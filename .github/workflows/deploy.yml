@@ -46,6 +46,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # npm 11.20+ skips package install scripts that allowScripts doesn't
+      # list, so puppeteer's postinstall no longer downloads Chrome. Share
+      # cards (generate-codex-og) and the prerender crawl both need it.
+      - name: Install Chrome for Puppeteer
+        run: npx puppeteer browsers install chrome
+
       - name: Build (no prerender)
         if: ${{ !inputs.prerender }}
         run: npm run build:lite
