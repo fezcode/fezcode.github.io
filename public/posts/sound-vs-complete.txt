@@ -1,0 +1,41 @@
+# Sound vs Complete
+
+Two words you'll meet in logic and programming. The short version:
+
+- **Sound:** everything it says is right.
+- **Complete:** it doesn't leave anything out.
+
+## The quiz
+
+Ask three friends: *"Name the even numbers from 1 to 10."*
+
+| Friend | Answer | Sound? | Complete? |
+|---|---|---|---|
+| Ali | 2, 4 | ✅ both are right | ❌ forgot 6, 8, 10 |
+| Bora | 2, 4, 6, 8, 10, 7 | ❌ 7 is wrong | ✅ got them all |
+| Cem | 2, 4, 6, 8, 10 | ✅ | ✅ |
+
+- **Ali is sound:** he only said true things, but he missed some.
+- **Bora is complete:** he got all of them, but he added a wrong one.
+- **Cem is both.** That's the goal.
+
+Notice the cheats: saying **nothing** is sound (no wrong answers!). Saying **every number** is complete (nothing missed!). Both are useless.
+
+## The same idea in code
+
+A type checker looks at your program and says "OK, this is safe to run" or "No."
+
+- A **sound** checker is like Ali. Every program it says OK to is really safe. But it sometimes says "No" to a program that was fine.
+- A **complete** checker is like Bora. It says OK to every safe program. But it sometimes says OK to a broken one too, and that one crashes later.
+
+Here a sound checker says "No" even though the code is fine:
+
+```ts
+const n: number = Math.random() > 2 ? "oops" : 1;
+```
+
+`Math.random()` is never above 2, so `n` is always `1`. The checker can't be sure, so it plays safe and rejects it.
+
+## One line
+
+> **Sound: no wrong answers. Complete: no missing answers.**

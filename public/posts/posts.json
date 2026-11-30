@@ -1,5 +1,23 @@
 [
   {
+    "slug": "sound-vs-complete",
+    "title": "Sound vs Complete",
+    "date": "2026-12-01",
+    "updated": "2026-12-01",
+    "description": "Sound means no wrong answers; complete means no missing answers. Explained with a simple quiz and one line of code.",
+    "tags": [
+      "logic",
+      "programming",
+      "theory",
+      "gist"
+    ],
+    "category": "gist",
+    "filename": "sound-vs-complete.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "p-vs-np-caveman",
     "title": "P vs NP: A Caveman Story",
     "date": "2026-11-27",

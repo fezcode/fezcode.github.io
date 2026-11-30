@@ -331,6 +331,12 @@
     (logs) 4
     (projects) 3
   > (item)
+    (slug) logic
+    (label) Logic
+    (count) 8
+    (posts) 7
+    (logs) 1
+  > (item)
     (slug) music
     (label) Music
     (count) 8
@@ -370,12 +376,6 @@
     (count) 7
     (posts) 4
     (projects) 3
-  > (item)
-    (slug) logic
-    (label) Logic
-    (count) 7
-    (posts) 6
-    (logs) 1
   > (item)
     (slug) post-apocalyptic
     (label) Post apocalyptic
@@ -467,6 +467,12 @@
     (posts) 3
     (projects) 3
   > (item)
+    (slug) programming
+    (label) Programming
+    (count) 6
+    (posts) 2
+    (logs) 4
+  > (item)
     (slug) prompt-engineering
     (label) Prompt engineering
     (count) 6
@@ -522,6 +528,11 @@
     (posts) 2
     (logs) 3
   > (item)
+    (slug) gist
+    (label) Gist
+    (count) 5
+    (posts) 5
+  > (item)
     (slug) mafia
     (label) Mafia
     (count) 5
@@ -532,12 +543,6 @@
     (count) 5
     (posts) 1
     (projects) 4
-  > (item)
-    (slug) programming
-    (label) Programming
-    (count) 5
-    (posts) 1
-    (logs) 4
   > (item)
     (slug) resident-evil
     (label) Resident evil
@@ -614,11 +619,6 @@
     (count) 4
     (posts) 2
     (projects) 2
-  > (item)
-    (slug) gist
-    (label) Gist
-    (count) 4
-    (posts) 4
   > (item)
     (slug) git
     (label) Git
@@ -906,6 +906,11 @@
   > (item)
     (slug) ssg
     (label) SSG
+    (count) 3
+    (posts) 3
+  > (item)
+    (slug) theory
+    (label) Theory
     (count) 3
     (posts) 3
   > (item)
@@ -1336,11 +1341,6 @@
     (count) 2
     (posts) 1
     (logs) 1
-  > (item)
-    (slug) theory
-    (label) Theory
-    (count) 2
-    (posts) 2
   > (item)
     (slug) time-travel
     (label) Time travel
@@ -3637,6 +3637,19 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) post/sound-vs-complete
+    (type) post
+    (title) Sound vs Complete
+    (path) /blog/sound-vs-complete
+    (date) 2026-12-01
+    (category) gist
+    (description) Sound means no wrong answers; complete means no missing answers. Explained with a simple quiz and one line of code.
+    (tags)
+      > logic
+      > programming
+      > theory
+      > gist
   > (item)
     (id) log/quote/only-the-wounded-physician-heals
     (type) log
