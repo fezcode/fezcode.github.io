@@ -49,8 +49,13 @@ jobs:
       # npm 11.20+ skips package install scripts that allowScripts doesn't
       # list, so puppeteer's postinstall no longer downloads Chrome. Share
       # cards (generate-codex-og) and the prerender crawl both need it.
+      # The runner can start with an empty Chrome folder in the cache, which
+      # puppeteer takes as "already installed" and then fails on, so clear
+      # that folder first.
       - name: Install Chrome for Puppeteer
-        run: npx puppeteer browsers install chrome
+        run: |
+          rm -rf "$HOME/.cache/puppeteer/chrome"
+          npx puppeteer browsers install chrome
 
       - name: Build (no prerender)
         if: ${{ !inputs.prerender }}
