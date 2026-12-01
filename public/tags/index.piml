@@ -39,8 +39,8 @@
   > (item)
     (slug) history
     (label) History
-    (count) 23
-    (posts) 8
+    (count) 24
+    (posts) 9
     (logs) 15
   > (item)
     (slug) gaming
@@ -331,6 +331,12 @@
     (logs) 4
     (projects) 3
   > (item)
+    (slug) linux
+    (label) Linux
+    (count) 8
+    (posts) 5
+    (projects) 3
+  > (item)
     (slug) logic
     (label) Logic
     (count) 8
@@ -366,16 +372,15 @@
     (posts) 3
     (logs) 4
   > (item)
+    (slug) fun
+    (label) Fun
+    (count) 7
+    (posts) 7
+  > (item)
     (slug) internet-culture
     (label) Internet culture
     (count) 7
     (logs) 7
-  > (item)
-    (slug) linux
-    (label) Linux
-    (count) 7
-    (posts) 4
-    (projects) 3
   > (item)
     (slug) post-apocalyptic
     (label) Post apocalyptic
@@ -429,11 +434,6 @@
     (count) 6
     (posts) 6
   > (item)
-    (slug) fun
-    (label) Fun
-    (count) 6
-    (posts) 6
-  > (item)
     (slug) graphs
     (label) Graphs
     (count) 6
@@ -477,6 +477,12 @@
     (label) Prompt engineering
     (count) 6
     (posts) 6
+  > (item)
+    (slug) security
+    (label) Security
+    (count) 6
+    (posts) 5
+    (projects) 1
   > (item)
     (slug) tailwind
     (label) Tailwind
@@ -563,12 +569,6 @@
     (label) Roguelike
     (count) 5
     (logs) 4
-    (projects) 1
-  > (item)
-    (slug) security
-    (label) Security
-    (count) 5
-    (posts) 4
     (projects) 1
   > (item)
     (slug) serialization
@@ -666,6 +666,12 @@
     (label) Memes
     (count) 4
     (logs) 4
+  > (item)
+    (slug) performance
+    (label) Performance
+    (count) 4
+    (posts) 3
+    (logs) 1
   > (item)
     (slug) raylib
     (label) Raylib
@@ -803,6 +809,12 @@
     (count) 3
     (logs) 3
   > (item)
+    (slug) infrastructure
+    (label) Infrastructure
+    (count) 3
+    (posts) 2
+    (logs) 1
+  > (item)
     (slug) kierkegaard
     (label) Kierkegaard
     (count) 3
@@ -860,12 +872,6 @@
     (label) Parody
     (count) 3
     (logs) 3
-  > (item)
-    (slug) performance
-    (label) Performance
-    (count) 3
-    (posts) 2
-    (logs) 1
   > (item)
     (slug) puzzle
     (label) Puzzle
@@ -1221,6 +1227,11 @@
     (label) Mythology
     (count) 2
     (logs) 2
+  > (item)
+    (slug) networking
+    (label) Networking
+    (count) 2
+    (posts) 2
   > (item)
     (slug) nietzsche
     (label) Nietzsche
@@ -2299,11 +2310,6 @@
     (count) 1
     (posts) 1
   > (item)
-    (slug) infrastructure
-    (label) Infrastructure
-    (count) 1
-    (logs) 1
-  > (item)
     (slug) intellectualism
     (label) Intellectualism
     (count) 1
@@ -2618,11 +2624,6 @@
     (label) Native
     (count) 1
     (projects) 1
-  > (item)
-    (slug) networking
-    (label) Networking
-    (count) 1
-    (posts) 1
   > (item)
     (slug) neutral-milk-hotel
     (label) Neutral milk hotel
@@ -3637,6 +3638,32 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) post/bgp-believes-its-neighbours
+    (type) post
+    (title) BGP Believes Its Neighbours
+    (path) /blog/bgp-believes-its-neighbours
+    (date) 2026-12-02
+    (category) dev
+    (description) In 2008 one bad route announcement from Pakistan took YouTube offline worldwide for two hours. How BGP's trust and the most-specific-route rule let it happen, how it ended, and wh…
+    (tags)
+      > networking
+      > security
+      > infrastructure
+      > history
+  > (item)
+    (id) post/noisy-neighbor-caveman
+    (type) post
+    (title) The Noisy Neighbour: A Caveman Story
+    (path) /blog/noisy-neighbor-caveman
+    (date) 2026-12-02
+    (category) dev
+    (description) Four cave families share one fire, one shelf and one river, until Grunk gets a drum. The noisy neighbour problem in caveman words: multi-tenancy, steal time, cgroups, fair sharing…
+    (tags)
+      > performance
+      > infrastructure
+      > linux
+      > fun
   > (item)
     (id) post/sound-vs-complete
     (type) post

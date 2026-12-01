@@ -1,0 +1,91 @@
+# The Noisy Neighbour: A Caveman Story
+
+![One big cave split into four family corners. Grunk drums loudly and the sound reaches every corner](/images/posts/noisy-neighbor-caveman/shared-cave.svg)
+
+Ooga booga. Ugg back. This time no puzzle. This time Ugg just want to sleep.
+
+As before, each chapter is Ugg's story, and **Elder Grok's wall** after it is the real engineering.
+
+## Chapter 1: The big cave
+
+Ugg's family used to live in small cave, all alone. Cave cold. Cave expensive. Then tribe find one BIG cave. Four families move in: Ugg, Bok, Zog and Grunk. Share fire, share shelf, share path to river. Much cheaper. Everybody happy.
+
+For a while.
+
+### Elder Grok's wall: multi-tenancy
+
+When you rent a server in the cloud, you rarely get a whole machine. You get a **slice** of one: a virtual machine, a container, a share of a managed database. Many customers (**tenants**) live on the same physical hardware. This is **multi-tenancy**, and it's why cloud computing is cheap: the provider fills each machine with many tenants, because most of them sit idle most of the time.
+
+Providers often **oversubscribe**: they sell more virtual CPUs than the machine has real ones, betting not everyone gets busy at once. Usually that bet pays off.
+
+## Chapter 2: Grunk's drum
+
+One night Grunk get new drum. BOOM. BOOM. BOOM. All night.
+
+Ugg's fire burn same as always. Ugg cook same food. But everything slow now. Ugg's turn at the river take forever. Ugg's shelf always full of Grunk's things. Ugg never touched drum. Ugg still suffer.
+
+![Four shared resources as bars, CPU, cache, disk and network, with Grunk taking most of each](/images/posts/noisy-neighbor-caveman/shared-river.svg)
+
+### Elder Grok's wall: the noisy neighbour
+
+A **noisy neighbour** is a tenant whose heavy use of a shared resource slows down everyone else on the same machine. It isn't malicious, just busy. The resources that get fought over:
+
+- **CPU time.** If the machine is oversubscribed, your virtual CPU waits while the hypervisor runs someone else's. Even two hyperthreads on one core share its execution units.
+- **CPU cache and memory bandwidth.** A neighbour churning through huge datasets evicts your data from the shared last-level cache, so your code hits slow main memory more often.
+- **Disk I/O.** One tenant hammering the disk with writes leaves less I/O for everyone else.
+- **Network.** Same physical link, same queue.
+- **Shared software.** In a shared database, one tenant's giant query can hog connections, locks or the buffer cache.
+
+## Chapter 3: Ugg did nothing different
+
+Ugg go to Elder Grok. "Ugg slow now. Ugg broken?"
+
+Grok scratch chart on wall. Green line: Ugg's work. Same every night. Red line: how long Ugg take to answer. Flat, flat, then jump up exactly when Grunk start drumming. Grok laugh. "Ugg not broken. Ugg have neighbour."
+
+![Ugg's own work stays flat all night; his response time spikes only while Grunk drums](/images/posts/noisy-neighbor-caveman/latency.svg)
+
+### Elder Grok's wall: spotting it
+
+Noisy neighbours are hard to find, because nothing in *your* system changed. The clues:
+
+- **Your load is flat, but your latency isn't.** Same traffic, same code, slower answers, especially in the **tail** (p99), at times that match nothing on your side.
+- **Steal time.** On a Linux VM, `top` shows `st`: time your virtual CPU was ready to run but the hypervisor was busy running someone else. If it climbs, you're waiting on a neighbour.
+- **Throttling counters.** Clouds cap disk and network rates per volume or instance. Hitting a limit you shouldn't be near points outside your code.
+- **It moves when you move.** If restarting on a different host fixes it, the problem was the host's other tenants.
+
+## Chapter 4: Grok's walls
+
+Grok tired of complaints. Grok build fixes.
+
+![Four fixes: limits, fair turns, own corner, own cave](/images/posts/noisy-neighbor-caveman/walls.svg)
+
+### Elder Grok's wall: the fixes
+
+From cheapest to most expensive:
+
+1. **Limits.** Cap what each tenant can take.
+   - Linux **cgroups** set CPU, memory and I/O ceilings per process group (`cpu.max`, `memory.max`, `io.max` in cgroups v2).
+   - **Kubernetes** builds on them with resource *requests* (what a pod is guaranteed) and *limits* (the most it may use).
+   - Clouds cap IOPS and bandwidth per disk and instance for the same reason.
+2. **Fair turns.** Share by policy instead of first-come, first-served.
+   - The Linux scheduler divides CPU between groups by weight.
+   - Per-tenant **rate limits** (often a token bucket) stop one customer from flooding a shared API or database.
+   - The **bulkhead** pattern gives each tenant its own pool of workers or connections, so one can't exhaust them all.
+3. **Own corner.** Reserve hardware inside the shared machine.
+   - **CPU pinning** gives a workload cores no one else is scheduled on. Kubernetes' static CPU manager does this for pods in the Guaranteed QoS class with whole-number CPU requests.
+   - Intel's **Resource Director Technology** can partition the last-level cache and memory bandwidth between workloads.
+4. **Own cave.** No neighbours at all: **dedicated hosts** or bare-metal instances. Perfect isolation, at a much higher price.
+
+There's also the cloud's own polite fix: **burstable instances**, like AWS's T family. They earn CPU credits while idle and spend them in bursts, so nobody can drum flat out forever.
+
+## Chapter 5: Sometimes Ugg is Grunk
+
+Next moon, Ugg get idea: big batch job, grind all the berries at once. Grind grind grind, all night. Bok come over, angry. Ugg look at own chart. Oh no. Ugg is the drum now.
+
+### Elder Grok's wall: being a good neighbour
+
+- Put **limits on your own heavy jobs** (backups, batch processing, reindexing), so they can't starve your own services or anyone else's.
+- **Schedule** them off-peak, and use **backoff and jitter** when retrying, so failures don't turn into stampedes.
+- In shared systems, **measure per tenant**. You can't fix the noisy neighbour you can't see, and it might be you.
+
+Ugg buy earplugs. Ooga booga.

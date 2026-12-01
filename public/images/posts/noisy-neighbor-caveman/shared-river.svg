@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" role="img" aria-labelledby="t d">
+  <title id="t">The shared rivers</title>
+  <desc id="d">Four shared resources drawn as bars: CPU, cache, disk and network. In each bar Grunk's share, in red, takes most of the width, leaving thin slivers for Ugg, Bok and Zog.</desc>
+  <rect width="800" height="380" rx="22" fill="#f4ead5"/>
+  <text x="40" y="52" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="26" font-weight="800" fill="#2b2118">EVERYBODY DRINKS FROM SAME RIVERS</text>
+  <g font-family="'Trebuchet MS', Verdana, sans-serif" font-weight="800">
+    <!-- rows -->
+    <g transform="translate(0 86)">
+      <text x="40" y="30" font-size="20" fill="#2b2118">CPU (fire)</text>
+      <rect x="220" y="8" width="540" height="34" rx="8" fill="#e8dcc0" stroke="#2b2118" stroke-width="3"/>
+      <rect x="220" y="8" width="60" height="34" rx="8" fill="#4f7a3a"/><rect x="280" y="8" width="50" height="34" fill="#5b9bd5"/><rect x="330" y="8" width="40" height="34" fill="#c8862a"/>
+      <rect x="370" y="8" width="390" height="34" rx="8" fill="#b8442e"/>
+    </g>
+    <g transform="translate(0 146)">
+      <text x="40" y="30" font-size="20" fill="#2b2118">cache (shelf)</text>
+      <rect x="220" y="8" width="540" height="34" rx="8" fill="#e8dcc0" stroke="#2b2118" stroke-width="3"/>
+      <rect x="220" y="8" width="40" height="34" rx="8" fill="#4f7a3a"/><rect x="260" y="8" width="30" height="34" fill="#5b9bd5"/><rect x="290" y="8" width="30" height="34" fill="#c8862a"/>
+      <rect x="320" y="8" width="440" height="34" rx="8" fill="#b8442e"/>
+    </g>
+    <g transform="translate(0 206)">
+      <text x="40" y="30" font-size="20" fill="#2b2118">disk (stone pile)</text>
+      <rect x="220" y="8" width="540" height="34" rx="8" fill="#e8dcc0" stroke="#2b2118" stroke-width="3"/>
+      <rect x="220" y="8" width="70" height="34" rx="8" fill="#4f7a3a"/><rect x="290" y="8" width="40" height="34" fill="#5b9bd5"/><rect x="330" y="8" width="50" height="34" fill="#c8862a"/>
+      <rect x="380" y="8" width="380" height="34" rx="8" fill="#b8442e"/>
+    </g>
+    <g transform="translate(0 266)">
+      <text x="40" y="30" font-size="20" fill="#2b2118">network (path)</text>
+      <rect x="220" y="8" width="540" height="34" rx="8" fill="#e8dcc0" stroke="#2b2118" stroke-width="3"/>
+      <rect x="220" y="8" width="50" height="34" rx="8" fill="#4f7a3a"/><rect x="270" y="8" width="50" height="34" fill="#5b9bd5"/><rect x="320" y="8" width="40" height="34" fill="#c8862a"/>
+      <rect x="360" y="8" width="400" height="34" rx="8" fill="#b8442e"/>
+    </g>
+    <!-- legend -->
+    <g font-size="15" transform="translate(220 352)">
+      <rect width="16" height="16" y="-13" fill="#4f7a3a"/><text x="22" fill="#2b2118">Ugg</text>
+      <rect x="80" width="16" height="16" y="-13" fill="#5b9bd5"/><text x="102" fill="#2b2118">Bok</text>
+      <rect x="160" width="16" height="16" y="-13" fill="#c8862a"/><text x="182" fill="#2b2118">Zog</text>
+      <rect x="240" width="16" height="16" y="-13" fill="#b8442e"/><text x="262" fill="#b8442e">Grunk, taking most</text>
+    </g>
+  </g>
+</svg>

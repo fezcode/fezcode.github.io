@@ -1,0 +1,47 @@
+# BGP Believes Its Neighbours
+
+On 24 February 2008, YouTube disappeared for most of the internet for about two hours.[^ripe] Nobody hacked YouTube, and nothing at YouTube broke. A telecom company in Pakistan told its neighbours something untrue, and the internet believed it.
+
+## How the internet finds its way
+
+The internet is about 75,000 separate networks, called **autonomous systems**, run by ISPs, universities, clouds and companies like YouTube. They tell each other how to reach things using the **Border Gateway Protocol (BGP)**. Each network announces the address blocks (prefixes) it owns, and neighbours pass those announcements on.
+
+Two rules matter here:
+
+1. **BGP trusts what neighbours announce.** The protocol itself has no way to check that a network really owns the addresses it claims.
+2. **The most specific route wins.** If one route covers `208.65.152.0/22` (1,024 addresses) and another covers `208.65.153.0/24` (256 of them), routers send those 256 addresses down the `/24`. Longer prefix, more specific, preferred.
+
+## What happened
+
+Pakistan's government ordered ISPs to block YouTube. Pakistan Telecom (AS17557) did it by announcing a route for `208.65.153.0/24`, part of YouTube's `208.65.152.0/22`, and pointing it into a black hole. The idea was to swallow YouTube traffic inside Pakistan.[^renesys]
+
+But the announcement didn't stay inside Pakistan. It leaked to Pakistan Telecom's upstream provider, PCCW Global (AS3491). PCCW didn't filter what its customer announced, and passed it on to the rest of the world.[^renesys] Every network that heard it saw a `/24` for YouTube, more specific than YouTube's own `/22`, and preferred it.
+
+```mermaid
+flowchart LR
+    PT["Pakistan Telecom<br/>AS17557<br/>'208.65.153.0/24 is mine'"] --> PCCW["PCCW Global<br/>AS3491<br/>no filter"]
+    PCCW --> W["Networks worldwide"]
+    YT["YouTube<br/>AS36561<br/>'208.65.152.0/22 is mine'"] --> W
+    W -- "more specific /24 wins" --> BH["Traffic sent to Pakistan<br/>and dropped"]
+```
+
+## How it ended (times in UTC)[^ripe]
+
+- **18:47** Pakistan Telecom starts announcing the `/24`. Within minutes it has spread across the internet.
+- **20:07** YouTube announces the same `/24` itself, to compete.
+- **20:18** YouTube announces two even more specific `/25`s. Longest prefix wins, so these pull traffic back.
+- **about 21:00** PCCW stops passing on Pakistan Telecom's routes, and the hijack ends.
+
+YouTube's fix was to out-shout the lie, and that only worked because nobody had announced anything more specific yet.
+
+## Why it still matters
+
+Nothing in this story needed a hacker. It took one configuration mistake and one missing filter, and the protocol did the rest. It has happened again many times, by accident and on purpose.
+
+The modern defence is **RPKI**, which was standardized in 2012, four years too late for YouTube.[^rfc6480] Address holders publish cryptographically signed records, called ROAs, saying which network may announce a prefix and how specific those announcements may be. Routers that do **route origin validation** drop announcements that contradict them. A `/24` for YouTube's addresses coming from AS17557 would be marked invalid and ignored.
+
+RPKI checks the *origin* of a route, not the whole path it took, so a determined attacker can still forge the path. Fixing that (BGPsec, ASPA) is still being rolled out. Until then, the internet still runs a lot like it did in 2008: on neighbours believing each other.
+
+[^ripe]: RIPE NCC, [YouTube Hijacking: A RIPE NCC RIS case study](https://www.ripe.net/publications/news/youtube-hijacking-a-ripe-ncc-ris-case-study/) (2008), from its Routing Information Service data. Times are UTC. Sources differ slightly on the end: RIPE gives 21:01, and a NANOG 43 presentation gives 20:59 for PCCW's disconnection.
+[^renesys]: Renesys, ["Pakistan hijacks YouTube"](https://crysp.uwaterloo.ca/courses/cs458/F08-lectures/local/www.renesys.com/blog/2008/02/pakistan_hijacks_youtube_1.shtml.html) (2008, archived copy): the `/24` was meant as an internal block, and PCCW didn't validate its customer's announcement.
+[^rfc6480]: [RFC 6480: An Infrastructure to Support Secure Internet Routing](https://www.rfc-editor.org/rfc/rfc6480) (February 2012), the RPKI architecture.

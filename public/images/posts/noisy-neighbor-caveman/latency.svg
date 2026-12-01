@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+  <title id="t">Ugg did nothing different</title>
+  <desc id="d">A chart over one night. Ugg's own work, in green, stays flat the whole time. Ugg's response time, in red, stays low until Grunk starts drumming, then jumps and stays spiky until the drumming stops.</desc>
+  <rect width="800" height="400" rx="22" fill="#f4ead5"/>
+  <text x="40" y="50" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="26" font-weight="800" fill="#2b2118">UGG DID NOTHING DIFFERENT</text>
+  <!-- drumming band -->
+  <rect x="330" y="76" width="240" height="248" fill="#ead6cf"/>
+  <text x="450" y="96" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="16" font-weight="800" fill="#b8442e" text-anchor="middle">GRUNK DRUMS</text>
+  <!-- axes -->
+  <g stroke="#2b2118" stroke-width="4" stroke-linecap="round">
+    <line x1="90" y1="324" x2="740" y2="324"/><line x1="90" y1="324" x2="90" y2="76"/>
+  </g>
+  <g font-family="'Trebuchet MS', Verdana, sans-serif" font-size="15" font-weight="700" fill="#2b2118" text-anchor="middle">
+    <text x="415" y="352">night →</text>
+  </g>
+  <!-- Ugg's own work: flat -->
+  <path d="M90 270 H740" stroke="#4f7a3a" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <text x="740" y="262" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="16" font-weight="800" fill="#4f7a3a" text-anchor="end">Ugg's own work: same all night</text>
+  <!-- latency -->
+  <polyline fill="none" stroke="#b8442e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"
+    points="90,236 130,232 170,238 210,234 250,236 290,232 330,236 345,170 365,128 385,186 405,118 425,170 445,110 465,160 485,124 505,176 525,116 545,150 570,190 590,234 630,238 670,232 710,236 740,234"/>
+  <text x="96" y="222" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="16" font-weight="800" fill="#b8442e">how long Ugg's answers take</text>
+  <text x="400" y="384" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="17" font-weight="800" fill="#2b2118" text-anchor="middle">your load is flat, your latency spikes: look at the neighbours.</text>
+</svg>

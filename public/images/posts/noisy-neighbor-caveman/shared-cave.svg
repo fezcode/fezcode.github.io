@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+  <title id="t">One cave, many families</title>
+  <desc id="d">One big cave split into four family corners: Ugg, Bok, Zog and Grunk. Grunk is drumming loudly; sound lines spread into every other corner.</desc>
+  <rect width="800" height="400" rx="22" fill="#f4ead5"/>
+  <text x="40" y="52" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="26" font-weight="800" fill="#2b2118">ONE CAVE. MANY FAMILIES. ONE DRUM.</text>
+  <!-- cave -->
+  <path d="M40 360 Q60 90 400 82 Q740 90 760 360 Z" fill="#6d6357" stroke="#2b2118" stroke-width="6"/>
+  <path d="M90 360 Q104 140 400 132 Q696 140 710 360 Z" fill="#3d362f"/>
+  <!-- dividers -->
+  <g stroke="#8c8174" stroke-width="4" stroke-dasharray="10 8">
+    <line x1="250" y1="160" x2="250" y2="360"/><line x1="400" y1="134" x2="400" y2="360"/><line x1="550" y1="160" x2="550" y2="360"/>
+  </g>
+  <!-- families: little stick figures -->
+  <g stroke="#f4ead5" stroke-width="4" stroke-linecap="round" fill="none">
+    <g transform="translate(170 280)"><circle cy="-34" r="12"/><line y1="-22" y2="18"/><line y1="18" x2="-12" y2="44"/><line y1="18" x2="12" y2="44"/><line y1="-6" x2="-16" y2="8"/><line y1="-6" x2="16" y2="8"/></g>
+    <g transform="translate(325 280)"><circle cy="-34" r="12"/><line y1="-22" y2="18"/><line y1="18" x2="-12" y2="44"/><line y1="18" x2="12" y2="44"/><line y1="-6" x2="-16" y2="8"/><line y1="-6" x2="16" y2="8"/></g>
+    <g transform="translate(475 280)"><circle cy="-34" r="12"/><line y1="-22" y2="18"/><line y1="18" x2="-12" y2="44"/><line y1="18" x2="12" y2="44"/><line y1="-6" x2="-16" y2="8"/><line y1="-6" x2="16" y2="8"/></g>
+  </g>
+  <!-- tired zzz / covering ears -->
+  <g font-family="'Trebuchet MS', Verdana, sans-serif" font-weight="800" fill="#f2b33d" font-size="16" text-anchor="middle">
+    <text x="170" y="222">???</text><text x="325" y="222">!!</text><text x="475" y="222">zz..?</text>
+  </g>
+  <!-- Grunk with drum -->
+  <g transform="translate(630 280)">
+    <g stroke="#f4ead5" stroke-width="4" stroke-linecap="round" fill="none">
+      <circle cy="-34" r="12"/><line y1="-22" y2="18"/><line y1="18" x2="-12" y2="44"/><line y1="18" x2="12" y2="44"/>
+      <line y1="-6" x2="-22" y2="-20"/><line y1="-6" x2="22" y2="-20"/>
+    </g>
+    <ellipse cx="0" cy="34" rx="30" ry="12" fill="#c8862a" stroke="#2b2118" stroke-width="3"/>
+    <rect x="-30" y="34" width="60" height="26" fill="#a8672b" stroke="#2b2118" stroke-width="3"/>
+  </g>
+  <!-- sound waves -->
+  <g fill="none" stroke="#b8442e" stroke-width="4" stroke-linecap="round">
+    <path d="M590 210 q-20 30 0 60"/><path d="M570 196 q-30 44 0 88"/><path d="M548 182 q-40 58 0 116"/>
+    <path d="M670 210 q20 30 0 60"/>
+  </g>
+  <g font-family="'Trebuchet MS', Verdana, sans-serif" font-weight="800" text-anchor="middle">
+    <text x="170" y="384" font-size="17" fill="#2b2118">UGG</text>
+    <text x="325" y="384" font-size="17" fill="#2b2118">BOK</text>
+    <text x="475" y="384" font-size="17" fill="#2b2118">ZOG</text>
+    <text x="630" y="384" font-size="17" fill="#b8442e">GRUNK (BOOM BOOM)</text>
+  </g>
+</svg>

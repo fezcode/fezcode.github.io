@@ -1,5 +1,41 @@
 [
   {
+    "slug": "noisy-neighbor-caveman",
+    "title": "The Noisy Neighbour: A Caveman Story",
+    "date": "2026-12-02",
+    "updated": "2026-12-02",
+    "description": "Four cave families share one fire, one shelf and one river, until Grunk gets a drum. The noisy neighbour problem in caveman words: multi-tenancy, steal time, cgroups, fair sharing and dedicated hosts.",
+    "tags": [
+      "performance",
+      "infrastructure",
+      "linux",
+      "fun"
+    ],
+    "category": "dev",
+    "filename": "noisy-neighbor-caveman.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
+    "slug": "bgp-believes-its-neighbours",
+    "title": "BGP Believes Its Neighbours",
+    "date": "2026-12-02",
+    "updated": "2026-12-02",
+    "description": "In 2008 one bad route announcement from Pakistan took YouTube offline worldwide for two hours. How BGP's trust and the most-specific-route rule let it happen, how it ended, and what RPKI changes.",
+    "tags": [
+      "networking",
+      "security",
+      "infrastructure",
+      "history"
+    ],
+    "category": "dev",
+    "filename": "bgp-believes-its-neighbours.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "sound-vs-complete",
     "title": "Sound vs Complete",
     "date": "2026-12-01",
