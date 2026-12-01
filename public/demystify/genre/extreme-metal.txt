@@ -36,3 +36,5 @@ tracks:
  - What Else Is There - Bonus Version | Enslaved
  - Frost | Enslaved
  - Pale Tortured Blue | Draconian
+ - Day | Katatonia
+ - Day - Live | Katatonia

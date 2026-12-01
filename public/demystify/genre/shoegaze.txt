@@ -48,3 +48,4 @@ tracks:
  - Midnight City | M83
  - Show Me How | Men I Trust
  - Leaving Me | Lucy Daydream
+ - End of the Day (Silence) | Blue Foundation

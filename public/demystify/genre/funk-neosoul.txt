@@ -32,3 +32,5 @@ tracks:
  - Two Fish and an Elephant | Khruangbin
  - Stainless | The Game, Anderson .Paak
  - Unshaken | D'Angelo
+ - Biker Chick | Shawn Lee's Ping Pong Orchestra
+ - Kiss the Sky | Shawn Lee

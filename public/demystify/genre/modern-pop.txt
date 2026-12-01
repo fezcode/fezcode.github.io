@@ -49,3 +49,5 @@ tracks:
  - Mercy | OneRepublic
  - Sacrifice | The Weeknd
  - Take My Breath | The Weeknd
+ - Blinding Lights | The Weeknd
+ - Une seule vie | Angèle

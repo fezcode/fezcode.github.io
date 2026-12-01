@@ -47,6 +47,10 @@ tracks:
  - Monster | The Automatic
  - Swimming with the Crocodiles | The Veils
  - New Slang - 2021 Remaster | The Shins
+ - Property Lines | Dusted
+ - Murder Ballad (2007) | The Boxer Rebellion
+ - Vocal | Madrugada
+ - Do Your Bones Glow at Night? | The Veils
 
 ===
 id: numetal-postgrunge
@@ -72,6 +76,7 @@ tracks:
  - I Don't Care | Apocalyptica
  - Yad Eller | maNga
  - Castle of Glass | Linkin Park
+ - Don't Take Your Love Away From Me | Vast
 
 ===
 id: shoegaze
@@ -96,6 +101,7 @@ tracks:
  - Midnight City | M83
  - Show Me How | Men I Trust
  - Leaving Me | Lucy Daydream
+ - End of the Day (Silence) | Blue Foundation
 
 ===
 id: new-wave-80s
@@ -165,6 +171,8 @@ tracks:
  - What Else Is There - Bonus Version | Enslaved
  - Frost | Enslaved
  - Pale Tortured Blue | Draconian
+ - Day | Katatonia
+ - Day - Live | Katatonia
 
 ===
 id: britpop
@@ -207,6 +215,7 @@ tracks:
  - Untitled - Remaster 2024 | Åreknuteknyterne
  - Commiserations | Society
  - Boys Don't Cry | The Cure
+ - To Leave | Shamrain
 
 ===
 id: prog-rock
@@ -226,6 +235,10 @@ tracks:
  - Eye In The Sky | The Alan Parsons Project
  - Old and Wise | The Alan Parsons Project
  - Time | Pink Floyd
+ - Ending Credits - Live at Shepherd's Bush Empire, London | Opeth
+ - Benighted (Remastered) | Opeth
+ - The Final Thing on My Mind | The Pineapple Thief
+ - Fighting for a Lost Cause | Antimatter
 
 ===
 id: folk-metal
@@ -337,6 +350,9 @@ freqs: 68.94, 86.41, 108.31
 tracks:
  - The Sparrow | Mastodon
  - Lotus | Soen
+ - Unfurl | Katatonia
+ - Decima | Katatonia
+ - Lethean | Katatonia
 
 ===
 id: boom-bap
@@ -459,6 +475,7 @@ tracks:
  - Feel It In The Air | Beanie Sigel, Melissa Jay
  - WELCOME (feat. Eminem) | IDK, Eminem, J Dilla
  - Closed Chapter (feat. Mr. Porter) | Black Milk, Denaun | none
+ - All Kind Of Ideas (feat. Pete Rock) | Common, Pete Rock
 
 ===
 id: confessional-rap
@@ -887,6 +904,7 @@ tracks:
  - Swarm | Forest Swords
  - L'APPEL DU VIDE | Lorn
  - Brujita | Throwing Snow
+ - Olson | Boards of Canada
 
 ===
 id: synthwave
@@ -920,6 +938,7 @@ tracks:
  - A.H.B. | S U R V I V E
  - Gillette | 199X, DrDisrespect
  - Nightcall | Kavinsky
+ - Apocalypse | Alex From Space
 
 ===
 id: french-house
@@ -979,6 +998,12 @@ tracks:
  - Mezcal Dream - Brecon Remix | Morcheeba, Brecon, Amanda Zamolo
  - The Spoils | Massive Attack, Hope Sandoval
  - Eden - Orchestra Version | Hooverphonic
+ - Mechanics of Emotion | Elsiane
+ - Clouds | Hugo Kant, Astrid Engberg
+ - Exhale | Skye
+ - Scuba | Bonobo
+ - Club Montepulciano - Live at Koningin Elisabethzaal 2012 | Hooverphonic
+ - Belgium In The Rain | Hooverphonic
 
 ===
 id: big-beat
@@ -1147,6 +1172,7 @@ tracks:
  - Kapısı Kapalı | Adamlar
  - Söyle | Seksendört
  - E Tabi | Adamlar
+ - Kendime Yalan Söyledim | Seksendört
 
 ===
 id: turku
@@ -1216,6 +1242,7 @@ tracks:
  - Send Me on My Way | Rusted Root
  - Countryside | The Folks
  - Mystery of Love | Sufjan Stevens
+ - Wading In Waist-High Water - Solstice Version | Fleet Foxes
 
 ===
 id: modern-pop
@@ -1250,6 +1277,8 @@ tracks:
  - Mercy | OneRepublic
  - Sacrifice | The Weeknd
  - Take My Breath | The Weeknd
+ - Blinding Lights | The Weeknd
+ - Une seule vie | Angèle
 
 ===
 id: rnb-soul
@@ -1296,6 +1325,7 @@ tracks:
  - Across the Universe - Radio Edit | Fiona Apple
  - Something of an End | My Brightest Diamond
  - La grenade | Metronomy
+ - The Only Thing I Know | Gotye
 
 ===
 id: classic-soul-funk
@@ -1314,6 +1344,7 @@ tracks:
  - Get Down On It - Single Version | Kool & The Gang
  - Beat It | Michael Jackson
  - Mean Ol' Man | The Heavy
+ - And the Beat Goes On | The Whispers
 
 ===
 id: 2000s-pop
@@ -1331,6 +1362,8 @@ tracks:
  - Say It Right | Nelly Furtado
  - Temperature | Sean Paul
  - Apologize | Timbaland, OneRepublic
+ - Sick and Tired | Anastacia
+ - I'm Outta Love - Radio Edit | Anastacia
 
 ===
 id: funk-neosoul
@@ -1348,6 +1381,8 @@ tracks:
  - Two Fish and an Elephant | Khruangbin
  - Stainless | The Game, Anderson .Paak
  - Unshaken | D'Angelo
+ - Biker Chick | Shawn Lee's Ping Pong Orchestra
+ - Kiss the Sky | Shawn Lee
 
 ===
 id: power-pop-80s
@@ -1361,6 +1396,7 @@ synthType: triangle
 freqs: 267.37, 335.14, 420.08
 tracks:
  - Your Love | The Outfield
+ - Summer Moved On - 2019 Remaster | a-ha
 
 ===
 id: game-score
@@ -1425,6 +1461,7 @@ tracks:
  - Estancia | Bill Elm & Woody Jackson
  - Phantom Liberty | Dawid Podsiadło, P.T. Adamczyk
  - Hydrogen | M.O.O.N. | none
+ - Promise of the Forgotten | Akira Yamaoka
 
 ===
 id: screen-score
@@ -1470,6 +1507,9 @@ tracks:
  - Time Waits for No-One | Native Deen, Junaid Jamshed
  - Why This Kolaveri Di? - The Soup of Love | Anirudh Ravichander, Dhanush
  - Tomorrow (Sadio) | Salif Keita
+ - Every Time | Oi Va Voi
+ - Hicaz Peşrevi - Prelude in Hicaz Mode | Brian Keane, Omar Faruk Tekbilek
+ - Thurisaz | Munknörr
 
 ===
 id: dark-ambient

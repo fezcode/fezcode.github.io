@@ -33,3 +33,6 @@ tracks:
  - Time Waits for No-One | Native Deen, Junaid Jamshed
  - Why This Kolaveri Di? - The Soup of Love | Anirudh Ravichander, Dhanush
  - Tomorrow (Sadio) | Salif Keita
+ - Every Time | Oi Va Voi
+ - Hicaz Peşrevi - Prelude in Hicaz Mode | Brian Keane, Omar Faruk Tekbilek
+ - Thurisaz | Munknörr

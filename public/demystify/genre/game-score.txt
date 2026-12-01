@@ -79,3 +79,4 @@ tracks:
  - Estancia | Bill Elm & Woody Jackson
  - Phantom Liberty | Dawid Podsiadło, P.T. Adamczyk
  - Hydrogen | M.O.O.N. | none
+ - Promise of the Forgotten | Akira Yamaoka

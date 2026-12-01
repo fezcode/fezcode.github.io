@@ -34,3 +34,7 @@ tracks:
  - Eye In The Sky | The Alan Parsons Project
  - Old and Wise | The Alan Parsons Project
  - Time | Pink Floyd
+ - Ending Credits - Live at Shepherd's Bush Empire, London | Opeth
+ - Benighted (Remastered) | Opeth
+ - The Final Thing on My Mind | The Pineapple Thief
+ - Fighting for a Lost Cause | Antimatter

@@ -65,3 +65,7 @@ tracks:
  - Monster | The Automatic
  - Swimming with the Crocodiles | The Veils
  - New Slang - 2021 Remaster | The Shins
+ - Property Lines | Dusted
+ - Murder Ballad (2007) | The Boxer Rebellion
+ - Vocal | Madrugada
+ - Do Your Bones Glow at Night? | The Veils

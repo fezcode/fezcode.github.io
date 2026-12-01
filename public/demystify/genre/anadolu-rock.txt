@@ -43,3 +43,4 @@ tracks:
  - Kapısı Kapalı | Adamlar
  - Söyle | Seksendört
  - E Tabi | Adamlar
+ - Kendime Yalan Söyledim | Seksendört

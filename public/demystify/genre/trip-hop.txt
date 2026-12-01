@@ -58,6 +58,12 @@ tracks:
  - Mezcal Dream - Brecon Remix | Morcheeba, Brecon, Amanda Zamolo
  - The Spoils | Massive Attack, Hope Sandoval
  - Eden - Orchestra Version | Hooverphonic
+ - Mechanics of Emotion | Elsiane
+ - Clouds | Hugo Kant, Astrid Engberg
+ - Exhale | Skye
+ - Scuba | Bonobo
+ - Club Montepulciano - Live at Koningin Elisabethzaal 2012 | Hooverphonic
+ - Belgium In The Rain | Hooverphonic
 
 examples:
  - Massive Attack - Unfinished Sympathy (1991) | Orchestral strings over hip-hop vinyl breakbeats

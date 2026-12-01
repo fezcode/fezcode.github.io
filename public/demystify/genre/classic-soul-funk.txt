@@ -33,3 +33,4 @@ tracks:
  - Get Down On It - Single Version | Kool & The Gang
  - Beat It | Michael Jackson
  - Mean Ol' Man | The Heavy
+ - And the Beat Goes On | The Whispers

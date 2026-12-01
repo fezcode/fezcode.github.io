@@ -52,6 +52,7 @@ tracks:
  - I Don't Care | Apocalyptica
  - Yad Eller | maNga
  - Castle of Glass | Linkin Park
+ - Don't Take Your Love Away From Me | Vast
 
 examples:
  - Korn - Blind (1994) | Low-tuned 7-string guitar intro ("Are You Ready?!"), heavy slap bass

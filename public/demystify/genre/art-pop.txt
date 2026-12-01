@@ -34,3 +34,4 @@ tracks:
  - Across the Universe - Radio Edit | Fiona Apple
  - Something of an End | My Brightest Diamond
  - La grenade | Metronomy
+ - The Only Thing I Know | Gotye

@@ -53,3 +53,4 @@ tracks:
  - Send Me on My Way | Rusted Root
  - Countryside | The Folks
  - Mystery of Love | Sufjan Stevens
+ - Wading In Waist-High Water - Solstice Version | Fleet Foxes

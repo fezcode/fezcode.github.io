@@ -29,3 +29,6 @@ prod:
 tracks:
  - The Sparrow | Mastodon
  - Lotus | Soen
+ - Unfurl | Katatonia
+ - Decima | Katatonia
+ - Lethean | Katatonia
