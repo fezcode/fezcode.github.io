@@ -47,15 +47,21 @@ jobs:
         run: npm ci
 
       # npm 11.20+ skips package install scripts that allowScripts doesn't
-      # list, so puppeteer's postinstall no longer downloads Chrome. Share
-      # cards (generate-codex-og) and the prerender crawl both need it.
-      # The runner can start with an empty Chrome folder in the cache, which
-      # puppeteer takes as "already installed" and then fails on, so clear
-      # that folder first.
-      - name: Install Chrome for Puppeteer
+      # list, so puppeteer's postinstall no longer downloads Chrome, and
+      # downloading it by hand proved unreliable on the runner. Share cards
+      # (generate-codex-og, generate-wordup-og) and the prerender crawl
+      # launch puppeteer without an explicit path, so they all follow
+      # PUPPETEER_EXECUTABLE_PATH: point it at the Chrome that GitHub's
+      # Ubuntu runners ship with.
+      - name: Use the runner's Chrome for Puppeteer
         run: |
-          rm -rf "$HOME/.cache/puppeteer/chrome"
-          npx puppeteer browsers install chrome
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$CHROME" ]; then
+            echo "::error::No Chrome on this runner; share cards cannot be drawn."
+            exit 1
+          fi
+          "$CHROME" --version
+          echo "PUPPETEER_EXECUTABLE_PATH=$CHROME" >> "$GITHUB_ENV"
 
       - name: Build (no prerender)
         if: ${{ !inputs.prerender }}
