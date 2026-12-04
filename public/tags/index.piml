@@ -324,6 +324,11 @@
     (count) 8
     (logs) 8
   > (item)
+    (slug) fun
+    (label) Fun
+    (count) 8
+    (posts) 8
+  > (item)
     (slug) game-dev
     (label) Game dev
     (count) 8
@@ -360,6 +365,12 @@
     (count) 8
     (logs) 8
   > (item)
+    (slug) satire
+    (label) Satire
+    (count) 8
+    (posts) 1
+    (logs) 7
+  > (item)
     (slug) adventure
     (label) Adventure
     (count) 7
@@ -372,15 +383,16 @@
     (posts) 3
     (logs) 4
   > (item)
-    (slug) fun
-    (label) Fun
-    (count) 7
-    (posts) 7
-  > (item)
     (slug) internet-culture
     (label) Internet culture
     (count) 7
     (logs) 7
+  > (item)
+    (slug) language
+    (label) Language
+    (count) 7
+    (posts) 5
+    (logs) 2
   > (item)
     (slug) post-apocalyptic
     (label) Post apocalyptic
@@ -389,11 +401,6 @@
   > (item)
     (slug) real-time-strategy
     (label) Real-time strategy
-    (count) 7
-    (logs) 7
-  > (item)
-    (slug) satire
-    (label) Satire
     (count) 7
     (logs) 7
   > (item)
@@ -438,12 +445,6 @@
     (label) Graphs
     (count) 6
     (posts) 6
-  > (item)
-    (slug) language
-    (label) Language
-    (count) 6
-    (posts) 4
-    (logs) 2
   > (item)
     (slug) literature
     (label) Literature
@@ -717,6 +718,12 @@
     (posts) 1
     (projects) 3
   > (item)
+    (slug) vocabulary
+    (label) Vocabulary
+    (count) 4
+    (posts) 3
+    (projects) 1
+  > (item)
     (slug) audio
     (label) Audio
     (count) 3
@@ -940,12 +947,6 @@
     (label) Turn based
     (count) 3
     (logs) 3
-  > (item)
-    (slug) vocabulary
-    (label) Vocabulary
-    (count) 3
-    (posts) 2
-    (projects) 1
   > (item)
     (slug) webextension
     (label) Webextension
@@ -3638,6 +3639,19 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) post/rolling-haterism
+    (type) post
+    (title) Rolling Haterism
+    (path) /blog/rolling-haterism
+    (date) 2026-12-04
+    (category) gist
+    (description) A new term for forgiving old enemies purely to free up capacity for new ones. Hatred as a fixed-size queue. Does not apply to me, I am a saint.
+    (tags)
+      > satire
+      > fun
+      > language
+      > vocabulary
   > (item)
     (id) post/bgp-believes-its-neighbours
     (type) post

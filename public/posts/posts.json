@@ -1,5 +1,23 @@
 [
   {
+    "slug": "rolling-haterism",
+    "title": "Rolling Haterism",
+    "date": "2026-12-04",
+    "updated": "2026-12-04",
+    "description": "A new term for forgiving old enemies purely to free up capacity for new ones. Hatred as a fixed-size queue. Does not apply to me, I am a saint.",
+    "tags": [
+      "satire",
+      "fun",
+      "language",
+      "vocabulary"
+    ],
+    "category": "gist",
+    "filename": "rolling-haterism.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "noisy-neighbor-caveman",
     "title": "The Noisy Neighbour: A Caveman Story",
     "date": "2026-12-02",
