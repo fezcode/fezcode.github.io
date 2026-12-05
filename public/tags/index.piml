@@ -39,8 +39,8 @@
   > (item)
     (slug) history
     (label) History
-    (count) 24
-    (posts) 9
+    (count) 25
+    (posts) 10
     (logs) 15
   > (item)
     (slug) gaming
@@ -313,6 +313,12 @@
     (count) 9
     (logs) 9
   > (item)
+    (slug) art
+    (label) Art
+    (count) 8
+    (posts) 4
+    (logs) 4
+  > (item)
     (slug) css
     (label) CSS
     (count) 8
@@ -376,12 +382,6 @@
     (count) 7
     (posts) 1
     (logs) 6
-  > (item)
-    (slug) art
-    (label) Art
-    (count) 7
-    (posts) 3
-    (logs) 4
   > (item)
     (slug) internet-culture
     (label) Internet culture
@@ -535,6 +535,12 @@
     (posts) 2
     (logs) 3
   > (item)
+    (slug) generative-art
+    (label) Generative art
+    (count) 5
+    (posts) 3
+    (projects) 2
+  > (item)
     (slug) gist
     (label) Gist
     (count) 5
@@ -614,12 +620,6 @@
     (label) Eli5
     (count) 4
     (posts) 4
-  > (item)
-    (slug) generative-art
-    (label) Generative art
-    (count) 4
-    (posts) 2
-    (projects) 2
   > (item)
     (slug) git
     (label) Git
@@ -1124,6 +1124,11 @@
     (count) 2
     (posts) 2
   > (item)
+    (slug) fezcodex
+    (label) Fezcodex
+    (count) 2
+    (posts) 2
+  > (item)
     (slug) ffmpeg
     (label) Ffmpeg
     (count) 2
@@ -1279,6 +1284,11 @@
   > (item)
     (slug) project
     (label) Project
+    (count) 2
+    (posts) 2
+  > (item)
+    (slug) puppeteer
+    (label) Puppeteer
     (count) 2
     (posts) 2
   > (item)
@@ -2048,11 +2058,6 @@
   > (item)
     (slug) few-shot
     (label) Few shot
-    (count) 1
-    (posts) 1
-  > (item)
-    (slug) fezcodex
-    (label) Fezcodex
     (count) 1
     (posts) 1
   > (item)
@@ -2881,11 +2886,6 @@
     (count) 1
     (posts) 1
   > (item)
-    (slug) puppeteer
-    (label) Puppeteer
-    (count) 1
-    (posts) 1
-  > (item)
     (slug) puzzles
     (label) Puzzles
     (count) 1
@@ -3639,6 +3639,20 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) post/dropping-monet
+    (type) post
+    (title) Dropping Monet
+    (path) /blog/dropping-monet
+    (date) 2026-12-05
+    (category) dev
+    (description) Claude Monet, what Impressionism was actually about, why his paintings no longer sit behind this site's share cards, and how the new cards are generated.
+    (tags)
+      > art
+      > history
+      > generative-art
+      > puppeteer
+      > fezcodex
   > (item)
     (id) post/rolling-haterism
     (type) post

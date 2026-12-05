@@ -1,0 +1,100 @@
+# Dropping Monet
+
+For six months, every link you shared from this site arrived wearing a painting, and very often it was a Monet. In November I took them all down. Here is a short apology to Claude Monet, and the reasons.
+
+## The man
+
+Claude Monet (1840-1926) spent his life painting the same things over and over: haystacks, poplars, the front of Rouen Cathedral, the pond in his garden at Giverny. He was not short of ideas. The subject was never the haystack. The subject was the light on it at 7 in the morning, which is a different painting from the light on it at noon.
+
+## The movement
+
+In 1874 Monet and his friends (Renoir, Pissarro, Degas, Morisot, Sisley) got tired of being rejected by the official Paris Salon and held their own show. Monet hung a hazy harbour scene called *Impression, Sunrise*. The critic Louis Leroy made fun of the title in his review and called the whole group "Impressionists". It was meant as an insult. They kept it.
+
+![Claude Monet photographed by Nadar in 1899, next to Impression, Sunrise (1872)](/images/posts/dropping-monet/monet-and-sunrise.webp)
+
+The idea, squeezed into one paragraph: paint what the eye actually gets in one moment, not what the mind knows is there. Work outdoors, work fast, leave the brushstrokes visible, put colour in the shadows instead of black. A painting is a record of a specific instant of light, and the instant will not come back.
+
+## The cards
+
+Since May, the build script gave every page a share card: a painting in the back, a dark fade at the bottom, the title in Georgia on top. The folder started with three Monets and one Van Gogh, and four Atkinson Grimshaws joined in September, which made eight. The Monets were:
+
+- *Arrival of the Normandy Train, Gare Saint-Lazare* (1877)
+- *Bouquet of Sunflowers* (1881)
+- *Jeanne-Marguerite Lecadre in the Garden* (1866)
+
+![The three Monets that sat behind the old cards: the Gare Saint-Lazare, the sunflowers and the garden](/images/posts/dropping-monet/three-monets.webp)
+
+Each page got its painting from a hash of its slug. No taste involved, just modulo 8.
+
+## Why they went
+
+1. **The painting never knew the post.** A post about CQRS in Go could come out with sunflowers, and a rant about logic with a lady and her parasol. Pretty, and meaningless.
+2. **Eight paintings, hundreds of pages.** Every card looked like one of eight cards. A share card has one job, to tell you which page this is, and ours answered "one of the sunflower ones".
+3. **We were cropping a Monet to 1200x630.** The sunflowers are a tall canvas. We kept a band from the middle, then poured a black gradient over the bottom third so the title could be read. That is not showing a painting. That is using it as wallpaper.
+4. **The plumbing was fussy.** The renderer only read JPEG and PNG, and it needed Georgia installed on the build machine, so CI had a step just for installing a font. The Van Gogh alone was 2.3 MB.
+
+The third one is what really did it. Impressionism is about one unrepeatable moment, seen by one person. We took that and made it a stock background, repeated by a hash function. Monet painted the Gare Saint-Lazare a dozen times because no two mornings of steam were the same. We used one of them on dozens of unrelated pages because `hash % 8` said so.
+
+## What replaced them
+
+The new cards are drawn for the site instead of borrowed. Every post gets its own, seeded from its slug and tinted by its category, so no two are the same. Every log gets a poster built around its cover. Which is, funnily enough, closer to what Monet was doing: same subject, different picture every time.
+
+### How a card gets made
+
+There are three kinds of card: the brand **default**, **blog** and **log**. One script, `scripts/generate-codex-og.mjs`, renders all of them.
+
+```mermaid
+flowchart TD
+    A[posts.json and the log .piml files] --> B[Build a target per route]
+    B --> C{Card already on disk?}
+    C -- yes --> D[Keep it]
+    C -- no --> E[Vite serves codex-card.html]
+    E --> F[Headless Chrome opens it at 1200x630, 2x]
+    F --> G[Page signals it is ready]
+    G --> H[Screenshot]
+    H --> I[sharp resizes and encodes WebP]
+    I --> J[public/images/og/blog/slug.webp]
+```
+
+1. **Targets.** The script reads `posts.json` and every log file and builds one target per route: title, description, category, date, read time, and an accent colour picked by category (`dev` is blue, `rant` is red, and so on). A post that has its own `image` keeps it and gets no card.
+2. **Skip what exists.** Cards are committed to the repo, so a normal run only renders the missing ones. New post, one new card. `--force --route /blog/<slug>` redraws a single card.
+3. **The card is a web page.** The script starts a tiny Vite server and points headless Chrome (Puppeteer) at `scripts/og/codex-card.html`. The card data travels as base64 JSON in the query string.
+4. **The picture.** The page draws a "folio" in three.js: thin curved leaves fanned around a spine, like the pages of a codex. The route is hashed into a seed for a random number generator, and that seed decides the fan. It is the same kind of hash the old script used to pick a painting. Now it draws one.
+5. **Screenshot.** When fonts and the scene are done, the page sets a `data-og-ready` flag. Puppeteer waits for it, takes a screenshot at double resolution, and `sharp` scales it to 1200x630 and saves a WebP of about 40 KB.
+
+Because it is a real browser, the card is plain HTML, CSS and WebGL, and the fonts ship with the repo. The CI step that installed Georgia is gone.
+
+### How the card reaches a chat window
+
+A crawler does not run JavaScript, so the card has to be in the HTML. At the end of the build, `scripts/inject-meta.mjs` writes each page's title, description and `og:image` into its own `index.html`.
+
+```mermaid
+sequenceDiagram
+    participant You
+    participant App as Chat app
+    participant Site as fezcode.com
+    You->>App: paste a post link
+    App->>Site: GET /blog/dropping-monet
+    Site-->>App: HTML with og:image
+    App->>Site: GET /images/og/blog/dropping-monet.webp
+    Site-->>App: the card
+    App-->>You: link preview
+```
+
+### The share menu
+
+Every post has a **Share** button. It opens a small dialog with:
+
+- **The card**, exactly as it will show up in the preview.
+- **Opens in**: pick a theme and the link carries `?fezTheme=...`, so the post opens in that theme for whoever clicks it, whatever they had saved.
+- **The link**, with a copy button.
+- **Copy card** and **download card**, for places that do not unfurl links.
+- **The native share sheet**, on devices that have one.
+
+The dialog shows the same file the crawler gets, `/images/og/<route>.webp`. One image, two uses.
+
+The paintings are fine, by the way. They are in museums, uncropped, where they belong. Go see one in person if you can. The brushstrokes do not survive a 1200x630 WebP.
+
+And this is the card this post got:
+
+![The share card generated for this post](/images/og/blog/dropping-monet.webp)

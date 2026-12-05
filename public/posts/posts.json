@@ -1,5 +1,24 @@
 [
   {
+    "slug": "dropping-monet",
+    "title": "Dropping Monet",
+    "date": "2026-12-05",
+    "updated": "2026-12-05",
+    "description": "Claude Monet, what Impressionism was actually about, why his paintings no longer sit behind this site's share cards, and how the new cards are generated.",
+    "tags": [
+      "art",
+      "history",
+      "generative-art",
+      "puppeteer",
+      "fezcodex"
+    ],
+    "category": "dev",
+    "filename": "dropping-monet.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "rolling-haterism",
     "title": "Rolling Haterism",
     "date": "2026-12-04",
