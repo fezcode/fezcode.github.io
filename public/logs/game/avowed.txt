@@ -1,41 +1,71 @@
 # Avowed
 
-These are first impressions, and they're already enough for a 5. I've put about three hours into Avowed and haven't touched the main quest yet, which says something on its own: the game keeps finding ways to pull me sideways.
+I started this log three hours in, still ignoring the main quest because the game kept pulling me sideways. Now I've seen the credits. Avowed is a very good game with a story that runs out of steam before the end, and that is the difference between a 5 and a 4.
 
 ## It looks alive
 
-I'll start with the character animations, because they're great. Faces move the way faces should, and the world around them looks just as good.
+Start with the character animations, because they're great. Faces move the way faces should, and the world around them looks just as good.
 
 Sometimes my character looks straight at the camera. It's beautiful and a little creepy at the same time.
 
 ![My character at the docks, looking straight into the camera](/images/logs/games/avowed/docks-camera.webp)
 
+The Living Lands never stopped giving me reasons to reach for the screenshot key: Paradis glowing at night, its rooftops in the afternoon sun, moonlit ridges, and a sky that eventually catches fire.
+
+![Paradis at night](/images/logs/games/avowed/paradis-at-night.webp)
+
+![The rooftops of Paradis in the afternoon](/images/logs/games/avowed/paradis-rooftops.webp)
+
+![A full moon over a jagged ridge](/images/logs/games/avowed/moonlit-ridge.webp)
+
 ## Combat that never drags
 
-The weapon play is good, and the variety of weapon types is even better. Fights feel swift. Nothing about them is boring, which is more than I can say for The Outer Worlds 2, Obsidian's other recent release.
+The weapon play is good, and the variety of weapon types is even better. Fights feel swift from the first hour to the last. Nothing about them gets boring, which is more than I can say for The Outer Worlds 2, Obsidian's other recent release.
 
 Even the UI moves with you. Fire a gun and the whole screen shakes, HUD included. It's a small touch, and it makes everything feel far more immersive.
 
-Mixing spells with gunpowder is extremely fun.
-
-## Voices worth listening to
-
-The sound design is fine, but the voice acting is almost perfect. Conversations are where the game earns your time.
+Mixing spells with gunpowder is extremely fun, and it stayed fun all the way through.
 
 ![Sword and shield on a road at night](/images/logs/games/avowed/night-road.webp)
 
-![Standing by a campfire under the stars](/images/logs/games/avowed/campfire.webp)
-
 ![Shield raised toward the moon](/images/logs/games/avowed/moonlit-shield.webp)
+
+## Voices worth listening to
+
+The sound design is fine, but the voice acting is almost perfect. Conversations are where the game earns your time, and the companions carry a lot of it. Kai and Yatzli in particular are great company.
+
+![Kai](/images/logs/games/avowed/kai.webp)
+
+![Yatzli](/images/logs/games/avowed/yatzli.webp)
+
+![Captain Aelfyr](/images/logs/games/avowed/captain-aelfyr.webp)
+
+![A masked stranger in the firelight](/images/logs/games/avowed/masked-stranger.webp)
+
+![Standing by a campfire under the stars](/images/logs/games/avowed/campfire.webp)
 
 ![Ready for a fight beside the bonfire](/images/logs/games/avowed/bonfire-stance.webp)
 
 ![A low angle by the bonfire](/images/logs/games/avowed/bonfire-low-angle.webp)
 
+## Where it loses its grip
+
+The story starts strong. The Voice in your head, the dreamscourge spreading across the land and your own godlike nature make for a compelling mystery. In the final stretch, though, the momentum fades. The plot keeps moving but stops surprising, and the last hours felt more like a checklist than a climax. The world and the combat held my attention right to the end; the story didn't quite manage the same.
+
+![The Voice](/images/logs/games/avowed/the-voice.webp)
+
+![Burning eyes](/images/logs/games/avowed/burning-eyes.webp)
+
+![The sky on fire](/images/logs/games/avowed/sky-on-fire.webp)
+
+![Walking into the light](/images/logs/games/avowed/into-the-light.webp)
+
 ## One complaint, for every game
 
 Character creation should turn DLSS off. Every slider changes the face in front of you, DLSS can't keep up with those changes, and you end up judging your character through a smeared mess.
 
-## So far
+## Verdict
 
-Three hours in, Avowed is everything The Outer Worlds 2 wasn't: it looks alive, it fights fast, and it sounds right. More once I actually start the story.
+Avowed is everything The Outer Worlds 2 wasn't: it looks alive, it fights fast, and it sounds right. A slower final act keeps it from being a masterpiece, but it is easy to recommend. 4/5.
+
+![Moonrise at the end of the journey](/images/logs/games/avowed/moonrise.webp)
