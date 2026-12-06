@@ -9,14 +9,24 @@
             <link>https://fezcode.com</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Sun, 06 Dec 2026 23:06:05 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 06 Dec 2026 23:47:18 GMT</lastBuildDate>
         <atom:link href="https://fezcode.com/rss.xml" rel="self" type="application/rss+xml"/>
-        <pubDate>Sun, 06 Dec 2026 23:06:04 GMT</pubDate>
+        <pubDate>Sun, 06 Dec 2026 23:47:17 GMT</pubDate>
         <copyright><![CDATA[2026 Ahmed Samil Bulbul]]></copyright>
         <language><![CDATA[en]]></language>
         <managingEditor><![CDATA[samil.bulbul@gmail.com (Ahmed Samil Bulbul)]]></managingEditor>
         <webMaster><![CDATA[samil.bulbul@gmail.com (Ahmed Samil Bulbul)]]></webMaster>
         <ttl>60</ttl>
+        <item>
+            <title><![CDATA[Reactions and Visit Counts]]></title>
+            <description><![CDATA[Every post now ends with its read count and six emoji reactions, drawn differently in every theme....]]></description>
+            <link>https://fezcode.com/blog/reactions-and-visit-counts</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/reactions-and-visit-counts</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<p>Every post now ends with two new things: how many times it has been read, and six reactions you can leave.</p>
+<p><a href="https://fezcode.com/blog/reactions-and-visit-counts">Read more...</a></p>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[Start Here: The Course and Your Workbench]]></title>
             <description><![CDATA[What the course covers, how each lesson works, and setting up Python and PyTorch to train models on your own computer....]]></description>

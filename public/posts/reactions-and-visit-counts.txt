@@ -1,0 +1,17 @@
+Every post now ends with two new things: how many times it has been read, and six reactions you can leave.
+
+👍 ❤️ 😂 🤯 🤔 😢
+
+That's the whole set. No comments, no custom emoji, no accounts. Tap one to say how a post landed, tap it again to take it back.
+
+Each theme draws it its own way. Brutalist gets a spec-sheet grid, Luxe a printed reader register, Knit a knitted hem, Bliss a row of XP toolbar buttons, Galley a line of type with proof-reader's marks. Fifteen footers in all, one per theme.
+
+The numbers live on a tiny service of mine, [fezcodex-pulse](https://pulse.fezcode.studio/healthz):
+
+- One small Go program, standard library only, a few hundred numbers in a single file.
+- Nobody is stored. You're recognised for a day, so a refresh doesn't count twice, and then forgotten.
+- It only counts posts that actually exist, and it's rate limited hard. Hammer it and it just says "slow down".
+
+If it ever goes down, the footer quietly disappears and the post ends the way it always did.
+
+So: how did this one land?

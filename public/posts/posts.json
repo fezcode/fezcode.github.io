@@ -1,5 +1,23 @@
 [
   {
+    "slug": "reactions-and-visit-counts",
+    "title": "Reactions and Visit Counts",
+    "date": "2026-12-07",
+    "updated": "2026-12-07",
+    "description": "Every post now ends with its read count and six emoji reactions, drawn differently in every theme.",
+    "tags": [
+      "fezcodex",
+      "webdev",
+      "go",
+      "privacy"
+    ],
+    "category": "feat",
+    "filename": "reactions-and-visit-counts.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "title": "How LLMs Work, A to Z",
     "date": "2026-12-07",
     "updated": "2026-12-07",

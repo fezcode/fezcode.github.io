@@ -52,8 +52,8 @@
   > (item)
     (slug) go
     (label) Go
-    (count) 26
-    (posts) 17
+    (count) 27
+    (posts) 18
     (projects) 9
   > (item)
     (slug) history
@@ -147,6 +147,13 @@
     (count) 15
     (posts) 15
   > (item)
+    (slug) webdev
+    (label) Web dev
+    (count) 15
+    (posts) 8
+    (logs) 5
+    (projects) 2
+  > (item)
     (slug) mystery
     (label) Mystery
     (count) 14
@@ -166,13 +173,6 @@
     (label) Superhero
     (count) 14
     (logs) 14
-  > (item)
-    (slug) webdev
-    (label) Web dev
-    (count) 14
-    (posts) 7
-    (logs) 5
-    (projects) 2
   > (item)
     (slug) design
     (label) Design
@@ -824,6 +824,11 @@
     (count) 3
     (logs) 3
   > (item)
+    (slug) fezcodex
+    (label) Fezcodex
+    (count) 3
+    (posts) 3
+  > (item)
     (slug) firefox
     (label) Firefox
     (count) 3
@@ -1188,11 +1193,6 @@
   > (item)
     (slug) explanation
     (label) Explanation
-    (count) 2
-    (posts) 2
-  > (item)
-    (slug) fezcodex
-    (label) Fezcodex
     (count) 2
     (posts) 2
   > (item)
@@ -2932,6 +2932,11 @@
     (count) 1
     (posts) 1
   > (item)
+    (slug) privacy
+    (label) Privacy
+    (count) 1
+    (posts) 1
+  > (item)
     (slug) process
     (label) Process
     (count) 1
@@ -4319,6 +4324,19 @@
       > llm
       > education
       > math
+  > (item)
+    (id) post/reactions-and-visit-counts
+    (type) post
+    (title) Reactions and Visit Counts
+    (path) /blog/reactions-and-visit-counts
+    (date) 2026-12-07
+    (category) feat
+    (description) Every post now ends with a read count and six emoji reactions, one hand-drawn footer per theme, backed by a tiny rate-limited service that stores no one.
+    (tags)
+      > fezcodex
+      > webdev
+      > go
+      > privacy
   > (item)
     (id) post/force-vs-power
     (type) post
