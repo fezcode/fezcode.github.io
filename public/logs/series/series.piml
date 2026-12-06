@@ -871,3 +871,24 @@
       (page) https://www.tvmaze.com/shows/396/gravity-falls
       (url) https://static.tvmaze.com/uploads/images/original_untouched/2/6140.jpg
     (description) Twin siblings Dipper and Mabel Pines spend the summer at their great-uncle's tourist trap in the mysterious town of Gravity Falls, Oregon. A brilliant animated series mixing mystery, comedy, and supernatural elements.
+  > (item)
+    (category) Series
+    (creator) Dave Chappelle, Neal Brennan
+    (date) 2016-06-15
+    (link) https://www.imdb.com/title/tt0353049/
+    (platform) Comedy Central
+    (rating) 5
+    (slug) chappelles-show-tv-series
+    (tags)
+      > comedy
+      > satire
+      > sketch-comedy
+      > hip-hop
+    (title) Chappelle's Show (TV Series)
+    (year) 2003
+    (image) /images/discovery/covers/series/chappelles-show-tv-series.webp
+    (imageSource)
+      (provider) TVmaze show poster
+      (page) https://www.tvmaze.com/shows/4128/chappelles-show
+      (url) https://static.tvmaze.com/uploads/images/original_untouched/326/815523.jpg
+    (description) Dave Chappelle and Neal Brennan's landmark Comedy Central sketch show — two full seasons and three "lost episodes" that rewired American television comedy. Between Charlie Murphy's True Hollywood Stories, Clayton Bigsby, Player Haters' Ball, Tyrone Biggums and Wu-Tang Financial, the hit rate is absurd, and the live hip-hop guests at the end of each episode made it feel like a cultural event in real time. Short run, untouchable peak.
