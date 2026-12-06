@@ -2,7 +2,7 @@ id: cross-cutting
 rank: 03
 name: CROSS-CUTTING
 family: Cut
-years: 1915 → present
+years: 1909 → present
 sub: Two places, one clock — the edit insisting that these things are happening to each other
 
 ascii:
@@ -14,10 +14,10 @@ ascii:
 └────────────────────────────────────────┘
 
 what:
- Alternating between two or more actions in different places so the audience reads them as simultaneous. Griffith formalised it a century ago and it has never needed improving, because the meaning is produced entirely by adjacency. Neither strand says anything about the other on its own; put them side by side and the film has argued that they are the same event. Tightening the interval between cuts is the oldest tension device in the medium, and it still works on people who know exactly what is being done to them.
+ Alternating between two or more actions in different places so the audience reads them as simultaneous. Griffith worked it out in his Biograph shorts more than a century ago and it has never needed improving, because the meaning is produced entirely by adjacency. Neither strand says anything about the other on its own; put them side by side and the film has argued that they are the same event. Tightening the interval between cuts is the oldest tension device in the medium, and it still works on people who know exactly what is being done to them.
 
 artists:
- Michael Mann builds whole first acts from it in *Heat*, cutting between a crew and the detectives assembling in parallel long before they meet. Scorsese uses it in *The Departed* to keep two informants inside the same shrinking room. Tarantino runs two fires toward one another in *Inglourious Basterds*. Nolan pushes it past simultaneity in *Tenet*, where the two strands are the same operation moving in opposite temporal directions.
+ Michael Mann builds whole first acts from it in *Heat*, cutting between a crew and the detectives assembling in parallel long before they meet. Scorsese uses it in *The Departed* to keep two informants inside the same shrinking room. Tarantino cuts between the projection booth and the auditorium as two plots converge on one premiere in *Inglourious Basterds*. Nolan pushes it past simultaneity in *Tenet*, where the two strands are the same operation moving in opposite temporal directions.
 
 trivia:
  The technique's most quoted use — the baptism in *The Godfather* — is doing something subtler than suspense. The cutting is not asking whether Michael will be caught; it is making the vows and the murders comment on each other. That is cross-cutting used as argument rather than as a clock, and it is the reason the sequence is still taught.
@@ -35,7 +35,7 @@ examples:
  - Heat | the crew and the cops assembling in parallel
  - The Departed | two moles, one phone call
  - Tenet | the same siege run forwards and backwards at once
- - Inglourious Basterds | the cinema and the basement burning together
+ - Inglourious Basterds | the projection booth against the auditorium
  - Batman The Dark Knight Returns Part 1 | the raid intercut with the broadcast
  - American Gangster | the dealer and the detective, kept apart
  - Inside Man | the siege against the interviews after it

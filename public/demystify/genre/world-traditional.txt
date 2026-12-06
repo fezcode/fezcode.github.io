@@ -9,13 +9,13 @@ synthType: sine
 freqs: 170.18, 213.31, 660
 
 what:
- A catch-all only in the archive's sense: these are distinct, unrelated traditions that share the property of predating the recording industry and continuing regardless of it. West African griot music, Bulgarian polyphonic choir, Persian and Central Asian ensemble music, and South Indian film song each carry centuries of transmission, and each has been reshaped by the microphone in different ways.
+ A catch-all only in the archive's sense: these are distinct, unrelated traditions that share the property of predating the recording industry and continuing regardless of it. West African griot music, Bulgarian polyphonic choir, Persian and Central Asian ensemble music, and South Indian film song (itself drawing on centuries-old Carnatic and folk traditions) each carry long transmission, and each has been reshaped by the microphone in different ways.
 
 artists:
  *Foday Musa Suso*, a Gambian griot and kora master who has recorded with Philip Glass and Herbie Hancock; *Salif Keita*, the Malian singer descended from the founder of the Mali Empire; the Bulgarian State Radio and Television Female Vocal Choir tradition represented by *Kaval Sviri*; Iran's Otagh Band; and *Anirudh Ravichander* in Tamil film music.
 
 trivia:
- Salif Keita was born an albino into a family of Malian nobility descended from *Sundiata Keita*, which made his becoming a musician a double transgression — caste forbade nobles from performing, a role reserved for griots — and he was disowned for it. The Bulgarian choir tradition's astringent, close-interval harmony is not folk practice preserved but a 20th-century arrangement style built on folk material, largely by Filip Kutev from the 1950s.
+ Salif Keita was born an albino into a family of Malian nobility descended from *Sundiata Keita*, which made his becoming a musician a double transgression — caste forbade nobles from performing, a role reserved for griots — and he was disowned for it. The Bulgarian choir's astringent close seconds come from genuine village diaphony, but the polished choral sound the world knows is a 20th-century arrangement style built on it, largely by Filip Kutev from the 1950s.
 
 sonic:
  Modal rather than harmonic, with tuning systems that Western notation cannot represent — the kora's heptatonic tunings, Persian dastgah intervals, and the deliberate close seconds of Bulgarian choir. Ornamentation carries the identity, and rhythm frequently sits in additive metres that read as irregular only from outside.

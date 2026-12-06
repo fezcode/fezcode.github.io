@@ -14,13 +14,13 @@ ascii:
 └────────────────────────────────────────┘
 
 what:
- The camera carried rather than mounted, so every step, breath and correction stays in the image. It arrived with the lightweight 16mm rigs of the late 1950s — Direct Cinema and the French New Wave could suddenly follow a person down a street — and it has meant "unstaged" ever since, whether or not anything about the scene is unstaged. The grammar is inverted: instead of the camera knowing where to look, it appears to find out at the same moment you do, arriving late on the important thing.
+ The camera carried rather than mounted, so every step, breath and correction stays in the image. It arrived with the lightweight 16mm and 35mm rigs of the late 1950s — Direct Cinema and the French New Wave could suddenly follow a person down a street — and it has meant "unstaged" ever since, whether or not anything about the scene is unstaged. The grammar is inverted: instead of the camera knowing where to look, it appears to find out at the same moment you do, arriving late on the important thing.
 
 artists:
  Paul Greengrass is the modern extreme, shooting *The Bourne Supremacy* onward as though a documentary crew had been embedded with an assassin. Danny Boyle used consumer digital for *28 Days Later* because the cameras could be everywhere at dawn before London woke. Spielberg put shutter angle and shake in service of newsreel memory on Omaha Beach rather than energy, and Greengrass returned to the restrained version for *Captain Phillips*.
 
 trivia:
- *28 Days Later* was shot largely on Canon XL-1 MiniDV camcorders — consumer kit, chosen partly because several could run at once and partly because central London could only be closed for minutes at a time. The degraded, smeary image was a consequence rather than the goal, and the aesthetic outlived the practical reason for it.
+ *28 Days Later* was shot largely on Canon XL1S MiniDV camcorders — consumer kit, chosen partly because several could run at once and partly because central London could only be closed for minutes at a time. The degraded, smeary image was a consequence rather than the goal, and the aesthetic outlived the practical reason for it.
 
 sonic:
  Instability reads as truth, which is an entirely learned response — decades of news footage taught audiences that a shaking frame means nobody had time to set up. It also creates deniability in action: a blow that lands off-frame is a blow you did not quite see, so your brain fills it in harder than a clean wide would have. Overused it stops meaning urgency and starts meaning that nobody could afford a dolly.
@@ -37,9 +37,9 @@ examples:
  - Saving Private Ryan | the landing at Omaha
  - Captain Phillips | the bridge, once the ladder comes over
  - Four Lions | the camera as another panicking participant
- - Civil War | the camera as a press photographer
+ - Civil War | handheld urgency from a gimbal
  - Cold in July | the frame tightening with the panic
  - Black Dynamite | handheld quoted as period pastiche
- - The Bourne Identity | where the style starts
+ - The Bourne Identity | the franchise before the style
  - The Bourne Supremacy | the Moscow chase, barely held
  - Camp X Ray | proximity used as pressure

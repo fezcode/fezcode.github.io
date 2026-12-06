@@ -26,7 +26,7 @@ artists:
  Kavinsky, College, *Mega Drive*, Dynatron, FM Attack, Perturbator, Carpenter Brut, Magic Sword, Dance With the Dead, Mareux; *S U R V I V E*, two of whose members scored _Stranger Things_, sit at the darker, more analogue end.
 
 trivia:
- The genre's defining instrument is arguably a misunderstanding: the *Roland Juno-106* and Jupiter-8 patches everyone reaches for were, in period, the sound of expensive studio pop, not of the low-budget horror scores synthwave actually imitates — Carpenter mostly worked on a Prophet-5 and an ARP. Mareux's cover of The Cure's "The Perfect Girl" was recorded in a bedroom and only became a hit years later when it was rediscovered by TikTok.
+ The genre's defining instrument is arguably a misunderstanding: the *Roland Jupiter-8* patches everyone reaches for were, in period, the sound of expensive studio pop (the Juno-106 was the cheap option), not of the low-budget horror scores synthwave actually imitates — Carpenter's early scores were a Moog modular and piano, with a Prophet-5 and ARP rig arriving from 1981. Mareux's 2015 cover of The Cure's "The Perfect Girl" sat largely unnoticed for six years until TikTok made it a hit in 2021.
 
 sonic:
  Arpeggiated 16th-note bass sequences, gated-reverb snares, brass-stab pads and a lead line drenched in chorus and long hall reverb. Tempos cluster at 80–110 BPM but the arpeggios read as double time. Harmony is minor and diatonic, usually a four-chord loop, and the mix is deliberately bright — the high end is where the nostalgia lives.

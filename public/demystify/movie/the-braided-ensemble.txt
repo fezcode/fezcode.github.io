@@ -2,7 +2,7 @@ id: the-braided-ensemble
 rank: 18
 name: THE BRAIDED ENSEMBLE
 family: Structure
-years: 1993 → present
+years: 1975 → present
 sub: Several unrelated lives cut together until an accident of contact makes them one story
 
 ascii:
@@ -17,7 +17,7 @@ what:
  Following several separate storylines with distinct casts, cutting between them, and letting them intersect late or glancingly. Unlike cross-cutting, which promises a collision, the braid promises only proximity: the argument is that these lives are adjacent, and adjacency in a city is itself the subject. The form ranges from warm to punishing depending on how cruel the intersections are allowed to be.
 
 artists:
- Richard Curtis made the benign version canonical with *Love Actually*, where the connections are mostly affectionate. Paul Haggis made the hostile version in *Crash*, where contact between strangers is almost always damage. Rian Johnson uses a compressed household variant in *Knives Out*, and Chris Morris braids four incompetent plots into one in *Four Lions*.
+ Richard Curtis made the benign version canonical with *Love Actually*, where the connections are mostly affectionate. Paul Haggis made the hostile version in *Crash*, where contact between strangers is almost always damage. Rian Johnson uses a compressed household variant in *Knives Out*, and Chris Morris runs the opposite experiment in *Four Lions*, keeping one cell of incompetents on a single line toward catastrophe.
 
 trivia:
  The form has a built-in scoring problem: audiences rank the strands against each other and remember the weakest one. Filmmakers know this, which is why so many ensembles are cut to keep the strongest thread last, and why the form is more common in films assembled around a holiday or a city than in adaptations with a fixed plot.
@@ -35,7 +35,7 @@ examples:
  - Love Actually | the benign version, connections as comfort
  - Crash | the hostile version, contact as damage
  - Knives Out | one household, a braid of accounts
- - Four Lions | four plots, one catastrophe
+ - Four Lions | one cell, one catastrophe
  - Movie 43 | the form pushed to its absurd limit
  - Everything Everywhere All at Once | the braid across universes
  - The Death of Stalin | an ensemble with no protagonist

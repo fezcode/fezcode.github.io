@@ -9,13 +9,13 @@ synthType: triangle
 freqs: 86.41, 267.37, 335.14
 
 what:
- Where Anadolu rock fused folk and rock in the 1960s and 70s, the generation after 1990 wrote straightforward rock songs in Turkish for a mass audience. Private television and radio arrived in 1990 and created the market almost overnight. Şebnem Ferah came from the all-female metal band Volvox to become the country's biggest rock vocalist; Ogün Sanlısoy, Pinhani, Gripin and Kolpa built careers on the same circuit.
+ Where Anadolu rock fused folk and rock in the 1960s and 70s, the generation after 1990 wrote straightforward rock songs in Turkish for a mass audience. Private television and radio arrived in 1990 and created the market almost overnight. Şebnem Ferah came from the all-female hard rock band Volvox to become the country's biggest rock vocalist; Ogün Sanlısoy, Pinhani, Gripin and Kolpa built careers on the same circuit.
 
 artists:
- *Şebnem Ferah*, *Ogün Sanlısoy*, Pinhani, Gripin, Kolpa, Yüksek Sadakat, Vega, İkilem, Aylin Aslım, Koray Candemir (of Kargo), and *Murat Kekilli*, whose "Bu Akşam Ölürüm" is one of the most-covered Turkish songs of the era.
+ *Şebnem Ferah*, *Ogün Sanlısoy*, Pinhani, Gripin, Kolpa, Yüksek Sadakat, Vega, İkilem, Aylin Aslım, Koray Candemir (of Kargo), and *Murat Kekilli*, whose "Bu Akşam Ölürüm" (1999) was one of the era's defining hits — and was kept off the air for a time.
 
 trivia:
- Şebnem Ferah has written and produced most of her own catalogue and played the Harbiye open-air amphitheatre so consistently that the venue is effectively associated with her; she began in *Volvox*, an all-woman hard rock band formed in Yalova in the late 1980s when there was essentially no precedent for one in Turkey. Yüksek Sadakat represented Turkey at Eurovision in 2011.
+ Şebnem Ferah has written most of her own catalogue and played the Harbiye open-air amphitheatre so consistently that the venue is effectively associated with her; she began in *Volvox*, an all-woman hard rock band formed in Bursa in 1988 when there was essentially no precedent for one in Turkey. Yüksek Sadakat represented Turkey at Eurovision in 2011.
 
 sonic:
  Western rock instrumentation and song form, but melodies that keep the makam-derived contours of Turkish pop — minor with a lowered second, phrases that descend rather than resolve upward. Vocals are the focus and are recorded close and dry. Arrangements often add strings or a bağlama line in the bridge without changing the underlying rock structure.

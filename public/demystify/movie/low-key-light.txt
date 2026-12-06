@@ -17,10 +17,10 @@ what:
  A lighting scheme with a high key-to-fill ratio: one dominant source, little or nothing lifting the shadows, and large parts of the frame allowed to fall to black. It is the visual grammar of film noir, inherited from German Expressionism and hardened by the cheap stages of 1940s Hollywood, where darkness was also a way to avoid building a set. The modern version is less about menace than about restraint — trusting an audience to read a face that is two-thirds hidden.
 
 artists:
- Gregg Toland set the template on *Citizen Kane*, lighting for depth and shadow at the same time. Michael Chapman shot *Taxi Driver* so that neon is effectively the only source that matters. Michael Mann and Dion Beebe went digital on *Collateral* specifically to hold detail in a real Los Angeles night. Greig Fraser lit *The Batman* around sources visible in frame, and Rodriguez pushed contrast in *Sin City* until only silhouette survives.
+ Gregg Toland set the template on *Citizen Kane*, lighting for depth and shadow at the same time. Michael Chapman shot *Taxi Driver* so that neon is effectively the only source that matters. Michael Mann, Paul Cameron and Dion Beebe went digital on *Collateral* specifically to hold detail in a real Los Angeles night. Greig Fraser lit *The Batman* around sources visible in frame, and Rodriguez pushed contrast in *Sin City* until only silhouette survives.
 
 trivia:
- *Collateral* was shot largely on the Thomson Viper because film stock of the era could not hold the city's ambient night without heavy lighting — and heavy lighting was exactly what Mann did not want. The digital sensor let downtown Los Angeles register as itself, which is why the film looks like a documentary of a night that happens to contain a hitman.
+ *Collateral*'s nights were shot on Thomson Viper and Sony F900 digital cameras, with film kept for day work, because film stock of the era could not hold the city's ambient night without heavy lighting — and heavy lighting was exactly what Mann did not want. The digital sensor let downtown Los Angeles register as itself, which is why the film looks like a documentary of a night that happens to contain a hitman.
 
 sonic:
  Darkness makes an audience work, and work reads as attention. When half a face is gone you lean in to read the half that remains, and you assume the withheld half is meaningful even when it is not. It also changes the moral temperature of a room without a line of dialogue, because a character lit from below or from one side has been characterised before speaking.

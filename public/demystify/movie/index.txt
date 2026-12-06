@@ -7,11 +7,10 @@ years: 1948 → present
 sub: No cut to hide behind — blocking, focus and nerve doing the work an edit would normally do
 examples:
  - Children of Men | the car ambush on the forest road
- - Oldboy | the corridor, one hammer, twelve men
- - Hot Fuzz | the paperwork, played as an action sequence
- - Heat | the bank exit into downtown Los Angeles
+ - Oldboy | the corridor, one hammer, two dozen men
+ - Shaun of the Dead | the walk to the shop, done twice
  - Upgrade | the fight staged by moving the camera with the body
- - Dog Day Afternoon | the bank held in real time
+ - Dog Day Afternoon | the phone calls, left to run
  - Game Night | the house crossed in one move
  - Twinless | conversation allowed to run
  - Past Lives | the final wait, held to the end
@@ -31,10 +30,10 @@ examples:
  - Saving Private Ryan | the landing at Omaha
  - Captain Phillips | the bridge, once the ladder comes over
  - Four Lions | the camera as another panicking participant
- - Civil War | the camera as a press photographer
+ - Civil War | handheld urgency from a gimbal
  - Cold in July | the frame tightening with the panic
  - Black Dynamite | handheld quoted as period pastiche
- - The Bourne Identity | where the style starts
+ - The Bourne Identity | the franchise before the style
  - The Bourne Supremacy | the Moscow chase, barely held
  - Camp X Ray | proximity used as pressure
 
@@ -43,13 +42,13 @@ id: cross-cutting
 rank: 03
 name: CROSS-CUTTING
 family: Cut
-years: 1915 → present
+years: 1909 → present
 sub: Two places, one clock — the edit insisting that these things are happening to each other
 examples:
  - Heat | the crew and the cops assembling in parallel
  - The Departed | two moles, one phone call
  - Tenet | the same siege run forwards and backwards at once
- - Inglourious Basterds | the cinema and the basement burning together
+ - Inglourious Basterds | the projection booth against the auditorium
  - Batman The Dark Knight Returns Part 1 | the raid intercut with the broadcast
  - American Gangster | the dealer and the detective, kept apart
  - Inside Man | the siege against the interviews after it
@@ -103,14 +102,14 @@ id: non-linear-structure
 rank: 06
 name: NON-LINEAR STRUCTURE
 family: Structure
-years: 1941 → present
+years: 1916 → present
 sub: The order withheld, so that understanding arrives as a second event after the scene itself
 examples:
  - Eternal Sunshine of the Spotless Mind | the erasure running backwards
  - 500 Days of Summer | day 1 and day 290, side by side
  - Mulholland Drive | the reveal that reassigns everything
  - Everything Everywhere All at Once | branching used as structure, not spectacle
- - Memories of Murder | an investigation that refuses to resolve
+ - Memories of Murder | an epilogue that reframes the investigation
  - Edge of Tomorrow | the loop as the structure
  - Lucky Number Slevin | the setup withheld until the end
  - Deja Vu | surveillance as a second timeline
@@ -126,11 +125,10 @@ id: the-match-cut
 rank: 07
 name: THE MATCH CUT
 family: Cut
-years: 1962 → present
+years: 1929 → present
 sub: Two unrelated shots joined on a shared shape, so the cut itself makes the argument
 examples:
  - The Handmaiden | objects matched across two tellings
- - Prisoners | one father cut into another
  - Hot Fuzz | an evening compressed into rhyming frames
  - Eternal Sunshine of the Spotless Mind | rooms bleeding into rooms
  - Everything Everywhere All at Once | the same gesture across universes
@@ -148,7 +146,7 @@ years: 1998 → present
 sub: Editing at the speed of a punchline, with the camera and the cut treated as comic instruments
 examples:
  - Hot Fuzz | paperwork cut like a firefight
- - Shaun of the Dead | two identical walks to the shop
+ - Shaun of the Dead | the morning routine in quick-fire inserts
  - The World's End | the crawl, mapped and re-mapped
  - Snatch | freeze frame, narration, gone
  - Lock, Stock and Two Smoking Barrels | four plots braided at speed
@@ -172,7 +170,7 @@ examples:
  - Zack Snyders Justice League | ramping as the film's pulse
  - Man of Steel | flight built out of speed changes
  - Batman v Superman - Dawn of Justice | the warehouse, ramped throughout
- - Sin City | frames held to match the panel
+ - Sin City | frames composed to match the panel
  - Kingsman The Secret Service | the church, ramped and un-ramped
  - Mortal Kombat Legends Scorpions Revenge | the animated version of the same move
  - Upgrade | speed shifting as the implant takes over
@@ -188,7 +186,7 @@ id: the-late-reveal
 rank: 10
 name: THE LATE REVEAL
 family: Structure
-years: 1941 → present
+years: 1920 → present
 sub: A last-act fact that re-sorts everything already seen, so the film is watched twice at once
 examples:
  - Unbreakable | the last line reassigns the genre
@@ -207,7 +205,7 @@ examples:
  - Conclave | the last ballot changes the subject
  - The House of Yes | the family fact withheld
  - Room | the world revealed by leaving it
- - Pirates of Silicon Valley | the framing revealed as a pitch
+ - Pirates of Silicon Valley | the Big Brother ad turned back on its maker
  - He Was a Quiet Man | the fantasy revealed as one
 
 ===
@@ -215,7 +213,7 @@ id: diegetic-music
 rank: 11
 name: MUSIC INSIDE THE FRAME
 family: Sound
-years: 1952 → present
+years: 1927 → present
 sub: Music the characters can hear, so the score has to survive being a physical object in the room
 examples:
  - Baby Driver | the tinnitus that justifies the soundtrack
@@ -241,14 +239,14 @@ sub: The mix cut away to almost nothing, so the audience is deafened alongside t
 examples:
  - Saving Private Ryan | the landing, stripped to a ringing tone
  - Tenet | dialogue buried under the design
- - The Revenant | the mix falling away around the attack
+ - The Revenant | the score falling away around the attack
  - Upgrade | the implant taking over the soundtrack
- - Sinners | the room going quiet around the performance
+ - Sinners | the juke joint swinging between chaos and quiet
  - Train To Busan | the carriage, heard through glass
  - Mad Max Fury Road | the pause between engines
- - No Country for Old Men | no score at all, as a principle
- - Prisoners | rain filling the space a score would take
- - Ex-Machina | the hum of the house as the only bed
+ - No Country for Old Men | sixteen minutes of score, barely there
+ - Prisoners | rain filling the gaps in a sparse score
+ - Ex-Machina | the hum of the house under a sparse score
  - Flight | the cabin going quiet before it does not
  - Southpaw | the crowd dropping away in the ring
 
@@ -289,29 +287,29 @@ id: frame-rate-as-style
 rank: 14
 name: FRAME RATE AS STYLE
 family: Animation
-years: 1917 → present
+years: 1914 → present
 sub: Animating on twos and threes on purpose, so the image stutters with intent instead of gliding
 examples:
  - Spider-Man Into The Spider-Verse | competence as a frame rate
- - Lupin III The First | limited cadence, full staging
+ - Lupin III The First | CG animation borrowing a hand-drawn cadence
  - Halo Legends | an anthology of house styles
  - Mortal Kombat Legends Scorpions Revenge | impact held on twos
  - Batman The Dark Knight Returns Part 1 | drawings spent on the panel
  - Batman Under The Red Hood | motion budgeted for the fight
- - Justice League The Flashpoint Paradox | cadence shifting with the timeline
+ - Justice League The Flashpoint Paradox | a broken timeline, drawn harder
  - Entergalactic | a look built on print texture
  - The Wild Robot | painterly frames over smooth motion
  - Batman Year One | drawings spent on stillness
  - Batman Assault on Arkham | cadence shifting with the ensemble
- - Batman Gotham Knight | six studios, six cadences
+ - Batman Gotham Knight | six segments, four studios, four cadences
  - Batman The Killing Joke | held frames over movement
- - Batman vs Robin | fight animation on ones, talk on twos
+ - Batman vs Robin | drawings spent on the fights
  - Batman Bad Blood | television cadence, feature staging
  - Batman The Long Halloween Part One | limited motion, heavy design
  - Justice League Doom | ensemble animated on a budget
  - Justice League War | impact frames over fluidity
  - Justice League The New Frontier | period style, period cadence
- - Justice League Throne of Atlantis | water animated on twos
+ - Justice League Throne of Atlantis | the cost of animating water
  - Justice League Gods and Monsters | design carrying the motion
  - Superman Unbound | clean line, limited frames
  - Superman Batman Apocalypse | held poses between hits
@@ -349,7 +347,7 @@ examples:
  - Warcraft | the legibility problem at scale
  - Blade | choreography given room to read
  - Spider-Man 2 | the train, staged to be read
- - Spider-Man | practical web-swinging, wide
+ - Spider-Man | digital swinging, framed wide to be read
  - Southpaw | the ring shot for geography
  - Rogue One | the beach, legible at scale
  - The Amazing Spider-Man | the same fight, cut tighter
@@ -360,36 +358,36 @@ id: aspect-ratio-as-a-device
 rank: 16
 name: ASPECT RATIO AS A DEVICE
 family: Camera
-years: 2012 → present
-sub: The shape of the frame changed mid-film, so the border itself carries information
+years: 1927 → present
+sub: The shape of the frame chosen, or changed mid-film, so the border itself carries information
 examples:
  - The Grand Budapest Hotel | one ratio per decade
  - The Tragedy of Macbeth | 1.19, pressed around the actors
  - Cold War | two people in one narrow rectangle
  - Zack Snyders Justice League | 4:3 preserved on purpose
- - Sin City | frames shaped to match panels
+ - Sin City | 1.85 frames composed as comic panels
  - Citizen Kane | the academy frame used for ceilings
  - Mad Max Fury Road | centred for the eye, wide for the road
- - Lupin III The First | ratio matched to its source
+ - Lupin III The First | full widescreen for a franchise born in 4:3
 
 ===
 id: direct-address
 rank: 17
 name: DIRECT ADDRESS & THE CHAPTER CARD
 family: Structure
-years: 1998 → present
+years: 1930 → present
 sub: The film admitting it is a film, then using the admission to move faster than realism allows
 examples:
  - Snatch | freeze frame, nickname, move on
  - Lock, Stock and Two Smoking Barrels | narration braiding four plots
  - The Gentlemen | the entire film as a pitch
- - Deadpool | the audience addressed by name
+ - Deadpool | the audience addressed mid-fight
  - Jojo Rabbit | the imaginary friend as commentary
- - Knives Out | captions and rewinds keeping it fair
+ - Knives Out | lies contradicted by flashback, keeping it fair
  - Kingsman The Golden Circle | the briefing as a device
  - Clerks | chapter cards over a day behind a counter
  - Team America World Police | artifice made the entire joke
- - Clerks II | the same device, older and tireder
+ - Clerks II | the same voice, older and tireder
  - Tropic Thunder | the fake trailers as an opening statement
  - Free Guy | the game admitting it is a game
  - Mean Girls | narration as survival guide
@@ -403,13 +401,13 @@ id: the-braided-ensemble
 rank: 18
 name: THE BRAIDED ENSEMBLE
 family: Structure
-years: 1993 → present
+years: 1975 → present
 sub: Several unrelated lives cut together until an accident of contact makes them one story
 examples:
  - Love Actually | the benign version, connections as comfort
  - Crash | the hostile version, contact as damage
  - Knives Out | one household, a braid of accounts
- - Four Lions | four plots, one catastrophe
+ - Four Lions | one cell, one catastrophe
  - Movie 43 | the form pushed to its absurd limit
  - Everything Everywhere All at Once | the braid across universes
  - The Death of Stalin | an ensemble with no protagonist

@@ -9,13 +9,13 @@ synthType: triangle
 freqs: 170.18, 213.31, 267.37
 
 what:
- *Özgün müzik* — literally "original music" — emerged in the politically charged 1970s as a left-leaning song form that used folk instruments and arabesk's emotional register to carry explicitly political and social lyrics. It was heavily suppressed after the 1980 coup, and its major figures spent years banned, imprisoned or in exile.
+ *Özgün müzik* — literally "original music" — grew out of the left-wing song movement of the late 1970s, a form that used folk instruments and arabesk's emotional register to carry explicitly political and social lyrics. It took its name in the years after the 1980 coup, when "revolutionary music" could no longer be said aloud, and its major figures spent years banned, imprisoned or in exile.
 
 artists:
  *Ahmet Kaya* (1957–2000) is the towering figure — a Kurdish-Turkish singer from Malatya whose records sold in the millions while he was under continuous political pressure. Alongside him: Selda Bağcan, Zülfü Livaneli, Edip Akbayram, Grup Yorum.
 
 trivia:
- At a 1999 awards ceremony Kaya announced he intended to record a song in Kurdish; the room turned on him, cutlery was thrown, and a media campaign followed. He left for Paris and *died there in exile in 2000, aged 43*. His body was buried at Père Lachaise. The album "Şiire Gazele" comes from, *Sevgi Duvarı* (1985), takes its title and much of its material from published Turkish poetry — setting poets like Can Yücel to music was itself a political act.
+ At a 1999 awards ceremony Kaya announced he intended to record a song in Kurdish; the room turned on him, cutlery was thrown, and a media campaign followed. He left for Paris and *died there in exile in 2000, aged 43*. His body was buried at Père Lachaise. The track filed here is the exception that shows the genre's range: "Şiire Gazele", from *Sevgi Duvarı* (1990), is not a protest song at all but Kaya's cover of an Azerbaijani gazel — a love lyric in Azerbaijani Turkish, usually credited to the poet Aliağa Vahid. Özgün müzik singers drew on poetry from across the Turkic world, not only on political verse.
 
 sonic:
  A baritone voice pushed to the edge of breaking, with bağlama and strings arranged in the arabesk tradition — sweeping unison violin lines, hammered rhythmic bağlama, and long held vocal notes with heavy vibrato. The emotional architecture is arabesk; the lyric content is protest poetry, and the tension between the two is the genre.

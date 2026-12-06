@@ -15,16 +15,16 @@ artists:
  Lustmord, Atrium Carceri, Kammarheit, Desiderii Marginis and the Cryo Chamber roster — *Black Chamber* belongs to this orbit. Ulver, led by Kristoffer Rygg, plus Sunn O))), Tim Hecker and Ben Frost as adjacent territory.
 
 trivia:
- Ulver's transformation is one of the most complete in music: the band that recorded *Nattens Madrigal* (1997) — deliberately mixed to sound like it was recorded in a forest on the worst equipment available, with a label-funding story the band has told several conflicting versions of — is the same band that released a Frankie Goes to Hollywood-adjacent synth-pop album in 2020. Lustmord's field recordings, some made in caves and crypts, have ended up in Hollywood sound design for decades.
+ Ulver's transformation is one of the most complete in music: the band that recorded *Nattens Madrigal* (1997) — recorded cheaply in a basic hobby studio and so raw it spawned a lasting myth, denied by the band, that it was cut in a forest and the label advance went on suits, cocaine and a Corvette — is the same band that released a Frankie Goes to Hollywood-adjacent synth-pop album in 2020. Lustmord's field recordings, some made in caves and crypts, have ended up in Hollywood sound design for decades.
 
 sonic:
  Dark ambient: no beat, no clear pitch centre, extreme low-frequency drones under processed field recordings, structure measured in minutes rather than bars. Ulver's current sound is the opposite in surface and the same in intent — gated 80s drums, arpeggiated analogue synths, Rygg's clean baritone — with the dread relocated from the texture into the harmony and lyrics.
 
 gear:
- Field recorders (Zoom/Sound Devices) and contact mics; granular processing in Max/MSP, GRM Tools, Paulstretch; convolution reverbs built from impulse responses of real spaces. Ulver's synth-pop era runs on vintage polysynths — Prophet, Juno, DX7 — LinnDrum/DMX drum machines, and heavy analogue outboard.
+ Field recorders (Zoom/Sound Devices) and contact mics; granular processing in Max/MSP, GRM Tools, Paulstretch; convolution reverbs built from impulse responses of real spaces. Ulver's synth-pop era draws on the classic 80s palette — Prophet, Juno and DX7-style polysynths, LinnDrum/DMX drum sounds and heavy analogue outboard.
 
 prod:
- Dark ambient is *mastered quiet on purpose*: the genre needs 20+ dB of dynamic range for a drone to feel like it's approaching from a distance, so loudness normalisation actively harms it — headphones and a quiet room are the intended playback system. Ulver went the other way and had Flowers of Evil mixed with period-accurate gated-reverb drum treatment, which is a production quotation as much as a sound choice.
+ Dark ambient is *mastered quiet on purpose*: the genre needs 20+ dB of dynamic range for a drone to feel like it's approaching from a distance, so loudness normalisation actively harms it — headphones and a quiet room are the intended playback system. Ulver went the other way, handing the Flowers of Evil mix to Martin "Youth" Glover and The Orb's Michael Rendall for a glossy, period-styled finish — a production quotation as much as a sound choice.
 
 tracks:
  - Machine Guns and Peacock Feathers | Ulver

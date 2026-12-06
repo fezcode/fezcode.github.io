@@ -12,10 +12,10 @@ what:
  Germany's Bohren & der Club of Gore invented the form in the 1990s by playing jazz ballads at a fraction of their tempo with metal's sense of dread. The Netherlands' Kilimanjaro Darkjazz Ensemble took the same idea toward film scoring, adding electronics and processed strings. It is a small tradition with an outsized influence on television scoring and on ambient music generally.
 
 artists:
- Bohren & der Club of Gore as the originators; *The Kilimanjaro Darkjazz Ensemble* and its offshoots The Mount Fuji Doomjazz Corporation and Sunken; Dale Cooper Quartet in France; Angelo Badalamenti's _Twin Peaks_ work as the acknowledged ancestor of the whole register.
+ Bohren & der Club of Gore as the originators; *The Kilimanjaro Darkjazz Ensemble* and its live-improvising offshoot The Mount Fuji Doomjazz Corporation; Dale Cooper Quartet in France; Angelo Badalamenti's _Twin Peaks_ work as the acknowledged ancestor of the whole register.
 
 trivia:
- Bohren & der Club of Gore began as a hardcore punk band and switched entirely, keeping the name — which means roughly "drilling and the club of gore" — and the same personnel. The Kilimanjaro Darkjazz Ensemble started by writing alternative scores to silent films including _Nosferatu_ and performing them live to the projection, which is why the music sounds like it is waiting for an image.
+ Bohren & der Club of Gore's members came out of Ruhr hardcore bands and started Bohren ("drilling") in 1992 to play slowed-down jazz; "Club of Gore" was added in 1993 as a tribute to the Dutch instrumental band Gore. The Kilimanjaro Darkjazz Ensemble started by writing alternative scores to silent films including _Nosferatu_ and performing them live to the projection, which is why the music sounds like it is waiting for an image.
 
 sonic:
  Tempos below 60 BPM, brushed drums, upright bass, muted trumpet or saxophone playing long single notes, and Rhodes or vibraphone underneath. Everything is drenched in reverb and frequently processed beyond the instrument's natural decay. There is no resolution — chords hang unresolved for minutes at a time, which is the entire emotional mechanism.

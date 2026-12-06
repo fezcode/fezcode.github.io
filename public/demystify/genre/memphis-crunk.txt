@@ -9,7 +9,7 @@ synthType: square
 freqs: 55, 68.94, 86.41
 
 what:
- Memphis built its own scene in the early 1990s on cassette releases sold hand to hand — DJ Spanish Fly, Tommy Wright III, Three 6 Mafia — with a sound defined by cheap equipment, horror-film samples and chanted hooks. Crunk is the louder Atlanta descendant. The Memphis template was largely ignored outside the South for twenty years and then became, via trap and phonk, the rhythmic basis of global pop.
+ Memphis built its own scene in the early 1990s on cassette releases sold hand to hand — DJ Spanish Fly, Tommy Wright III, Three 6 Mafia — with a sound defined by cheap equipment, horror-film samples and chanted hooks. Crunk is the louder descendant — born in Memphis, made famous in Atlanta by Lil Jon. The Memphis template was largely ignored outside the South for twenty years and then became, via trap and phonk, the rhythmic basis of global pop.
 
 artists:
  *Three 6 Mafia* (DJ Paul and Juicy J), Project Pat, *Gangsta Pat*, Tommy Wright III, 8Ball & MJG; Bone Thugs-n-Harmony and *Bizzy Bone* in the adjacent Cleveland fast-rap tradition; Young Dolph and the modern Memphis wave.
@@ -21,7 +21,7 @@ sonic:
  Slow tempos felt at half time, distorted 808 kicks, and hi-hats in triplets long before trap formalised them. Vocals are chanted in unison rather than rapped over each other, frequently pitched down. The recordings are saturated to the point of clipping, and that distortion is inseparable from the style — cleaned up, these tracks lose their menace entirely.
 
 gear:
- Ensoniq ASR-10, Roland TR-808 samples, four-track cassette decks, and whatever horror soundtrack was to hand — Halloween and Phantasm both turn up repeatedly. Modern crunk and phonk producers deliberately reintroduce cassette saturation and pitch drift in software to recover the artefacts.
+ Roland TR-808 samples, cheap keyboards, four-track cassette decks, and whatever horror soundtrack was to hand. Modern crunk and phonk producers deliberately reintroduce cassette saturation and pitch drift in software to recover the artefacts.
 
 prod:
  Mixed hot into the red on purpose. The kick and vocal share the same frequency space and are simply allowed to fight, which produces the characteristic pumping. Because the originals were duplicated on cassette, generational loss became part of the expected sound — several canonical Memphis tracks exist only as transfers of transfers, and reissues that clean them up are widely considered wrong.

@@ -18,13 +18,13 @@ ascii:
 └───────────────────────────────────────┘
 
 what:
- The British music press coined "shoegazing" as an insult — the bands stared at their effects pedals instead of the audience — and the label stuck to a scene built on My Bloody Valentine, Slowdive and Ride. The defining record, *Loveless* (1991), reportedly took two years and nearly bankrupted Creation Records. The style went dormant, then returned permanently in the 2000s through M83, Beach House and a large bedroom-recording revival.
+ The British music press coined "shoegazing" as an insult — the bands stared at their effects pedals instead of the audience — and the label stuck to a scene built on My Bloody Valentine, Slowdive and Ride. The defining record, *Loveless* (1991), took nearly three years and 19 studios, and is often said — Shields disputes it — to have nearly bankrupted Creation Records. The style went dormant, then returned permanently in the 2000s through M83, Beach House and a large bedroom-recording revival.
 
 artists:
  My Bloody Valentine, *Slowdive*, Ride, Lush, Cocteau Twins as the dream-pop precursor; the revival wing of *M83*, *Beach House*, Blonde Redhead, Still Corners, Men I Trust, Porcelain Raft, Sweet Trip and a deep bench of self-released bedroom artists.
 
 trivia:
- Kevin Shields produced *Loveless*'s central effect — the "glide guitar" — by holding the tremolo arm while strumming so every note bends microtonally out of tune, then layering dozens of such takes. Nothing is chorused or pitch-shifted; the shimmer is real detuning. Slowdive were savaged by the UK press in 1995, split, and reformed in 2014 to the best reviews of their career.
+ Kevin Shields produced *Loveless*'s central effect — the "glide guitar" — by holding the tremolo arm while strumming so every note bends microtonally out of tune, often through a reverse-reverb unit. Contrary to legend, many songs are a single guitar track — "To Here Knows When" is essentially one — so the vastness is one wavering source, not dozens of overdubs. Slowdive were savaged by the UK press, dropped by Creation a week after _Pygmalion_ (1995), split, then reunited in 2014 — and their 2017 comeback album got the best reviews of their career.
 
 sonic:
  Guitars processed past recognition — reverse reverb, long modulated delay, octave fuzz — and mixed louder than the voice. Vocals are treated as another texture: buried, doubled, often androgynous and unintelligible. The frequency plot is unusually flat and full across the whole range, which is what makes the wall feel like a wall rather than a mix.

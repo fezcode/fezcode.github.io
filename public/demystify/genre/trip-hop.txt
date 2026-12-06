@@ -28,7 +28,7 @@ artists:
  Massive Attack, Portishead, Tricky, *Morcheeba* (the Godfrey brothers with Skye Edwards), *Hooverphonic* (with Geike Arnaert as the defining voice of their peak years), Zero 7, Thievery Corporation, Bonobo, All India Radio.
 
 trivia:
- Portishead recorded original material to acetate, then *played the acetates back on a turntable and sampled that* — deliberately manufacturing the surface noise and wow that the genre is known for, rather than sampling old records. Morcheeba's *Blood Like Lemonade* (2010) marked Skye Edwards' return after seven years and three albums away; Hooverphonic have cycled through several lead singers, which makes their orchestral live records a kind of catalogue re-audition.
+ Portishead recorded original material to acetate, then *played the acetates back on a turntable and sampled that* — deliberately manufacturing the surface noise and wow that the genre is known for, rather than sampling old records. Morcheeba's *Blood Like Lemonade* (2010) marked Skye Edwards' return after seven years and two albums away; Hooverphonic have cycled through several lead singers, which makes their orchestral live records a kind of catalogue re-audition.
 
 sonic:
  Tempo 70–95 BPM. Enormous, slack, mixed-forward drums; upright or fuzz bass; Rhodes electric piano; a female vocal recorded close and intimate. Reverb is used as a spatial device — vocals dry and forward, everything else deep in a hall. The frequency profile is deliberately old: rolled-off highs, boosted low-mids, tape or vinyl artefacts left audible.
@@ -67,6 +67,6 @@ tracks:
 
 examples:
  - Massive Attack - Unfinished Sympathy (1991) | Orchestral strings over hip-hop vinyl breakbeats
- - Portishead - Glory Box (1994) | Slow blues guitar sample, cinematic turntable scratches, haunting vocals
+ - Portishead - Glory Box (1994) | Isaac Hayes string sample, live blues guitar, cinematic turntable scratches, haunting vocals
  - Tricky - Overcome (1995) | Murky Bristol dub atmosphere, whispered vocals, dense sampler loops
  - DJ Shadow - Building Steam With a Grain of Salt (1996) | Piano loop over complex MPC sampler drum breaks

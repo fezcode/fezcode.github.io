@@ -2,7 +2,7 @@ id: the-match-cut
 rank: 07
 name: THE MATCH CUT
 family: Cut
-years: 1962 → present
+years: 1929 → present
 sub: Two unrelated shots joined on a shared shape, so the cut itself makes the argument
 
 ascii:
@@ -16,7 +16,7 @@ what:
  A cut between two shots that share a shape, a movement or a composition, so the eye reads continuity where the story has none. Lean on it and the transition stops being plumbing and starts being a sentence: these two things rhyme, and the rhyme is the point. The graphic match is the visual version; the sound match does the same trick with a noise carried across the join.
 
 artists:
- Kubrick made the canonical one and everyone since has been answering it. Edgar Wright uses match cuts as comic compression, collapsing a whole evening into four frames that rhyme. Park Chan-wook matches on objects to bind scenes that are decades apart in *The Handmaiden*. Denis Villeneuve matches on faces in *Prisoners* so that two fathers become interchangeable.
+ Kubrick made the canonical one and everyone since has been answering it. Edgar Wright uses match cuts as comic compression, collapsing a whole evening into four frames that rhyme. Park Chan-wook matches on objects to bind the two tellings of the same events in *The Handmaiden*.
 
 trivia:
  The match cut is one of the few techniques audiences consciously notice and still enjoy. Most editing works by being invisible, but a good graphic match invites you to admire it and the film survives the attention, which is why it clusters at act transitions where a moment of showmanship costs nothing.
@@ -32,7 +32,6 @@ prod:
 
 examples:
  - The Handmaiden | objects matched across two tellings
- - Prisoners | one father cut into another
  - Hot Fuzz | an evening compressed into rhyming frames
  - Eternal Sunshine of the Spotless Mind | rooms bleeding into rooms
  - Everything Everywhere All at Once | the same gesture across universes

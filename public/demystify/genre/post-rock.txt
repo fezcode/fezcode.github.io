@@ -12,10 +12,10 @@ what:
  Post-rock names what happens when a rock band keeps the instruments and discards the verse-chorus form: long instrumental pieces built on repetition and dynamic build. Talk Talk's *Spirit of Eden* (1988) and Slint's *Spiderland* (1991) are the ancestors, Mogwai and Godspeed You! Black Emperor the codifiers, and the form has since fed directly into film and game scoring.
 
 artists:
- Slint, Mogwai, *Godspeed You! Black Emperor*, Explosions in the Sky, Sigur Rós, This Will Destroy You; the heavier instrumental wing of *If These Trees Could Talk* and Somali Yacht Club, which borrows sludge tone without the vocals.
+ Slint, Mogwai, *Godspeed You! Black Emperor*, Explosions in the Sky, Sigur Rós, This Will Destroy You; the heavier instrumental wing of *If These Trees Could Talk* and Ukraine's Somali Yacht Club, who borrow stoner and sludge tone and keep the vocals sparse.
 
 trivia:
- Godspeed You! Black Emperor operate without a frontman, rarely give interviews, play in near-darkness behind projected 16mm film, and have twice used award money to make political statements about the award itself. Explosions in the Sky wrote the _Friday Night Lights_ score, which is why a genre built on twenty-minute instrumentals is now shorthand for emotional montage in American television.
+ Godspeed You! Black Emperor operate without a frontman, rarely give interviews, play in near-darkness behind projected 16mm film, and when they won the 2013 Polaris Prize they criticised the gala and its corporate sponsorship and gave the $30,000 to music programmes in Quebec prisons. Explosions in the Sky wrote most of the 2004 _Friday Night Lights_ film score, which the TV series then kept reusing — which is why a genre built on twenty-minute instrumentals is now shorthand for emotional montage in American television.
 
 sonic:
  Clean, heavily delayed guitars stating a figure that repeats and accretes for minutes before distortion arrives. No vocals, or vocals used as a wordless instrument. Drums enter late and stay simple. The dynamic range is enormous by modern standards — a quiet passage may sit 25 dB below the peak, and that gap is the composition.

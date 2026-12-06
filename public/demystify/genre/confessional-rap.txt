@@ -15,13 +15,13 @@ artists:
  Kendrick Lamar, J. Cole, Kanye West (as the structural precedent), Vince Staples, Isaiah Rashad, Little Simz. Producers: T-Minus, Sounwave, DJ Dahi, No I.D., and Cole himself — he produces most of his own catalogue.
 
 trivia:
- "Swimming Pools (Drank)" was received as a party record and playlisted as one; it is in fact *a song about alcoholism*, with a verse voiced by Kendrick's conscience and a coda in which the album's narrative violence occurs. The gap between how it was played and what it says is the record's own point. "No Role Modelz" — built on a Project Pat sample — has become one of the most-streamed rap tracks of the decade despite never being released as a lead single.
+ "Swimming Pools (Drank)" was received as a party record and playlisted as one; it is in fact *a song about alcoholism*, with a verse voiced by Kendrick's conscience and a coda in which the album's narrative violence occurs. The gap between how it was played and what it says is the record's own point. "No Role Modelz" — interpolating Project Pat's "Don't Save Her" — was only the album's third single, yet went Diamond and became one of the most-streamed rap tracks of the decade.
 
 sonic:
  A wider dynamic and harmonic palette than trap: live bass and keys mixed with programmed drums, real chord progressions rather than a two-chord loop, and vocal arrangements that shift register and character between verses. Kendrick in particular uses *pitch-shifted vocal personas* as a narrative device. Mixes leave headroom for spoken-word interludes and skits.
 
 gear:
- Pro Tools and Ableton over FL; live session players (Thundercat, Terrace Martin on the TDE side); vintage keys — Rhodes, Wurlitzer, Juno — and analogue outboard on the vocal chain. Cole works largely in-the-box with an MPC-derived workflow and records vocals on a straightforward Neumann-into-preamp setup.
+ Pro Tools and Ableton over FL; live session players (Thundercat, Terrace Martin on the TDE side); vintage keys — Rhodes, Wurlitzer, Juno — and analogue outboard on the vocal chain. Cole works in-the-box in Logic, chopping samples in ReCycle into the EXS sampler, and records vocals on a Neumann TLM 103.
 
 prod:
  These are *sequenced albums* in an era of playlists: track order carries meaning, interludes connect songs, and the mastering keeps enough dynamic range that a quiet passage stays quiet. The tradeoff is deliberate — individual tracks read as slightly less loud than trap singles on shuffle, which the artists accept in exchange for the album working as a single object.

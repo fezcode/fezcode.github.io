@@ -14,7 +14,7 @@ ascii:
 └────────────────────────────────────────┘
 
 what:
- Using a commercially released song, at length and usually at full level, in place of composed score. *Easy Rider* made it a commercial method in 1969 and Scorsese turned it into an authorial voice. The difference from score is ownership: a composer writes toward the scene, whereas a needle drop arrives carrying everything the audience already associates with it — the year it came out, who they were when they first heard it — and the film borrows all of that in a single cut.
+ Using a commercially released song, at length and usually at full level, in place of composed score. *Easy Rider* made it a mainstream method in 1969, after *Scorpio Rising* and *The Graduate*, and Scorsese turned it into an authorial voice. The difference from score is ownership: a composer writes toward the scene, whereas a needle drop arrives carrying everything the audience already associates with it — the year it came out, who they were when they first heard it — and the film borrows all of that in a single cut.
 
 artists:
  Edgar Wright is the maximalist case: *Baby Driver* was cut to its songs before it was shot, with performance and gunfire choreographed to specific bars. James Gunn uses the device as characterisation in *Guardians of the Galaxy*, where the mixtape is a dead mother's voice. Tarantino treats anachronism as a weapon in *Django Unchained*. Wright again in *Shaun of the Dead*, where Queen over a pub beating is the joke and the tension at the same time.

@@ -9,13 +9,13 @@ synthType: square
 freqs: 68.94, 86.41, 335.14
 
 what:
- The stretch from roughly Rakim's *Paid in Full* (1987) to the mid-90s is where rap worked out what it was: multisyllabic internal rhyme replaced end-rhyme, producers moved from drum machines to samplers, and the album displaced the single. It ended for a specific legal reason — the 1991 _Grand Upright_ ruling made uncleared sampling actionable, and the dense collage records of 1988 became financially impossible almost overnight.
+ The stretch from roughly Rakim's *Paid in Full* (1987) to the mid-90s is where rap worked out what it was: multisyllabic internal rhyme replaced end-rhyme, producers moved from drum machines to samplers, and the album displaced the single. Its collage wing ended for a specific legal reason — the 1991 _Grand Upright_ ruling made uncleared sampling actionable, and the dense collage records of 1988 became financially impossible almost overnight.
 
 artists:
  *Eric B. & Rakim*, Public Enemy, EPMD, Big Daddy Kane, Kool G Rap, KRS-One, Brand Nubian, Das EFX, The Beatnuts, Souls of Mischief, Cypress Hill, Craig Mack, Big L, Jurassic 5; *Nas*' _Illmatic_ and *JAY-Z*'s _Reasonable Doubt_ close the period out.
 
 trivia:
- Rakim changed the technical ceiling of the form single-handedly: before him, rappers rhymed on the bar line in a sing-song cadence; he rhymed internally, across bars, in a conversational monotone, and every rapper since has worked in his idiom. Souls of Mischief were teenagers when they recorded *93 'til Infinity* — A-Plus and Opio were 17.
+ Rakim changed the technical ceiling of the form single-handedly: before him, rappers rhymed on the bar line in a sing-song cadence; he rhymed internally, across bars, in a conversational monotone, and every rapper since has worked in his idiom. Souls of Mischief were teenagers when they recorded *93 'til Infinity* — the four members were 17 and 18.
 
 sonic:
  Hard, dry drums around 90–100 BPM with the kick and snare doing all the rhythmic work, over a looped horn, bassline or jazz chord. Basslines are frequently played rather than sampled. Vocals are recorded loud and close with minimal effect — no doubling except on the last word of a bar, and no autotune, because the delivery is the instrument.

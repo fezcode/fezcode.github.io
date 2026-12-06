@@ -15,7 +15,7 @@ artists:
  *Aphex Twin* (Richard D. James), Autechre, *Boards of Canada*, Squarepusher, Plaid; the sample-collage wing of *Amon Tobin*; the Berlin axis of Apparat, Modeselektor and their joint project *Moderat*; and the current melodic end — Rival Consoles, Tycho, Robot Koch, Forest Swords, Lorn.
 
 trivia:
- Boards of Canada built *Music Has the Right to Children* (1998) around degraded tape of 1970s Canadian public-information films, which is where the half-remembered, slightly-wrong nostalgia comes from — the pitch drift is real tape wow, not an effect. Aphex Twin has released music under at least a dozen aliases and once claimed to have bought a decommissioned bank and an armoured car; roughly half of what he says in interviews turns out to be true.
+ Boards of Canada took their name from the National Film Board of Canada documentaries they grew up on, and *Music Has the Right to Children* (1998) samples voices from them alongside children's TV — which is where the half-remembered, slightly-wrong nostalgia comes from; the warble imitates worn film soundtracks and cheap cassettes. Aphex Twin has released music under at least a dozen aliases and once claimed to have bought a decommissioned bank and an armoured car; roughly half of what he says in interviews turns out to be true.
 
 sonic:
  Rhythm is programmed rather than played, then deliberately broken — swing pushed past musical, hits displaced by milliseconds, or metre abandoned entirely. Melody tends toward simple modal figures repeated with slow timbral change rather than harmonic movement. The frequency picture is unusually full at both extremes: sub-bass you feel and a wash of high-frequency detail, with the midrange left oddly empty.

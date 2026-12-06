@@ -19,7 +19,7 @@ artists:
  Edgar Wright is the whole school: *Shaun of the Dead*, *Hot Fuzz* and *The World's End* treat mundane action, pulling a pint or filling in a form, with the cutting pattern of a shootout, and the mismatch is the joke. Guy Ritchie built the parallel version around narration and freeze frames in *Lock, Stock and Two Smoking Barrels* and *Snatch*, later polished into *The Gentlemen* and *The Man from U.N.C.L.E.*
 
 trivia:
- Wright storyboards and animates almost the entire film before shooting, which is why the cutting pattern survives contact with production: the joke is timed at the boarding stage and the shoot is essentially executing an edit that already exists. It is the opposite of finding the film in post, and it is why these sequences cannot be assembled from ordinary coverage.
+ Wright storyboards every scene and cuts animatics for the set pieces before shooting, which is why the cutting pattern survives contact with production: the joke is timed at the boarding stage and the shoot is essentially executing an edit that already exists. It is the opposite of finding the film in post, and it is why these sequences cannot be assembled from ordinary coverage.
 
 sonic:
  Speed reads as confidence, and confidence is most of comedy. The rhythm also does exposition for free, since a four-shot burst can establish an entire routine, a week or a plan without a line of dialogue. The risk is monotony: a film cut at one relentless tempo has nowhere left to go when it needs to accelerate.
@@ -32,7 +32,7 @@ prod:
 
 examples:
  - Hot Fuzz | paperwork cut like a firefight
- - Shaun of the Dead | two identical walks to the shop
+ - Shaun of the Dead | the morning routine in quick-fire inserts
  - The World's End | the crawl, mapped and re-mapped
  - Snatch | freeze frame, narration, gone
  - Lock, Stock and Two Smoking Barrels | four plots braided at speed

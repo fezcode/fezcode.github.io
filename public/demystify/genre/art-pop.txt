@@ -15,13 +15,13 @@ artists:
  Kate Bush, Björk, Imogen Heap (solo and as half of Frou Frou), Bat for Lashes, FKA twigs, Grimes, Caroline Polachek. Producers who absorbed the approach: Guy Sigsworth, Jon Brion, BJ Burton.
 
 trivia:
- Heap was dropped by her label and made *Speak for Yourself* (2005) alone in her home studio, funding it by remortgaging — she is credited as writer, performer, producer and engineer on every track. It became her breakthrough. She later co-invented the *Mi.Mu gloves*, wearable controllers that let a performer shape audio effects with hand gesture, and released "Tiny Human" as the first song ever paid out through blockchain-based royalty distribution.
+ Island dropped Frou Frou; Heap turned down a solo deal and made *Speak for Yourself* (2005) almost entirely alone in her home studio, funding it by remortgaging her flat — writing, producing, recording and mixing it herself. It became her breakthrough. She later co-invented the *Mi.Mu gloves*, wearable controllers that let a performer shape audio effects with hand gesture, and released "Tiny Human" as the first song ever paid out through blockchain-based royalty distribution.
 
 sonic:
  Voice as the primary instrument in every role — lead, pad, percussion, bass. Heap stacks dozens of vocal takes into choral beds, then processes them into textures that no longer read as voices. Underneath: piano or Rhodes, restrained programmed drums, and a mid-heavy, close, headphone-scale mix. Nothing is loud; the density does the work.
 
 gear:
- A Digitech Vocalist / harmoniser pedal used live (the "Hide and Seek" technique that spawned a thousand imitations), Logic Pro, an mbox-scale home setup, a Yamaha upright, and Mi.Mu gloves from 2014 onward. The point is that the gear list is modest — the technique is what's expensive.
+ A DigiTech Vocalist Workstation rack harmoniser (the "Hide and Seek" recording, cut straight to MiniDisc, that spawned a thousand imitations), Logic Pro, an mbox-scale home setup, a Yamaha upright, and Mi.Mu gloves (in development from 2010). The point is that the gear list is modest — the technique is what's expensive.
 
 prod:
  Because one person does everything, arrangement decisions happen at the same moment as sound-design decisions, and it shows: the vocal harmony _is_ the reverb, the percussion _is_ a processed breath. Vocal comping runs into the hundreds of takes. Mixes are made on headphones and small monitors for headphone playback, which is why they translate so well to earbuds and so poorly to a club system.

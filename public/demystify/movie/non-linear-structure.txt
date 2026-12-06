@@ -2,7 +2,7 @@ id: non-linear-structure
 rank: 06
 name: NON-LINEAR STRUCTURE
 family: Structure
-years: 1941 → present
+years: 1916 → present
 sub: The order withheld, so that understanding arrives as a second event after the scene itself
 
 ascii:
@@ -36,7 +36,7 @@ examples:
  - 500 Days of Summer | day 1 and day 290, side by side
  - Mulholland Drive | the reveal that reassigns everything
  - Everything Everywhere All at Once | branching used as structure, not spectacle
- - Memories of Murder | an investigation that refuses to resolve
+ - Memories of Murder | an epilogue that reframes the investigation
  - Edge of Tomorrow | the loop as the structure
  - Lucky Number Slevin | the setup withheld until the end
  - Deja Vu | surveillance as a second timeline

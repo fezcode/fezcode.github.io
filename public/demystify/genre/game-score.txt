@@ -9,7 +9,7 @@ synthType: sine
 freqs: 335.14, 420.08, 526.55
 
 what:
- Game music went from chip-tune constraint (1978–1990) to CD-audio (1994) to fully orchestral (2000s) to the current state: adaptive, layered scores that recombine in real time based on player action. It is now the largest employer of orchestral composers in the world by volume of new work, and its concert circuit outsells most contemporary classical programming.
+ Game music went from chip-tune constraint (1978–1990) to CD-audio (1988, mainstream by 1994) to fully orchestral (2000s) to the current state: adaptive, layered scores that recombine in real time based on player action. It is now one of the biggest sources of new orchestral commissions, and its concert circuit routinely sells out halls.
 
 artists:
  Koji Kondo, Nobuo Uematsu, Yasunori Mitsuda; Jeremy Soule (*Oblivion* and Skyrim — the source material for the "Peace of Akatosh" arrangement); *Jesper Kyd*, the Danish composer behind Hitman, Assassin's Creed, Darksiders II and Borderlands 3; *Guillaume David*, whose Warhammer 40,000: Mechanicus score (2018) is one of the most acclaimed of the last decade; *Bastian Kieslinger* on SpellForce III.

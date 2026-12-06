@@ -2,7 +2,7 @@ id: diegetic-music
 rank: 11
 name: MUSIC INSIDE THE FRAME
 family: Sound
-years: 1952 → present
+years: 1927 → present
 sub: Music the characters can hear, so the score has to survive being a physical object in the room
 
 ascii:

@@ -12,10 +12,10 @@ what:
  Trap named itself with T.I.'s *Trap Muzik* (2003) and was built in Atlanta by producers Shawty Redd, Zaytoven and DJ Toomp. Lex Luger's 2010–11 run industrialised the template; by the mid-2010s Metro Boomin, Southside and Mike WiLL Made-It had made 808-and-hi-hat production the default sound of all commercial pop, not just rap.
 
 artists:
- *T.I.*, Gucci Mane, Young Jeezy, Future, *Young Thug*, *21 Savage*, Migos, Lil Baby. On the boards: *Metro Boomin*, Zaytoven, Lex Luger, Southside, Wheezy (who produced "Wyclef Jean").
+ *T.I.*, Gucci Mane, Young Jeezy, Future, *Young Thug*, *21 Savage*, Migos, Lil Baby. On the boards: *Metro Boomin*, Zaytoven, Lex Luger, Southside, Wheezy, TM88 (who co-produced "Wyclef Jean" with Supah Mario).
 
 trivia:
- The video for Young Thug's "Wyclef Jean" is the best joke in modern rap: Thug never showed up to the shoot, so director Ryan Staake cut the unusable footage together with deadpan on-screen text explaining what was supposed to happen, released it as *"We Had to Cancel This Video,"* and it became more famous than any conventional version would have been. Wyclef Jean himself later appeared in a follow-up. On the other side of the tone spectrum: *Savage Mode II* (2020) is narrated throughout by *Morgan Freeman*.
+ The video for Young Thug's "Wyclef Jean" is the best joke in modern rap: Thug arrived ten hours late, never got out of his car and left, so director Ryan Staake cut the unusable footage together with deadpan on-screen text explaining what was supposed to happen, released it as the official video, and it became more famous than any conventional version would have been. Wyclef Jean himself called it "absolutely brilliant," and it won the 2017 VMA for Best Editing. On the other side of the tone spectrum: *Savage Mode II* (2020) is narrated throughout by *Morgan Freeman*.
 
 sonic:
  Tempo is written at 130–150 BPM but felt at half that. The 808 kick is pitched and glides between notes, doing bass and drum duty simultaneously. Hi-hats are the melodic-rhythmic interest — triplets, 32nd rolls, ratcheting speed changes. Melody is sparse: a single detuned bell, marimba or orchestral pluck loop, usually in a minor or Phrygian mode.

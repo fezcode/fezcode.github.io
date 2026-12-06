@@ -2,7 +2,7 @@ id: screen-score
 rank: 50
 name: FILM & TELEVISION SCORE
 family: Score & Ambient
-years: 1960 → present
+years: 1933 → present
 sub: Music written to serve a picture — and increasingly listened to without one
 spec: 74,76,72,62,58,62,70,76,80,82,80,78,80,84,82,76,68,58,50,42
 synthType: sine

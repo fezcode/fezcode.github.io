@@ -2,7 +2,7 @@ id: drill-modern
 rank: 25
 name: DRILL & GRIME
 family: Hip Hop
-years: 2011 → present
+years: 2002 → present
 sub: Chicago's bleakest export, rebuilt in London and sent back to New York
 spec: 98,94,76,50,42,46,54,60,66,64,60,62,70,76,74,64,54,46,38,32
 synthType: square
@@ -15,7 +15,7 @@ artists:
  Chief Keef and Young Chop in Chicago; Headie One, Central Cee and producers 808Melo and AXL in London; *Pop Smoke*, *Fivio Foreign* and Sheff G in Brooklyn; *Dizzee Rascal* as grime's foundational figure, and *Lil Uzi Vert* at the pop-facing edge.
 
 trivia:
- Pop Smoke's breakthrough came from beats by *808Melo*, a producer in east London whom he had never met — the two worked entirely over the internet, and the transatlantic loop that created New York drill happened before either had left their own city. Dizzee Rascal was 18 when *Boy in da Corner* won the Mercury Prize in 2003; he made most of it on a school computer in a music technology class.
+ Pop Smoke's breakthrough came from beats by *808Melo*, an Ilford producer he had never met, whose beats he pulled off YouTube — Melo then flew to New York and the two made most of *Meet the Woo* together, closing the transatlantic loop that created New York drill. Dizzee Rascal was 18 when *Boy in da Corner* won the Mercury Prize in 2003; he learned to produce, and started the album, on a school computer in music class.
 
 sonic:
  Tempos around 138–145 BPM felt at half time, sliding 808 bass that changes pitch mid-note, and sparse, dark minor melodies — often a single bell, plucked string or choir sample. Hi-hats are rolled and ratcheted. Vocals are dry, low and conversational, with almost no autotune in the UK strain and a great deal of it in the melodic American one.

@@ -2,7 +2,7 @@ id: the-late-reveal
 rank: 10
 name: THE LATE REVEAL
 family: Structure
-years: 1941 → present
+years: 1920 → present
 sub: A last-act fact that re-sorts everything already seen, so the film is watched twice at once
 
 ascii:
@@ -47,5 +47,5 @@ examples:
  - Conclave | the last ballot changes the subject
  - The House of Yes | the family fact withheld
  - Room | the world revealed by leaving it
- - Pirates of Silicon Valley | the framing revealed as a pitch
+ - Pirates of Silicon Valley | the Big Brother ad turned back on its maker
  - He Was a Quiet Man | the fantasy revealed as one

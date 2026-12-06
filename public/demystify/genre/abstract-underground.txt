@@ -15,13 +15,13 @@ artists:
  Digable Planets, Deltron 3030, *MF DOOM* in his many aliases (Viktor Vaughn, King Geedorah, Madvillain with Madlib), Aesop Rock, Tyler The Creator, *Danny Brown*, Earl Sweatshirt, JPEGMAFIA, BROCKHAMPTON, Flying Lotus, SHAHMEN, The Doppelgangaz.
 
 trivia:
- Daniel Dumile adopted the *MF DOOM* mask after his brother and DJ, Subroc, was killed in 1993 and his group was dropped — the persona let him return without being himself. He later sent impostors in the mask to perform at his own shows, which split audiences between outrage and delight at the consistency of the bit. Aesop Rock has the largest measured vocabulary in recorded rap by a considerable margin.
+ Daniel Dumile adopted the *MF DOOM* mask after his brother and DJ, Subroc, was killed in 1993 and his group was dropped — the persona let him return without being himself. He later sent impostors in the mask to perform at his own shows, which split audiences between outrage and delight at the consistency of the bit. Aesop Rock tops the best-known study of rap vocabulary — Matt Daniels' count of unique words across each rapper's first 35,000 lyrics.
 
 sonic:
  Loops that refuse to resolve, drums that arrive late or not at all, and rhyme schemes that ignore the bar. Vocals are frequently mixed quietly, buried in the beat, or run through telephone filters. Where mainstream rap leaves the midrange empty for the voice, this tradition fills it and makes the listener work.
 
 gear:
- MPC and SP-303 for the classic era; Madlib famously assembled _Madvillainy_ largely on an SP-303 and a portable turntable in a Brazilian hotel room. The modern end runs on Ableton with heavy granular and spectral processing, plus deliberately degraded sampling — VHS, cassette and telephone codecs used as instruments.
+ MPC and SP-303 for the classic era; Madlib made several _Madvillainy_ beats — "Raid", "Strange Ways", "Rhinestone Cowboy" — on an SP-303, a portable turntable and a cassette deck in a São Paulo hotel room. The modern end runs on Ableton with heavy granular and spectral processing, plus deliberately degraded sampling — VHS, cassette and telephone codecs used as instruments.
 
 prod:
  Tracks are short — ninety seconds is common — and end without a chorus or a fade. Producers leave sample artefacts, vinyl noise and even count-ins in the mix as texture. Mastering is often deliberately muddy or clipped, because polish would contradict the premise; the records are meant to sound found rather than made.

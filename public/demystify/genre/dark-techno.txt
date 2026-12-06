@@ -9,10 +9,10 @@ synthType: sawtooth
 freqs: 55, 68.94, 86.41
 
 what:
- The French electro wave — Justice, Ed Banger Records, and then Brodinski and Gesaffelstein's *Bromance* label from 2011 — took the distorted maximalism of the mid-2000s and stripped it into something colder and slower. *Gesaffelstein* (Mike Lévy) built an aesthetic of monochrome severity: black suits, no smiling, industrial techno at pop tempos.
+ The French electro wave — Justice, Ed Banger Records, and then Brodinski's *Bromance* label from 2011, with Gesaffelstein as its flagship artist — took the distorted maximalism of the mid-2000s and stripped it into something colder and slower. *Gesaffelstein* (Mike Lévy) built an aesthetic of monochrome severity: black suits, no smiling, industrial techno at pop tempos.
 
 artists:
- Justice, SebastiAn, Brodinski, Gesaffelstein, Boys Noize; the darker techno adjacency of Perturbator and Carpenter Brut. *The Weeknd* is the pop half of this specific collaboration — *Hyperion* (2019) is the album, and Lévy also produced parts of it with Pharrell and Haim.
+ Justice, SebastiAn, Brodinski, Gesaffelstein, Boys Noize; the darker techno adjacency of Perturbator and Carpenter Brut. *The Weeknd* is the pop half of this specific collaboration — *Hyperion* (2019) is the album, with Pharrell and HAIM among its guests.
 
 trivia:
  Before this, Gesaffelstein co-produced two of the harshest tracks on Kanye West's *Yeezus* (2013) — "Black Skinhead" and "Send It Up" — which is where his industrial-minimal approach entered American pop. The name is a portmanteau of Gesamtkunstwerk (Wagner's "total work of art") and Einstein, which tells you exactly how seriously the project takes itself.
