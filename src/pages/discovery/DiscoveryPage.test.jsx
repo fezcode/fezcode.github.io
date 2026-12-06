@@ -114,6 +114,7 @@ function mountPage(path = '/discovery') {
           path="/discovery/:category?/:slug?"
           element={<DiscoveryPage />}
         />
+        <Route path="/tags/:tag" element={<p>Tag filter page</p>} />
       </Routes>
       <LocationProbe />
     </MemoryRouter>,
@@ -988,5 +989,25 @@ describe('showcase notes and fullscreen', () => {
     fireEvent.click(classicLink);
     expect(await screen.findByText('Classic log detail')).toBeInTheDocument();
     expect(route()).toBe('/logs/game/entry-01?view=classic');
+  });
+  it('links each showcase tag to its /tags/:tag page', async () => {
+    fetchDiscoveryEntries.mockResolvedValueOnce({
+      ...result,
+      entries: entries.map((item) =>
+        item.id === 'game/entry-01'
+          ? { ...item, tags: ['british', 'dark-comedy'] }
+          : item,
+      ),
+    });
+    mountPage('/discovery/game/entry-01');
+    const dialog = await screen.findByRole('dialog', { name: 'Discovery 01' });
+    const tagLink = within(dialog).getByRole('link', { name: 'british' });
+    expect(tagLink).toHaveAttribute('href', '/tags/british');
+    expect(
+      within(dialog).getByRole('link', { name: 'dark-comedy' }),
+    ).toHaveAttribute('href', '/tags/dark-comedy');
+    fireEvent.click(tagLink);
+    expect(await screen.findByText('Tag filter page')).toBeInTheDocument();
+    expect(route()).toBe('/tags/british');
   });
 });

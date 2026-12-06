@@ -979,12 +979,25 @@ html:has(.dc-root) {
   gap: 6px;
   margin-top: 20px;
 }
+.dc-showcase-tags a,
 .dc-showcase-tags span {
+  display: inline-flex;
+  align-items: center;
   border: 1px solid #ffffff17;
-  color: #b4bdb4;
+  color: #b4bdb4 !important;
   padding: 4px 9px;
   border-radius: 3px;
   font-size: 10px;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+}
+.dc-showcase-tags a:hover,
+.dc-showcase-tags a:focus-visible {
+  background: #ffffff14;
+  border-color: var(--entry-accent, #e4b493);
+  color: #eef1ea !important;
 }
 .dc-showcase-actions {
   display: flex;

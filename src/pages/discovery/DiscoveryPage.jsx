@@ -29,6 +29,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import Seo from '../../components/Seo';
 import LogViewSwitch from '../../components/LogViewSwitch';
+import TagLink from '../../components/TagLink';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import {
   classicEntryPath,
@@ -620,7 +621,9 @@ function Showcase({
             {entry.tags?.length > 0 && (
               <div className="dc-showcase-tags">
                 {entry.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
+                  <TagLink key={tag} tag={tag}>
+                    {tag}
+                  </TagLink>
                 ))}
               </div>
             )}
