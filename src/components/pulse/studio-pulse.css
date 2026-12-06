@@ -1,0 +1,191 @@
+/*
+ * Studio post footer: the bookend card. Sits in .std-reader after the tag
+ * chips and before the series nav and the ruled links row.
+ */
+.std-pulse {
+  --std-pulse-emoji-font: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  container-type: inline-size;
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  align-items: center;
+  padding: 28px 32px;
+  border-radius: 32px;
+  background: var(--std-accent-soft);
+}
+@media (max-width: 639px) {
+  .std-pulse {
+    padding: 22px 20px;
+    border-radius: 24px;
+  }
+}
+
+.std-pulse-reads {
+  margin: 0;
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px solid #b9d3c2;
+}
+.std-pulse-num {
+  display: block;
+  font: 700 3.5rem/1 'Studio Display', system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+  overflow-wrap: anywhere;
+}
+.std-pulse-unit {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+}
+
+.std-pulse-react {
+  min-width: 0;
+  padding-left: 28px;
+}
+.std-pulse .std-pulse-prompt {
+  margin: 0 0 14px;
+  font: 700 1.25rem/1.2 'Studio Display', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--std-fg);
+}
+.std-pulse .std-pulse-prompt-muted {
+  font-weight: 500;
+  color: var(--std-muted);
+}
+
+.std-pulse-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.std-pulse-pill {
+  flex: 1 0 64px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-panel, #fff);
+  color: var(--std-fg);
+  font: 500 0.9375rem/1 'Studio Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 160ms,
+    color 160ms,
+    box-shadow 160ms,
+    transform 160ms;
+}
+.std-pulse-emoji {
+  font-family: var(--std-pulse-emoji-font);
+  font-size: 19px;
+  line-height: 1;
+}
+.std-pulse .std-pulse-pill:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px #16130f26;
+}
+.std-pulse .std-pulse-pill:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.std-pulse .std-pulse-pill:focus-visible {
+  outline: 3px solid var(--std-fg);
+  outline-offset: 3px;
+}
+.std-pulse .std-pulse-pill:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+.std-pulse .std-pulse-pill[aria-pressed='true'] {
+  background: var(--std-accent);
+  color: #fff;
+  font-weight: 600;
+}
+.std-pulse .std-pulse-pill[aria-pressed='true']:hover:not(:disabled) {
+  background: #2f6248;
+  box-shadow: none;
+}
+
+/* loading: the same card, soft-pulsing placeholders */
+.std-pulse-skel {
+  display: block;
+  border-radius: 99px;
+  background: #16130f14;
+  animation: std-pulse-breathe 1.6s ease-in-out infinite;
+}
+.std-pulse-skel-num {
+  width: 132px;
+  max-width: 100%;
+  height: 48px;
+  border-radius: 14px;
+}
+.std-pulse-skel-unit {
+  width: 52px;
+  height: 12px;
+  margin-top: 14px;
+}
+.std-pulse-skel-pill {
+  flex: 1 0 64px;
+  height: 48px;
+  background: var(--std-panel, #fff);
+  opacity: 0.9;
+}
+.std-pulse-skel-pill:nth-child(2) { animation-delay: 0.1s; }
+.std-pulse-skel-pill:nth-child(3) { animation-delay: 0.2s; }
+.std-pulse-skel-pill:nth-child(4) { animation-delay: 0.3s; }
+.std-pulse-skel-pill:nth-child(5) { animation-delay: 0.4s; }
+.std-pulse-skel-pill:nth-child(6) { animation-delay: 0.5s; }
+@keyframes std-pulse-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* narrow: the numeral sits above the pills, which fold into rows of three */
+@container (max-width: 620px) {
+  .std-pulse-reads,
+  .std-pulse-react {
+    grid-column: 1 / -1;
+  }
+  .std-pulse-reads {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 0 0 18px;
+    border-right: 0;
+    border-bottom: 1px solid #b9d3c2;
+  }
+  .std-pulse-num {
+    font-size: 2.75rem;
+  }
+  .std-pulse-unit {
+    margin-top: 0;
+  }
+  .std-pulse-react {
+    padding: 18px 0 0;
+  }
+  .std-pulse-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .std-pulse-skel {
+    animation: none;
+  }
+  .std-pulse-pill {
+    transition: none;
+  }
+  .std-pulse .std-pulse-pill:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -18,6 +18,7 @@ import MarkdownLink from '../../components/MarkdownLink';
 import MarkdownContent from '../../components/MarkdownContent';
 import MermaidDiagram from '../../components/MermaidDiagram';
 import TagLink from '../../components/TagLink';
+import EditorialPulse from '../../components/pulse/EditorialPulse';
 
 const EditorialBlogPostPage = () => {
   const { slug, episodeSlug } = useParams();
@@ -486,6 +487,8 @@ const EditorialBlogPostPage = () => {
           <div className="max-w-5xl mx-auto font-instr-serif text-xl md:text-2xl leading-[1.8] tracking-wide text-justify">
             <MarkdownContent content={post.body} components={components} />
           </div>
+
+          <EditorialPulse />
 
           {/* Back to Index Footer */}
           <div

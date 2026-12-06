@@ -1,0 +1,310 @@
+/*
+ * Orbit · Reader signal (reactions + reads), used by OrbitPulse.jsx.
+ * Colours come from Orbit.css's custom properties, so the day and night
+ * registers both apply. Reaction inks are Orbit's category inks.
+ */
+
+.orb-pulse {
+  margin-top: 40px;
+  padding: 20px 22px 16px;
+  background: var(--orb-panel);
+  border: 1px solid var(--orb-rule);
+  border-radius: 12px;
+}
+.orb-pulse.is-pending {
+  border-style: dashed;
+}
+
+.orb-pulse-ink-like {
+  --orb-pulse-ink: var(--orb-cat-dev);
+}
+.orb-pulse-ink-love {
+  --orb-pulse-ink: var(--orb-cat-dnd);
+}
+.orb-pulse-ink-laugh {
+  --orb-pulse-ink: var(--orb-cat-gist);
+}
+.orb-pulse-ink-mindblown {
+  --orb-pulse-ink: var(--orb-cat-feat);
+}
+.orb-pulse-ink-think {
+  --orb-pulse-ink: var(--orb-cat-ai);
+}
+.orb-pulse-ink-sad {
+  --orb-pulse-ink: var(--orb-cat-essay);
+}
+
+.orb-pulse-glyph {
+  font-family:
+    'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 23px;
+  line-height: 1;
+}
+
+/* leader row: label · dotted leader · read count */
+.orb-pulse-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.orb-pulse-label {
+  font:
+    12px/1.6 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.06em;
+  color: var(--orb-muted);
+  white-space: nowrap;
+}
+.orb-pulse-leader {
+  flex: 1;
+  min-width: 12px;
+  border-bottom: 1px dotted var(--orb-muted);
+  opacity: 0.55;
+  transform: translateY(-5px);
+}
+.orb-pulse-reads {
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+  color: var(--orb-muted);
+  white-space: nowrap;
+}
+.orb-pulse-reads strong {
+  margin-right: 6px;
+  font:
+    500 24px/1 'DM Sans',
+    Arial,
+    sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--orb-highlight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* spectrum: each segment's width is that reaction's share */
+.orb-pulse-spectrum {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin: 16px 0 18px;
+}
+/* no reactions yet: an empty track */
+.orb-pulse-spectrum:empty {
+  border-radius: 2px;
+  background: var(--orb-sunken);
+}
+.orb-pulse-seg {
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-width: 4px;
+  border-radius: 2px;
+  background: var(--orb-pulse-ink);
+}
+
+/* reaction keys */
+.orb-pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.orb-pulse-rx {
+  --orb-pulse-ink: var(--orb-accent);
+  appearance: none;
+  margin: 0;
+  min-width: 0;
+  min-height: 78px;
+  padding: 11px 12px 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 8px 6px;
+  align-items: center;
+  text-align: left;
+  background: var(--orb-panel);
+  color: var(--orb-fg);
+  border: 1px solid var(--orb-rule);
+  border-radius: 8px;
+  font-family: 'DM Sans', Arial, sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.orb-pulse-n {
+  justify-self: end;
+  font:
+    500 21px/1 'DM Sans',
+    Arial,
+    sans-serif;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--orb-highlight);
+  transition: color 0.18s ease;
+}
+.orb-pulse-lbl {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    11px/1.2 'IBM Plex Mono',
+    monospace;
+  color: var(--orb-muted);
+  overflow-wrap: anywhere;
+  transition: color 0.18s ease;
+}
+.orb-pulse-sw {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: var(--orb-pulse-ink);
+  display: grid;
+  place-items: center;
+  color: var(--orb-panel);
+  font:
+    700 9px/1 'DM Sans',
+    Arial,
+    sans-serif;
+}
+
+.orb-pulse-rx:hover {
+  border-color: var(--orb-pulse-ink);
+}
+.orb-pulse-rx:hover .orb-pulse-lbl {
+  color: var(--orb-pulse-ink);
+}
+.orb-pulse-rx:focus-visible {
+  outline: 2px solid var(--orb-accent);
+  outline-offset: 4px;
+}
+.orb-pulse-rx:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* selected: the reaction takes its ink */
+.orb-pulse-rx[aria-pressed='true'] {
+  border-color: var(--orb-pulse-ink);
+  box-shadow: inset 0 0 0 1px var(--orb-pulse-ink);
+  background: color-mix(in srgb, var(--orb-pulse-ink) 9%, var(--orb-panel));
+}
+.orb-pulse-rx[aria-pressed='true'] .orb-pulse-n,
+.orb-pulse-rx[aria-pressed='true'] .orb-pulse-lbl {
+  color: var(--orb-pulse-ink);
+}
+.orb-pulse-rx[aria-pressed='true'] .orb-pulse-sw::after {
+  content: '✓';
+}
+.orb-pulse-rx[aria-pressed='true']:hover {
+  background: color-mix(in srgb, var(--orb-pulse-ink) 14%, var(--orb-panel));
+}
+
+.orb-pulse-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-top: 14px;
+}
+.orb-pulse-ask {
+  font-size: 14px;
+  color: var(--orb-muted);
+}
+.orb-pulse-tot {
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+  color: var(--orb-muted);
+}
+.orb-pulse-tot b {
+  font-weight: 500;
+  color: var(--orb-accent);
+}
+
+/* loading */
+.orb-pulse-sk {
+  display: block;
+  border-radius: 4px;
+  background: var(--orb-sunken);
+  animation: orb-pulse-shimmer 1.5s ease-in-out infinite;
+}
+.orb-pulse-sk-reads {
+  width: 110px;
+  height: 22px;
+  align-self: center;
+}
+.orb-pulse-sk-bar {
+  flex: 1;
+  border-radius: 2px;
+}
+.orb-pulse-sk-n {
+  justify-self: end;
+  width: 26px;
+  height: 18px;
+}
+.orb-pulse-sk-lbl {
+  grid-column: 1 / -1;
+  width: 48px;
+  height: 10px;
+}
+.orb-pulse-rx.is-ghost {
+  cursor: default;
+  border-color: transparent;
+  background: var(--orb-sunken);
+}
+.orb-pulse-rx.is-ghost .orb-pulse-glyph {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.orb-pulse-rx.is-ghost .orb-pulse-sk {
+  background: var(--orb-rule);
+}
+@keyframes orb-pulse-shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .orb-pulse-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .orb-pulse {
+    padding: 16px 14px 14px;
+  }
+  .orb-pulse-grid {
+    gap: 8px;
+  }
+  .orb-pulse-rx {
+    min-height: 72px;
+    padding: 10px 10px 9px;
+  }
+  .orb-pulse-n {
+    font-size: 19px;
+  }
+}
+@media (max-width: 360px) {
+  .orb-pulse-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-pulse-sk {
+    animation: none;
+  }
+  .orb-pulse-rx,
+  .orb-pulse-n,
+  .orb-pulse-lbl {
+    transition: none;
+  }
+}

@@ -23,6 +23,10 @@ import { useToast } from '../../hooks/useToast';
 import MarkdownLink from '../../components/MarkdownLink';
 import MarkdownContent from '../../components/MarkdownContent';
 import MermaidDiagram from '../../components/MermaidDiagram';
+import { usePulseFromRoute } from '../../hooks/usePulse';
+import TerracottaPulse, {
+  TerracottaPulseReads,
+} from '../../components/pulse/TerracottaPulse';
 
 const PAPER_GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0.2 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")`;
 
@@ -53,6 +57,7 @@ const TerracottaBlogPostPage = () => {
   const [modalContent, setModalContent] = useState('');
   const [modalLanguage, setModalLanguage] = useState('jsx');
   const { addToast } = useToast();
+  const pulse = usePulseFromRoute();
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -328,6 +333,8 @@ const TerracottaBlogPostPage = () => {
             <MarkdownContent content={post.body} components={components} />
           </div>
 
+          <TerracottaPulse pulse={pulse} />
+
           {(prevPost || nextPost) && (
             <div className="mt-24 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-[#1A161320] pt-12">
               {prevPost ? (
@@ -396,6 +403,7 @@ const TerracottaBlogPostPage = () => {
                   isAccent
                   accentColor={categoryColor}
                 />
+                <TerracottaPulseReads pulse={pulse} />
               </div>
             </div>
 

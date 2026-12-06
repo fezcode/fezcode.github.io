@@ -29,6 +29,7 @@ import { fetchAllBlogPosts } from '../../utils/dataUtils';
 import { getCategoryColor } from '../../utils/categoryColors';
 import MermaidDiagram from '../../components/MermaidDiagram';
 import TagLink from '../../components/TagLink';
+import DokumentPulse from '../../components/pulse/DokumentPulse';
 
 const dokumentCodeTheme = {
   'code[class*="language-"]': {
@@ -392,6 +393,8 @@ const DokumentBlogPostPage = () => {
               {post.body}
             </ReactMarkdown>
           </article>
+
+          <DokumentPulse />
 
           {/* Series Nav Section */}
           {(prevPost || nextPost) && (

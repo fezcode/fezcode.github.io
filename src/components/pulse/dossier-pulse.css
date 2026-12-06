@@ -1,0 +1,329 @@
+/* Pulse reactions footer, Dossier theme: "Reader acknowledgement slip". */
+.dsr-pulse {
+  position: relative;
+  margin-top: 6rem;
+  background: #fbfbf9;
+  border: 1px solid #000;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.2);
+  color: #111;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.dsr-pulse-after-series {
+  margin-top: 3rem;
+}
+
+.dsr-pulse-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  background: #000;
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.dsr-pulse-title {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.dsr-pulse-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px;
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.dsr-pulse-k {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.dsr-pulse-prompt {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #111;
+}
+
+.dsr-pulse-prompt-aside {
+  color: #6b7280;
+}
+
+.dsr-pulse-circ {
+  text-align: right;
+}
+
+.dsr-pulse-circ-v {
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #111;
+}
+
+.dsr-pulse-circ-unit {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  color: #6b7280;
+}
+
+.dsr-pulse-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px 24px;
+}
+
+.dsr-pulse-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 14px;
+  background: transparent;
+  color: #111;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.dsr-pulse-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #111;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: transparent;
+}
+
+.dsr-pulse-emo {
+  flex: none;
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji',
+    sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.dsr-pulse-lbl {
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.dsr-pulse-leader {
+  flex: 1;
+  align-self: center;
+  min-width: 12px;
+  height: 0;
+  border-bottom: 2px dotted rgba(0, 0, 0, 0.35);
+  transform: translateY(5px);
+}
+
+.dsr-pulse-count {
+  flex: none;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+button.dsr-pulse-field:hover {
+  background: #000;
+  color: #fff;
+}
+
+button.dsr-pulse-field:hover .dsr-pulse-box {
+  border-color: #fff;
+}
+
+button.dsr-pulse-field:hover .dsr-pulse-leader {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+button.dsr-pulse-field:focus-visible {
+  outline: 2px dashed #111;
+  outline-offset: 3px;
+}
+
+button.dsr-pulse-field[aria-pressed='true'] {
+  border: 2px solid #b91c1c;
+  padding: 7px 13px;
+  background: rgba(185, 28, 28, 0.05);
+}
+
+button.dsr-pulse-field[aria-pressed='true'] .dsr-pulse-box {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
+button.dsr-pulse-field[aria-pressed='true'] .dsr-pulse-count {
+  color: #b91c1c;
+}
+
+button.dsr-pulse-field[aria-pressed='true'] .dsr-pulse-leader {
+  border-color: rgba(185, 28, 28, 0.5);
+}
+
+button.dsr-pulse-field[aria-pressed='true']:hover {
+  background: #b91c1c;
+  color: #fff;
+}
+
+button.dsr-pulse-field[aria-pressed='true']:hover .dsr-pulse-count {
+  color: #fff;
+}
+
+button.dsr-pulse-field[aria-pressed='true']:hover .dsr-pulse-box {
+  border-color: #fff;
+}
+
+button.dsr-pulse-field:disabled {
+  cursor: progress;
+}
+
+.dsr-pulse-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 24px 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+/* Loading: redaction bars */
+.dsr-pulse-redact {
+  display: inline-block;
+  height: 1em;
+  background: #111;
+  vertical-align: -2px;
+  animation: dsr-pulse-blink 1.6s ease-in-out infinite;
+}
+
+.dsr-pulse-redact-n {
+  flex: none;
+  width: 2.2em;
+}
+
+.dsr-pulse-redact-r {
+  width: 4.5em;
+  height: 26px;
+}
+
+.dsr-pulse-redact-l {
+  width: 6em;
+  height: 0.8em;
+  opacity: 0.25;
+  animation: none;
+}
+
+@keyframes dsr-pulse-blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 767px) {
+  .dsr-pulse-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .dsr-pulse-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 16px 16px;
+  }
+
+  .dsr-pulse-circ {
+    text-align: left;
+  }
+
+  .dsr-pulse-fields {
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .dsr-pulse-field {
+    gap: 8px;
+    min-height: 52px;
+    padding: 8px 10px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  button.dsr-pulse-field[aria-pressed='true'] {
+    padding: 7px 9px;
+  }
+
+  .dsr-pulse-box {
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+  }
+
+  .dsr-pulse-emo {
+    font-size: 17px;
+  }
+
+  .dsr-pulse-lbl {
+    flex: 1;
+  }
+
+  .dsr-pulse-leader {
+    display: none;
+  }
+
+  .dsr-pulse-count {
+    font-size: 15px;
+  }
+
+  .dsr-pulse-foot {
+    padding: 10px 16px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsr-pulse-field {
+    transition: none;
+  }
+
+  .dsr-pulse-redact {
+    animation: none;
+  }
+}

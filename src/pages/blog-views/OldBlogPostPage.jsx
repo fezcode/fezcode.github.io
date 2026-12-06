@@ -23,6 +23,7 @@ import { calculateReadingTime } from '../../utils/readingTime';
 import { useAchievements } from '../../context/AchievementContext';
 import MarkdownLink from '../../components/MarkdownLink';
 import MermaidDiagram from '../../components/MermaidDiagram';
+import OldPulse from '../../components/pulse/OldPulse';
 
 const OldBlogPostPage = () => {
   const { slug, seriesSlug, episodeSlug } = useParams();
@@ -385,6 +386,8 @@ const OldBlogPostPage = () => {
                 {post.body}
               </ReactMarkdown>
             </div>
+
+            <OldPulse />
 
             {(prevPost || nextPost) && (
               <div className="mt-16 flex flex-col sm:flex-row justify-between items-center gap-6 border-t border-gray-800 pt-8">

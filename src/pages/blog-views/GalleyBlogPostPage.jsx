@@ -20,6 +20,7 @@ import MermaidDiagram from '../../components/MermaidDiagram';
 import TagLink from '../../components/TagLink';
 import BlogShareButton from '../../components/BlogShareButton';
 import TerracottaGenerativeArt from '../../components/TerracottaGenerativeArt';
+import GalleyPulse from '../../components/pulse/GalleyPulse';
 
 /*
  * GALLEY reader — a letterpress proof pulled for correction.
@@ -651,6 +652,8 @@ const GalleyBlogPostPage = () => {
             <MarkdownContent content={post.body} components={components} />
           </div>
         </article>
+
+        <GalleyPulse />
 
         {/* imprimatur signature line */}
         <div className="mt-20 pt-10 border-t border-[#1A161320]">

@@ -1,0 +1,273 @@
+/*
+ * Knit · the hem (reactions + reads), used by KnitPulse.jsx.
+ * Colours are Knit.css's yarns. Buttons use the theme's stockinette tiles
+ * (--knt-tex-bark / --knt-tex-gold, published by useKnitTextures) with a
+ * small SVG V-stitch tile as fallback; the K1P1 rib is its own tile.
+ */
+
+.knt-pulse {
+  position: relative;
+  margin-top: 40px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.knt-pulse > .knt-band {
+  position: relative;
+  z-index: 1;
+}
+
+/* K1P1 rib: one proud knit column, one recessed purl column */
+.knt-pulse-rib {
+  background-color: var(--knt-walnut);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='13.5' height='7.5' viewBox='0 0 18 10'><defs><linearGradient id='g'><stop offset='0' stop-color='%2316284a'/><stop offset='.42' stop-color='%235a7cb6'/><stop offset='.62' stop-color='%232c4a7c'/><stop offset='1' stop-color='%2316284a'/></linearGradient><linearGradient id='p'><stop offset='0' stop-color='%23050b16'/><stop offset='.5' stop-color='%23132545'/><stop offset='1' stop-color='%23050b16'/></linearGradient></defs><rect width='18' height='10' fill='%230b1426'/><rect x='12' width='6' height='10' fill='url(%23p)'/><ellipse cx='15' cy='5' rx='2.2' ry='1.4' fill='%231c3460'/><ellipse cx='3.5' cy='5' rx='2.9' ry='4.9' transform='rotate(-24 3.5 5)' fill='url(%23g)'/><ellipse cx='8.5' cy='5' rx='2.9' ry='4.9' transform='rotate(24 8.5 5)' fill='url(%23g)'/></svg>");
+  box-shadow:
+    inset 0 10px 14px -8px rgba(0, 0, 0, 0.55),
+    inset 0 -10px 14px -8px rgba(0, 0, 0, 0.55);
+}
+.knt-pulse-rib > .knt-page {
+  padding-top: 28px;
+  padding-bottom: 32px;
+}
+
+.knt-pulse-inner {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 28px;
+  align-items: end;
+}
+
+/* the read count: bold Nunito, embossed into the rib, gold running stitch under it */
+.knt-pulse-tally {
+  min-width: 0;
+}
+.knt-pulse-count {
+  display: inline-block;
+  padding-bottom: 8px;
+  border-bottom: 3px dashed var(--knt-gold);
+  font:
+    800 52px/1 'Nunito',
+    'Trebuchet MS',
+    sans-serif;
+  letter-spacing: 0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--knt-cream);
+  text-shadow:
+    0 -1px 0 rgba(255, 250, 240, 0.55),
+    0 2px 0 #a89a80,
+    0 3px 0 #6e6250,
+    0 6px 8px rgba(0, 0, 0, 0.5);
+}
+.knt-pulse-label {
+  margin-top: 12px;
+  display: block;
+}
+.knt-pulse-sub {
+  margin: 6px 0 0;
+  font:
+    700 13px/1.4 'Nunito',
+    'Trebuchet MS',
+    sans-serif;
+  color: var(--knt-muted);
+}
+.knt-pulse-sub b {
+  font-weight: 800;
+  color: var(--knt-fg);
+}
+
+.knt-pulse-react {
+  min-width: 0;
+}
+.knt-pulse-ask {
+  margin: 0 0 12px;
+}
+
+.knt-pulse-buttons {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.knt-pulse-glyph {
+  font-family:
+    'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 27px;
+  line-height: 1;
+}
+
+/* wool buttons */
+.knt-pulse-wool {
+  appearance: none;
+  margin: 0;
+  min-width: 0;
+  min-height: 86px;
+  padding: 12px 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--knt-fg);
+  background-color: var(--knt-bark);
+  background-image: var(
+    --knt-tex-bark,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='7.2' height='6' viewBox='0 0 12 10'><defs><linearGradient id='g'><stop offset='0' stop-color='%23101e38'/><stop offset='.42' stop-color='%234565a0'/><stop offset='.62' stop-color='%23213a63'/><stop offset='1' stop-color='%23101e38'/></linearGradient></defs><rect width='12' height='10' fill='%23070e1c'/><ellipse cx='3.5' cy='5' rx='2.9' ry='4.9' transform='rotate(-24 3.5 5)' fill='url(%23g)'/><ellipse cx='8.5' cy='5' rx='2.9' ry='4.9' transform='rotate(24 8.5 5)' fill='url(%23g)'/></svg>")
+  );
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.35),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.25),
+    0 4px 0 rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    filter 0.12s ease;
+}
+.knt-pulse-wool .knt-pulse-glyph {
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4));
+}
+.knt-pulse-tab {
+  min-width: 44px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-align: center;
+  background: var(--knt-felt);
+  color: var(--knt-ink);
+  font:
+    800 14px/1.3 'Nunito',
+    'Trebuchet MS',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  outline: 1.5px dashed var(--knt-thread);
+  outline-offset: -4px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.knt-pulse-wool:hover {
+  filter: brightness(1.18);
+}
+.knt-pulse-wool:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(0, 0, 0, 0.45);
+}
+.knt-pulse-wool:focus-visible {
+  outline: 3px dashed var(--knt-focus);
+  outline-offset: 3px;
+}
+.knt-pulse-wool:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* pressed: gold wool, sunk 2px, poppy tab (Knit's .knt-btn[aria-pressed] rule) */
+.knt-pulse-wool[aria-pressed='true'] {
+  color: var(--knt-ink);
+  background-color: var(--knt-gold);
+  background-image: var(
+    --knt-tex-gold,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='7.2' height='6' viewBox='0 0 12 10'><defs><linearGradient id='g'><stop offset='0' stop-color='%237a560f'/><stop offset='.42' stop-color='%23f0c462'/><stop offset='.62' stop-color='%23c9952b'/><stop offset='1' stop-color='%237a560f'/></linearGradient></defs><rect width='12' height='10' fill='%233a2806'/><ellipse cx='3.5' cy='5' rx='2.9' ry='4.9' transform='rotate(-24 3.5 5)' fill='url(%23g)'/><ellipse cx='8.5' cy='5' rx='2.9' ry='4.9' transform='rotate(24 8.5 5)' fill='url(%23g)'/></svg>")
+  );
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.3),
+    inset 0 4px 8px rgba(0, 0, 0, 0.3),
+    0 2px 0 rgba(0, 0, 0, 0.45);
+}
+.knt-pulse-wool[aria-pressed='true'] .knt-pulse-tab {
+  background: var(--knt-poppy);
+  color: #fff4e6;
+  outline-color: var(--knt-fg);
+}
+
+/* loading: cast on, nothing knitted yet */
+.knt-pulse-cast {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: 52px;
+  border-radius: 4px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='5' viewBox='0 0 12 10'><defs><linearGradient id='g'><stop offset='0' stop-color='%23a89a80'/><stop offset='.42' stop-color='%23fffaf0'/><stop offset='.62' stop-color='%23e3d8c4'/><stop offset='1' stop-color='%23a89a80'/></linearGradient></defs><rect width='12' height='10' fill='%236e6250'/><ellipse cx='3.5' cy='5' rx='2.9' ry='4.9' transform='rotate(-24 3.5 5)' fill='url(%23g)'/><ellipse cx='8.5' cy='5' rx='2.9' ry='4.9' transform='rotate(24 8.5 5)' fill='url(%23g)'/></svg>");
+  opacity: 0.2;
+  animation: knt-pulse-breathe-dim 1.5s ease-in-out infinite;
+}
+.knt-pulse-slot {
+  min-width: 0;
+  min-height: 86px;
+  padding: 12px 6px 10px;
+  border-radius: 8px;
+  border: 2px dashed rgba(240, 230, 211, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  animation: knt-pulse-breathe 1.5s ease-in-out infinite;
+}
+.knt-pulse-slot .knt-pulse-glyph {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.knt-pulse-tab-sk {
+  width: 44px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(239, 230, 214, 0.22);
+}
+@keyframes knt-pulse-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes knt-pulse-breathe-dim {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.28;
+  }
+}
+
+@media (max-width: 900px) {
+  .knt-pulse-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+}
+@media (max-width: 639px) {
+  .knt-pulse-rib > .knt-page {
+    padding-top: 22px;
+    padding-bottom: 26px;
+  }
+  .knt-pulse-count {
+    font-size: 44px;
+  }
+  .knt-pulse-buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .knt-pulse-wool,
+  .knt-pulse-slot {
+    min-height: 78px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knt-pulse-cast {
+    animation: none;
+    opacity: 0.2;
+  }
+  .knt-pulse-slot {
+    animation: none;
+  }
+  .knt-pulse-wool {
+    transition: none;
+  }
+}

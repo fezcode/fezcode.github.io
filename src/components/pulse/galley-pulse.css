@@ -1,0 +1,395 @@
+/*
+ * Galley · Readers' marks (reactions + reads), used by GalleyPulse.jsx.
+ * Paper #F3ECE0, ink #1A1613, body #2E2620, terra #C96442 / #9E4A2F,
+ * proof-red #B3261E for the reader's own marks. The view's paper grain
+ * overlay already sits over this block.
+ */
+
+.glly-pulse {
+  position: relative;
+  margin-top: 56px;
+  color: #1a1613;
+  font-family: 'Fraunces', 'Times New Roman', serif;
+}
+
+.glly-pulse-emoji,
+.glly-pulse-stet-emoji {
+  font-family:
+    'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  font-style: normal;
+}
+
+/* § margin mark in the left gutter, matching the ¶ beside the body */
+.glly-pulse-margin {
+  display: none;
+  position: absolute;
+  left: -88px;
+  top: 0;
+  width: 72px;
+  user-select: none;
+}
+@media (min-width: 1280px) {
+  .glly-pulse-margin {
+    display: block;
+  }
+}
+.glly-pulse-margin-glyph {
+  display: block;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1;
+  color: #c96442;
+}
+.glly-pulse-margin-note {
+  display: block;
+  margin-top: 4px;
+  font:
+    9px/1.4 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(46, 38, 32, 0.55);
+}
+
+/* head: kicker, rule, read count */
+.glly-pulse-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.glly-pulse-kicker {
+  font:
+    500 9px/1.4 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #c96442;
+  white-space: nowrap;
+}
+.glly-pulse-rule {
+  flex: 1;
+  min-width: 16px;
+  height: 1px;
+  align-self: center;
+  background: #1a161340;
+}
+.glly-pulse-reads {
+  font:
+    9px/1.4 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(46, 38, 32, 0.7);
+  white-space: nowrap;
+}
+.glly-pulse-reads strong {
+  margin-right: 8px;
+  font-family: 'Fraunces', 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #1a1613;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-variation-settings:
+    'opsz' 144,
+    'SOFT' 40,
+    'WONK' 1;
+}
+
+/* the proof: a line of type on ruled baselines, with a correction margin */
+.glly-pulse-proof {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 108px;
+  border-top: 1px solid #1a161340;
+}
+.glly-pulse-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 2px;
+  padding-right: 8px;
+  min-width: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 55px,
+    #1a161320 55px,
+    #1a161320 56px
+  );
+}
+
+.glly-pulse-sort,
+.glly-pulse-ghost {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 56px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.glly-pulse-sort {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1a1613;
+  font: inherit;
+  cursor: pointer;
+}
+
+.glly-pulse-emoji {
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+.glly-pulse-word {
+  font-style: italic;
+  font-weight: 420;
+  font-size: 22px;
+  line-height: 1;
+  color: #2e2620;
+  font-variation-settings:
+    'opsz' 72,
+    'SOFT' 40,
+    'WONK' 1;
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 7px;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+/* the count, set as a superior figure */
+.glly-pulse-sup {
+  align-self: flex-start;
+  margin-top: 13px;
+  margin-left: -3px;
+  font:
+    500 11px/1 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.04em;
+  color: rgba(46, 38, 32, 0.75);
+  font-variant-numeric: tabular-nums;
+}
+.glly-pulse-sep {
+  font-size: 18px;
+  line-height: 1;
+  color: #1a161340;
+  user-select: none;
+}
+
+.glly-pulse-sort:hover .glly-pulse-word {
+  color: #9e4a2f;
+  text-decoration-color: #c96442;
+}
+.glly-pulse-sort:hover .glly-pulse-emoji {
+  transform: translateY(-2px) rotate(-4deg);
+}
+.glly-pulse-sort:focus-visible {
+  outline: 2px solid #c96442;
+  outline-offset: -3px;
+}
+.glly-pulse-sort:disabled {
+  cursor: progress;
+}
+.glly-pulse-sort:disabled .glly-pulse-word,
+.glly-pulse-sort:disabled .glly-pulse-sup {
+  opacity: 0.6;
+}
+
+/* marked: the word is ringed in proof-red, a hand-drawn ellipse */
+.glly-pulse-sort[aria-pressed='true'] .glly-pulse-word {
+  color: #b3261e;
+}
+.glly-pulse-sort[aria-pressed='true'] .glly-pulse-sup {
+  color: #b3261e;
+  font-weight: 700;
+}
+.glly-pulse-sort[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 8px;
+  bottom: 8px;
+  border-style: solid;
+  border-color: #b3261e;
+  border-width: 1.5px 2px 1.75px 1.25px;
+  border-radius: 50%;
+  transform: rotate(-2.5deg);
+  pointer-events: none;
+}
+.glly-pulse-sort[aria-pressed='true']:hover .glly-pulse-word {
+  color: #8f1d17;
+  text-decoration-color: #b3261e;
+}
+
+/* the correction margin: one "stet/" per mark the reader made */
+.glly-pulse-gutter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 0 10px 12px;
+  border-left: 1px dashed #1a161333;
+}
+.glly-pulse-gutter-label {
+  margin-bottom: 4px;
+  font:
+    8.5px/1.4 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(46, 38, 32, 0.45);
+}
+.glly-pulse-stet {
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.35;
+  color: #b3261e;
+  white-space: nowrap;
+}
+.glly-pulse-stet-emoji {
+  margin-right: 5px;
+  font-size: 12px;
+}
+.glly-pulse-stet-slash {
+  margin-left: 3px;
+  font-style: normal;
+  font-weight: 300;
+}
+.glly-pulse-gutter-empty {
+  font-style: italic;
+  font-size: 13px;
+  color: rgba(46, 38, 32, 0.45);
+}
+
+/* printer's tally line */
+.glly-pulse-tally {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 9px 0;
+  border-top: 1px dashed #1a161326;
+  border-bottom: 1px solid #1a161340;
+}
+.glly-pulse-tally em {
+  font-size: 13px;
+  color: rgba(46, 38, 32, 0.75);
+}
+.glly-pulse-tally-count {
+  font:
+    9px/1.4 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(46, 38, 32, 0.6);
+}
+.glly-pulse-tally-count b {
+  font-weight: 500;
+  color: #b3261e;
+}
+
+/* loading: the line is in the composing stick, nothing printed yet */
+.glly-pulse-ghost .glly-pulse-emoji {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+.glly-pulse-ghost .glly-pulse-word {
+  color: rgba(46, 38, 32, 0.3);
+}
+.glly-pulse-skel {
+  align-self: flex-start;
+  margin-top: 14px;
+  width: 16px;
+  height: 9px;
+  background: #1a16131c;
+}
+.glly-pulse-breathe,
+.glly-pulse-skel {
+  animation: glly-pulse-breathe 1.4s ease-in-out infinite;
+}
+@keyframes glly-pulse-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .glly-pulse {
+    margin-top: 44px;
+  }
+  .glly-pulse-proof {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glly-pulse-line {
+    padding-right: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 47px,
+      #1a161320 47px,
+      #1a161320 48px
+    );
+  }
+  .glly-pulse-sort,
+  .glly-pulse-ghost {
+    height: 48px;
+    padding: 0 7px;
+    gap: 6px;
+  }
+  .glly-pulse-word {
+    font-size: 19px;
+  }
+  .glly-pulse-sup,
+  .glly-pulse-skel {
+    margin-top: 10px;
+  }
+  .glly-pulse-sort[aria-pressed='true']::before {
+    top: 6px;
+    bottom: 6px;
+  }
+  .glly-pulse-gutter {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    padding: 8px 0;
+    border-left: 0;
+    border-top: 1px dashed #1a161333;
+  }
+  .glly-pulse-gutter.is-clean {
+    display: none;
+  }
+  .glly-pulse-gutter-label {
+    margin-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glly-pulse-breathe,
+  .glly-pulse-skel {
+    animation: none;
+  }
+  .glly-pulse-emoji,
+  .glly-pulse-word {
+    transition: none;
+  }
+  .glly-pulse-sort:hover .glly-pulse-emoji {
+    transform: none;
+  }
+}

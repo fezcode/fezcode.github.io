@@ -11,6 +11,7 @@ import MarkdownContent from '../../components/MarkdownContent';
 import MarkdownLink from '../../components/MarkdownLink';
 import MermaidDiagram from '../../components/MermaidDiagram';
 import CodeModal from '../../components/CodeModal';
+import KilimPulse from '../../components/pulse/KilimPulse';
 import { useToast } from '../../hooks/useToast';
 import {
   KilimText,
@@ -255,6 +256,7 @@ const KilimBlogPostPage = () => {
                 ))}
               </div>
             )}
+            <KilimPulse />
             {post.series && (
               <nav className="klm-post-chapters" aria-label="Series chapters">
                 {previous ? (

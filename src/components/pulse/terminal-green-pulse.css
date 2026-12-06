@@ -1,0 +1,348 @@
+/* Pulse footer, terminal-green theme: a full-width telemetry band. Every class starts with tgr-pulse. */
+
+/*
+  The band sits inside the post's max-w-5xl column but paints edge to edge: it
+  reaches out with negative margins and pads back in by the same amount, so its
+  content lines up with the column while the background runs the full width.
+  The view's root (overflow-x-hidden) clips the overhang.
+*/
+.tgr-pulse {
+  container-type: inline-size;
+  position: relative;
+  margin: 64px -100vw 0;
+  padding: 0 100vw;
+  border-top: 1px solid rgba(16, 185, 129, 0.2);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+  background:
+    radial-gradient(rgba(16, 185, 129, 0.12) 1px, transparent 1px) 0 0 / 16px
+      16px,
+    linear-gradient(180deg, rgba(6, 78, 59, 0.35), rgba(0, 0, 0, 0) 85%);
+  overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+  color: #10b981;
+}
+
+.tgr-pulse-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px 0;
+}
+
+@container (min-width: 900px) {
+  .tgr-pulse-inner {
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+    gap: 40px;
+    align-items: stretch;
+    padding: 40px 0;
+  }
+}
+
+.tgr-pulse-k10 {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(16, 185, 129, 0.6);
+}
+
+/* read count */
+.tgr-pulse-readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.tgr-pulse-num {
+  margin: 10px 0 6px;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: #10b981;
+  filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.35));
+  font-variant-numeric: tabular-nums;
+}
+
+@container (min-width: 600px) {
+  .tgr-pulse-num {
+    font-size: 64px;
+  }
+}
+
+.tgr-pulse-unit {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #34d399;
+}
+
+/* signal cells */
+.tgr-pulse-sig-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+
+.tgr-pulse-ask {
+  color: #34d399;
+}
+
+.tgr-pulse-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@container (min-width: 600px) {
+  .tgr-pulse-cells {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.tgr-pulse-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  min-height: 128px;
+  padding: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.65);
+  color: #10b981;
+  font-family: 'JetBrains Mono', monospace;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.1s,
+    color 0.1s,
+    border-color 0.1s,
+    box-shadow 0.1s;
+}
+
+.tgr-pulse-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.tgr-pulse-emo {
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.tgr-pulse-lbl {
+  font-size: 9px;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+}
+
+.tgr-pulse-cnt {
+  margin-top: auto;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tgr-pulse-meter {
+  display: block;
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    #064e3b 0 5px,
+    transparent 5px 7px
+  );
+}
+
+.tgr-pulse-meter-fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #10b981 0 5px,
+    transparent 5px 7px
+  );
+}
+
+.tgr-pulse-tx {
+  display: none;
+  padding: 2px 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  background: #000;
+  color: #10b981;
+}
+
+.tgr-pulse-cell:hover {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+}
+
+.tgr-pulse-cell:hover .tgr-pulse-meter-fill {
+  background: repeating-linear-gradient(
+    90deg,
+    #6ee7b7 0 5px,
+    transparent 5px 7px
+  );
+}
+
+.tgr-pulse-cell:focus-visible {
+  outline: 2px solid #a7f3d0;
+  outline-offset: 3px;
+}
+
+.tgr-pulse-cell:active {
+  transform: translateY(1px);
+}
+
+.tgr-pulse-cell:disabled {
+  cursor: progress;
+}
+
+/* selected = transmitted */
+.tgr-pulse-cell[aria-pressed='true'] {
+  background: #10b981;
+  border-color: #10b981;
+  color: #000;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+}
+
+.tgr-pulse-cell[aria-pressed='true'] .tgr-pulse-lbl {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.tgr-pulse-cell[aria-pressed='true'] .tgr-pulse-tx {
+  display: inline-block;
+}
+
+.tgr-pulse-cell[aria-pressed='true'] .tgr-pulse-meter {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.25) 0 5px,
+    transparent 5px 7px
+  );
+}
+
+.tgr-pulse-cell[aria-pressed='true'] .tgr-pulse-meter-fill {
+  background: repeating-linear-gradient(
+    90deg,
+    #000 0 5px,
+    transparent 5px 7px
+  );
+}
+
+.tgr-pulse-cell[aria-pressed='true']:hover {
+  background: #34d399;
+  border-color: #34d399;
+}
+
+.tgr-pulse-foot {
+  margin-top: 12px;
+  min-height: 1.5em;
+}
+
+.tgr-pulse-foot-on {
+  color: #34d399;
+}
+
+/* loading */
+.tgr-pulse-loading .tgr-pulse-inner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -160px;
+  width: 160px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(16, 185, 129, 0.14),
+    transparent
+  );
+  animation: tgr-pulse-sweep 1.8s linear infinite;
+}
+
+.tgr-pulse-num-ghost {
+  color: rgba(16, 185, 129, 0.25);
+  filter: none;
+  animation: tgr-pulse-dim 1.4s ease-in-out infinite;
+}
+
+.tgr-pulse-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 128px;
+  padding: 12px;
+  border: 1px dashed rgba(16, 185, 129, 0.3);
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.tgr-pulse-skel-sq {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.tgr-pulse-skel-ln {
+  display: block;
+  margin-top: auto;
+  width: 40%;
+  height: 20px;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.tgr-pulse-skel .tgr-pulse-meter {
+  opacity: 0.8;
+}
+
+@keyframes tgr-pulse-sweep {
+  to {
+    left: 100%;
+  }
+}
+
+@keyframes tgr-pulse-dim {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tgr-pulse-loading .tgr-pulse-inner::after,
+  .tgr-pulse-num-ghost {
+    animation: none;
+  }
+
+  .tgr-pulse-loading .tgr-pulse-inner::after {
+    display: none;
+  }
+
+  .tgr-pulse-cell {
+    transition: none;
+  }
+}

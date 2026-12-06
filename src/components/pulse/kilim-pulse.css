@@ -1,0 +1,249 @@
+/*
+ * Kilim post footer: the knot row. Sits in .klm-post-foot after the tags and
+ * bleeds to the runner's edges (the foot's own inline padding, negated).
+ */
+.klm-pulse {
+  --klm-pulse-pad: clamp(18px, 4vw, 44px);
+  --klm-pulse-emoji-font: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  container-type: inline-size;
+  margin: 30px calc(var(--klm-pulse-pad) * -1) 0;
+  border-block: 3px solid var(--klm-walnut);
+  background: var(--klm-madder) var(--klm-tex-madder, none);
+  background-size: var(--klm-tex-size);
+}
+.klm-pulse:first-child {
+  margin-top: 0;
+}
+.klm-pulse-selvedge {
+  display: block;
+}
+
+.klm-pulse-loom {
+  display: grid;
+  grid-template-columns: clamp(140px, 26%, 212px) repeat(6, minmax(0, 1fr));
+  gap: 3px; /* the walnut warps between cells */
+  background: var(--klm-walnut);
+  border-block: 3px solid var(--klm-walnut);
+}
+
+.klm-pulse-tally {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px 18px 14px var(--klm-pulse-pad);
+  background: var(--klm-madder) var(--klm-tex-madder, none);
+  background-size: var(--klm-tex-size);
+}
+.klm-pulse-prompt {
+  margin: 0;
+  font-family: var(--klm-ui);
+  font-size: 15px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--klm-ivory-dim);
+}
+.klm-pulse-reads {
+  margin: 0;
+  font-family: var(--klm-ui);
+  font-size: 15px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--klm-ivory);
+}
+.klm-pulse-reads strong {
+  display: block;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--klm-saffron);
+  text-shadow: 3px 3px 0 var(--klm-walnut);
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- knots */
+
+.klm-pulse-knot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 96px;
+  padding: 12px 4px 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--klm-indigo) var(--klm-tex-indigo, none);
+  background-size: var(--klm-tex-size);
+  color: var(--klm-ivory);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.klm-pulse-emoji {
+  font-family: var(--klm-pulse-emoji-font);
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(2px 2px 0 rgba(26, 13, 7, 0.55));
+}
+.klm-pulse-count {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--klm-ui);
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+button.klm-pulse-knot:hover:not(:disabled) {
+  background-color: var(--klm-indigo-light);
+  background-image: var(--klm-tex-indigoLight, none);
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--klm-floor);
+  z-index: 1;
+}
+button.klm-pulse-knot:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+.klm-pulse .klm-pulse-knot:focus-visible {
+  outline: 3px solid var(--klm-saffron);
+  outline-offset: -7px;
+  z-index: 2;
+}
+.klm-pulse-knot:disabled {
+  cursor: progress;
+}
+.klm-pulse-knot:disabled .klm-pulse-emoji,
+.klm-pulse-knot:disabled .klm-pulse-count {
+  opacity: 0.7;
+}
+
+/* selected: the stitched ivory tag, with a saffron knot tied in the corner */
+.klm-pulse .klm-pulse-knot[aria-pressed='true'] {
+  background-color: var(--klm-ivory);
+  background-image: var(--klm-tex-ivory, none);
+  color: var(--klm-walnut);
+  outline: 2px dashed var(--klm-madder);
+  outline-offset: -9px;
+  z-index: 1;
+}
+.klm-pulse-knot[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 12px;
+  width: 12px;
+  height: 12px;
+  background: var(--klm-saffron);
+  border: 3px solid var(--klm-walnut);
+  transform: rotate(45deg);
+}
+.klm-pulse-knot[aria-pressed='true'] .klm-pulse-emoji {
+  filter: none;
+}
+.klm-pulse button.klm-pulse-knot[aria-pressed='true']:hover:not(:disabled) {
+  background-color: #f7efdc;
+  background-image: none;
+}
+.klm-pulse .klm-pulse-knot[aria-pressed='true']:focus-visible {
+  outline: 3px solid var(--klm-walnut);
+  outline-offset: -7px;
+  z-index: 2;
+}
+
+/* ---------------------------------------------------------------- loading */
+
+/* the loom is still empty; a saffron shuttle sweeps across each knot */
+.klm-pulse-knot-skel {
+  cursor: progress;
+  background-color: var(--klm-indigo);
+  background-image:
+    linear-gradient(90deg, rgba(220, 164, 32, 0) 0%, rgba(220, 164, 32, 0.28) 50%, rgba(220, 164, 32, 0) 100%),
+    var(--klm-tex-indigo, none);
+  background-size: 120px 100%, var(--klm-tex-size);
+  background-repeat: no-repeat, repeat;
+  background-position: -120px 0, 0 0;
+  animation: klm-pulse-shuttle 1.4s linear infinite;
+}
+.klm-pulse-knot-skel:nth-child(3) { animation-delay: 0.1s; }
+.klm-pulse-knot-skel:nth-child(4) { animation-delay: 0.2s; }
+.klm-pulse-knot-skel:nth-child(5) { animation-delay: 0.3s; }
+.klm-pulse-knot-skel:nth-child(6) { animation-delay: 0.4s; }
+.klm-pulse-knot-skel:nth-child(7) { animation-delay: 0.5s; }
+.klm-pulse-skel-bead {
+  width: 28px;
+  height: 28px;
+  background:
+    repeating-linear-gradient(90deg, rgba(239, 229, 207, 0.28) 0 4px, rgba(0, 0, 0, 0) 4px 8px),
+    repeating-linear-gradient(0deg, rgba(239, 229, 207, 0.28) 0 4px, rgba(0, 0, 0, 0) 4px 8px);
+}
+.klm-pulse-skel-line {
+  width: 30px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, rgba(239, 229, 207, 0.35) 0 4px, rgba(0, 0, 0, 0) 4px 6px);
+}
+.klm-pulse-skel-num {
+  display: block;
+  width: 96px;
+  max-width: 100%;
+  height: 28px;
+  margin-bottom: 6px;
+  background: repeating-linear-gradient(90deg, rgba(220, 164, 32, 0.55) 0 6px, rgba(0, 0, 0, 0) 6px 9px);
+}
+@keyframes klm-pulse-shuttle {
+  to {
+    background-position: 240px 0, 0 0;
+  }
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+/* the reads cell takes the full width; the knots fold into two rows of three */
+@container (max-width: 600px) {
+  .klm-pulse-loom {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .klm-pulse-tally {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 12px var(--klm-pulse-pad);
+  }
+  .klm-pulse-reads strong {
+    display: inline;
+    margin-right: 8px;
+    font-size: 28px;
+  }
+  .klm-pulse-skel-num {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 8px 0 0;
+  }
+  .klm-pulse-knot {
+    min-height: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .klm-pulse-knot {
+    transition: none;
+  }
+  button.klm-pulse-knot:hover:not(:disabled) {
+    transform: none;
+  }
+  .klm-pulse-knot-skel {
+    animation: none;
+  }
+}

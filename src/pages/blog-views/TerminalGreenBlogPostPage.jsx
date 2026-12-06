@@ -15,6 +15,7 @@ import ImageModal from '../../components/ImageModal';
 import MermaidDiagram from '../../components/MermaidDiagram';
 import TagLink from '../../components/TagLink';
 import BlogShareButton from '../../components/BlogShareButton';
+import TerminalGreenPulse from '../../components/pulse/TerminalGreenPulse';
 
 const emeraldTerminalTheme = {
   'code[class*="language-"]': {
@@ -293,6 +294,8 @@ const TerminalGreenBlogPostPage = () => {
             {post.body}
           </ReactMarkdown>
         </article>
+
+        <TerminalGreenPulse />
 
         {/* Series Nav Section */}
         {(prevPost || nextPost) && (

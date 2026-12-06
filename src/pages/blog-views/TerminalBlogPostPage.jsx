@@ -21,6 +21,7 @@ import { fetchAllBlogPosts } from '../../utils/dataUtils';
 import MermaidDiagram from '../../components/MermaidDiagram';
 import TagLink from '../../components/TagLink';
 import BlogShareButton from '../../components/BlogShareButton';
+import TerminalPulse from '../../components/pulse/TerminalPulse';
 
 const terminalCodeTheme = {
   'code[class*="language-"]': {
@@ -472,6 +473,8 @@ const TerminalBlogPostPage = () => {
             {post.body}
           </ReactMarkdown>
         </article>
+
+        <TerminalPulse />
 
         {/* Series Nav Section */}
         {(prevPost || nextPost) && (

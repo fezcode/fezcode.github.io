@@ -18,6 +18,7 @@ import CodeModal from '../../components/CodeModal';
 import TagLink from '../../components/TagLink';
 import StudioBlogShareModal from '../../components/studio/StudioBlogShareModal';
 import { StudioNotice } from '../../components/studio';
+import StudioPulse from '../../components/pulse/StudioPulse';
 import { studioDate } from '../../components/studio/useStudioContent';
 import { useToast } from '../../hooks/useToast';
 import '../../styles/Studio.css';
@@ -256,6 +257,7 @@ const StudioBlogPostPage = () => {
               ))}
             </div>
           )}
+          <StudioPulse />
           {post.series && (
             <nav
               className="flex flex-wrap justify-between gap-5 mt-10 pt-6 border-t"

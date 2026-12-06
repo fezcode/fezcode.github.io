@@ -22,6 +22,7 @@ import MarkdownContent from '../../components/MarkdownContent';
 import MermaidDiagram from '../../components/MermaidDiagram';
 import TagLink from '../../components/TagLink';
 import BlogShareButton from '../../components/BlogShareButton';
+import LuxePulse from '../../components/pulse/LuxePulse';
 
 const LuxeBlogPostPage = () => {
   const { slug, episodeSlug } = useParams();
@@ -305,6 +306,8 @@ const LuxeBlogPostPage = () => {
             </div>
           </div>
         </div>
+
+        <LuxePulse title={post.attributes.title} />
 
         {/* Navigation */}
         <div className="mt-20 grid grid-cols-1 md:grid-cols-2 gap-8">

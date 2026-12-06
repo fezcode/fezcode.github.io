@@ -27,6 +27,7 @@ import { useToast } from '../../hooks/useToast';
 import { fetchAllBlogPosts } from '../../utils/dataUtils';
 import MermaidDiagram from '../../components/MermaidDiagram';
 import TagLink from '../../components/TagLink';
+import DossierPulse from '../../components/pulse/DossierPulse';
 
 const dossierCodeTheme = {
   'code[class*="language-"]': {
@@ -563,6 +564,8 @@ const DossierBlogPostPage = () => {
             )}
           </div>
         )}
+
+        <DossierPulse />
 
         <footer className="mt-32 pt-12 border-t border-black flex flex-col md:flex-row justify-between items-center gap-6 font-mono text-xs uppercase tracking-widest text-gray-500">
           <div className="flex items-center gap-2">

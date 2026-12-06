@@ -18,6 +18,7 @@ import CodeModal from '../../components/CodeModal';
 import TagLink from '../../components/TagLink';
 import BlogShareButton from '../../components/BlogShareButton';
 import { OrbitNotice } from '../../components/orbit';
+import OrbitPulse from '../../components/pulse/OrbitPulse';
 import { orbitDate } from '../../components/orbit/useOrbitContent';
 import { useToast } from '../../hooks/useToast';
 import '../../styles/Orbit.css';
@@ -257,6 +258,7 @@ const OrbitBlogPostPage = () => {
               ))}
             </div>
           )}
+          <OrbitPulse />
           {post.series && (
             <nav
               className="flex flex-wrap justify-between gap-5 mt-10 pt-6 border-t"

@@ -22,7 +22,12 @@ import TagLink from '../../components/TagLink';
 import BlogShareButton from '../../components/BlogShareButton';
 import MermaidDiagram from '../../components/MermaidDiagram';
 import CodeModal from '../../components/CodeModal';
+import {
+  BlissPulse,
+  BlissPulseReads,
+} from '../../components/pulse/BlissPulse';
 import { useToast } from '../../hooks/useToast';
+import { usePulseFromRoute } from '../../hooks/usePulse';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import {
   BlissWallpaper,
@@ -119,6 +124,8 @@ const BlissBlogPostPage = () => {
   const [error, setError] = useState(false);
   const [expandedCode, setExpandedCode] = useState(null);
   const [retry, setRetry] = useState(0);
+  // Once per view: the groupbox and the status bar pane share it.
+  const pulse = usePulseFromRoute();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -266,6 +273,7 @@ const BlissBlogPostPage = () => {
                   {readingTime} min read · {wordCount.toLocaleString('en-GB')}{' '}
                   words
                 </span>
+                <BlissPulseReads pulse={pulse} />
                 <span>
                   {post.series && index >= 0
                     ? `Chapter ${index + 1} of ${post.chapters.length}`
@@ -318,6 +326,7 @@ const BlissBlogPostPage = () => {
                 className="bl-prose"
               />
             </div>
+            <BlissPulse pulse={pulse} />
             <div className="flex flex-wrap justify-between gap-3 mt-5">
               <Link to="/blog" className="bl-link">
                 More writing →

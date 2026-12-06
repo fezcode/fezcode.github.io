@@ -1,0 +1,139 @@
+/*
+ * Bliss post footer: a groupbox of Luna toolbar toggles inside the article
+ * window, and a sunken reads pane in that window's status bar.
+ */
+.bl-groupbox.bl-pulse {
+  --bl-pulse-emoji-font: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  container-type: inline-size;
+  min-width: 0;
+  margin-top: 26px;
+}
+
+.bl-pulse-bar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.bl-pulse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #003c74;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffff, #ecebe6 70%, #d6d0c5);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+  font: 700 15px/1 var(--bl-font);
+  color: var(--bl-ink);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.bl-pulse-emoji {
+  flex: none;
+  font-family: var(--bl-pulse-emoji-font);
+  font-size: 20px;
+  line-height: 1;
+}
+.bl-pulse-count {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.bl-pulse .bl-pulse-btn:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--bl-focus);
+}
+.bl-pulse .bl-pulse-btn:active:not(:disabled) {
+  background: linear-gradient(180deg, #d6d0c5, #ecebe6);
+}
+.bl-pulse .bl-pulse-btn:focus-visible:not(:disabled) {
+  outline: 2px dotted var(--bl-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--bl-focus);
+}
+.bl-pulse .bl-pulse-btn:disabled {
+  cursor: progress;
+}
+.bl-pulse-btn:disabled .bl-pulse-emoji,
+.bl-pulse-btn:disabled .bl-pulse-count {
+  opacity: 0.65;
+}
+
+/* latched: a checked toolbar button, pressed in */
+.bl-pulse .bl-pulse-btn[aria-pressed='true'] {
+  border-color: #8a4b00;
+  background: linear-gradient(180deg, #ffd27a, var(--bl-focus) 45%, #e8930c);
+  box-shadow: inset 1px 2px 3px rgba(90, 40, 0, 0.45);
+  color: #2a1400;
+  padding-top: 2px; /* the pressed-in nudge */
+}
+.bl-pulse .bl-pulse-btn[aria-pressed='true']:hover:not(:disabled) {
+  box-shadow:
+    inset 1px 2px 3px rgba(90, 40, 0, 0.45),
+    inset 0 0 0 2px #fff2c8;
+}
+.bl-pulse .bl-pulse-btn[aria-pressed='true']:focus-visible:not(:disabled) {
+  box-shadow:
+    inset 1px 2px 3px rgba(90, 40, 0, 0.45),
+    0 0 0 3px var(--bl-select);
+}
+
+/* loading: the classic marquee progress bar */
+.bl-pulse-loading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 44px;
+}
+.bl-pulse-progress {
+  flex: 0 1 260px;
+  min-width: 120px;
+  position: relative;
+}
+.bl-progress > .bl-pulse-marquee {
+  width: 70px;
+  animation: bl-pulse-marquee 1.6s linear infinite;
+}
+.bl-pulse-loading-text {
+  font-size: 13px;
+  color: var(--bl-muted);
+}
+@keyframes bl-pulse-marquee {
+  from {
+    transform: translateX(-70px);
+  }
+  to {
+    transform: translateX(260px);
+  }
+}
+
+/* the reads pane: XP's sunken status bar cell, next to the date */
+.bl-pulse-reads {
+  margin-left: auto;
+  padding: 0 8px;
+  border: 1px solid;
+  border-color: #aca899 #fff #fff #aca899;
+  color: var(--bl-ink);
+  white-space: nowrap;
+}
+.bl-pulse-reads strong {
+  font-weight: 700;
+  color: var(--bl-link);
+}
+
+/* narrow windows: two rows of three */
+@container (max-width: 520px) {
+  .bl-pulse-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-progress > .bl-pulse-marquee {
+    animation: none;
+    width: 40%;
+  }
+}

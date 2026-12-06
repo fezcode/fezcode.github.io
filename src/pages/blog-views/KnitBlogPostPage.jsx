@@ -21,6 +21,7 @@ import {
   YARN,
   knitDate,
 } from '../../components/knit';
+import KnitPulse from '../../components/pulse/KnitPulse';
 import '../../styles/Knit.css';
 
 const KnitCodeBlock = ({ children, onExpand, onCopy }) => {
@@ -254,7 +255,7 @@ const KnitBlogPostPage = () => {
         </div>
         <KnitBand pattern="peerie" />
       </header>
-      <div className="knt-page">
+      <div className="knt-page !pb-0">
         <article className="knt-reader">
           <div className="knt-patch knt-reader-patch">
             {post.description && (
@@ -318,6 +319,11 @@ const KnitBlogPostPage = () => {
               )}
             </nav>
           )}
+        </article>
+      </div>
+      <KnitPulse />
+      <div className="knt-page !pt-0">
+        <div className="knt-reader">
           <div className="knt-section-head mt-10">
             <Link to="/blog" className="knt-link">
               More writing →
@@ -326,7 +332,7 @@ const KnitBlogPostPage = () => {
               Follow another thread ↗
             </Link>
           </div>
-        </article>
+        </div>
       </div>
       <CodeModal
         isOpen={!!expandedCode}
