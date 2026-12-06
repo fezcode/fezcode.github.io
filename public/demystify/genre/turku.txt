@@ -33,3 +33,4 @@ tracks:
  - Deniz Üstünde Fener | Selçuk Balcı
  - Sendeki Kaşlar | Hüseyin Turan
  - Kırmızı Gül Demet Demet | Aysun Gültekin
+ - Şiire Gazele | Ahmet Kaya

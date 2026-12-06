@@ -15,7 +15,7 @@ artists:
  *Ahmet Kaya* (1957–2000) is the towering figure — a Kurdish-Turkish singer from Malatya whose records sold in the millions while he was under continuous political pressure. Alongside him: Selda Bağcan, Zülfü Livaneli, Edip Akbayram, Grup Yorum.
 
 trivia:
- At a 1999 awards ceremony Kaya announced he intended to record a song in Kurdish; the room turned on him, cutlery was thrown, and a media campaign followed. He left for Paris and *died there in exile in 2000, aged 43*. His body was buried at Père Lachaise. The track filed here is the exception that shows the genre's range: "Şiire Gazele", from *Sevgi Duvarı* (1990), is not a protest song at all but Kaya's cover of an Azerbaijani gazel — a love lyric in Azerbaijani Turkish, usually credited to the poet Aliağa Vahid. Özgün müzik singers drew on poetry from across the Turkic world, not only on political verse.
+ At a 1999 awards ceremony Kaya announced he intended to record a song in Kurdish; the room turned on him, cutlery was thrown, and a media campaign followed. He left for Paris and *died there in exile in 2000, aged 43*. His body was buried at Père Lachaise. Not everything Kaya sang was protest: on *Sevgi Duvarı* (1990) he covered "Şiire Gazele", an Azerbaijani love gazel usually credited to the poet Aliağa Vahid — which is why that song is filed under Türkü, not here.
 
 sonic:
  A baritone voice pushed to the edge of breaking, with bağlama and strings arranged in the arabesk tradition — sweeping unison violin lines, hammered rhythmic bağlama, and long held vocal notes with heavy vibrato. The emotional architecture is arabesk; the lyric content is protest poetry, and the tension between the two is the genre.
@@ -27,4 +27,3 @@ prod:
  Recorded fast and cheaply — often a handful of days — because the market was cassette-driven and turnaround mattered more than fidelity. The vocal is mixed unusually loud and dry relative to Western practice, sitting on top of the arrangement rather than inside it, because the words are the product. Cassette duplication added its own compression and hiss that became part of the expected sound.
 
 tracks:
- - Şiire Gazele | Ahmet Kaya

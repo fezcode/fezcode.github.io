@@ -1191,6 +1191,7 @@ tracks:
  - Deniz Üstünde Fener | Selçuk Balcı
  - Sendeki Kaşlar | Hüseyin Turan
  - Kırmızı Gül Demet Demet | Aysun Gültekin
+ - Şiire Gazele | Ahmet Kaya
 
 ===
 id: ozgun-protest
@@ -1203,7 +1204,6 @@ spec: 42,52,64,70,74,76,78,76,72,70,72,76,74,68,60,52,44,38,32,28
 synthType: triangle
 freqs: 170.18, 213.31, 267.37
 tracks:
- - Şiire Gazele | Ahmet Kaya
 
 ===
 id: folk-songwriter
