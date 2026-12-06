@@ -1,5 +1,24 @@
 [
   {
+    "slug": "multi-armed-bandit-caveman",
+    "title": "Multi-Armed Bandit: A Caveman Story",
+    "date": "2026-12-02",
+    "updated": "2026-12-02",
+    "description": "Ugg has three berry bushes and one shake a day. He gets stuck being greedy, wastes mornings at random, then learns epsilon-greedy, UCB and Thompson sampling, with simulated numbers for each and where bandits are used today.",
+    "tags": [
+      "math",
+      "algorithms",
+      "probability",
+      "machine-learning",
+      "fun"
+    ],
+    "category": "essay",
+    "filename": "multi-armed-bandit-caveman.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "dropping-monet",
     "title": "Dropping Monet",
     "date": "2026-12-05",

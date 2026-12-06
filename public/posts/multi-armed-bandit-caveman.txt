@@ -1,0 +1,150 @@
+# Multi-Armed Bandit: A Caveman Story
+
+![Ugg stands in front of three berry bushes, each with a question mark](/images/posts/multi-armed-bandit-caveman/ugg-bushes.svg)
+
+Ooga booga. Ugg hungry. Near cave grow three berry bushes. Every morning Ugg walk to **one** bush and shake it. Sometimes berries fall. Sometimes nothing. Ugg not know which bush best. Ugg must eat while Ugg learn.
+
+Each chapter is Ugg's story. After it comes **Elder Grok's wall**: the real idea behind it, in plain words.
+
+## Chapter 0: Three bushes
+
+Bush A, bush B, bush C. Each bush have secret. Secret is how often it give berries. Ugg cannot see secret. Ugg can only shake and count.
+
+### Elder Grok's wall: the bandit problem
+
+A **multi-armed bandit** is a set of choices (the "arms") where:
+
+- each arm gives a **random reward** from its own hidden average,
+- you pick **one arm at a time**,
+- you only see the reward of the arm you picked,
+- you want the **most total reward** over many rounds.
+
+The name comes from slot machines, which were nicknamed "one-armed bandits": one lever, and they take your money. Picture a row of them, each paying out at a different rate you don't know.
+
+In this story the secrets are:
+
+| Bush | Berry chance |
+|---|---|
+| A | 30% |
+| B | 50% |
+| C | 70% |
+
+Ugg doesn't know this. Over 1,000 mornings, a perfect Ugg who always shakes C would get about **700 berries**. Every number below comes from simulating each strategy 2,000 times.
+
+## Chapter 1: Ugg try each bush once
+
+Day 1, Ugg shake A. Berry! Day 2, shake B. Nothing. Day 3, shake C. Nothing. "A best bush!" say Ugg. Ugg shake A every day forever.
+
+C was the best bush. C just had a bad day.
+
+### Elder Grok's wall: the greedy trap
+
+Always picking the arm that *looks* best so far is called **greedy**, or pure **exploitation**.
+
+The trap: early numbers are mostly luck. One unlucky shake can make the best bush look bad, and greedy Ugg never goes back to find out.
+
+- In the simulation, greedy Ugg ended up favouring the **wrong bush in 35% of runs**.
+- Average: **599 berries** out of a possible 700.
+
+## Chapter 2: Ugg pick at random
+
+Ugg angry. Ugg not trust numbers anymore. Ugg throw a rock, shake whatever bush it hits.
+
+Ugg learn a lot about all bushes. Ugg still hungry.
+
+### Elder Grok's wall: exploring has a cost
+
+Picking at random is pure **exploration**. You learn about every arm, but you keep paying for it: a third of your mornings go to the worst bush, forever.
+
+- Random Ugg got **500 berries**: the average of all three bushes.
+
+This is the heart of the problem, the **explore–exploit trade-off**:
+
+- **Exploit:** use what you know and take the best-looking arm.
+- **Explore:** try other arms, in case you're wrong about them.
+
+Explore too little and you get stuck. Explore too much and you waste mornings.
+
+### Elder Grok's wall: regret
+
+To compare strategies, count **regret**: how many berries you lost compared to always shaking the best bush.
+
+- Each morning on C costs 0. On B it costs 0.2 berries on average (70% − 50%). On A it costs 0.4.
+- Add it up over all mornings. Lower regret is better.
+
+![Regret over 1,000 days: random and greedy climb steeply, UCB1 and epsilon-greedy climb slowly, Thompson sampling stays lowest](/images/posts/multi-armed-bandit-caveman/regret.svg)
+
+A strategy is good when its regret curve **flattens out**: it stops making mistakes once it has learned.
+
+## Chapter 3: Ugg roll a bone
+
+Elder Grok give Ugg a bone with ten sides. "Every morning, roll bone. If bone show 1, shake random bush. Else, shake bush with best count."
+
+Ugg mostly eat well. Sometimes Ugg check other bushes, just in case.
+
+### Elder Grok's wall: epsilon-greedy
+
+**Epsilon-greedy** exploits most of the time and explores a fixed fraction **ε** (epsilon) of the time. Here ε = 10%.
+
+- Simple, and works well: **669 berries**, wrong favourite in only **1.5%** of runs.
+- The catch: it keeps exploring at random **forever**, even after it's sure. Its regret grows in a straight line, just a gentle one. Real systems often shrink ε over time to fix this.
+
+## Chapter 4: Grok give benefit of doubt
+
+Grok say: "Bush you shook only few times, you not *know* it bad. Maybe it unlucky. Give it bonus. Bush you shook many times, you know it. Small bonus."
+
+Ugg add bonus to each count. Ugg shake bush with biggest total.
+
+![Day 100: bush C has the best average but a small bonus; bush A has a low average but a big bonus because it was tried only 8 times, so A gets one more try](/images/posts/multi-armed-bandit-caveman/ucb.svg)
+
+### Elder Grok's wall: UCB, optimism under uncertainty
+
+**UCB** (Upper Confidence Bound) gives each arm a score:
+
+> **score = average reward + bonus**
+
+The bonus is big for arms you've tried rarely and shrinks as you try them more. The classic version, **UCB1**, uses `bonus = √(2 · ln(day) / times tried)`.
+
+- An arm gets picked either because it's **good** (high average) or because it's **uncertain** (high bonus).
+- Every try shrinks the bonus, so bad arms get checked less and less, but never quite zero.
+- On day 100 in the picture, A has been tried 8 times, B 17 and C 75. A's score is 0.25 + 1.07 = **1.32**, B's is 0.53 + 0.74 = **1.27**, C's is 0.71 + 0.35 = **1.06**. So A gets one more chance.
+
+Result: **655 berries**, and it never ended up favouring the wrong bush. Its regret grows like the *logarithm* of time, slower and slower, which is the best possible rate for this kind of problem (Lai and Robbins, 1985). Over 1,000 days epsilon-greedy still edges it, but run longer and UCB pulls ahead.
+
+## Chapter 5: Ugg imagine
+
+Grok say: "Each morning, for each bush, imagine how good it might be, based on what you saw. Bush with many berries, you imagine high. Bush you barely know, you imagine wild: maybe high, maybe low. Shake bush with best dream."
+
+### Elder Grok's wall: Thompson sampling
+
+**Thompson sampling** (William R. Thompson, 1933, the oldest idea here) keeps a **belief** about each arm: not one number, but a spread of how good it could be.
+
+- Every morning, draw one random guess from each arm's belief. Pick the arm with the highest guess.
+- An arm you know well gives guesses close to its real average.
+- An arm you barely know gives wild guesses, so sometimes it wins and gets tried. That's the exploration, for free.
+- For yes/no rewards like berries, the belief is a **Beta distribution**: after `s` berries and `f` empty shakes, guess from `Beta(s + 1, f + 1)`.
+
+Result: **687 berries**, out of a possible 700, with the lowest regret of all.
+
+| Strategy | Berries (of 700) | Regret after 1,000 days |
+|---|---|---|
+| Random | 500 | 200 |
+| Greedy | 599 | 101 |
+| UCB1 | 655 | 46 |
+| Epsilon-greedy (10%) | 669 | 31 |
+| Thompson sampling | 687 | 13 |
+
+## Chapter 6: The tribe copy Ugg
+
+Soon whole tribe use bone and dreams. For berries, for fishing spots, for which cave paint make visitors bring most meat.
+
+### Elder Grok's wall: where bandits live today
+
+- **A/B testing.** Instead of splitting visitors 50/50 for weeks, a bandit sends more visitors to the better version as soon as it starts winning.
+- **Ads and recommendations.** Which headline, thumbnail or song to show next.
+- **Clinical trials.** Adaptive trials steer more patients to the treatment that seems to work, which is the very problem Thompson wrote about in 1933.
+- **Picking servers, prices and settings.** Anything where you choose repeatedly and get feedback.
+
+## The end
+
+Ugg fat now. Ugg still shake bush A, sometimes. Just in case. Ooga booga.

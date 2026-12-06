@@ -90,6 +90,12 @@
     (logs) 4
     (projects) 8
   > (item)
+    (slug) algorithms
+    (label) Algorithms
+    (count) 16
+    (posts) 15
+    (projects) 1
+  > (item)
     (slug) horror
     (label) Horror
     (count) 16
@@ -99,12 +105,6 @@
     (label) Story rich
     (count) 16
     (logs) 16
-  > (item)
-    (slug) algorithms
-    (label) Algorithms
-    (count) 15
-    (posts) 14
-    (projects) 1
   > (item)
     (slug) developer-tools
     (label) Developer tools
@@ -146,6 +146,12 @@
     (label) Indie
     (count) 13
     (logs) 13
+  > (item)
+    (slug) math
+    (label) Math
+    (count) 13
+    (posts) 12
+    (logs) 1
   > (item)
     (slug) mystery
     (label) Mystery
@@ -203,12 +209,6 @@
     (posts) 8
     (logs) 3
     (projects) 1
-  > (item)
-    (slug) math
-    (label) Math
-    (count) 12
-    (posts) 11
-    (logs) 1
   > (item)
     (slug) windows
     (label) Windows
@@ -270,6 +270,11 @@
     (count) 9
     (logs) 9
   > (item)
+    (slug) fun
+    (label) Fun
+    (count) 9
+    (posts) 9
+  > (item)
     (slug) hip-hop
     (label) Hip-hop
     (count) 9
@@ -329,11 +334,6 @@
     (label) Electronic
     (count) 8
     (logs) 8
-  > (item)
-    (slug) fun
-    (label) Fun
-    (count) 8
-    (posts) 8
   > (item)
     (slug) game-dev
     (label) Game dev
@@ -1270,6 +1270,11 @@
     (label) Pop
     (count) 2
     (logs) 2
+  > (item)
+    (slug) probability
+    (label) Probability
+    (count) 2
+    (posts) 2
   > (item)
     (slug) procedural-generation
     (label) Procedural generation
@@ -2486,6 +2491,11 @@
     (count) 1
     (posts) 1
   > (item)
+    (slug) machine-learning
+    (label) Machine learning
+    (count) 1
+    (posts) 1
+  > (item)
     (slug) madlib
     (label) Madlib
     (count) 1
@@ -2863,11 +2873,6 @@
   > (item)
     (slug) precision
     (label) Precision
-    (count) 1
-    (posts) 1
-  > (item)
-    (slug) probability
-    (label) Probability
     (count) 1
     (posts) 1
   > (item)
@@ -3679,6 +3684,20 @@
       > security
       > infrastructure
       > history
+  > (item)
+    (id) post/multi-armed-bandit-caveman
+    (type) post
+    (title) Multi-Armed Bandit: A Caveman Story
+    (path) /blog/multi-armed-bandit-caveman
+    (date) 2026-12-02
+    (category) essay
+    (description) Ugg has three berry bushes and one shake a day. He gets stuck being greedy, wastes mornings at random, then learns epsilon-greedy, UCB and Thompson sampling, with simulated number…
+    (tags)
+      > math
+      > algorithms
+      > probability
+      > machine-learning
+      > fun
   > (item)
     (id) post/noisy-neighbor-caveman
     (type) post

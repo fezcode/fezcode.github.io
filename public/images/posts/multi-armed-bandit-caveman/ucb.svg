@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+  <title id="t">UCB scores on day 100</title>
+  <desc id="d">Three stacked bars. Bush A: tried 8 times, average 0.25 plus bonus 1.07 makes 1.32. Bush B: tried 17 times, average 0.53 plus bonus 0.74 makes 1.27. Bush C: tried 75 times, average 0.71 plus bonus 0.35 makes 1.06. A has the highest score, so A gets picked.</desc>
+  <defs>
+    <pattern id="stripes" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="#f2d79a"/>
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#d08a2a" stroke-width="6"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="420" rx="22" fill="#f4ead5"/>
+  <text x="40" y="52" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="28" font-weight="800" fill="#2b2118">DAY 100: AVERAGE + BONUS</text>
+  <!-- legend -->
+  <g font-family="'Trebuchet MS', Verdana, sans-serif" font-size="16" font-weight="700" fill="#2b2118">
+    <rect x="560" y="22" width="22" height="22" fill="#4f7a3a" stroke="#2b2118" stroke-width="3"/>
+    <text x="592" y="39">berries seen</text>
+    <rect x="560" y="54" width="22" height="22" fill="url(#stripes)" stroke="#2b2118" stroke-width="3"/>
+    <text x="592" y="71">bonus (not sure yet)</text>
+  </g>
+  <line x1="100" y1="340" x2="700" y2="340" stroke="#2b2118" stroke-width="4" stroke-linecap="round"/>
+  <!-- scale: 1.0 = 180px, base y = 340 -->
+  <g stroke="#2b2118" stroke-width="4" stroke-linejoin="round">
+    <!-- A: 0.25 + 1.07 -->
+    <rect x="160" y="102.4" width="100" height="192.6" fill="url(#stripes)"/>
+    <rect x="160" y="295" width="100" height="45" fill="#4f7a3a"/>
+    <!-- B: 0.53 + 0.74 -->
+    <rect x="350" y="111.4" width="100" height="133.2" fill="url(#stripes)"/>
+    <rect x="350" y="244.6" width="100" height="95.4" fill="#4f7a3a"/>
+    <!-- C: 0.71 + 0.35 -->
+    <rect x="540" y="149.2" width="100" height="63" fill="url(#stripes)"/>
+    <rect x="540" y="212.2" width="100" height="127.8" fill="#4f7a3a"/>
+  </g>
+  <g font-family="'Trebuchet MS', Verdana, sans-serif" font-weight="800" fill="#2b2118" text-anchor="middle">
+    <text x="210" y="92" font-size="22">1.32</text>
+    <text x="400" y="101" font-size="22">1.27</text>
+    <text x="590" y="139" font-size="22">1.06</text>
+    <text x="210" y="368" font-size="22">A</text>
+    <text x="400" y="368" font-size="22">B</text>
+    <text x="590" y="368" font-size="22">C</text>
+  </g>
+  <g font-family="'Trebuchet MS', Verdana, sans-serif" font-size="15" fill="#2b2118" text-anchor="middle">
+    <text x="210" y="390">tried 8, avg 0.25</text>
+    <text x="400" y="390">tried 17, avg 0.53</text>
+    <text x="590" y="390">tried 75, avg 0.71</text>
+  </g>
+  <g font-family="'Trebuchet MS', Verdana, sans-serif" font-size="20" font-weight="800" fill="#b8442e">
+    <path d="M118 150 L150 150" stroke="#b8442e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M150 150 l-12 -8 v16 z" fill="#b8442e"/>
+    <text x="60" y="140" text-anchor="middle">PICK</text>
+    <text x="60" y="162" text-anchor="middle">A!</text>
+  </g>
+</svg>
