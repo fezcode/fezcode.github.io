@@ -1,0 +1,181 @@
+# Lesson 28: Cheap Fine-Tuning
+
+Full fine-tuning updates every weight, which means storing gradients and optimizer states for all of them: about 16 bytes per parameter (Lesson 12), so 128 GB for an 8B model before activations. **Parameter-efficient fine-tuning** changes a tiny fraction of the weights instead. The dominant method, **LoRA**, makes fine-tuning possible on a single consumer GPU, and produces small adapter files that can be swapped like plug-ins. This lesson builds LoRA from scratch, compares it with full fine-tuning, and explains QLoRA.
+
+## LoRA: learn a low-rank change
+
+The hypothesis behind LoRA: the *change* fine-tuning makes to a weight matrix has low intrinsic rank.[^lora] So instead of learning a full update $\Delta W$ ($d \times k$ numbers), freeze $W$ and learn it as the product of two thin matrices:
+
+$$
+W' = W + \frac{\alpha}{r}\, B A, \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},\; r \ll \min(d, k)
+$$
+
+Only $A$ and $B$ train: $r(d + k)$ numbers instead of $dk$. For a 4,096 × 4,096 matrix at rank 16, that's 131,072 instead of 16.8 million, 0.8%. Three details matter:
+- **$B$ starts at zero**, so training begins from exactly the original model.
+- **$\alpha/r$** scales the update so you can change $r$ without retuning the learning rate.
+- **After training, $BA$ can be added into $W$**, giving an ordinary model with no extra inference cost. Or the adapter stays separate: a few megabytes you can load, swap, or stack on the same base model. That's the "LoRA as a patch" idea behind Lesson 39's task arithmetic.
+
+<llm-experiment experiment="lora"></llm-experiment>
+
+## QLoRA: fine-tune on top of a 4-bit model
+
+**QLoRA** freezes the base model in 4-bit (the NF4 format, Lesson 29's `bnb-4bit`) and trains LoRA adapters in 16-bit on top, with tricks to save more memory: double quantization of the scales, and paged optimizer states.[^qlora] It fine-tuned a 65B model on a single 48 GB GPU. In 2026, QLoRA on one consumer card is the standard way hobbyists and small teams fine-tune open models.
+
+Variants refine the idea. **DoRA** splits each weight into a magnitude and a direction and adapts them separately, narrowing the gap to full fine-tuning.[^dora] One honest finding to keep in mind: "LoRA learns less and forgets less". It lags full fine-tuning on genuinely new skills, like substantial new code or maths ability, but preserves the base model's other abilities better.[^learnsless]
+
+## Build it: teach the story model Shakespeare, three ways
+
+Starting from Lesson 15's TinyStories model, the script trains for 600 steps on Shakespeare three ways: **full fine-tuning**, and **LoRA at rank 4 and rank 16** on every attention and MLP matrix. It measures loss on Shakespeare (the new task) and on TinyStories (the old one: how much was forgotten). Then it merges the rank-16 adapter into the weights and checks the model is unchanged.
+
+```python file=lesson28_lora/lora.py
+"""Lesson 28: LoRA. Teach Lesson 15's TinyStories model to write Shakespeare,
+three ways, for the same 600 steps:
+  full fine-tuning     every weight is trained
+  LoRA rank 4 / 16     weights frozen; each attention and MLP matrix gets a
+                       trainable low-rank update B @ A
+Then merge the LoRA update into the weights and check the model is unchanged.
+"""
+import copy
+import math
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+stories = Chars(device, "stories", mb=100)
+shakes = Chars(device, "shakespeare")
+# Shakespeare uses a few characters TinyStories doesn't; map its text into the stories vocabulary.
+known = set(stories.chars)
+text = "".join(c if c in known else " " for c in shakes.decode(shakes.splits["train"].tolist()))
+val_text = "".join(c if c in known else " " for c in shakes.decode(shakes.splits["val"].tolist()))
+train_ids = torch.tensor(stories.encode(text), device=device)
+val_ids = torch.tensor(stories.encode(val_text), device=device)
+BLOCK = 256
+
+
+def batch(src, size=32):
+    ix = torch.randint(len(src) - BLOCK - 1, (size,), device=device)
+    off = torch.arange(BLOCK, device=device)
+    return src[ix[:, None] + off], src[ix[:, None] + off + 1]
+
+
+class LoRALinear(nn.Module):
+    """y = W x + (alpha / r) * B (A x), with W frozen. B starts at zero, so the
+    model starts out exactly the same as before."""
+
+    def __init__(self, base: nn.Linear, r, alpha=16):
+        super().__init__()
+        self.base = base
+        self.base.weight.requires_grad_(False)
+        self.A = nn.Parameter(torch.randn(r, base.in_features) / math.sqrt(base.in_features))
+        self.B = nn.Parameter(torch.zeros(base.out_features, r))
+        self.scale = alpha / r
+
+    def forward(self, x):
+        return self.base(x) + (x @ self.A.T @ self.B.T) * self.scale
+
+    def merged(self):
+        return self.base.weight + self.scale * self.B @ self.A
+
+
+def load():
+    m = GPT(GPTConfig(vocab=stories.vocab, block=BLOCK, d_model=256, n_layers=6, n_heads=8)).to(device)
+    m.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+    return m
+
+
+def add_lora(model, r):
+    for p in model.parameters():
+        p.requires_grad_(False)
+    for block in model.blocks:
+        for parent, name in [(block.attn, "q"), (block.attn, "kv"), (block.attn, "out"),
+                             (block.mlp, "gate"), (block.mlp, "up"), (block.mlp, "down")]:
+            setattr(parent, name, LoRALinear(getattr(parent, name), r).to(device))
+    return model
+
+
+@torch.no_grad()
+def val_loss(model, src):
+    model.eval()
+    torch.manual_seed(5)
+    losses = [F.cross_entropy(model(x).flatten(0, 1).float(), y.flatten()).item() for x, y in (batch(src) for _ in range(30))]
+    model.train()
+    return sum(losses) / len(losses)
+
+
+def stories_loss(model):
+    torch.manual_seed(6)
+    return val_loss(model, stories.splits["val"])
+
+
+base = load()
+print(f"before: Shakespeare loss {val_loss(base, val_ids):.3f}, TinyStories loss {stories_loss(base):.3f}")
+for label, r in [("full fine-tuning", None), ("LoRA rank 4", 4), ("LoRA rank 16", 16)]:
+    torch.manual_seed(0)
+    model = load() if r is None else add_lora(load(), r)
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    opt = torch.optim.AdamW(trainable, lr=3e-4 if r is None else 2e-3)
+    for step in range(600):
+        x, y = batch(train_ids)
+        with torch.autocast(device, dtype=torch.bfloat16):
+            loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    n = sum(p.numel() for p in trainable)
+    print(f"{label:17s} trains {n:>9,} parameters ({n / sum(p.numel() for p in base.parameters()):6.1%}): "
+          f"Shakespeare {val_loss(model, val_ids):.3f}, TinyStories {stories_loss(model):.3f}")
+    if r == 16:
+        lora_model = model
+
+# Merge: fold B @ A into each frozen weight, giving an ordinary model again.
+merged = copy.deepcopy(lora_model)
+for block in merged.blocks:
+    for parent, name in [(block.attn, "q"), (block.attn, "kv"), (block.attn, "out"),
+                         (block.mlp, "gate"), (block.mlp, "up"), (block.mlp, "down")]:
+        lora = getattr(parent, name)
+        plain = nn.Linear(lora.base.in_features, lora.base.out_features, bias=False).to(device)
+        plain.weight.data = lora.merged().detach()
+        setattr(parent, name, plain)
+x, _ = batch(val_ids, 4)
+with torch.no_grad():
+    same = torch.allclose(lora_model.eval()(x), merged.eval()(x), atol=1e-3)
+print(f"\nmerged rank-16 adapter into the weights: identical outputs: {same}; "
+      f"adapter alone would be {sum(p.numel() for n, p in lora_model.named_parameters() if n.endswith(('.A', '.B'))) * 2 / 1e6:.2f} MB in BF16")
+```
+
+```text
+before: Shakespeare loss 2.508, TinyStories loss 0.590
+full fine-tuning  trains 4,739,968 parameters (100.0%): Shakespeare 1.444, TinyStories 1.309
+LoRA rank 4       trains   110,544 parameters (  2.3%): Shakespeare 1.522, TinyStories 1.491
+LoRA rank 16      trains   442,176 parameters (  9.3%): Shakespeare 1.468, TinyStories 1.511
+
+merged rank-16 adapter into the weights: identical outputs: True; adapter alone would be 0.88 MB in BF16
+```
+
+What happened:
+
+- **LoRA learned the new task almost as well.** Shakespeare loss fell from 2.508 to 1.444 with full fine-tuning, to 1.468 with rank 16 (9% of the parameters trained), and to 1.522 with rank 4 (2.3%). Quadrupling the rank bought a little more fit.
+- **Merging is exact.** Folding the rank-16 update into the weights gives identical outputs: an ordinary model with no extra inference cost. Kept separate, the adapter is under 1 MB.
+- **Forgetting went the other way from the paper.** All three runs forgot TinyStories (0.59 rose to 1.31–1.51), but here LoRA forgot *more* than full fine-tuning, the opposite of "LoRA learns less and forgets less". The likely reason is the learning rate: LoRA conventionally uses a much higher one (2e-3 here, against 3e-4 for full fine-tuning), and 600 steps at that rate moved the model's behaviour a long way. The published result comes from large models with carefully tuned settings. The general lesson is that forgetting depends on how far training moves the model's *behaviour*, not just on how many parameters it touches. If you want to preserve the old task, measure it, as we did, and try a lower rate or mix some old data in.
+
+## Recap
+
+- **LoRA** freezes $W$ and learns a low-rank update $BA$: a tiny fraction of the parameters, and optimizer memory to match.
+- $B$ starts at zero; the update can be **merged** into $W$ (no inference cost) or kept as a swappable **adapter**.
+- **QLoRA** trains adapters on a 4-bit base, fitting large models on one GPU.
+- At scale, LoRA has been found to **learn less and forget less** than full fine-tuning. In our small test it learned nearly as much but forgot more, at its higher learning rate. Measure forgetting on your own task.
+
+[^lora]: Hu et al., [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685) (2021).
+[^qlora]: Dettmers et al., [QLoRA: Efficient Finetuning of Quantized LLMs](https://arxiv.org/abs/2305.14314) (2023).
+[^dora]: Liu et al., [DoRA: Weight-Decomposed Low-Rank Adaptation](https://arxiv.org/abs/2402.09353) (2024).
+[^learnsless]: Biderman et al., [LoRA Learns Less and Forgets Less](https://arxiv.org/abs/2405.09673) (2024).

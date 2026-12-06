@@ -1,0 +1,205 @@
+# Lesson 25: Smaller Models
+
+A model's size decides what hardware can run it, how fast it generates (Lesson 13: decoding speed ≈ bandwidth ÷ model bytes), and what it costs per token. Three families of techniques make a trained model smaller:
+- **quantization** stores each weight in fewer bits;
+- **pruning** removes weights or whole layers;
+- **distillation** trains a smaller model to imitate the big one.
+
+This lesson explains each, measures all three on our TinyStories model, and covers the methods behind the quantized files you download (Lesson 29).
+
+## Quantization
+
+Store each weight as a small integer plus a shared scale (Lesson 29's blocks), and dequantize on the fly when computing. The key design choices are:
+- **Bits**: 8 is nearly lossless; 4 is the practical sweet spot; below 4, quality drops quickly.
+- **Granularity of the scale**: one per tensor, per row (output channel), or per small block. Finer scales cost a little extra storage and handle **outliers** far better.
+- **Weights only, or activations too**: weight-only quantization speeds up memory-bound decoding. Quantizing activations as well (W8A8, FP8, FP4) also speeds up the compute-bound parts on hardware that supports it.
+
+LLMs have a specific difficulty: a few **outlier features** with huge magnitudes, which wreck naive activation quantization.[^int8] The standard methods tame them:
+
+| Method | Idea |
+|---|---|
+| **LLM.int8()** | Keep the rare outlier dimensions in 16-bit, quantize the rest to 8-bit[^int8] |
+| **GPTQ** | Quantize weights one column at a time, adjusting the remaining weights to compensate for each rounding error (second-order information)[^gptq] |
+| **AWQ** | Find the weight channels that matter most (from activation statistics) and scale them up before rounding, so they lose less precision[^awq] |
+| **SmoothQuant** | Move difficulty from activations to weights with a per-channel scale, enabling 8-bit activations[^smoothquant] |
+| **QuaRot** | Rotate weights and activations with an orthogonal transform that spreads outliers out, enabling 4-bit everything[^quarot] |
+| **Native low precision** | Train or post-train directly in MXFP4/NVFP4 (gpt-oss ships MXFP4 weights) |
+
+<llm-experiment experiment="quant-blocks"></llm-experiment>
+
+## Pruning
+
+- **Unstructured pruning** sets individual small weights to zero. SparseGPT[^sparsegpt] and Wanda[^wanda] prune 50% of an LLM's weights in one shot with modest loss. The catch: zeros scattered at random don't speed anything up unless the hardware supports that sparsity pattern (for example 2:4 structured sparsity on NVIDIA GPUs).
+- **Structured pruning** removes whole heads, neurons, or layers, which shrinks the model in a way any hardware benefits from. Many deep layers turn out to be redundant (Lesson 37). NVIDIA's Minitron pruned width and depth, then retrained briefly with distillation, producing small models at a fraction of the usual training cost.[^minitron]
+
+## Distillation
+
+Train a small **student** to match a large **teacher**'s output distribution, not just the correct next token.[^hinton] The teacher's full probabilities carry much more information per example than a single right answer. When the teacher says "park 41%, garden 30%, beach 20%", that teaches which alternatives are plausible. Distillation is everywhere in 2026:
+- small models trained on large models' logits or outputs (Gemma, Llama and Qwen's small variants);
+- reasoning distilled into small models (DeepSeek-R1-Distill, Lesson 29);
+- pruning followed by distillation (Minitron).
+
+## Build it: three ways to shrink, measured
+
+```python file=lesson25_smaller/smaller.py
+"""Lesson 25: smaller models. Quantization, pruning and distillation, each
+measured on Lesson 15's TinyStories model (validation loss; lower is better).
+"""
+import copy
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+data = Chars(device, "stories", mb=100)
+cfg = GPTConfig(vocab=data.vocab, block=256, d_model=256, n_layers=6, n_heads=8)
+teacher = GPT(cfg).to(device).eval()
+teacher.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+torch.manual_seed(123)
+EVAL = [data.batch("val", 256, 64) for _ in range(30)]       # the same batches for every model
+
+
+@torch.no_grad()
+def val_loss(model):
+    model.eval()
+    return sum(F.cross_entropy(model(x).flatten(0, 1).float(), y.flatten()).item() for x, y in EVAL) / len(EVAL)
+
+
+def matrices(model):
+    """The weight matrices inside the blocks (where almost all parameters are)."""
+    return [p for n, p in model.named_parameters() if p.ndim == 2 and "blocks" in n]
+
+
+def quantize(w, bits, group=None):
+    """Round-to-nearest symmetric quantization. group=None: one scale per row
+    (output channel); group=g: one scale per g consecutive weights."""
+    qmax = 2 ** (bits - 1) - 1
+    shape = w.shape
+    w = w.reshape(-1, group) if group else w
+    scale = w.abs().amax(-1, keepdim=True).clamp(min=1e-8) / qmax
+    return ((w / scale).round().clamp(-qmax - 1, qmax) * scale).reshape(shape)
+
+
+def quantized(bits, group=None, per_tensor=False):
+    m = copy.deepcopy(teacher)
+    with torch.no_grad():
+        for p in matrices(m):
+            if per_tensor:
+                qmax = 2 ** (bits - 1) - 1
+                s = p.abs().max() / qmax
+                p.copy_((p / s).round().clamp(-qmax - 1, qmax) * s)
+            else:
+                p.copy_(quantize(p, bits, group))
+    return m
+
+
+base = val_loss(teacher)
+print(f"original (32-bit floats):            {base:.3f}")
+print("\n1. Quantization of every weight matrix (round to nearest):")
+for label, kw in [("8-bit, one scale per tensor", dict(bits=8, per_tensor=True)),
+                  ("8-bit, one scale per row", dict(bits=8)),
+                  ("4-bit, one scale per tensor", dict(bits=4, per_tensor=True)),
+                  ("4-bit, one scale per row", dict(bits=4)),
+                  ("4-bit, one scale per 32 weights", dict(bits=4, group=32)),
+                  ("3-bit, one scale per 32 weights", dict(bits=3, group=32)),
+                  ("2-bit, one scale per 32 weights", dict(bits=2, group=32))]:
+    print(f"   {label:34s} {val_loss(quantized(**kw)):.3f}")
+
+print("\n2. Pruning:")
+for frac in (0.3, 0.5, 0.7):
+    m = copy.deepcopy(teacher)
+    with torch.no_grad():
+        for p in matrices(m):                          # zero the smallest weights of each matrix
+            cut = p.abs().flatten().kthvalue(int(frac * p.numel())).values
+            p.mul_(p.abs() > cut)
+    print(f"   remove the {frac:.0%} smallest weights:     {val_loss(m):.3f}")
+for drop in ([5], [2], [1, 2]):
+    m = copy.deepcopy(teacher)
+    m.blocks = torch.nn.ModuleList(b for i, b in enumerate(m.blocks) if i not in drop)
+    print(f"   remove block(s) {drop}:                {val_loss(m):.3f}")
+
+print("\n3. Distillation into a 4x smaller student (d_model 128, 4 layers), 1,500 steps each:")
+small = GPTConfig(vocab=data.vocab, block=256, d_model=128, n_layers=4, n_heads=4)
+for mode in ("hard labels (the text)", "soft labels (the teacher)"):
+    torch.manual_seed(0)
+    student = GPT(small).to(device)
+    opt = torch.optim.AdamW(student.parameters(), lr=2e-3)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=2e-3, total_steps=1500, pct_start=0.05)
+    for step in range(1500):
+        x, y = data.batch("train", 256, 64)
+        with torch.autocast(device, dtype=torch.bfloat16):
+            logits = student(x).float()
+            if mode.startswith("hard"):
+                loss = F.cross_entropy(logits.flatten(0, 1), y.flatten())
+            else:   # match the teacher's whole probability distribution at every position
+                with torch.no_grad():
+                    target = F.softmax(teacher(x).float(), -1)
+                loss = F.kl_div(F.log_softmax(logits, -1), target, reduction="batchmean") / x.shape[1]
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        opt.step()
+        sched.step()
+    n = sum(p.numel() for p in student.parameters())
+    print(f"   {mode:28s} {val_loss(student):.3f}   ({n / 1e6:.2f}M parameters vs teacher "
+          f"{sum(p.numel() for p in teacher.parameters()) / 1e6:.2f}M)")
+```
+
+```text
+original (32-bit floats):            0.592
+
+1. Quantization of every weight matrix (round to nearest):
+   8-bit, one scale per tensor        0.592
+   8-bit, one scale per row           0.592
+   4-bit, one scale per tensor        0.653
+   4-bit, one scale per row           0.609
+   4-bit, one scale per 32 weights    0.601
+   3-bit, one scale per 32 weights    0.665
+   2-bit, one scale per 32 weights    3.345
+
+2. Pruning:
+   remove the 30% smallest weights:     0.604
+   remove the 50% smallest weights:     0.717
+   remove the 70% smallest weights:     2.130
+   remove block(s) [5]:                0.963
+   remove block(s) [2]:                0.877
+   remove block(s) [1, 2]:                2.048
+
+3. Distillation into a 4x smaller student (d_model 128, 4 layers), 1,500 steps each:
+   hard labels (the text)       0.793   (0.80M parameters vs teacher 4.74M)
+   soft labels (the teacher)    0.773   (0.80M parameters vs teacher 4.74M)
+```
+
+What the numbers say:
+
+- **8 bits is free.** Every weight matrix in 8 bits, even with a single scale per tensor, gives exactly the original loss (0.592). A quarter of the memory for nothing.
+- **At 4 bits, scale granularity is everything.** One scale per tensor costs 0.061 (0.653). One per row cuts that to 0.017; one per 32 weights to 0.009 (0.601), almost nothing for an 8× smaller model than 32-bit. That's Lesson 29's GGUF blocks, justified on our own model.
+- **Below 4 bits, quality falls off a cliff.** At 3 bits the loss is 0.665. At 2 bits it's 3.345, worse than knowing only letter frequencies (3.31, Lesson 10). Real 2- and 3-bit formats survive only with the smarter methods in the table above, and mostly on large models with more redundancy.
+- **Pruning: a third of the weights are nearly free; beyond that it bites.** Zeroing the smallest 30% of each matrix costs 0.012. At 50% the loss rises to 0.717, and at 70% the model breaks (2.130). Without retraining, as here, unstructured pruning has a hard limit.
+- **Whole layers matter more in a 6-layer model.** Deleting one layer raised the loss to 0.877–0.963, and two layers to 2.048. A 6-layer model has little redundancy to spare. The large-model findings that "deep layers are redundant" (Lesson 37) apply to networks with dozens of layers, and pruning there is usually followed by a short retraining.
+- **Distillation beat training on text.** The same 0.80M-parameter student reached 0.773 learning from the teacher's full probability distribution, against 0.793 learning from the text alone, at equal steps. The teacher's soft labels carry more information per example than the single correct character.
+
+## Recap
+
+- **Quantization**: fewer bits per weight with shared scales. Per-row or per-block scales handle outliers; GPTQ, AWQ, SmoothQuant and QuaRot push quality at 4–8 bits.
+- **Pruning**: unstructured sparsity needs hardware support to pay off; structured pruning (heads, layers) shrinks models directly, usually with brief retraining.
+- **Distillation**: a student matching a teacher's full distribution learns more per example than from raw text.
+- In practice they combine: prune, distill, then quantize for deployment.
+
+[^int8]: Dettmers et al., [LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale](https://arxiv.org/abs/2208.07339) (2022).
+[^gptq]: Frantar et al., [GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers](https://arxiv.org/abs/2210.17323) (2022).
+[^awq]: Lin et al., [AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration](https://arxiv.org/abs/2306.00978) (2023).
+[^smoothquant]: Xiao et al., [SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models](https://arxiv.org/abs/2211.10438) (2022).
+[^quarot]: Ashkboos et al., [QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs](https://arxiv.org/abs/2404.00456) (2024).
+[^sparsegpt]: Frantar and Alistarh, [SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot](https://arxiv.org/abs/2301.00774) (2023).
+[^wanda]: Sun et al., [A Simple and Effective Pruning Approach for Large Language Models](https://arxiv.org/abs/2306.11695) (2023).
+[^minitron]: Muralidharan et al., [Compact Language Models via Pruning and Knowledge Distillation](https://arxiv.org/abs/2407.14679) (2024).
+[^hinton]: Hinton, Vinyals and Dean, [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531) (2015).

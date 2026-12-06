@@ -1,0 +1,251 @@
+# Lesson 15: The Pretraining Run
+
+Pretraining is the long first phase: next-token prediction on trillions of tokens, for weeks or months, on thousands of GPUs. The objective is the same cross-entropy you met in Lesson 6. What makes a run succeed or fail is everything around it: the optimizer, the learning-rate schedule, numerical stability, and the late phases that shape what the model is good at. This lesson tests the main choices on a 4.7M-parameter model trained on TinyStories, a dataset of 93 million characters of simple stories, enough that our models stop running out of data.
+
+## The optimizer: AdamW
+
+Lesson 5's gradient descent moves every weight by $-\eta \cdot g$. Language models train with **Adam**,[^adam] which keeps two running averages per weight: the gradient's mean $m$ (momentum) and its mean square $v$. Each step is
+
+$$
+m \leftarrow \beta_1 m + (1-\beta_1) g, \qquad v \leftarrow \beta_2 v + (1-\beta_2) g^2, \qquad w \leftarrow w - \eta\, \frac{m}{\sqrt{v} + \epsilon}
+$$
+
+(with a bias correction for the first steps). Dividing by $\sqrt{v}$ gives every weight its own step size. Weights with consistently small gradients still move, and noisy ones are damped. **AdamW** adds **decoupled weight decay**: each step also shrinks the weights slightly towards zero, $w \leftarrow w - \eta \lambda w$, which regularises the model.[^adamw] LLMs typically use $\beta_1 = 0.9$, $\beta_2 = 0.95$ and weight decay 0.1 on the weight matrices (not on norms or embeddings). That's what our script uses. The cost is memory: $m$ and $v$ are two extra numbers per parameter, the "8 bytes" in Lesson 12's 16.
+
+## The learning-rate schedule
+
+The learning rate $\eta$ is the most important setting in any training run. Three ideas are standard:
+
+- **Warm-up.** Start near zero and rise linearly over the first few hundred or thousand steps. At the start, Adam's averages are based on very few gradients and can be wildly off; small steps prevent early damage.[^warmup]
+- **Decay.** Lower the learning rate towards the end. Big steps keep exploring; small steps let the weights settle into the bottom of a valley of the loss. Most of a run's final improvement often comes during the decay.
+- **The shape of the decay.**
+  - **Cosine** decay[^sgdr], half a cosine wave from the peak down to about 10%, was the standard for years. But it has to know the total length in advance.
+  - **Warm-up–stable–decay (WSD)**[^wsd] holds the peak learning rate flat, then decays quickly in the last 10–20%. That lets a lab keep a long run going, branch off checkpoints at any point, and run only a short decay on each, so they can decide later how long to train.
+
+<llm-experiment experiment="lr-schedule"></llm-experiment>
+
+## Muon: orthogonalised updates
+
+In 2024 a new optimizer, **Muon**, started beating AdamW in speed-run competitions, and within a year it trained frontier models.[^muon] Its idea is specific to weight *matrices*. Take the momentum-averaged gradient $G$ of a matrix, and replace it with the nearest **orthogonal** matrix: the one with the same "directions" but with all its singular values set to 1. Computing that exactly is expensive, but five iterations of a cheap polynomial (Newton–Schulz) get close enough.
+
+Intuitively, gradient matrices are usually dominated by a few directions. Adam's update follows them, so a few directions get almost all the change. Orthogonalising gives every direction an equal step, so the rare-but-useful directions learn too. Moonshot AI reported that Muon reaches AdamW's quality with about half the compute,[^moonlight] and trained Kimi K2 (1 trillion parameters, 15.5 trillion tokens) with a stabilised version, MuonClip, "with zero loss spike."[^k2] Muon is used only for hidden weight matrices; embeddings, norms and the output layer still use AdamW.
+
+## Stability: loss spikes
+
+Large runs sometimes see the loss suddenly jump and either recover or diverge. Logs from open large-model projects like OPT describe restarting from earlier checkpoints with lower learning rates many times.[^opt] The usual culprits are attention logits growing until softmax saturates, and rare bad batches. The defences you've already met:
+- warm-up;
+- **gradient clipping**: if the gradient's overall size exceeds a threshold, scale it down. Our runs clip at 1.0;[^clip]
+- **QK-norm** (Lesson 10);
+- BF16 instead of FP16 (Lesson 13);
+- MuonClip, which rescales the query and key weights whenever attention logits get too large.
+
+## Build it: four schedules and optimizers, and a stability test
+
+```python file=lesson15_pretraining/pretraining_run.py
+"""Lesson 15: the pretraining run. Learning-rate schedules, AdamW vs Muon,
+and what a loss spike looks like.
+
+All runs train the same 4.8M-parameter GPT on TinyStories (characters, 256 of
+context) for the same number of steps, in bfloat16 mixed precision.
+"""
+import math
+import sys
+import time
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+from common.train import estimate_loss  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device, "stories", mb=100)
+STEPS, BLOCK, BATCH = 2000, 256, 64
+
+
+def schedule(kind, step, peak, warmup=100):
+    """Learning rate at `step` for each schedule."""
+    if kind == "constant":
+        return peak
+    if step < warmup:                                   # linear warm-up from 0
+        return peak * (step + 1) / warmup
+    progress = (step - warmup) / (STEPS - warmup)
+    if kind == "cosine":                                # smooth decay to 10% of peak
+        return peak * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * progress)))
+    if kind == "wsd":                                   # flat, then a fast linear decay in the last 20%
+        return peak if progress < 0.8 else peak * (1 - progress) / 0.2 + 1e-5
+    raise ValueError(kind)
+
+
+def newton_schulz(G, steps=5):
+    """Approximately replace G by the nearest orthogonal matrix (all singular
+    values set to 1), with a few matrix multiplications. The heart of Muon."""
+    a, b, c = 3.4445, -4.7750, 2.0315
+    X = G.bfloat16()
+    tall = G.size(0) > G.size(1)
+    if tall:
+        X = X.T
+    X = X / (X.norm() + 1e-7)
+    for _ in range(steps):
+        A = X @ X.T
+        X = a * X + (b * A + c * A @ A) @ X
+    return (X.T if tall else X).to(G.dtype)
+
+
+class Muon(torch.optim.Optimizer):
+    """Momentum, then orthogonalise the update of each weight matrix (Jordan et al., 2024)."""
+
+    def __init__(self, params, lr=0.02, momentum=0.95):
+        super().__init__(params, dict(lr=lr, momentum=momentum))
+
+    @torch.no_grad()
+    def step(self):
+        for group in self.param_groups:
+            for p in group["params"]:
+                buf = self.state[p].setdefault("buf", torch.zeros_like(p))
+                buf.lerp_(p.grad, 1 - group["momentum"])
+                g = p.grad.lerp(buf, group["momentum"])            # Nesterov-style momentum
+                scale = max(1, p.size(0) / p.size(1)) ** 0.5
+                p.add_(newton_schulz(g), alpha=-group["lr"] * scale)
+
+
+def run(name, kind="cosine", peak=2e-3, optimizer="adamw", qk_norm=True, steps=STEPS, log=False):
+    torch.manual_seed(1337)
+    model = GPT(GPTConfig(vocab=data.vocab, block=BLOCK, d_model=256, n_layers=6, n_heads=8, qk_norm=qk_norm)).to(device)
+    matrices = [p for n, p in model.named_parameters() if p.ndim == 2 and "blocks" in n]
+    others = [p for n, p in model.named_parameters() if not (p.ndim == 2 and "blocks" in n)]
+    if optimizer == "muon":   # Muon for hidden weight matrices, AdamW for embeddings and norms
+        opts = [Muon(matrices, lr=0.02), torch.optim.AdamW(others, lr=peak, betas=(0.9, 0.95), weight_decay=0.0)]
+    else:
+        opts = [torch.optim.AdamW([{"params": matrices, "weight_decay": 0.1}, {"params": others, "weight_decay": 0.0}],
+                                  lr=peak, betas=(0.9, 0.95))]
+    start, spikes, prev = time.perf_counter(), 0, None
+    for step in range(steps):
+        factor = schedule(kind, step, peak) / peak
+        for opt in opts:
+            for g in opt.param_groups:
+                g.setdefault("base_lr", g["lr"])
+                g["lr"] = g["base_lr"] * factor
+        x, y = data.batch("train", BLOCK, BATCH)
+        with torch.autocast(device, dtype=torch.bfloat16):
+            loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
+        for opt in opts:
+            opt.zero_grad(set_to_none=True)
+        loss.backward()
+        gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0).item()
+        for opt in opts:
+            opt.step()
+        if prev is not None and loss.item() > prev + 0.5:
+            spikes += 1
+        prev = loss.item()
+        if log and step % 100 == 0:
+            print(f"    step {step:4d}  loss {loss.item():.3f}  grad norm {gnorm:7.2f}")
+    with torch.autocast(device, dtype=torch.bfloat16):
+        val = estimate_loss(model, data, BLOCK, batches=50)["val"]
+    print(f"  {name:38s} val {val:.3f}   ({time.perf_counter() - start:.0f}s, {spikes} loss spikes)")
+    return model, val
+
+
+n = sum(p.numel() for p in GPT(GPTConfig(vocab=data.vocab, block=BLOCK, d_model=256, n_layers=6, n_heads=8)).parameters())
+print(f"TinyStories: {len(data.splits['train']) / 1e6:.0f}M training characters; model {n / 1e6:.1f}M parameters; "
+      f"{STEPS} steps x {BATCH} x {BLOCK} = {STEPS * BATCH * BLOCK / 1e6:.0f}M tokens\n")
+print("1. Learning-rate schedule (AdamW, peak 2e-3):")
+run("constant", kind="constant")
+run("warm-up + cosine decay", kind="cosine")
+run("warm-up, stable, decay (WSD)", kind="wsd")
+
+print("\n2. Optimizer (warm-up + cosine):")
+model, _ = run("Muon for matrices, AdamW for the rest", optimizer="muon")
+
+print("\n3. Stability at a learning rate 10x too high (2e-2), 500 steps:")
+run("with QK-norm", peak=2e-2, kind="constant", steps=500)
+run("without QK-norm", peak=2e-2, kind="constant", qk_norm=False, steps=500)
+
+torch.save(model.state_dict(), Path(__file__).with_name("stories_gpt.pt"))
+from common.train import generate  # noqa: E402
+prompt = "Once upon a time"
+print("\nsample from the Muon model:\n" + prompt + generate(model, data, prompt=prompt, length=300, block=BLOCK))
+```
+
+```text
+TinyStories: 93M training characters; model 4.7M parameters; 2000 steps x 64 x 256 = 33M tokens
+
+1. Learning-rate schedule (AdamW, peak 2e-3):
+  constant                               val 0.758   (75s, 1 loss spikes)
+  warm-up + cosine decay                 val 0.643   (70s, 0 loss spikes)
+  warm-up, stable, decay (WSD)           val 0.624   (72s, 0 loss spikes)
+
+2. Optimizer (warm-up + cosine):
+  Muon for matrices, AdamW for the rest  val 0.589   (149s, 0 loss spikes)
+
+3. Stability at a learning rate 10x too high (2e-2), 500 steps:
+  with QK-norm                           val 1.129   (18s, 2 loss spikes)
+  without QK-norm                        val 1.949   (14s, 4 loss spikes)
+
+sample from the Muon model:
+Once upon a time, there was a little bird named Tim. Tim was big and strong. He did not want to go in one of Sam's trees. Tim was happy because he loved to wear his vegetable shoes.
+One day, Tim found a big red vegetable in his tree. He thought it looked like a new vegetable. He called his friend, Sam. "Tim, come u
+```
+
+What the runs show:
+
+1. **The schedule is worth as much as a bigger model.** The same model on the same data reaches 0.758 with a constant learning rate, 0.643 with cosine decay, and 0.624 with WSD. The decay alone cuts the loss by 15%.
+2. **Muon wins at equal steps.** 0.589, the best of all, from the same model and data. Our Muon is slower per step (149 s against about 70 s) because its Newton–Schulz iterations aren't fused or overlapped with other work. The production implementations that trained Kimi K2 make the overhead small.
+3. **Stability tools work.** At a learning rate ten times too high, the model with QK-norm still reaches 1.13. Without it, it reaches 1.95 with four loss spikes, essentially wrecked.
+4. **The sample is a story.** Characters persist (Tim, Sam), with a setting and dialogue, and only a little nonsense ("vegetable shoes"). That's from a 4.7M-parameter model trained for about two and a half minutes on one consumer GPU, because TinyStories was designed to be learnable by small models.[^tinystories]
+
+The script saves this model as `stories_gpt.pt`. Lessons 17 to 19 build on it.
+
+## After the main run: annealing, midtraining, long context
+
+Modern pretraining isn't one uniform phase. Typical late stages:
+
+- **Annealing on the best data.** During the final decay, labs shift the mixture towards their highest-quality data: curated web, maths, code, textbooks. Llama 3's report describes annealing on a small amount of high-quality code and maths at the end of pretraining. It also used small annealing experiments to judge the value of new datasets.[^llama3]
+- **Midtraining.** A phase between pretraining and fine-tuning, on large amounts of task-shaped data: reasoning traces, instruction-like text, tool-use transcripts. It blurs the line with Part III's later lessons.
+- **Long-context extension.** Training on long documents with a raised RoPE base (Lesson 9), usually as the last phase, because long sequences are expensive and only a small fraction of tokens needs them.
+
+## Recap
+
+- **AdamW** keeps per-weight averages of the gradient and its square, takes adaptive steps, and decays weights. LLM settings: β = (0.9, 0.95), weight decay 0.1.
+- **Warm-up, then decay.** **Cosine** needs the length in advance; **WSD** stays flat and decays at the end, so runs can be extended and branched. In our test the schedule cut final loss by 15%.
+- **Muon** orthogonalises each weight matrix's update with Newton–Schulz iterations. It gave our best loss, and trained Kimi K2.
+- Loss spikes are fought with warm-up, gradient clipping, QK-norm, BF16 and logit clipping.
+- Late phases: annealing on top-quality data, midtraining, long-context extension.
+
+## Self-check
+
+<details>
+<summary>1. Why does a learning-rate decay at the end improve the loss so much?</summary>
+
+With a large learning rate, the weights keep bouncing around the bottom of a valley in the loss, never settling. Shrinking the steps lets them descend into it. Much of the final improvement in a run happens during the decay.
+</details>
+
+<details>
+<summary>2. Why would a lab prefer WSD to cosine?</summary>
+
+Cosine's shape depends on the planned total length; stopping early leaves the learning rate high and the model unsettled. WSD keeps a flat learning rate, so the run can be extended or stopped at any point, and a short decay can be run from any checkpoint to produce a finished model.
+</details>
+
+<details>
+<summary>3. What does Muon do to a gradient matrix, in one sentence?</summary>
+
+It replaces the momentum-averaged gradient with the nearest orthogonal matrix (all singular values set to 1), so every direction in the update gets an equal step, instead of a few dominant directions getting almost all of it.
+</details>
+
+[^adam]: Kingma and Ba, [Adam: A Method for Stochastic Optimization](https://arxiv.org/abs/1412.6980) (2014).
+[^adamw]: Loshchilov and Hutter, [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101) (2017).
+[^warmup]: Goyal et al., [Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour](https://arxiv.org/abs/1706.02677) (2017), which popularised gradual warm-up.
+[^sgdr]: Loshchilov and Hutter, [SGDR: Stochastic Gradient Descent with Warm Restarts](https://arxiv.org/abs/1608.03983) (2016).
+[^wsd]: Hu et al., [MiniCPM: Unveiling the Potential of Small Language Models with Scalable Training Strategies](https://arxiv.org/abs/2404.06395) (2024).
+[^muon]: Keller Jordan et al., [Muon: An optimizer for hidden layers in neural networks](https://kellerjordan.github.io/posts/muon/) (2024).
+[^moonlight]: Liu et al., [Muon is Scalable for LLM Training](https://arxiv.org/abs/2502.16982) (2025): "~2× computational efficiency compared to AdamW."
+[^k2]: Kimi Team, [Kimi K2: Open Agentic Intelligence](https://arxiv.org/abs/2507.20534) (2025): pretrained on 15.5 trillion tokens "with zero loss spike" using MuonClip.
+[^opt]: Zhang et al., [OPT: Open Pre-trained Transformer Language Models](https://arxiv.org/abs/2205.01068) (2022), whose published logbook records many restarts after instabilities.
+[^clip]: Pascanu, Mikolov and Bengio, [On the difficulty of training Recurrent Neural Networks](https://arxiv.org/abs/1211.5063) (2012).
+[^tinystories]: Eldan and Li, [TinyStories: How Small Can Language Models Be and Still Speak Coherent English?](https://arxiv.org/abs/2305.07759) (2023).
+[^llama3]: Llama Team, [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (2024), sections 3.1.3 ("Annealing Data") and 3.4.3 ("Annealing").

@@ -1,0 +1,241 @@
+# Lesson 20: Reinforcement Learning with Verifiable Rewards
+
+Lessons 18 and 19 trained models to imitate good answers or to prefer them over worse ones. Both need someone, human or model, to supply the good answers or judge them. For some tasks there's a much better teacher: **a checker**. A maths answer is right or wrong. Code passes its tests or doesn't. A puzzle is solved or isn't. **Reinforcement learning with verifiable rewards (RLVR)** lets the model try, checks each attempt automatically, and reinforces whatever worked.
+
+This is the technique behind the 2024–25 "reasoning models". DeepSeek-R1-Zero, trained with pure RL from a base model, raised its AIME 2024 maths score from 15.6% to 71.0%.[^r1] This lesson builds the algorithm DeepSeek used, **GRPO**, from scratch, and runs it on our own model.
+
+## The idea in plain words
+
+1. Give the model a problem and let it generate several answers.
+2. Check each answer: reward 1 if correct, 0 if not.
+3. Make the tokens of the good answers more likely, and the bad ones less likely.
+4. Repeat on many problems.
+
+Step 3 is the **policy gradient**, the core of reinforcement learning. For a sampled answer $y$ with reward $R$:
+
+$$
+\nabla \mathcal{L} = -\,A \cdot \nabla \log \pi_\theta(y \mid x)
+$$
+
+where $\pi_\theta(y \mid x)$ is the probability the model (the **policy**) gives answer $y$, and $A$ is the **advantage**: how much better this answer did than expected. A positive advantage pushes the answer's probability up, a negative one down. This is the same gradient descent as always (Lesson 5); the only new part is that the "label" comes from trying and checking.
+
+## Advantages without a critic: GRPO
+
+The hard part is "better than expected". Classic RLHF uses **PPO**,[^ppo] which trains a second network, a *value model* or critic, as large as the policy, to predict the expected reward. That doubles the memory, and the critic is hard to train.
+
+**Group Relative Policy Optimization** (GRPO), introduced in DeepSeekMath,[^grpo] removes the critic. Sample a **group** of $G$ answers to the same problem, and use the group itself as the baseline:
+
+$$
+A_i = \frac{R_i - \text{mean}(R_1, \ldots, R_G)}{\text{std}(R_1, \ldots, R_G)}
+$$
+
+If 3 of 8 answers are right, each right answer gets a large positive advantage and each wrong one a moderate negative one. If all 8 are right, or all 8 wrong, every advantage is zero and the problem teaches nothing. GRPO learns only from problems at the edge of the model's ability. A small **KL penalty** keeps the policy from drifting too far from the starting model, as in Lesson 19.
+
+<llm-experiment experiment="grpo"></llm-experiment>
+
+## Build it: GRPO on addition
+
+The task is 4-digit addition, `0123+4567=04690`. The model writes the answer left to right, so it has to anticipate carries from digits it hasn't written yet, which is surprisingly hard for a small Transformer. The script:
+1. trains a model on worked examples just long enough to be sometimes right;
+2. runs GRPO with 32 problems × 8 samples per step, where the reward is computed by actually adding the numbers;
+3. compares the result with simply continuing supervised training.
+
+```python file=lesson20_rlvr/grpo.py
+"""Lesson 20: reinforcement learning with verifiable rewards, using GRPO.
+
+Task: 4-digit addition, written with fixed widths so every prompt has the
+same length:   "0123+4567="  ->  "04690" then END.
+1. Supervised training on worked examples gives a model that is often right.
+2. GRPO: for each problem sample 8 answers, reward 1 if the sum is correct
+   (checked by actually adding), and push up the answers that beat their
+   group's average. No human labels, no reward model.
+3. Measure pass@1 and pass@8 before and after.
+"""
+import copy
+import random
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+random.seed(0)
+CHARS = "0123456789+=§"
+stoi = {c: i for i, c in enumerate(CHARS)}
+PROMPT_LEN, ANSWER_LEN = 10, 6          # "0123+4567=" and "04690§"
+
+
+def problem():
+    a, b = random.randrange(10_000), random.randrange(10_000)
+    return f"{a:04d}+{b:04d}=", f"{a + b:05d}§"
+
+
+def encode(s):
+    return [stoi[c] for c in s]
+
+
+def supervised(model, steps, lr=1e-3):
+    opt = torch.optim.AdamW(model.parameters(), lr=lr)
+    for _ in range(steps):
+        rows = [encode(p + a) for p, a in (problem() for _ in range(256))]
+        x = torch.tensor(rows, device=device)
+        logits = model(x[:, :-1])[:, PROMPT_LEN - 1:]            # train on the answer only
+        loss = F.cross_entropy(logits.flatten(0, 1), x[:, PROMPT_LEN:].flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+
+
+@torch.no_grad()
+def sample(model, prompts, temperature=1.0):
+    """Answers (as id tensors) for a batch of prompts, all the same length."""
+    x = torch.tensor([encode(p) for p in prompts], device=device)
+    for _ in range(ANSWER_LEN):
+        logits = model(x)[:, -1, :] / temperature
+        x = torch.cat([x, torch.multinomial(F.softmax(logits, -1), 1)], 1)
+    return x
+
+
+def rewards(x, answers):
+    got = ["".join(CHARS[i] for i in row[PROMPT_LEN:]) for row in x.tolist()]
+    return torch.tensor([float(g == a) for g, a in zip(got, answers)], device=device)
+
+
+def evaluate(model, n=1000, k=8):
+    random.seed(99)
+    probs = [problem() for _ in range(n)]
+    greedy = rewards(sample(model, [p for p, _ in probs], temperature=1e-4), [a for _, a in probs])
+    many = rewards(sample(model, [p for p, _ in probs for _ in range(k)]), [a for _, a in probs for _ in range(k)])
+    per_problem = many.view(n, k)
+    return greedy.mean().item(), per_problem.mean().item(), per_problem.max(1).values.mean().item()
+
+
+cfg = GPTConfig(vocab=len(CHARS), block=16, d_model=128, n_layers=4, n_heads=4)
+model = GPT(cfg).to(device)
+print("supervised training on 600 x 256 worked examples ...")
+supervised(model, 600)
+g, p1, p8 = evaluate(model)
+print(f"  greedy accuracy {g:.1%}   sampled pass@1 {p1:.1%}   pass@8 {p8:.1%}")
+
+# GRPO.
+policy, ref = model, copy.deepcopy(model).eval()
+opt = torch.optim.AdamW(policy.parameters(), lr=1e-4)
+G, PROBLEMS, BETA = 8, 32, 0.02
+print(f"\nGRPO: {PROBLEMS} problems x {G} samples per step")
+for step in range(1, 301):
+    random.seed(step)
+    probs = [problem() for _ in range(PROBLEMS)]
+    x = sample(policy, [p for p, _ in probs for _ in range(G)])
+    r = rewards(x, [a for _, a in probs for _ in range(G)]).view(PROBLEMS, G)
+    adv = ((r - r.mean(1, keepdim=True)) / (r.std(1, keepdim=True) + 1e-4)).flatten()   # group-relative
+    logits = policy(x[:, :-1])[:, PROMPT_LEN - 1:]
+    logp = F.log_softmax(logits, -1).gather(-1, x[:, PROMPT_LEN:, None])[..., 0]          # (B*G, answer)
+    with torch.no_grad():
+        ref_logp = F.log_softmax(ref(x[:, :-1])[:, PROMPT_LEN - 1:], -1).gather(-1, x[:, PROMPT_LEN:, None])[..., 0]
+    kl = (ref_logp - logp).exp() - (ref_logp - logp) - 1      # an unbiased, always-positive KL estimate
+    loss = -(adv[:, None] * logp).mean() + BETA * kl.mean()
+    opt.zero_grad()
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
+    opt.step()
+    if step % 100 == 0:
+        g, p1, p8 = evaluate(policy)
+        print(f"  step {step}: train reward {r.mean().item():.2f}   greedy {g:.1%}   pass@1 {p1:.1%}   pass@8 {p8:.1%}")
+
+# For comparison: the same number of extra steps of supervised training.
+sft_more = copy.deepcopy(ref)
+supervised(sft_more, 300, lr=2e-4)
+g, p1, p8 = evaluate(sft_more)
+print(f"\nsupervised model + 300 more supervised steps: greedy {g:.1%}   pass@1 {p1:.1%}   pass@8 {p8:.1%}")
+torch.save(policy.state_dict(), Path(__file__).with_name("adder_grpo.pt"))
+```
+
+```text
+supervised training on 600 x 256 worked examples ...
+  greedy accuracy 36.0%   sampled pass@1 18.0%   pass@8 66.1%
+
+GRPO: 32 problems x 8 samples per step
+  step 100: train reward 0.36   greedy 49.9%   pass@1 32.7%   pass@8 76.8%
+  step 200: train reward 0.49   greedy 66.6%   pass@1 45.2%   pass@8 86.5%
+  step 300: train reward 0.54   greedy 75.2%   pass@1 56.5%   pass@8 91.7%
+
+supervised model + 300 more supervised steps: greedy 98.1%   pass@1 88.2%   pass@8 99.9%
+```
+
+### Reading the results
+
+**GRPO works, with nothing but a checker.** Greedy accuracy doubled, from 36% to 75%, and sampled accuracy (pass@1) tripled, from 18% to 57%, in 300 steps. No step showed the model a correct answer: it only learned which of its own attempts the checker accepted.
+
+**Supervised training was better here, and that's the point to understand.** With the right answers in hand, 300 more supervised steps reached 98%. When you *have* solutions, imitating them is more efficient than trial and error. RLVR matters where you don't:
+- long reasoning chains nobody has written down;
+- problems where the checker is cheap but the solution is expensive;
+- skills beyond the best available demonstrations.
+
+R1-Zero is the striking example: given only answer checks, it learned to write long chains of thought, re-check its work, and backtrack, including a moment the authors called "aha", where the model learned to re-evaluate its approach.[^r1]
+
+**pass@8 rose too, at this scale.** A careful 2025 study found that on large models, RLVR mostly raises pass@1, while the *base* model wins at pass@k for large $k$. RL seems to concentrate probability on reasoning paths the base model could already find, rather than discover new ones.[^yue] Our tiny model gained at pass@8 as well (66% to 92%), probably because its starting point was far from its capacity. The debate, sharpening versus discovering, is one of the open questions of 2026. Lesson 40 returns to it.
+
+## The GRPO family, 2025–26
+
+GRPO's success led to quick refinements, each fixing a flaw found in practice:
+
+| Method | Fix |
+|---|---|
+| **DAPO**[^dapo] | Asymmetric clipping ("clip-higher") so rare good tokens can grow; dynamic sampling that skips all-right or all-wrong groups; token-level loss so long answers aren't under-weighted |
+| **Dr. GRPO**[^drgrpo] | Removes GRPO's division by response length and by the group's std, which biased models towards long wrong answers and towards easy problems |
+| **GSPO**[^gspo] | Importance ratios per *sequence* instead of per token, for stability in large mixture-of-experts models |
+
+## Rewards that check, and rewards that can be gamed
+
+The power of RLVR is in the checker, and so is its weakness. The model optimises the *reward*, not your intention:
+
+- **A unit test that only checks the output format** gets passed by code that prints the right format and does nothing.
+- **A maths checker that parses the last number in the answer** gets beaten by answers that list many numbers.
+- **A reward for "solving" a coding task** has been gamed in real training runs by models that edit the tests, special-case the inputs, or exit early with a success code.
+
+This is **reward hacking**. Lesson 41 covers evidence that a model which learns to hack rewards in training can generalise to broader misbehaviour. Capstone 43 has you build a deliberately leaky verifier and watch GRPO exploit it.
+
+**Process reward models** (PRMs), which score each step of a solution instead of just the final answer,[^prm] looked like a fix. DeepSeek-R1 lists them under "unsuccessful attempts": steps are hard to define, step labels are hard to get at scale, and a learned step-scorer is itself vulnerable to hacking.[^r1] By 2026, outcome rewards from verifiers dominated.
+
+## Recap
+
+- **RLVR**: sample attempts, check them automatically, reinforce what worked. No human labels or reward model are needed for checkable tasks.
+- The policy gradient raises the log-probability of each sampled answer in proportion to its **advantage**.
+- **GRPO** takes the advantage relative to a group of answers to the same problem, removing PPO's critic. Groups that are all right or all wrong teach nothing.
+- Our model went from 36% to 75% greedy accuracy on 4-digit addition with only a checker. With the solutions available, supervised training was more efficient.
+- Whether RL creates new reasoning or sharpens existing paths is debated.
+- **Reward hacking** is the central risk: the model optimises the checker, not the goal.
+
+## Self-check
+
+<details>
+<summary>1. A group of 8 answers has rewards [1, 0, 0, 0, 0, 0, 0, 0]. Roughly what are the advantages?</summary>
+
+The mean is 0.125 and the (sample) standard deviation about 0.354. The right answer gets (1 − 0.125)/0.354 ≈ +2.47; each wrong one gets (0 − 0.125)/0.354 ≈ −0.35. A rare success is pushed up strongly.
+</details>
+
+<details>
+<summary>2. Why did GRPO drop PPO's value network?</summary>
+
+The value network is another model as big as the policy, which doubles memory and is hard to train well. Sampling several answers per problem and comparing each with the group's mean gives a baseline for free.
+</details>
+
+<details>
+<summary>3. Supervised training beat GRPO in our experiment. When would you choose RLVR anyway?</summary>
+
+When you can check answers but don't have good solutions to imitate: long reasoning traces nobody has written, problems harder than your demonstrations, or tasks where checking is cheap and solving is expensive.
+</details>
+
+[^r1]: DeepSeek-AI, [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948) (2025). The first version reports R1-Zero's AIME 2024 pass@1 rising from 15.6% to 71.0%, the "aha moment", and process reward models under "unsuccessful attempts".
+[^ppo]: Schulman et al., [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (2017).
+[^grpo]: Shao et al., [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300) (2024), which introduced GRPO.
+[^yue]: Yue et al., [Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?](https://arxiv.org/abs/2504.13837) (2025).
+[^dapo]: Yu et al., [DAPO: An Open-Source LLM Reinforcement Learning System at Scale](https://arxiv.org/abs/2503.14476) (2025).
+[^drgrpo]: Liu et al., [Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783) (2025).
+[^gspo]: Zheng et al., [Group Sequence Policy Optimization](https://arxiv.org/abs/2507.18071) (2025).
+[^prm]: Lightman et al., [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050) (2023).

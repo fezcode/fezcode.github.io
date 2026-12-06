@@ -1,0 +1,151 @@
+# Lesson 1: What an LLM Is
+
+Strip away the chat window, the personality and the marketing, and a large language model does one thing: **given some text, it predicts what comes next.**
+
+Not the whole answer at once. One small piece of text, called a **token** (roughly a word or part of a word; Lesson 2 covers them). It predicts one token, adds it to the text, and predicts again. A long answer is just this loop running hundreds of times.
+
+## The loop
+
+Say the text so far is *"The capital of France is"*. The model doesn't output "Paris". It outputs a **probability for every token it knows**, something like:
+
+| Next token | Probability |
+|---|---|
+| Paris | 80% |
+| Lyon | 11% |
+| London | 6% |
+| the | 2% |
+| … tens of thousands more | the rest |
+
+Then a separate step **picks** one token from that list. Usually it's a likely one, but not always (Lesson 22 covers how). The chosen token is appended, and the whole thing runs again on *"The capital of France is Paris"*.
+
+```mermaid
+flowchart LR
+    T["Text so far"] --> M["Model"]
+    M --> P["Probability for<br/>every possible token"]
+    P --> S["Pick one"]
+    S --> A["Append it"]
+    A --> T
+```
+
+This is called **autoregressive** generation: each output becomes part of the next input.
+
+## The math, lightly
+
+Write the tokens of a text as $t_1, t_2, \dots, t_n$. The model gives the probability of each token *given everything before it*:
+
+$$P(t_i \mid t_1, \dots, t_{i-1})$$
+
+The vertical bar reads "given". So $P(\text{Paris} \mid \text{The capital of France is})$ is the probability of "Paris" coming next after that text.
+
+Multiply these together and you get the probability of a whole text, one token at a time:
+
+$$P(t_1, \dots, t_n) = P(t_1) \cdot P(t_2 \mid t_1) \cdot P(t_3 \mid t_1, t_2) \cdots$$
+
+That's the probability chain rule, nothing more. It means **predicting the next token, done well over and over, is the same as modeling the whole language**. Training (Lesson 5) tunes the model so these probabilities match real text as closely as possible.
+
+## Try it
+
+Below is the smallest possible language model. It has read one short paragraph, counted which word follows which, and uses those counts as probabilities. Press the buttons to generate, or edit the text and watch it retrain.
+
+<llm-experiment experiment="next-token"></llm-experiment>
+
+## "It just predicts the next word"
+
+That description is true, and it's also where people's understanding usually stops too early.
+
+The counting model above predicts the next word too, and it produces nonsense after a few words. It only looks one word back, so it has no idea what the sentence is about. To predict the next token *well* across all kinds of text, a model needs much more:
+- **grammar**, to know a verb is likely;
+- **facts**, to know it's Paris and not Lyon;
+- **the thread of an argument**, to know what "it" refers to three sentences back;
+- **patterns of reasoning**, to continue a proof or a piece of code.
+
+Nobody programs any of this in. It's whatever helps the predictions, and training pushes the model to pick up whatever helps. "Predicts the next token" describes the **job**, not the **skill** needed to do it well.
+
+## Why counting can't scale
+
+Why not just count, with more context? Because the numbers explode. A typical model knows about 50,000 different tokens.
+- Just the **two** previous tokens give 50,000² = 2.5 billion possible contexts.
+- **Twenty** previous tokens give about 10⁹⁴ combinations, more than the roughly 10⁸⁰ atoms in the observable universe. Real models look back thousands of tokens.
+
+Most of those contexts never appear in any text, so a counting table could never learn what follows them.
+
+A neural network solves this by **generalizing**. It learns that "The capital of Spain is" and "The capital of France is" are similar situations, even if it has seen one far more often than the other. Lessons 3 to 6 build that idea up, starting with how text becomes numbers.
+
+## Build it
+
+The counting model from the lab, in Python. It's the first file in the course project:
+
+```python file=lesson01_next_token/bigram_words.py
+"""Lesson 1: the smallest language model. Count which word follows which,
+then generate text by repeatedly sampling the next word."""
+import random
+from collections import Counter, defaultdict
+
+text = (
+    "the cat sat on the mat. the cat ate the fish. the dog sat on the rug. "
+    "the dog chased the cat. a bird sat on the fence. the bird sang a song. "
+    "the cat watched the bird."
+)
+
+# 1. Split into words, keeping "." as its own word so sentences can end.
+words = text.replace(".", " .").split()
+
+# 2. Count: for every word, how often each next word follows it.
+follows = defaultdict(Counter)
+for current, nxt in zip(words, words[1:]):
+    follows[current][nxt] += 1
+
+# 3. Those counts are the "model". Turn one row into probabilities.
+def next_word_probs(word):
+    counts = follows[word]
+    total = sum(counts.values())
+    return {w: c / total for w, c in counts.most_common()}
+
+print("after 'the':", {w: round(p, 2) for w, p in next_word_probs("the").items()})
+
+# 4. Generate: predict, pick, append, repeat.
+random.seed(0)
+out = ["the"]
+for _ in range(12):
+    probs = next_word_probs(out[-1])
+    if not probs:
+        break
+    out.append(random.choices(list(probs), weights=list(probs.values()))[0])
+print("generated:", " ".join(out))
+```
+
+Running it prints:
+
+```text
+after 'the': {'cat': 0.33, 'dog': 0.17, 'bird': 0.17, 'mat': 0.08, 'fish': 0.08, 'rug': 0.08, 'fence': 0.08}
+generated: the rug . the cat . the fish . the bird . the
+```
+
+"the" is followed by "cat" 4 times out of 12 in the text, hence 0.33. The output is grammatical in tiny bursts and meaningless overall: exactly what a one-word memory gives you.
+
+## Recap
+
+- An LLM outputs a **probability for every possible next token**; a separate step picks one; the loop repeats.
+- Predicting the next token well, over and over, amounts to **modeling the language**.
+- Doing it well requires grammar, facts and reasoning patterns, which emerge from training rather than being programmed.
+- Counting fails because contexts explode; neural networks **generalize** between similar contexts.
+
+## Self-check
+
+<details>
+<summary>1. Does a model produce a whole sentence in one step?</summary>
+
+No. It produces one token per step, and each chosen token becomes part of the input for the next step.
+</details>
+
+<details>
+<summary>2. The model gives "Paris" 80%. Will the output always be "Paris"?</summary>
+
+Not necessarily. The probabilities are the model's output; a separate sampling step picks a token, and it can pick a less likely one. Lesson 22 covers how that choice is made.
+</details>
+
+<details>
+<summary>3. Why does the counting model fall apart after a few words?</summary>
+
+It only looks at the previous word, so it can't use anything said earlier, and it has no way to handle combinations it never saw.
+</details>

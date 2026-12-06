@@ -1,0 +1,777 @@
+# Lesson 29: Open Models in the Wild
+
+Open a popular model on Hugging Face and you meet a wall of files: `model-00001-of-00004.safetensors`, `tokenizer_config.json`, `Qwen3-30B-A3B-Instruct-2507-UD-Q4_K_XL.gguf`, `mmproj-F16.gguf`, `imatrix.dat`. Every piece of that wall is something this course has already explained: parameters, tokenizers, chat templates, mixture-of-experts, quantization, LoRA. This lesson teaches you to **read it**: what a model repository contains, which file format suits which program, what every part of a model name means, and how to work out whether a model will run on your machine before you download 20 GB.
+
+By the end you'll be able to look at a name like `Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf` and say: a 30-billion-parameter mixture-of-experts model that uses 3 billion parameters per token, tuned to follow instructions, released in July 2025, packed for llama.cpp at about 4.9 bits per weight, needing roughly 19 GB plus room for its KV cache.
+
+## What a model repository contains
+
+A Hugging Face repo is a git repository with large files stored separately. Here is everything in the official [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) repo:
+
+| File | What it holds | Lesson |
+|---|---|---|
+| `README.md` | The **model card**: what the model is, how it was trained, how to use it, its limits. A YAML header lists the license, base model and task. | 12 |
+| `config.json` | The architecture as numbers: layers, hidden size, attention heads, KV heads, vocabulary size, context length. | 10–12 |
+| `model.safetensors` | The weights. Big models split them into shards (`model-00001-of-00004.safetensors`) plus `model.safetensors.index.json`, which says which tensor lives in which shard. | 4 |
+| `tokenizer.json`, `vocab.json`, `merges.txt` | The tokenizer: the vocabulary and the ordered BPE merge list. | 2 |
+| `tokenizer_config.json` | Special tokens and, usually, the **chat template**: the Jinja program that turns a list of messages into the exact token sequence the model was fine-tuned on. Newer repos put it in its own `chat_template.jinja`. | 18 |
+| `generation_config.json` | The publisher's default sampling settings. Qwen3-0.6B ships `temperature 0.6, top_k 20, top_p 0.95`. | 22 |
+| `LICENSE` | The terms. "Open weights" is not the same as open source: licenses range from Apache 2.0 to custom terms with usage restrictions. | |
+
+Two more things to know about repos:
+
+- **Gated models.** Some publishers, Meta and Google among them, make you accept a license on the website before the files download. Your scripts then need an access token.
+- **The model tree.** A model card's `base_model` field records where a model came from, and Hugging Face draws the family tree from it. Each derived repo is tagged with its relation:[^hfcard]
+  - `finetune`: trained further from the base.
+  - `adapter`: only a LoRA (Lesson 28), which needs the base to run.
+  - `quantized`: the same model at lower precision.
+  - `merge`: several models combined (Lesson 39).
+
+  For example, `meta-llama/Llama-3.1-8B-Instruct` is tagged `base_model:finetune:meta-llama/Llama-3.1-8B`, and `Qwen/Qwen3-8B-FP8` is tagged `base_model:quantized:Qwen/Qwen3-8B`.
+
+## File formats: who runs what
+
+The same weights can be packaged many ways. Which one you want depends on the program you'll run it with:
+
+| Format | Looks like | What it is | Runs in |
+|---|---|---|---|
+| **safetensors** | `model.safetensors` | The original weights, usually BF16, in a safe, simple container | PyTorch / transformers, vLLM, SGLang; the source for every other format |
+| Pickle (legacy) | `pytorch_model.bin`, `.pt`, `.pth`, `.ckpt` | PyTorch's old format. **Loading a pickle can run arbitrary code**, which is why safetensors replaced it[^safetensors] | PyTorch |
+| **GGUF** | `model-Q4_K_M.gguf` | One self-contained file: weights (often quantized), tokenizer, chat template, metadata | llama.cpp and everything built on it: Ollama, LM Studio, Jan, KoboldCpp |
+| GPTQ, AWQ | repo names ending `-GPTQ`, `-AWQ` | 4-bit weights for GPU servers, made by two well-known algorithms[^gptq][^awq] | vLLM, SGLang, transformers |
+| bitsandbytes | `-bnb-4bit` | 4-bit "NF4" weights, the format QLoRA fine-tuning uses[^qlora] | transformers (especially for fine-tuning) |
+| FP8, MXFP4, NVFP4 | `-FP8`, gpt-oss's MXFP4 weights | Small floating-point formats that recent GPUs compute with directly (Lesson 13) | vLLM, SGLang, TensorRT-LLM, recent llama.cpp |
+| EXL2 / EXL3 | `-exl2`, `-4.0bpw` | Variable bit-rate GPU quants | ExLlama, TabbyAPI |
+| MLX | `mlx-community/...-4bit` | Apple's framework, for Apple Silicon Macs | MLX-LM, LM Studio |
+| ONNX | `onnx/model_q4.onnx` | A portable computation graph | ONNX Runtime, transformers.js (in the browser) |
+
+A quick way to choose:
+- **On a laptop or desktop, with or without a GPU:** use **GGUF**.
+- **On a Mac:** GGUF or MLX.
+- **To serve many users from data-centre GPUs:** safetensors, FP8 or AWQ with vLLM or SGLang.
+- **To fine-tune:** safetensors, or bnb-4bit for QLoRA.
+
+## Build it: look inside safetensors without downloading it
+
+A safetensors file is about the simplest format possible: 8 bytes giving the length of a JSON header, the header (every tensor's name, dtype, shape and byte range), then raw numbers. Because the header comes first, you can read it with two small HTTP "range" requests and skip the gigabytes after it.
+
+```python file=lesson29_open_models/peek_safetensors.py
+"""Lesson 29: look inside a .safetensors file (the format most Hugging Face
+models ship in) without downloading it.
+
+A safetensors file is: 8 bytes giving the header length, a JSON header naming
+every tensor with its dtype, shape and byte range, then the raw numbers.
+
+    python peek_safetensors.py Qwen/Qwen3-0.6B
+"""
+import json
+import struct
+import sys
+import urllib.request
+from collections import Counter
+
+
+def fetch(url, start, end):
+    req = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end}"})
+    with urllib.request.urlopen(req) as r:
+        return r.read()
+
+
+def header(url):
+    n = struct.unpack("<Q", fetch(url, 0, 7))[0]
+    return json.loads(fetch(url, 8, 8 + n - 1))
+
+
+repo = sys.argv[1] if len(sys.argv) > 1 else "Qwen/Qwen3-0.6B"
+base = f"https://huggingface.co/{repo}/resolve/main"
+
+with urllib.request.urlopen(f"{base}/config.json") as r:
+    config = json.load(r)
+print("config.json (the architecture, as numbers):")
+for key in ["architectures", "hidden_size", "num_hidden_layers", "num_attention_heads",
+            "num_key_value_heads", "intermediate_size", "vocab_size",
+            "max_position_embeddings", "torch_dtype", "tie_word_embeddings"]:
+    print(f"  {key:26s} {config.get(key)}")
+
+meta = header(f"{base}/model.safetensors")
+meta.pop("__metadata__", None)
+dtypes = Counter()
+params = 0
+for name, t in meta.items():
+    count = 1
+    for d in t["shape"]:
+        count *= d
+    params += count
+    dtypes[t["dtype"]] += count
+
+print(f"\nmodel.safetensors: {len(meta)} tensors, {params / 1e6:.0f}M numbers, dtypes {dict(dtypes)}")
+for name in sorted(meta)[:8]:
+    print(f"  {name:48s} {meta[name]['dtype']:5s} {meta[name]['shape']}")
+```
+
+Running `python lesson29_open_models/peek_safetensors.py Qwen/Qwen3-0.6B` prints:
+
+```text
+config.json (the architecture, as numbers):
+  architectures              ['Qwen3ForCausalLM']
+  hidden_size                1024
+  num_hidden_layers          28
+  num_attention_heads        16
+  num_key_value_heads        8
+  intermediate_size          3072
+  vocab_size                 151936
+  max_position_embeddings    40960
+  torch_dtype                bfloat16
+  tie_word_embeddings        True
+
+model.safetensors: 311 tensors, 752M numbers, dtypes {'BF16': 751632384}
+  lm_head.weight                                   BF16  [151936, 1024]
+  model.embed_tokens.weight                        BF16  [151936, 1024]
+  model.layers.0.input_layernorm.weight            BF16  [1024]
+  model.layers.0.mlp.down_proj.weight              BF16  [1024, 3072]
+  model.layers.0.mlp.gate_proj.weight              BF16  [3072, 1024]
+  model.layers.0.mlp.up_proj.weight                BF16  [3072, 1024]
+  model.layers.0.post_attention_layernorm.weight   BF16  [1024]
+  model.layers.0.self_attn.k_norm.weight           BF16  [128]
+```
+
+Everything here should look familiar:
+- **Lesson 3:** an embedding table of 151,936 tokens × 1,024 numbers.
+- **Lessons 8 and 24:** 16 query heads sharing 8 KV heads, which is grouped-query attention.
+- **Lesson 10:** a gated feed-forward block (`gate_proj`, `up_proj`, `down_proj`) three times wider than the model, plus RMSNorm weights.
+
+Look closer and there's a puzzle: the model is called "0.6B", yet the file holds **752 million** numbers. The config says `tie_word_embeddings: True`, so the output layer (`lm_head`) reuses the embedding table. Even so, this checkpoint stores a second copy of it: 151,936 × 1,024 = 155.6M numbers. Leave out the copy and you get 596M, which rounds to 0.6B. The model card adds that only 0.44B of those are "non-embedding" parameters.[^qwen3card] **Parameter counts depend on what you count**, so treat the number in a name as a rounded label.
+
+## GGUF: one file that holds everything
+
+GGUF is the file format of **llama.cpp**, a C/C++ inference engine that runs on CPUs, consumer GPUs and Apple Silicon. It's the format you meet most often for running models on your own machine. Its design goals, from the spec:[^ggufspec]
+- **Single file:** nothing else is needed to run the model.
+- **Extensible:** new metadata doesn't break old readers.
+- **mmap-friendly:** the operating system can map the file straight into memory instead of copying it, so models load fast.
+
+```mermaid
+flowchart LR
+    A["Header<br/>magic 'GGUF', version 3,<br/>tensor count, key count"] --> B["Metadata<br/>key → typed value<br/>architecture, layers, heads,<br/>tokenizer, chat template,<br/>quantization info"]
+    B --> C["Tensor infos<br/>name, shape, type,<br/>offset of the data"]
+    C --> D["Padding<br/>to a 32-byte boundary"]
+    D --> E["Tensor data<br/>the (quantized) weights,<br/>each one aligned"]
+```
+
+The metadata is typed key–value pairs: `qwen3.block_count = 28`, `tokenizer.ggml.tokens = [151936 strings]`, `tokenizer.chat_template = "..."`. The tokenizer and the chat template travel *inside* the file, which is why one GGUF is all llama.cpp needs. Each tensor can have its own type, and that matters: a "4-bit" GGUF isn't 4-bit everywhere.
+
+## Build it: read a GGUF straight from Hugging Face
+
+This reader uses only the Python standard library. It parses the header, metadata and tensor list, works out each tensor's real size from the gaps between offsets, and estimates the memory needed to run the model. Given a URL, it fetches only the first few megabytes.
+
+```python file=lesson29_open_models/read_gguf.py
+"""Lesson 29: read a GGUF file's header - metadata, tensor list, quant types -
+without llama.cpp and without downloading the whole file.
+
+    python read_gguf.py path/to/model.gguf
+    python read_gguf.py https://huggingface.co/<repo>/resolve/main/<file>.gguf
+
+For a URL it fetches only the first few megabytes, using HTTP range requests.
+Standard library only.
+"""
+import struct
+import sys
+import urllib.request
+from collections import defaultdict
+
+# Tensor type codes, from enum ggml_type in ggml.h (only the common ones named).
+GGML_TYPES = {0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 6: "Q5_0", 7: "Q5_1",
+              8: "Q8_0", 10: "Q2_K", 11: "Q3_K", 12: "Q4_K", 13: "Q5_K",
+              14: "Q6_K", 16: "IQ2_XXS", 17: "IQ2_XS", 18: "IQ3_XXS",
+              19: "IQ1_S", 20: "IQ4_NL", 21: "IQ3_S", 22: "IQ2_S",
+              23: "IQ4_XS", 29: "IQ1_M", 30: "BF16", 39: "MXFP4"}
+
+
+class Source:
+    """Read bytes in order from a local file or a URL (fetched in chunks)."""
+
+    def __init__(self, where, chunk=1 << 20):
+        self.url = where if where.startswith("http") else None
+        self.file = None if self.url else open(where, "rb")
+        self.buf, self.pos, self.chunk, self.size = b"", 0, chunk, None
+        if self.file:
+            self.file.seek(0, 2)
+            self.size = self.file.tell()
+            self.file.seek(0)
+
+    def read(self, n):
+        if self.file:
+            self.pos += n
+            return self.file.read(n)
+        while len(self.buf) - self.pos < n:  # fetch the next chunk
+            start = len(self.buf)
+            req = urllib.request.Request(self.url, headers={
+                "Range": f"bytes={start}-{start + self.chunk - 1}"})
+            with urllib.request.urlopen(req) as r:
+                self.size = int(r.headers["Content-Range"].split("/")[1])
+                self.buf += r.read()
+        out = self.buf[self.pos:self.pos + n]
+        self.pos += n
+        return out
+
+
+def u32(s): return struct.unpack("<I", s.read(4))[0]
+def u64(s): return struct.unpack("<Q", s.read(8))[0]
+def string(s): return s.read(u64(s)).decode("utf-8", "replace")
+
+
+SCALARS = {0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i", 6: "<f",
+           7: "<?", 10: "<Q", 11: "<q", 12: "<d"}
+
+
+def value(s, vtype):
+    if vtype in SCALARS:
+        fmt = SCALARS[vtype]
+        return struct.unpack(fmt, s.read(struct.calcsize(fmt)))[0]
+    if vtype == 8:
+        return string(s)
+    if vtype == 9:  # array: element type, count, elements
+        etype, count = u32(s), u64(s)
+        return [value(s, etype) for _ in range(count)]
+    raise ValueError(f"unknown metadata type {vtype}")
+
+
+def read_gguf(where):
+    s = Source(where)
+    if s.read(4) != b"GGUF":
+        raise ValueError("not a GGUF file")
+    version, n_tensors, n_kv = u32(s), u64(s), u64(s)
+    meta = {}
+    for _ in range(n_kv):
+        key = string(s)
+        meta[key] = value(s, u32(s))
+    tensors = []
+    for _ in range(n_tensors):
+        name = string(s)
+        dims = [u64(s) for _ in range(u32(s))]
+        tensors.append({"name": name, "dims": dims, "type": u32(s), "offset": u64(s)})
+    align = meta.get("general.alignment", 32)
+    data_start = (s.pos + align - 1) // align * align
+    # Each tensor's size is the gap to the next one's offset (the last runs to
+    # the end of the file), so no table of block sizes is needed.
+    ends = [t["offset"] for t in tensors[1:]] + [s.size - data_start]
+    for t, end in zip(tensors, ends):
+        t["bytes"] = end - t["offset"]
+        t["count"] = 1
+        for d in t["dims"]:
+            t["count"] *= d
+    return version, meta, tensors, s.size
+
+
+def show(meta_value):
+    if isinstance(meta_value, list):
+        return f"[{len(meta_value)} items] {meta_value[:3]}..." if len(meta_value) > 3 else str(meta_value)
+    text = repr(meta_value) if isinstance(meta_value, str) else str(meta_value)
+    return text if len(text) < 70 else text[:67] + "..."
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # token strings aren't all ASCII
+    version, meta, tensors, size = read_gguf(sys.argv[1])
+    print(f"GGUF v{version}, {len(meta)} metadata keys, {len(tensors)} tensors, {size / 1e6:.1f} MB\n")
+    for key, v in meta.items():
+        print(f"  {key:42s} {show(v)}")
+
+    print("\nFirst tensors:")
+    for t in tensors[:12]:
+        print(f"  {t['name']:28s} {str(t['dims']):18s} {GGML_TYPES.get(t['type'], t['type'])}")
+
+    by_type = defaultdict(lambda: [0, 0, 0])
+    for t in tensors:
+        row = by_type[GGML_TYPES.get(t["type"], str(t["type"]))]
+        row[0] += 1
+        row[1] += t["count"]
+        row[2] += t["bytes"]
+    params = sum(t["count"] for t in tensors)
+    print(f"\nTensor types ({params / 1e6:.0f}M parameters in total):")
+    for name, (n, count, nbytes) in sorted(by_type.items(), key=lambda kv: -kv[1][1]):
+        print(f"  {name:6s} {n:4d} tensors  {count / 1e6:7.1f}M params  {nbytes * 8 / count:5.2f} bits/weight")
+    total_bits = sum(t["bytes"] for t in tensors) * 8
+    print(f"  overall {total_bits / params:.2f} bits/weight")
+
+    # Will it fit? Weights + KV cache (Lesson 23): 2 (K and V) x layers x
+    # kv_heads x head_dim x context x 2 bytes (an f16 cache).
+    arch = meta["general.architecture"]
+    layers = meta[f"{arch}.block_count"]
+    heads = meta[f"{arch}.attention.head_count"]
+    kv_heads = meta.get(f"{arch}.attention.head_count_kv", heads)
+    head_dim = meta.get(f"{arch}.attention.key_length", meta[f"{arch}.embedding_length"] // heads)
+    print(f"\nMemory to run it ({layers} layers, {kv_heads} KV heads of size {head_dim}):")
+    for ctx in (4096, 32768, meta.get(f"{arch}.context_length", 32768)):
+        kv = 2 * layers * kv_heads * head_dim * ctx * 2
+        print(f"  context {ctx:>7,}: weights {total_bits / 8 / 1e9:.2f} GB + KV cache {kv / 1e9:.2f} GB")
+```
+
+Pointed at Unsloth's Q4_K_M build of Qwen3-0.6B (a 397 MB file) with `python lesson29_open_models/read_gguf.py https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf`:
+
+```text
+GGUF v3, 32 metadata keys, 310 tensors, 396.7 MB
+
+  general.architecture                       'qwen3'
+  general.type                               'model'
+  general.name                               'Qwen3-0.6B'
+  general.basename                           'Qwen3-0.6B'
+  general.quantized_by                       'Unsloth'
+  general.size_label                         '0.6B'
+  general.repo_url                           'https://huggingface.co/unsloth'
+  qwen3.block_count                          28
+  qwen3.context_length                       40960
+  qwen3.embedding_length                     1024
+  qwen3.feed_forward_length                  3072
+  qwen3.attention.head_count                 16
+  qwen3.attention.head_count_kv              8
+  qwen3.rope.freq_base                       1000000.0
+  qwen3.attention.layer_norm_rms_epsilon     9.999999974752427e-07
+  qwen3.attention.key_length                 128
+  qwen3.attention.value_length               128
+  tokenizer.ggml.model                       'gpt2'
+  tokenizer.ggml.pre                         'qwen2'
+  tokenizer.ggml.tokens                      [151936 items] ['!', '"', '#']...
+  tokenizer.ggml.token_type                  [151936 items] [1, 1, 1]...
+  tokenizer.ggml.merges                      [151387 items] ['Ġ Ġ', 'ĠĠ ĠĠ', 'i n']...
+  tokenizer.ggml.eos_token_id                151645
+  tokenizer.ggml.padding_token_id            151654
+  tokenizer.ggml.add_bos_token               False
+  tokenizer.chat_template                    '{%- if tools %}\n    {{- \'<|im_start|>system\\n\' }}\n    {%- if ...
+  general.quantization_version               2
+  general.file_type                          15
+  quantize.imatrix.file                      'Qwen3-0.6B-GGUF/imatrix_unsloth.dat'
+  quantize.imatrix.dataset                   'unsloth_calibration_Qwen3-0.6B.txt'
+  quantize.imatrix.entries_count             196
+  quantize.imatrix.chunks_count              688
+
+First tensors:
+  output_norm.weight           [1024]             F32
+  token_embd.weight            [1024, 151936]     Q6_K
+  blk.0.attn_k.weight          [1024, 1024]       Q4_K
+  blk.0.attn_k_norm.weight     [128]              F32
+  blk.0.attn_norm.weight       [1024]             F32
+  blk.0.attn_output.weight     [2048, 1024]       Q4_K
+  blk.0.attn_q.weight          [1024, 2048]       Q4_K
+  blk.0.attn_q_norm.weight     [128]              F32
+  blk.0.attn_v.weight          [1024, 1024]       Q6_K
+  blk.0.ffn_down.weight        [3072, 1024]       Q6_K
+  blk.0.ffn_gate.weight        [1024, 3072]       Q4_K
+  blk.0.ffn_norm.weight        [1024]             F32
+
+Tensor types (596M parameters in total):
+  Q4_K    168 tensors    381.7M params   4.50 bits/weight
+  Q6_K     29 tensors    214.3M params   6.56 bits/weight
+  F32     113 tensors      0.1M params  32.00 bits/weight
+  overall 5.24 bits/weight
+
+Memory to run it (28 layers, 8 KV heads of size 128):
+  context   4,096: weights 0.39 GB + KV cache 0.47 GB
+  context  32,768: weights 0.39 GB + KV cache 3.76 GB
+  context  40,960: weights 0.39 GB + KV cache 4.70 GB
+```
+
+This one printout teaches five things:
+
+1. **The whole model is described in the file.** Layer count, heads, RoPE base (Lesson 9), RMSNorm epsilon, the BPE vocabulary and merges (Lesson 2), and the chat template (Lesson 18) are all there. The `Ġ` in the merges is how GPT-2-style byte-level tokenizers write a space.
+2. **The parameter count is 596M**, not 752M: the converter dropped the duplicate output matrix.
+3. **"Q4_K_M" is a mix, not a single type.** The big attention and feed-forward matrices are Q4_K (exactly 4.50 bits per weight). The token embedding table and *half* of the `attn_v` and `ffn_down` matrices get the more precise Q6_K: the first and last few layers, plus every third layer in between. Norm weights stay full 32-bit floats because they're tiny. The average is 5.24 bits, not 4. (This small model's embedding table is a quarter of all its parameters; in an 8B model the same mix averages 4.89.)
+4. **An importance matrix was used.** The `quantize.imatrix.*` keys show the quantizer measured which weights matter most on 688 chunks of calibration text. The next section explains why.
+5. **The KV cache can outweigh the model.** At this model's full 40,960-token context, the cache takes 4.70 GB, twelve times the weights. Lesson 23's formula, 2 (K and V) × layers × KV heads × head size × context × 2 bytes, is now a practical concern.
+
+## How quantization blocks work
+
+Lesson 25 introduced quantization: storing each weight in fewer bits. GGUF's formats all share one trick, **blocks**. Weights are cut into small groups. Each group stores one scale (a 16-bit float) plus a small integer per weight. Here are the two simplest formats, exactly as ggml's reference code does them.[^ggmlquants]
+
+**Q8_0** (blocks of 32): find the largest absolute value in the block, $a$. The scale is $d = a / 127$, and each weight is stored as the integer $q = \text{round}(w / d)$, between −127 and 127. To use a weight, compute $w \approx q \cdot d$. Each block takes 32 bytes of integers plus a 2-byte scale, 34 bytes in all, which is $34 \times 8 / 32 = 8.5$ bits per weight.
+
+**Q4_0** (blocks of 32, 4 bits each): take the weight with the largest magnitude, *keeping its sign*, as $m$, and set $d = m / {-8}$. Then
+
+$$
+q = \min\left(15,\ \lfloor w/d + 8.5 \rfloor\right), \qquad w \approx (q - 8)\cdot d
+$$
+
+so each weight becomes a 4-bit number from 0 to 15. A block is 16 bytes of packed 4-bit values plus the scale: 18 bytes, which is **4.5 bits per weight**.
+
+A worked example, with a block of 4 instead of 32: the weights are $[0.12,\ -0.40,\ 0.05,\ 0.31]$.
+- The largest magnitude is $-0.40$, so $d = -0.40 / -8 = 0.05$.
+- $0.12 / 0.05 = 2.4$, plus 8.5 is 10.9, so $q = 10$, which decodes to $(10-8) \times 0.05 = 0.10$.
+- $-0.40$ becomes $q = 0$, decoding to $-0.40$, exactly.
+- $0.05$ becomes $q = 9$, decoding to $0.05$, exactly.
+- $0.31$ becomes $q = 14$, decoding to $0.30$.
+
+The errors are at most 0.02. And the scale costs only 16 bits for every 32 weights.
+
+Why blocks instead of one scale for the whole tensor? Because of **outliers**. Real weight matrices have a few values far larger than the rest. With one scale per tensor, the scale has to stretch to reach the biggest outlier, and every ordinary small weight rounds to zero. With blocks, an outlier only ruins the precision of its own 31 neighbours.
+
+## Build it: quantize a matrix three ways
+
+```python file=lesson29_open_models/quantize_blocks.py
+"""Lesson 29: what "Q8_0" and "Q4_0" in a GGUF file name actually do.
+
+Both follow ggml's reference code (quantize_row_q8_0_ref / quantize_row_q4_0_ref):
+cut the weights into blocks of 32, store one 16-bit scale per block, and store
+each weight as a small integer.
+"""
+import numpy as np
+
+rng = np.random.default_rng(0)
+# A weight matrix like a real one: mostly small values, a few large outliers.
+w = rng.normal(0, 0.02, size=(1024, 1024)).astype(np.float32)
+w.flat[rng.choice(w.size, 200, replace=False)] *= 25
+
+
+def q8_0(x):
+    blocks = x.reshape(-1, 32)
+    d = np.abs(blocks).max(axis=1, keepdims=True) / 127  # one scale per block
+    d = d.astype(np.float16).astype(np.float32)          # stored as fp16
+    q = np.round(blocks / np.where(d == 0, 1, d))        # int8 in -127..127
+    return (q * d).reshape(x.shape), 32 * 1 + 2           # bytes per block
+
+
+def q4_0(x):
+    blocks = x.reshape(-1, 32)
+    idx = np.abs(blocks).argmax(axis=1)
+    biggest = blocks[np.arange(len(blocks)), idx][:, None]  # keeps its sign
+    d = (biggest / -8).astype(np.float16).astype(np.float32)
+    q = np.clip(np.floor(blocks / np.where(d == 0, 1, d) + 8.5), 0, 15)  # 4 bits: 0..15
+    return ((q - 8) * d).reshape(x.shape), 32 // 2 + 2    # 16 bytes of nibbles + scale
+
+
+def naive_4bit(x):
+    """One scale for the whole tensor: what you get without blocks."""
+    d = np.abs(x).max() / 7
+    return np.clip(np.round(x / d), -8, 7) * d, None
+
+
+def error(x, y):
+    return np.sqrt(np.mean((x - y) ** 2)) / np.sqrt(np.mean(x ** 2))
+
+
+print(f"{'format':12s} {'bytes/block':>11s} {'bits/weight':>11s} {'relative error':>15s}")
+print(f"{'F16':12s} {64:11d} {16:11.2f} {error(w, w.astype(np.float16).astype(np.float32)):15.5f}")
+for name, fn in [("Q8_0", q8_0), ("Q4_0", q4_0), ("naive 4-bit", naive_4bit)]:
+    approx, block_bytes = fn(w)
+    bpw = f"{block_bytes * 8 / 32:11.2f}" if block_bytes else f"{'~4.00':>11s}"
+    print(f"{name:12s} {block_bytes or '-':>11} {bpw} {error(w, approx):15.5f}")
+
+params = 8.03e9  # Llama 3.1 8B
+print(f"\nAn {params / 1e9:.0f}B model: F16 {params * 2 / 1e9:.1f} GB,"
+      f" Q8_0 {params * 8.5 / 8 / 1e9:.1f} GB, Q4_0 {params * 4.5 / 8 / 1e9:.1f} GB")
+```
+
+```text
+format       bytes/block bits/weight  relative error
+F16                   64       16.00         0.00020
+Q8_0                  34        8.50         0.00669
+Q4_0                  18        4.50         0.09395
+naive 4-bit            -       ~4.00         0.93918
+
+An 8B model: F16 16.1 GB, Q8_0 8.5 GB, Q4_0 4.5 GB
+```
+
+- **Q8_0** is close to lossless: under 1% relative error at half the size of F16.
+- **Q4_0** keeps the error under 10% at under a third of the size.
+- **The naive 4-bit version**, with one scale for the whole tensor, has 94% error. The 200 outliers set the scale, and nearly every ordinary weight rounded to zero. The bits per weight are almost the same as Q4_0's; the blocks make all the difference.
+
+## The quant zoo, decoded
+
+llama.cpp has three families of quant types, plus a few community variations on top.[^quantreadme]
+
+**Legacy quants: `Q4_0`, `Q4_1`, `Q5_0`, `Q5_1`, `Q8_0`.** These are blocks of 32 with one scale; the `_1` versions also store a minimum, so the range doesn't have to be centred on zero. They're simple and fast. `Q8_0` is still the standard "near-lossless" choice.
+
+**K-quants: `Q2_K` to `Q6_K`, with `_S`, `_M`, `_L` sizes.** These use **super-blocks** of 256 weights, made of sub-blocks of 32. Each sub-block has its own small scale (6 bits in Q4_K), and those scales are themselves scaled by one 16-bit number per super-block. Quantizing the scales is what lets Q4_K reach exactly 4.5 bits per weight with finer-grained scales than Q4_0.[^kquants] The letter after the K picks a **mix**: `_S` (small) quantizes nearly everything at the base type, while `_M` and `_L` give the most sensitive tensors (`attn_v`, `ffn_down`, embeddings, the output layer) more bits, as the printout above showed.
+
+**I-quants: `IQ1_S` to `IQ4_XS`.** Below 4 bits, rounding each weight separately wastes too much. I-quants encode **groups** of weights together by choosing the nearest entry in a fixed codebook, a technique called vector quantization. This keeps 2- and 3-bit models usable. `IQ4_NL` and `IQ4_XS` use a non-linear 4-bit grid with more levels near zero, where most weights are. I-quants are a little more work to decode, so on some CPU and Apple Metal setups they run slower than K-quants of the same size.
+
+**The importance matrix ("imatrix", "i1").** Before quantizing, run some calibration text through the model and record how strongly each input channel of each matrix is used. Then, while quantizing, weigh each rounding error by how much it matters.[^imatrix] It costs nothing at run time and helps most at low bit rates. Repos say "imatrix", and some uploaders use an `i1-` prefix.
+
+**Community variations:**
+- **`_L` and `_XL`** (bartowski's naming): the standard mix, but with the embedding and output weights kept at Q8_0.
+- **`UD-`** (Unsloth Dynamic): Unsloth chooses a type for each layer from its own measurements.[^unsloth]
+- **`Q4_0_4_4`, `Q4_0_4_8`, `Q4_0_8_8`**: old ARM-specific layouts. llama.cpp now rearranges plain Q4_0 at load time, and these types are no longer supported in GGUF files.
+- **`TQ1_0`, `TQ2_0`**: ternary weights (−1, 0, +1) for BitNet-style models.
+- **`MXFP4`**: the 4-bit floating-point format gpt-oss was trained in.
+
+Here is how the main types compare on Llama 3.1 8B, from llama.cpp's own table. Bits per weight are averaged over the whole file:[^quantreadme]
+
+| Type | Bits/weight | Size (GiB) | Typical use |
+|---|---|---|---|
+| F16 | 16.00 | 14.96 | Reference; the source for quantizing |
+| Q8_0 | 8.50 | 7.95 | Effectively lossless |
+| Q6_K | 6.56 | 6.14 | Near-lossless, smaller |
+| Q5_K_M | 5.70 | 5.33 | Very close to the original |
+| **Q4_K_M** | **4.89** | **4.58** | The usual default: llama.cpp and Ollama pick it when you don't say |
+| IQ4_XS | 4.46 | 4.17 | Q4-level quality, smaller |
+| Q3_K_M | 4.00 | 3.74 | Noticeable loss |
+| IQ3_M | 3.76 | 3.52 | Better than Q3_K at the same size |
+| Q2_K | 3.16 | 2.95 | Large loss |
+| IQ2_M | 2.93 | 2.74 | Only for very large models |
+| IQ1_M | 2.15 | 2.01 | An experiment, not a tool |
+
+Rules of thumb, which you can test on your own models:
+- Quality falls slowly from 8 bits down to about 4, then quickly below that.
+- **Bigger models tolerate quantization better.** A 70B model at 3 bits often beats an 8B model at 8 bits, while a 1B model suffers even at 4.
+- Quality should be measured, not assumed. llama.cpp reports perplexity (Lesson 6) and the KL divergence between the quantized model's next-token probabilities and the original's.
+
+A note on units: llama.cpp reports sizes in GiB (2³⁰ bytes), and file browsers often show GB (10⁹ bytes). 4.58 GiB is 4.92 GB.
+
+## How to read a model name
+
+Model names aren't governed by any standard, but they're built from a small, stable vocabulary. GGUF files do have an official convention:[^ggufspec]
+
+```text
+[<Sidecar>-]<BaseName>-<SizeLabel>-<FineTune>-<Version>-<Encoding>-<Type>-<Shard>.gguf
+e.g.  Grok-100B-v1.0-Q4_0-00003-of-00009.gguf    mmproj-Qwen2-VL-7B-v1.0-F16.gguf
+```
+
+Most repos follow it only loosely. Here's the vocabulary you'll actually see:
+
+| Piece | Means | Watch out for |
+|---|---|---|
+| `8B`, `0.6B`, `70B` | Total parameters, rounded | What gets counted varies (see the 752M puzzle above) |
+| `30B-A3B` | Mixture of experts (Lesson 11): 30B total, about **3B active** per token | Memory needs all 30B; speed is closer to a 3B model |
+| `8x7B` | Mixture of experts: 8 experts per layer, about the size of a 7B model | Attention is shared, so Mixtral 8x7B has 46.7B parameters, not 56B, and uses 12.9B per token[^mixtral] |
+| `E4B`, `E2B` | Gemma 3n/4 "effective" parameters | `gemma-3n-E4B-it` stores 7.85B; part of the weights (per-layer embeddings) can stay off the accelerator[^gemma3n] |
+| `Base`, `-pt` | Pretrained only: continues text | Won't follow instructions or use a chat template well |
+| `Instruct`, `-it`, `Chat` | Instruction-tuned assistant (Lessons 18–19) | This is what you want for chatting |
+| `Thinking`, `R1` | Reasoning model (Lesson 21) | Writes long hidden reasoning, which costs tokens and time |
+| `Distill-Qwen-7B` | A small model fine-tuned on a bigger model's outputs | `DeepSeek-R1-Distill-Qwen-7B` is **Qwen2.5-Math-7B** fine-tuned on 800k samples generated with DeepSeek-R1. It isn't a small R1[^r1card] |
+| `Coder`, `Math`, `VL` | Specialised for code, maths, or vision-language (Lesson 34) | VL models in GGUF need an extra `mmproj` file |
+| `2507`, `0528` | A release date written as YYMM or MMDD | `Qwen3-...-2507` is July 2025; DeepSeek's `R1-0528` is 28 May |
+| `v0.3`, `3.1`, `3.5` | Version or generation | Families renumber freely |
+| `1M`, `128k` | Context length (after the size) | Long contexts need a lot of KV-cache memory |
+| `GGUF`, `AWQ`, `GPTQ-Int4`, `FP8`, `bnb-4bit`, `MLX-4bit` | Packaging and precision (see the formats table) | The repo name tells you which runtime it needs |
+| `Q4_K_M`, `IQ3_XS`, `UD-Q4_K_XL`, `i1` | GGUF quant type and recipe | See the quant zoo |
+| `00001-of-00003` | Shards of one model | Download all of them; llama.cpp loads them from the first |
+| `mmproj-`, `mtp-` | Sidecar files: vision/audio projector, or multi-token-prediction draft heads (Lesson 26) | Loaded together with the main model |
+| `abliterated`, `uncensored` | Community edits that suppress refusals (Lesson 37 explains the idea) | Not reviewed by the original publisher; usually some quality loss |
+| `SLERP`, `TIES`, `DARE`, `merge`, `MoE` (community) | Merges of several models (Lesson 39) | Often scored on leaderboards only |
+| `LoRA`, `adapter` | Only the low-rank patch (Lesson 28) | Needs the exact base model |
+
+<llm-experiment experiment="model-name"></llm-experiment>
+
+## Build it: a name decoder
+
+```python file=lesson29_open_models/decode_name.py
+"""Lesson 29: decode a Hugging Face model or file name, piece by piece.
+
+Names aren't a formal standard, but the pieces are a small, stable vocabulary.
+Every example below is a real repo or file on Hugging Face.
+"""
+import re
+
+# (pattern, explanation). Each pattern must match a whole dash-separated piece
+# (case-insensitive). The first match wins, so order matters.
+PIECES = [
+    (r"(\d+)x(\d+(?:\.\d+)?)B", "mixture of experts: {0} experts of a ~{1}B model (shared layers make the real total smaller)"),
+    (r"A(\d+(?:\.\d+)?)B", "{0}B parameters Active per token (mixture of experts)"),
+    (r"E(\d+(?:\.\d+)?)B", "{0}B Effective parameters (more are stored, but some live off the accelerator)"),
+    (r"(\d+(?:\.\d+)?)([KMBT])", "size: {0}{1} parameters (rounded, and counting conventions vary)"),
+    (r"(\d{4})", "release tag {0}: a date as YYMM (2507 = July 2025)"),
+    (r"(\d+(?:\.\d+)?)", "generation {0} of the family"),
+    (r"v(\d+(?:\.\d+)*)", "version {0}"),
+    (r"base|pt", "base model: pretrained only, continues text, doesn't follow instructions"),
+    (r"instruct|it|chat", "instruction-tuned: an assistant (SFT + preference tuning, Lessons 18-19)"),
+    (r"thinking|reasoning|r1", "reasoning model: writes a chain of thought before answering (Lesson 21)"),
+    (r"distill", "distilled: a smaller model trained on a bigger model's outputs (Lesson 25)"),
+    (r"coder|code", "specialised for programming"),
+    (r"vl|vision", "vision-language: takes images too (Lesson 34)"),
+    (r"UD", "Unsloth Dynamic: Unsloth's own per-layer mix of quant types"),
+    (r"I?Q\d_[A-Z0-9_]+", "GGUF quant type (llama.cpp); see the quant table in this lesson"),
+    (r"gguf", "GGUF: a single-file format for llama.cpp, Ollama, LM Studio"),
+    (r"awq|gptq|gptq~int\d", "4-bit GPU quantization (AWQ / GPTQ), for vLLM and transformers"),
+    (r"fp8|fp4|nvfp4|mxfp4", "low-precision floats, for recent GPUs"),
+    (r"bnb~4bit", "bitsandbytes 4-bit (NF4), the QLoRA format (Lesson 28)"),
+    (r"(\d)bit", "{0}-bit weights"),
+    (r"mlx", "MLX: Apple's array framework, for Apple Silicon Macs"),
+    (r"bf16|f16|fp16|f32", "unquantized 16-bit (or 32-bit) weights"),
+    (r"abliterated|uncensored", "community edit that suppresses refusals (Lesson 37 explains the idea)"),
+    (r"lora|adapter", "only a LoRA adapter: needs its base model (Lesson 28)"),
+    (r"merge|slerp|ties|dare", "a merge of several models (Lesson 39)"),
+    (r"(\d{5})~of~(\d{5})", "shard {0} of {1}: one model split across files"),
+]
+CONTEXT = re.compile(r"\d+(?:\.\d+)?[kKM]")
+
+
+def decode(name):
+    parts = name.split("/")
+    lines = [name]
+    if len(parts) > 1:
+        lines.append(f"  {parts[0]:16s} who uploaded it (the org or user)")
+    if len(parts) > 2:
+        lines.append(f"  {'(file)':16s} one file from the repo {parts[1]}")
+    model = re.sub(r"\.(gguf|safetensors)$", "", parts[-1])
+    # Glue multi-dash pieces together with "~" so the split keeps them whole.
+    model = re.sub(r"(\d{5})-of-(\d{5})", r"\1~of~\2", model)
+    model = re.sub(r"(?i)(bnb|gptq)-(4bit|int\d)", r"\1~\2", model)
+    seen_size = False
+    for piece in model.split("-"):
+        shown = piece.replace("~", "-")
+        if seen_size and CONTEXT.fullmatch(piece):
+            # A size-like piece after the parameter count is a context length.
+            lines.append(f"  {shown:16s} context length: {shown} tokens")
+            continue
+        for pattern, text in PIECES:
+            m = re.fullmatch(pattern, piece, flags=re.IGNORECASE)
+            if m:
+                seen_size = seen_size or text.startswith(("size", "mixture"))
+                lines.append(f"  {shown:16s} {text.format(*m.groups())}")
+                break
+        else:
+            lines.append(f"  {shown:16s} family / name")
+    return "\n".join(lines)
+
+
+EXAMPLES = [
+    "meta-llama/Llama-3.1-8B-Instruct",
+    "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "mistralai/Mixtral-8x7B-Instruct-v0.1",
+    "google/gemma-3n-E4B-it",
+    "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "Qwen/Qwen2.5-7B-Instruct-1M",
+    "Qwen/Qwen2.5-Coder-32B-Instruct-AWQ",
+    "unsloth/Llama-3.2-3B-Instruct-bnb-4bit",
+    "mlx-community/Qwen3-4B-4bit",
+    "unsloth/Qwen3-0.6B-GGUF/Qwen3-0.6B-UD-Q4_K_XL.gguf",
+]
+
+if __name__ == "__main__":
+    for example in EXAMPLES:
+        print(decode(example), end="\n\n")
+```
+
+The first four of its ten examples:
+
+```text
+meta-llama/Llama-3.1-8B-Instruct
+  meta-llama       who uploaded it (the org or user)
+  Llama            family / name
+  3.1              generation 3.1 of the family
+  8B               size: 8B parameters (rounded, and counting conventions vary)
+  Instruct         instruction-tuned: an assistant (SFT + preference tuning, Lessons 18-19)
+
+Qwen/Qwen3-30B-A3B-Instruct-2507
+  Qwen             who uploaded it (the org or user)
+  Qwen3            family / name
+  30B              size: 30B parameters (rounded, and counting conventions vary)
+  A3B              3B parameters Active per token (mixture of experts)
+  Instruct         instruction-tuned: an assistant (SFT + preference tuning, Lessons 18-19)
+  2507             release tag 2507: a date as YYMM (2507 = July 2025)
+
+mistralai/Mixtral-8x7B-Instruct-v0.1
+  mistralai        who uploaded it (the org or user)
+  Mixtral          family / name
+  8x7B             mixture of experts: 8 experts of a ~7B model (shared layers make the real total smaller)
+  Instruct         instruction-tuned: an assistant (SFT + preference tuning, Lessons 18-19)
+  v0.1             version 0.1
+
+google/gemma-3n-E4B-it
+  google           who uploaded it (the org or user)
+  gemma            family / name
+  3n               family / name
+  E4B              4B Effective parameters (more are stored, but some live off the accelerator)
+  it               instruction-tuned: an assistant (SFT + preference tuning, Lessons 18-19)
+```
+
+The decoder needs two pieces of context to work. A size-like piece that comes *after* the parameter count, like the `1M` in `Qwen2.5-7B-Instruct-1M`, is a context length. And pieces like `bnb-4bit` and `00001-of-00003` have to be kept whole before splitting on dashes. Messy, but that's the honest state of model naming.
+
+## Will it fit? Choosing a file for your machine
+
+Running a model needs memory for three things:
+
+$$
+\text{memory} \approx \underbrace{N \cdot \tfrac{b}{8}}_{\text{weights}} + \underbrace{2 \cdot L \cdot H_{kv} \cdot d_{head} \cdot T \cdot \text{bytes}}_{\text{KV cache}} + \text{working buffers}
+$$
+
+Here $N$ is the parameter count, $b$ the bits per weight, $L$ the layer count, $H_{kv}$ the number of KV heads, $d_{head}$ the head size and $T$ the context length.
+
+Take Llama 3.1 8B at Q4_K_M: $8.03 \times 10^9 \times 4.89 / 8 = 4.9$ GB of weights. Its KV cache, at 2 bytes per number:
+- at 8,192 tokens: $2 \times 32 \times 8 \times 128 \times 8192 \times 2 = 1.07$ GB;
+- at its full 131,072 tokens: **17.2 GB**, more than three times the weights.
+
+Grouped-query attention (8 KV heads instead of 32) already cut that by 4×. Quantizing the cache to 8 bits (llama.cpp's `--cache-type-k q8_0`) roughly halves it again.
+
+<llm-experiment experiment="will-it-fit"></llm-experiment>
+
+How to choose:
+
+1. **Fit everything in GPU memory if you can.** When layers spill over into system RAM, speed drops sharply, because decoding is limited by memory bandwidth (Lesson 13) and system RAM is many times slower than VRAM. A common rule of thumb: pick a file 1–2 GB smaller than your VRAM, so the KV cache and buffers have room.[^bartowski]
+2. **Prefer a bigger model at Q4 over a smaller one at Q8**, down to about 4 bits. Below that, step down a size instead.
+3. **Mixture-of-experts models can live partly in system RAM.** Each token reads only the active experts, so llama.cpp can keep the expert weights on the CPU (`--cpu-moe`, or `--n-cpu-moe N` for the first N layers) and the rest on the GPU. Qwen3-30B-A3B at Q4_K_M is about 18.7 GB, too big for a 16 GB card, but it runs at usable speed this way because each token touches only about 3.3B parameters.
+4. **Context isn't free.** Ask for the context length you need, not the maximum. Many runtimes default to the model's full length.
+
+## Running one
+
+With [llama.cpp](https://github.com/ggml-org/llama.cpp) installed, one command downloads a GGUF from Hugging Face and starts a chat. Its `-hf` flag takes `user/repo[:quant]` and defaults to Q4_K_M:[^llamacli]
+
+```bash
+llama cli -hf unsloth/Qwen3-0.6B-GGUF:Q4_K_M      # chat in the terminal
+llama serve -hf unsloth/Qwen3-0.6B-GGUF:Q4_K_M    # an OpenAI-compatible server on localhost
+```
+
+Ollama does the same with `ollama run hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M`.[^ollamahf] LM Studio and Jan are desktop apps around the same engine. The server matters for later lessons: an **OpenAI-compatible endpoint** on your own machine is what you'll point the retrieval and agent code at in Part V.
+
+Three safety habits:
+- **Prefer safetensors or GGUF over pickles.** Never load a `.bin` or `.pt` from a source you don't trust.
+- **Be wary of `trust_remote_code=True`** in transformers. It runs Python code from the repo on your machine. Read that code first, or use a runtime that doesn't need it.
+- **Check the license and the model card**, especially for derived models, which inherit the base model's terms.
+
+## Recap
+
+- A model repo is weights (safetensors, often sharded), architecture numbers (`config.json`), a tokenizer, a chat template, sampling defaults and a model card. The `base_model` field links fine-tunes, adapters, quants and merges into a family tree.
+- **GGUF** packs weights, tokenizer, chat template and metadata into one mmap-friendly file for llama.cpp, Ollama and LM Studio. Each tensor can have its own type.
+- Quantization formats store **blocks** of weights with a shared scale. Q8_0 is 8.5 bits per weight, Q4_0 is 4.5; K-quants quantize the scales too, I-quants encode groups with codebooks, and an imatrix weighs errors by importance.
+- `Q4_K_M` is a *mix* that averages about 4.9 bits on an 8B model; `_S/_M/_L/_XL` and `UD` name different mixes.
+- Names encode size, active parameters (`A3B`), tuning (`Instruct`, `it`, `Base`), reasoning (`Thinking`), distillation, dates (`2507`), context (`1M`) and packaging. Treat them as hints and check the card.
+- Memory ≈ weights + KV cache + buffers, and at long context the cache can be bigger than the model.
+
+## Self-check
+
+<details>
+<summary>1. A repo is called <code>Qwen3-235B-A22B-Thinking-2507</code>. What do you know, and how much memory would its weights need at Q4_K_M?</summary>
+
+It's a Qwen3 mixture-of-experts reasoning model with 235B total parameters, 22B of them active per token, released in July 2025. All the weights must be in memory: 235 × 10⁹ × 4.89 / 8 ≈ 144 GB at Q4_K_M, plus the KV cache. Its speed per token is closer to a 22B dense model's.
+</details>
+
+<details>
+<summary>2. Why does a "4-bit" Q4_K_M file average more than 4 bits per weight?</summary>
+
+Three reasons. Q4_K itself is 4.5 bits, because each super-block also stores its scales. The `_M` mix puts sensitive tensors (embeddings, the output layer, some `attn_v` and `ffn_down` matrices) in Q6_K. And norm weights stay as 32-bit floats.
+</details>
+
+<details>
+<summary>3. Quantizing a whole tensor with one 4-bit scale gave 94% error, but Q4_0 gave 9%. Why?</summary>
+
+A few outliers set the scale. With one scale for the whole tensor, the step size becomes so big that ordinary weights round to zero. Blocks of 32 confine each outlier's damage to its own block.
+</details>
+
+<details>
+<summary>4. You have a 16 GB GPU. Llama 3.1 8B at Q8_0 or at Q4_K_M, with a 32k context?</summary>
+
+Q8_0 weights are about 8.5 GB, and the KV cache at 32,768 tokens is 2 × 32 × 8 × 128 × 32768 × 2 bytes ≈ 4.3 GB. That's about 12.8 GB before working buffers: it fits, just about. Q4_K_M (4.9 GB) leaves plenty of room. Either works; Q8_0 is the higher-quality choice if you don't need more context.
+</details>
+
+<details>
+<summary>5. What is <code>DeepSeek-R1-Distill-Qwen-7B</code>, really?</summary>
+
+It's a Qwen model (Qwen2.5-Math-7B) fine-tuned on about 800,000 reasoning samples generated with DeepSeek-R1. It learned R1's style of reasoning, but it isn't R1 and doesn't share R1's architecture or size.
+</details>
+
+[^hfcard]: Hugging Face, [Model Cards: specifying a base model](https://huggingface.co/docs/hub/model-cards), covering fine-tunes, adapters, quantized versions and merges.
+[^safetensors]: Hugging Face, [safetensors](https://github.com/huggingface/safetensors): a format to store tensors "safely (as opposed to pickle)"; its comparison table marks PyTorch pickle as unsafe.
+[^gptq]: Frantar et al., [GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers](https://arxiv.org/abs/2210.17323) (2022).
+[^awq]: Lin et al., [AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration](https://arxiv.org/abs/2306.00978) (2023).
+[^qlora]: Dettmers et al., [QLoRA: Efficient Finetuning of Quantized LLMs](https://arxiv.org/abs/2305.14314) (2023), which introduced the NF4 data type.
+[^qwen3card]: Qwen, [Qwen3-0.6B model card](https://huggingface.co/Qwen/Qwen3-0.6B): 0.6B parameters, 0.44B non-embedding.
+[^ggufspec]: ggml, [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md), including the file structure and the naming convention.
+[^ggmlquants]: ggml, [`ggml-quants.c`](https://github.com/ggml-org/ggml/blob/master/src/ggml-quants.c), functions `quantize_row_q8_0_ref` and `quantize_row_q4_0_ref`; block sizes are asserted in `ggml-common.h`.
+[^quantreadme]: llama.cpp, [quantize README](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md): bits per weight, sizes and speeds for Llama 3.1 8B.
+[^kquants]: llama.cpp pull request [#1684, k-quants](https://github.com/ggml-org/llama.cpp/pull/1684).
+[^imatrix]: llama.cpp pull request [#4861, importance matrix](https://github.com/ggml-org/llama.cpp/pull/4861).
+[^unsloth]: Unsloth, [Unsloth Dynamic 2.0 GGUFs](https://docs.unsloth.ai/basics/unsloth-dynamic-v2.0-gguf).
+[^mixtral]: Mistral AI, [Mixtral of experts](https://mistral.ai/news/mixtral-of-experts) (2023): 46.7B total parameters, 12.9B used per token.
+[^gemma3n]: Google, [Introducing Gemma 3n](https://developers.googleblog.com/en/introducing-gemma-3n-developer-guide/) (2025): E2B and E4B have raw parameter counts of 5B and 8B; per-layer embeddings let them run with memory footprints like 2B and 4B models.
+[^r1card]: DeepSeek, [DeepSeek-R1-Distill-Qwen-7B model card](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B): base model Qwen2.5-Math-7B, "finetuned with 800k samples curated with DeepSeek-R1".
+[^bartowski]: bartowski, ["Which file should I choose?"](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF), in any of his GGUF model cards.
+[^llamacli]: llama.cpp, [CLI options](https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md): `-hf <user>/<model>[:quant]`, "default to Q4_K_M".
+[^ollamahf]: Hugging Face, [Use Ollama with any GGUF model on the Hub](https://huggingface.co/docs/hub/ollama): "By default, the Q4_K_M quantization scheme is used, when it's present".

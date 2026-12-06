@@ -1,0 +1,210 @@
+# Lesson 24: Beyond Quadratic Attention
+
+Attention has two costs that grow with context. **Computing** it is quadratic: every token scores every earlier token. **Remembering** it for generation is linear but large: the KV cache (Lesson 23). From 2023 to 2026, long-context architecture was the fastest-moving area of model design, and most new models changed attention in at least one way. This lesson maps the options and trains six of them side by side on our TinyStories setup.
+
+## Shrinking the cache: fewer key/value heads
+
+- **Multi-query attention (MQA)**: all query heads share a single key/value head.[^mqa] The cache shrinks by the number of heads, at some cost in quality.
+- **Grouped-query attention (GQA)**: query heads are split into groups, each group sharing one key/value head.[^gqa] It's the standard compromise: Llama 3.1 8B has 32 query heads and 8 KV heads, a 4× smaller cache.
+- **Multi-head latent attention (MLA)**: introduced by DeepSeek-V2. Each token is compressed into one small **latent vector**; keys and values for every head are reconstructed from it, and only the latent is cached.[^mla] DeepSeek-V3 caches 512 latent numbers (plus a 64-number positional key) per token per layer, against 2 × 128 heads × 128 dimensions for full multi-head attention. Handling RoPE requires a separate small positional part, which our simplified version leaves out.
+
+## Computing less: sparse patterns
+
+- **Sliding-window attention**: each token attends only to the last $w$ tokens. Compute and cache stay bounded; information still travels further through stacked layers. Mistral 7B used it,[^mistral] and many models alternate local layers with a few global ones (Gemma's local/global pattern, gpt-oss's alternating layers).
+- **Fixed sparse patterns**: windows plus a few global tokens, or strided patterns (Longformer and others).[^longformer]
+- **Learned sparse attention**: a cheap indexer picks, for each query, which past blocks or tokens deserve full attention. DeepSeek's Native Sparse Attention[^nsa] and DeepSeek Sparse Attention in V3.2,[^dsa] which selects the top-k past tokens, made this practical at frontier scale for very long contexts.
+
+## Replacing softmax: linear attention and state-space models
+
+Remove the softmax and attention can be rewritten as a **running state**. Each token adds $\phi(k)\,v^\top$ to a fixed-size matrix, and each query reads from it.[^linear] Memory stays constant however long the text is, like a recurrent network, but training remains parallel. The catch: a fixed-size state can't remember everything, so pure linear models struggle with precise recall over long contexts.
+
+**State-space models** take the same idea further. **Mamba** made the state update depend on the input (a "selective" state space), matching Transformers at small scale with linear-time inference.[^mamba] Mamba-2 showed a formal connection between state-space models and attention.[^mamba2] Newer linear designs such as **Gated DeltaNet** add a delta-rule update that can overwrite memories selectively.[^gdn]
+
+## Hybrids: the 2025–26 consensus
+
+Pure linear or state-space models trade away exact recall. Full attention everywhere is expensive. The answer most labs converged on is **hybrids**: mostly cheap layers, with a full-attention layer every few layers to do precise retrieval. Jamba interleaved Mamba and attention;[^jamba] Qwen3-Next and Kimi Linear use roughly three linear-attention layers per full-attention layer.[^kimilinear]
+
+<llm-experiment experiment="attention-patterns"></llm-experiment>
+
+## Build it: six attention designs, one comparison
+
+The script trains six versions of the same 6-layer model on TinyStories for 1,500 steps each, changing only the attention:
+- MHA, GQA (4 query heads per KV head) and MQA;
+- a simplified MLA with a 64-number latent;
+- sliding window (64 tokens);
+- causal linear attention.
+
+It reports validation loss and how many numbers each design caches per token per layer.
+
+```python file=lesson24_beyond_quadratic/attention_variants.py
+"""Lesson 24: beyond quadratic attention. Six attention designs, trained the
+same way on TinyStories, compared on quality and on memory per cached token.
+
+  MHA      every head has its own keys and values (the original)
+  GQA      4 query heads share each key/value head (Llama 3, Qwen3)
+  MQA      all query heads share one key/value head
+  MLA      keys and values rebuilt from a small shared "latent" vector; only
+           the latent is cached (DeepSeek-V2/V3), simplified here: no RoPE split
+  sliding  each token attends only to the previous 64 (Mistral, Gemma local layers)
+  linear   no softmax; a running sum replaces the score table, so memory is
+           constant in sequence length (the idea behind linear attention / SSM layers)
+"""
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig, rope  # noqa: E402
+from common.train import estimate_loss  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device, "stories", mb=100)
+D, H, BLOCK = 256, 8, 256
+HD = D // H
+
+
+class MLA(nn.Module):
+    """Compress each token to a latent of size 64; keys and values are
+    projected back up from it. The cache holds 64 numbers per token per layer."""
+
+    def __init__(self, latent=64):
+        super().__init__()
+        self.q = nn.Linear(D, D, bias=False)
+        self.down = nn.Linear(D, latent, bias=False)        # what gets cached
+        self.up_k = nn.Linear(latent, D, bias=False)
+        self.up_v = nn.Linear(latent, D, bias=False)
+        self.out = nn.Linear(D, D, bias=False)
+
+    def forward(self, x, cache=None):
+        B, T, _ = x.shape
+        c = self.down(x)
+        q = rope(self.q(x).view(B, T, H, HD).transpose(1, 2))
+        k = rope(self.up_k(c).view(B, T, H, HD).transpose(1, 2))
+        v = self.up_v(c).view(B, T, H, HD).transpose(1, 2)
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        return self.out(y.transpose(1, 2).reshape(B, T, D))
+
+
+class Sliding(nn.Module):
+    def __init__(self, window=64):
+        super().__init__()
+        self.qkv = nn.Linear(D, 3 * D, bias=False)
+        self.out = nn.Linear(D, D, bias=False)
+        self.window = window
+
+    def forward(self, x, cache=None):
+        B, T, _ = x.shape
+        q, k, v = (t.view(B, T, H, HD).transpose(1, 2) for t in self.qkv(x).split(D, 2))
+        q, k = rope(q), rope(k)
+        i = torch.arange(T, device=x.device)
+        mask = (i[None, :] <= i[:, None]) & (i[None, :] > i[:, None] - self.window)
+        y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+        return self.out(y.transpose(1, 2).reshape(B, T, D))
+
+
+class Linear(nn.Module):
+    """Causal linear attention: out_t = phi(q_t) . S_t / phi(q_t) . z_t, where
+    S_t = sum of phi(k_s) v_s^T over s <= t. The state S has a fixed size."""
+
+    def __init__(self):
+        super().__init__()
+        self.qkv = nn.Linear(D, 3 * D, bias=False)
+        self.out = nn.Linear(D, D, bias=False)
+
+    def forward(self, x, cache=None):
+        B, T, _ = x.shape
+        q, k, v = (t.view(B, T, H, HD).transpose(1, 2).float() for t in self.qkv(x).split(D, 2))
+        q, k = F.elu(q) + 1, F.elu(k) + 1                         # positive "feature maps"
+        kv = torch.einsum("bhtd,bhte->bhtde", k, v).cumsum(2)    # running state, per position
+        z = k.cumsum(2)
+        num = torch.einsum("bhtd,bhtde->bhte", q, kv)
+        den = (q * z).sum(-1, keepdim=True) + 1e-6
+        y = (num / den).to(x.dtype)
+        return self.out(y.transpose(1, 2).reshape(B, T, D))
+
+
+def make(kind):
+    torch.manual_seed(1337)
+    kv = {"MHA": 0, "GQA": 2, "MQA": 1}.get(kind, 0)
+    model = GPT(GPTConfig(vocab=data.vocab, block=BLOCK, d_model=D, n_layers=6, n_heads=H,
+                          n_kv_heads=kv, qk_norm=kind in ("MHA", "GQA", "MQA"))).to(device)
+    if kind in ("MLA", "sliding", "linear"):
+        for b in model.blocks:
+            b.attn = {"MLA": MLA, "sliding": Sliding, "linear": Linear}[kind]().to(device)
+    return model
+
+
+CACHE = {  # numbers stored per token per layer while generating
+    "MHA": 2 * H * HD, "GQA": 2 * 2 * HD, "MQA": 2 * HD, "MLA": 64,
+    "sliding": "2 x 256, but only for the last 64 tokens", "linear": f"none: a fixed {H}x{HD}x{HD} state",
+}
+
+print(f"{'attention':9s} {'params':>8s} {'val loss':>9s}   cached per token per layer")
+for kind in ("MHA", "GQA", "MQA", "MLA", "sliding", "linear"):
+    model = make(kind)
+    opt = torch.optim.AdamW(model.parameters(), lr=2e-3, betas=(0.9, 0.95), weight_decay=0.1)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=2e-3, total_steps=1500, pct_start=0.05)
+    for step in range(1500):
+        x, y = data.batch("train", BLOCK, 64)
+        with torch.autocast(device, dtype=torch.bfloat16):
+            loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        sched.step()
+    with torch.autocast(device, dtype=torch.bfloat16):
+        val = estimate_loss(model, data, BLOCK, batches=40)["val"]
+    n = sum(p.numel() for p in model.parameters())
+    print(f"{kind:9s} {n / 1e6:7.2f}M {val:9.3f}   {CACHE[kind]}")
+```
+
+```text
+attention   params  val loss   cached per token per layer
+MHA          4.74M     0.679   512
+GQA          4.15M     0.684   128
+MQA          4.05M     0.688   64
+MLA          4.25M     0.720   64
+sliding      4.74M     0.718   2 x 256, but only for the last 64 tokens
+linear       4.74M     0.923   none: a fixed 8x32x32 state
+```
+
+What the six runs show:
+
+- **GQA is nearly free.** Sharing each key/value head among 4 query heads costs 0.005 in loss (0.684 against 0.679) and shrinks the cache 4×, from 512 to 128 numbers per token per layer. That trade is why GQA became the default.
+- **MQA goes further for a little more.** One shared key/value head: 0.688, with an 8× smaller cache.
+- **Our MLA lost to MQA at the same cache size.** Both cache 64 numbers, but our simplified MLA scored 0.720. Two honest reasons:
+  - **No decoupled positions.** It skips DeepSeek's design detail that keeps a small separate positional key for RoPE, and compressing keys through a shared latent tangles positions with content.
+  - **A tiny latent.** 64 numbers is much smaller than DeepSeek-V3's 512.
+
+  MLA's advantage shows at scale, where its latent can be large in absolute terms while still far smaller than full multi-head caches.
+- **A 64-token window costs real quality here.** Sliding-window attention reached 0.718: with a 256-character context, many predictions benefit from text more than 64 characters back. In real models, interleaving window layers with full-attention layers recovers most of this.
+- **Pure linear attention is far behind.** 0.923 is worse than every softmax variant by a wide margin. A fixed 8×32×32 state can't store precise details of a long context the way an explicit cache of keys and values can. That gap, and how cheap linear layers are, is exactly why production models build **hybrids**: mostly linear layers for efficiency, plus some full-attention layers for exact recall.
+
+## Recap
+
+- Attention costs **quadratic compute** and a **linear but large cache**.
+- **GQA/MQA** share key/value heads; **MLA** caches a small latent and rebuilds keys and values from it.
+- **Sliding windows** and **sparse attention** (fixed or learned, like DeepSeek's DSA) compute fewer scores.
+- **Linear attention** and **state-space models** (Mamba, Gated DeltaNet) keep a fixed-size state: constant memory, weaker exact recall.
+- **Hybrids**, mostly linear with periodic full attention, became the 2025–26 standard for long context.
+
+[^mqa]: Shazeer, [Fast Transformer Decoding: One Write-Head is All You Need](https://arxiv.org/abs/1911.02150) (2019).
+[^gqa]: Ainslie et al., [GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://arxiv.org/abs/2305.13245) (2023).
+[^mla]: DeepSeek-AI, [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/abs/2405.04434) (2024).
+[^mistral]: Jiang et al., [Mistral 7B](https://arxiv.org/abs/2310.06825) (2023).
+[^longformer]: Beltagy, Peters and Cohan, [Longformer: The Long-Document Transformer](https://arxiv.org/abs/2004.05150) (2020).
+[^nsa]: Yuan et al., [Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention](https://arxiv.org/abs/2502.11089) (2025).
+[^dsa]: DeepSeek-AI, [DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/abs/2512.02556) (2025).
+[^linear]: Katharopoulos et al., [Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention](https://arxiv.org/abs/2006.16236) (2020).
+[^mamba]: Gu and Dao, [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752) (2023).
+[^mamba2]: Dao and Gu, [Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality](https://arxiv.org/abs/2405.21060) (2024).
+[^gdn]: Yang, Kautz and Hatamizadeh, [Gated Delta Networks: Improving Mamba2 with Delta Rule](https://arxiv.org/abs/2412.06464) (2024).
+[^jamba]: Lieber et al., [Jamba: A Hybrid Transformer-Mamba Language Model](https://arxiv.org/abs/2403.19887) (2024).
+[^kimilinear]: Kimi Team, [Kimi Linear: An Expressive, Efficient Attention Architecture](https://arxiv.org/abs/2510.26692) (2025).

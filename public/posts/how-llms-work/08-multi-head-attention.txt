@@ -1,0 +1,206 @@
+# Lesson 8: Multi-Head Attention and the Causal Mask
+
+Lesson 7 built one attention head. A real Transformer layer needs two more ingredients:
+
+- **the causal mask**, so a model learning to predict the next token can't look at that token;
+- **several heads side by side**, so one layer can look for several things at once.
+
+With those two, you can train an attention model. This lesson does, and finds out how much attention alone can do.
+
+## The causal mask
+
+A language model is trained on every position of a text at once. For *"the cat sat"*, it predicts *cat* from *the*, and *sat* from *the cat*, all in one pass. If position 1 could attend to position 2, predicting *cat* would just mean copying *cat*: the training loss would drop to almost zero, and the model would learn nothing useful.
+
+The fix is to set every score where a query looks at a *later* key to $-\infty$ before the softmax. Since $e^{-\infty} = 0$, those keys get zero weight. The visible part of the score table is a lower triangle:
+
+$$
+\text{mask} = \begin{bmatrix} 1 & 0 & 0 & 0 \\ 1 & 1 & 0 & 0 \\ 1 & 1 & 1 & 0 \\ 1 & 1 & 1 & 1 \end{bmatrix}
+\qquad
+\text{score}_{ij} = \begin{cases} q_i \cdot k_j / \sqrt{d} & j \le i \\ -\infty & j > i \end{cases}
+$$
+
+This is what makes a model **causal**, or **autoregressive**: every position sees only the past. It's why one forward pass trains $T$ predictions at once, and why generation runs one token at a time. Models that read a finished text without generating, like BERT, leave the mask out and attend in both directions.
+
+## Several heads at once
+
+One head computes one weighted average, so it can follow one relationship at a time. But language has many relationships at once. A token might need the previous word (for grammar), an earlier copy of itself (to continue a repeated phrase), and the subject of the sentence (for agreement).
+
+**Multi-head attention** runs $h$ heads in parallel, each with its own $W_Q$, $W_K$ and $W_V$. To keep the cost the same, each head works with vectors $d/h$ long. A model with $d = 768$ and 12 heads (GPT-2 small) gives each head 64 numbers. The heads' outputs are glued back into one $d$-long vector, and one more matrix, $W_O$, mixes them:
+
+$$
+\text{MultiHead}(x) = \big[\text{head}_1; \ldots; \text{head}_h\big]\, W_O
+$$
+
+Trained heads really do specialise. Researchers have found heads that attend to the previous token, heads that attend to the first token (Lesson 9's "attention sinks"), and **induction heads**: pairs of heads that find an earlier occurrence of the current token and copy whatever followed it, a basic form of in-context learning.[^induction] Lesson 35 looks for these in our own model.
+
+<llm-experiment experiment="causal-mask"></llm-experiment>
+
+## Build it: the mask, multiple heads, and a first attention model
+
+```python file=lesson08_multihead/causal_attention.py
+"""Lesson 8: the causal mask, multi-head attention, and a first attention model.
+
+1. The mask: a token may only look at itself and earlier tokens.
+2. Several heads side by side, each with its own small queries/keys/values.
+3. Train an attention model on Tiny Shakespeare. It has no idea of word
+   order yet (that's Lesson 9), and we'll see what that costs.
+"""
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.train import count, generate, train  # noqa: E402
+
+torch.manual_seed(1337)
+torch.set_printoptions(precision=2, sci_mode=False)
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+# 1. The mask. Scores for 4 tokens (all zero, so every token is equally
+#    interesting); -inf above the diagonal hides the future from softmax.
+T = 4
+scores = torch.zeros(T, T)
+mask = torch.tril(torch.ones(T, T, dtype=torch.bool))
+print("mask (1 = may look):\n", mask.int())
+weights = scores.masked_fill(~mask, float("-inf")).softmax(dim=-1)
+print("weights: each token averages itself and everything before it\n", weights)
+
+
+class MultiHeadAttention(nn.Module):
+    """n_heads heads of size d_model / n_heads, computed in one batch."""
+
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+        self.n_heads = n_heads
+        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)  # all heads' Q, K, V at once
+        self.out = nn.Linear(d_model, d_model, bias=False)       # mixes the heads back together
+
+    def forward(self, x):
+        B, T, C = x.shape
+        q, k, v = self.qkv(x).split(C, dim=2)
+        # (B, T, C) -> (B, heads, T, head_size): each head works on its own slice
+        q, k, v = (t.view(B, T, self.n_heads, C // self.n_heads).transpose(1, 2) for t in (q, k, v))
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)  # mask built in
+        y = y.transpose(1, 2).reshape(B, T, C)                         # glue the heads together
+        return self.out(y)
+
+
+class AttentionOnly(nn.Module):
+    """Embedding -> multi-head causal attention -> next-character logits.
+    No positions: the model sees *which* characters came before, not where."""
+
+    def __init__(self, vocab, d_model=64, n_heads=4):
+        super().__init__()
+        self.embed = nn.Embedding(vocab, d_model)
+        self.attn = MultiHeadAttention(d_model, n_heads)
+        self.head = nn.Linear(d_model, vocab)
+
+    def forward(self, idx):
+        x = self.embed(idx)
+        x = x + self.attn(x)          # keep the token's own vector, add what it gathered
+        return self.head(x)
+
+
+data = Chars(device)
+print(f"\nvocab {data.vocab}, device {device}")
+results = {}
+for heads in (1, 4):
+    model = AttentionOnly(data.vocab, n_heads=heads).to(device)
+    print(f"\nattention-only model, {heads} head(s), {count(model):,} parameters")
+    results[heads] = train(model, data, steps=3000)
+print(f"\nvalidation loss: bigram (Lesson 6) ~2.49, 1 head {results[1]:.3f}, 4 heads {results[4]:.3f}")
+print("sample (4 heads):\n" + generate(model, data, length=250))
+```
+
+The script shows the mask on four tokens whose scores are all equal. Then it trains a model that has nothing but an embedding table, one multi-head attention layer and an output layer, first with 1 head and then with 4:
+
+```text
+mask (1 = may look):
+ tensor([[1, 0, 0, 0],
+        [1, 1, 0, 0],
+        [1, 1, 1, 0],
+        [1, 1, 1, 1]], dtype=torch.int32)
+weights: each token averages itself and everything before it
+ tensor([[1.00, 0.00, 0.00, 0.00],
+        [0.50, 0.50, 0.00, 0.00],
+        [0.33, 0.33, 0.33, 0.00],
+        [0.25, 0.25, 0.25, 0.25]])
+
+vocab 65, device cuda
+
+attention-only model, 1 head(s), 24,769 parameters
+  step   500  train 2.418  val 2.460
+  step  1000  train 2.385  val 2.446
+  step  1500  train 2.371  val 2.431
+  step  2000  train 2.366  val 2.435
+  step  2500  train 2.366  val 2.425
+  step  3000  train 2.361  val 2.428
+  trained in 21.1s
+
+attention-only model, 4 head(s), 24,769 parameters
+  step   500  train 2.377  val 2.428
+  step  1000  train 2.327  val 2.419
+  step  1500  train 2.329  val 2.412
+  step  2000  train 2.313  val 2.412
+  step  2500  train 2.307  val 2.399
+  step  3000  train 2.291  val 2.414
+  trained in 8.5s
+
+validation loss: bigram (Lesson 6) ~2.49, 1 head 2.427, 4 heads 2.414
+sample (4 heads):
+PSarase: heavie t! imeres bind.
+
+
+Tithis wng: wene n n g's, my hthuconinouren ht ste isounghe bll lotou wimathe shenofe cont th r t tr m a ise, anse sover ses ave
+Nakn tathilled amarid lang
+ben: bue wn vet I'eeck y y mofowecande do he.
+Mamud t toowan
+```
+
+Some details of the code:
+
+- **One matrix makes all the queries, keys and values.** `self.qkv` is a single $d \times 3d$ layer, split afterwards. It's one big matrix multiplication instead of three small ones, which is faster on a GPU.
+- **Heads are just a reshape.** `view(B, T, heads, head_size).transpose(1, 2)` turns one $d$-long vector into $h$ shorter ones, and the attention kernel processes all the heads as a batch. The 1-head and 4-head models have *exactly the same parameter count*: multi-head attention divides the same matrices into slices, it doesn't add weights.
+- **`x + self.attn(x)`** adds what attention gathered to the token's own vector, instead of replacing it. This is a **residual connection**, and Lesson 10 shows it's essential.
+- **`is_causal=True`** builds the mask inside the fused kernel.
+
+The 1-head run is slower only because it ran first, while the GPU was still warming up.
+
+## Why the result is disappointing
+
+The model improves on Lesson 6's bigram (2.49), but only a little: 2.41. Four heads beat one, but not by much. The sample is still gibberish.
+
+The reason is in the first output: with equal scores, each token simply *averages* everything before it. The model knows **which** characters came earlier, but not **where** they were. *"tac"* and *"cat"* look the same to it. This attention layer has no idea of order, so it can't learn that *"q"* is followed by *"u"* only if the *"q"* came immediately before. The next lesson gives it positions, and the loss drops sharply.
+
+## Recap
+
+- The **causal mask** sets scores for future positions to $-\infty$, so each token sees only itself and earlier tokens. That lets one pass train every position at once without cheating.
+- **Multi-head attention** splits the vectors into $h$ slices, runs a separate head on each, and mixes the results with $W_O$. Heads specialise in different relationships.
+- Splitting into heads adds no parameters; it divides the work.
+- Attention alone barely beats a bigram, because it can't see word order.
+
+## Self-check
+
+<details>
+<summary>1. What would happen to training loss if you forgot the causal mask?</summary>
+
+It would fall nearly to zero, because every position could see the token it's supposed to predict and just copy it. At generation time the model would be useless: there is no future token to copy.
+</details>
+
+<details>
+<summary>2. GPT-2 small has d = 768 and 12 heads. How long is each head's query vector, and how many parameters does one attention layer have (ignoring biases)?</summary>
+
+768 / 12 = 64 per head. The layer has W_Q, W_K, W_V and W_O, each 768 × 768, so 4 × 589,824 = 2,359,296 parameters, regardless of the number of heads.
+</details>
+
+<details>
+<summary>3. Why is the attention-only model barely better than the bigram?</summary>
+
+Without position information, each token sees a bag of the earlier characters, not their order. Most of what predicts the next character, like the letter just before it, depends on order.
+</details>
+
+[^induction]: Olsson et al., [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Anthropic, 2022).

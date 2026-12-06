@@ -1,0 +1,260 @@
+# Lesson 40: Self-Improving Models
+
+Can a model make itself better? In a limited sense it already does. Models generate training data, grade answers, and improve code that improves models. The more dramatic version, **recursive self-improvement**, where each generation designs a smarter successor faster than the last, is one of the most discussed ideas in AI. This lesson separates what's been demonstrated from what's speculation. It runs two experiments that show both sides: self-improvement *with* a verifier works, and training on your own output *without* one slowly degrades.
+
+## The pattern behind every working method
+
+Every self-improvement method that works shares one loop:
+
+```mermaid
+flowchart LR
+    G["Generate<br/>(the model tries)"] --> E["Evaluate<br/>(an external check)"]
+    E --> S["Select<br/>(keep what passed)"]
+    S --> T["Train or update<br/>(learn from it)"]
+    T --> G
+```
+
+The quality of the **evaluate** step decides everything:
+- **STaR** (2022): the model writes reasoning for problems; rationales that reach the correct answer become training data; repeat.[^star]
+- **ReST-EM** (2023): the same idea scaled up for maths and code, with binary correctness rewards. It beat fine-tuning on human-written data alone.[^restem]
+- **RL with verifiable rewards** (Lesson 20) is this loop in its most direct form.
+- **Self-rewarding models** (2024) let the model judge its own outputs. Gains appeared but levelled off, because a model grading itself has no outside signal to climb towards.[^selfreward]
+
+## Systems that improve programs
+
+The most striking 2025–26 results are search loops around a *frozen* model, guided by an automatic evaluator:
+
+- **AlphaEvolve** (Google DeepMind, 2025): an LLM proposes code changes and automated evaluators score them, in an evolutionary loop. It found improved algorithms in maths and computing, including a faster kernel used in training Gemini, a small but real case of AI speeding up its own training.[^alphaevolve]
+- **Darwin Gödel Machine** (2025): an agent that rewrites its *own* code (its tools and prompts) and keeps variants that score better on coding benchmarks. It raised its SWE-bench score substantially over many generations.[^dgm]
+- **The AI Scientist** (2024): an automated pipeline from idea through experiment to paper. Later versions produced papers accepted at workshops.[^aiscientist]
+
+None of these rewrite their own *weights* in an open-ended way, and all depend on an external, automatic measure of success. Where such a measure exists (code that runs, maths that checks), progress is real. Where it doesn't (research taste, open-ended judgement), it's much harder.
+
+## Model collapse
+
+What if there's no check at all? Train a model on text, train the next generation on text the first one wrote, and repeat. The **tails** of the distribution, the rare words, rare events and minority patterns, get sampled less each generation and gradually disappear. This is **model collapse**, demonstrated across model types.[^collapse] Follow-up work showed the remedy: **accumulate** synthetic data *alongside* real data, rather than replacing real data with it, and collapse is largely avoided.[^accumulate] With more and more web text written by models, this matters for every future pretraining set (Lesson 14).
+
+## Build it: self-training with and without a check, and collapse
+
+```python file=lesson40_self_improvement/self_improvement.py
+"""Lesson 40: models that improve themselves, and models that collapse.
+
+1. Self-training with a verifier (the STaR / ReST idea): the 4-digit adder
+   answers fresh problems; answers that check out become new training data;
+   repeat. Compared with self-training WITHOUT the check.
+2. Model collapse: each generation of a small story model is trained only on
+   text written by the previous generation. Watch the vocabulary shrink.
+"""
+import collections
+import copy
+import math
+import random
+import re
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+import warnings
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+torch.manual_seed(0)
+random.seed(0)
+
+# --- 1. self-training on addition ---------------------------------------------
+CHARS = "0123456789+=§"
+stoi = {c: i for i, c in enumerate(CHARS)}
+
+
+def problem():
+    a, b = random.randrange(10_000), random.randrange(10_000)
+    return f"{a:04d}+{b:04d}=", f"{a + b:05d}§", a + b
+
+
+def fit(model, pairs, steps, lr=1e-3):
+    opt = torch.optim.AdamW(model.parameters(), lr=lr)
+    model.train()
+    for _ in range(steps):
+        rows = random.choices(pairs, k=256)
+        x = torch.tensor([[stoi[c] for c in p + a] for p, a in rows], device=device)
+        loss = F.cross_entropy(model(x[:, :-1])[:, 9:].flatten(0, 1), x[:, 10:].flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    model.eval()
+
+
+@torch.no_grad()
+def solve(model, prompts, temperature=1.0):
+    x = torch.tensor([[stoi[c] for c in p] for p in prompts], device=device)
+    for _ in range(6):
+        logits = model(x)[:, -1] / temperature
+        x = torch.cat([x, torch.multinomial(F.softmax(logits, -1), 1)], 1)
+    return ["".join(CHARS[i] for i in row[10:]) for row in x.tolist()]
+
+
+def accuracy(model):
+    random.seed(99)
+    probs = [problem() for _ in range(1000)]
+    got = solve(model, [p for p, _, _ in probs], temperature=1e-4)
+    return sum(g == a for g, (_, a, _) in zip(got, probs)) / len(probs)
+
+
+print("1. self-training on 4-digit addition")
+seed_model = GPT(GPTConfig(vocab=len(CHARS), block=16, d_model=128, n_layers=4, n_heads=4)).to(device)
+random.seed(1)
+examples = [problem()[:2] for _ in range(20000)]
+for chunk in range(1, 61):                                       # a weak start: stop once it's right ~30% of the time
+    fit(seed_model, examples, 25)                                # (the jump from 0% to ~100% comes at an unpredictable step)
+    state = random.getstate()
+    acc = accuracy(seed_model)
+    random.setstate(state)
+    if acc >= 0.3:
+        break
+print(f"   start: {acc:.1%} correct (greedy) after {chunk * 25} supervised steps")
+for verified in (True, False):
+    model = copy.deepcopy(seed_model)
+    label = "with a verifier   " if verified else "without a verifier"
+    history = []
+    for rnd in range(4):
+        random.seed(100 + rnd)
+        probs = [problem() for _ in range(8000)]
+        guesses = solve(model, [p for p, _, _ in probs])                 # the model answers by itself
+        keep = [(p, g) for (p, a, s), g in zip(probs, guesses) if not verified or g == a]
+        fit(model, keep, 300, lr=3e-4)                                   # train on its own (kept) answers
+        history.append(f"{accuracy(model):.1%} ({len(keep) / len(probs):.0%} kept)")
+    print(f"   {label}: after rounds 1-4: " + ", ".join(history))
+
+# --- 2. model collapse --------------------------------------------------------
+print("\n2. model collapse: each generation learns only from the previous generation's stories")
+data = Chars(device, "stories", mb=100)
+real_val = data.splits["val"][:500_000]
+
+
+def train_lm(source_ids, steps=1500):
+    torch.manual_seed(0)
+    m = GPT(GPTConfig(vocab=data.vocab, block=128, d_model=192, n_layers=4, n_heads=6)).to(device)
+    opt = torch.optim.AdamW(m.parameters(), lr=2e-3)
+    for _ in range(steps):
+        ix = torch.randint(len(source_ids) - 129, (64,), device=device)
+        x = torch.stack([source_ids[i:i + 128] for i in ix])
+        y = torch.stack([source_ids[i + 1:i + 129] for i in ix])
+        with torch.autocast(device, dtype=torch.bfloat16):
+            loss = F.cross_entropy(m(x).flatten(0, 1), y.flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    return m.eval()
+
+
+@torch.no_grad()
+def write(m, chars=1_000_000, temperature=1.0):
+    """Sample a training corpus from the model: 400 streams in parallel."""
+    ids = torch.full((400, 1), data.stoi["§"], device=device)
+    caches = [{"len": 0} for _ in m.blocks]
+    logits = m(ids, caches)[:, -1]
+    out = []
+    for _ in range(chars // 400):
+        nxt = torch.multinomial(F.softmax(logits.float() / temperature, -1), 1)
+        out.append(nxt)
+        logits = m(nxt, caches)[:, -1]
+        if caches[0]["len"] >= 120:                       # restart the cache window every 120 characters
+            caches = [{"len": 0} for _ in m.blocks]
+            logits = m(nxt, caches)[:, -1]
+    return torch.cat(out, 1).flatten()
+
+
+@torch.no_grad()
+def real_loss(m):
+    torch.manual_seed(3)
+    tot = 0
+    for _ in range(20):
+        ix = torch.randint(len(real_val) - 129, (64,), device=device)
+        x = torch.stack([real_val[i:i + 128] for i in ix])
+        y = torch.stack([real_val[i + 1:i + 129] for i in ix])
+        tot += F.cross_entropy(m(x).flatten(0, 1).float(), y.flatten()).item()
+    return tot / 20
+
+
+REAL = set(re.findall(r"[a-z]+", data.decode(data.splits["train"][:20_000_000].tolist()).lower()))
+REAL_COUNTS = collections.Counter(re.findall(r"[a-z]+", data.decode(data.splits["train"][:20_000_000].tolist()).lower()))
+RARE_REAL = {w for w, c in REAL_COUNTS.items() if c <= 20}     # real words that are rare in TinyStories
+
+
+def describe(text):
+    words = re.findall(r"[a-z]+", text.lower())
+    real = [w for w in words if w in REAL]
+    invented = 1 - len(real) / len(words)
+    vocab = set(real)
+    rare = len(vocab & RARE_REAL)
+    return (f"{len(vocab):5,} distinct real words ({rare:4,} of them rare), "
+            f"{invented:5.1%} of words invented")
+
+
+corpus = data.splits["train"][:1_000_000]
+print(f"   real data:     {describe(data.decode(corpus.tolist()))}")
+for gen in range(1, 5):
+    m = train_lm(corpus)
+    corpus = write(m)
+    print(f"   generation {gen}: loss on real stories {real_loss(m):.3f};  its writing: {describe(data.decode(corpus.tolist()))}")
+```
+
+```text
+1. self-training on 4-digit addition
+   start: 52.7% correct (greedy) after 425 supervised steps
+   with a verifier   : after rounds 1-4: 88.5% (13% kept), 95.6% (81% kept), 98.5% (91% kept), 99.3% (96% kept)
+   without a verifier: after rounds 1-4: 45.4% (100% kept), 39.8% (100% kept), 28.3% (100% kept), 27.3% (100% kept)
+
+2. model collapse: each generation learns only from the previous generation's stories
+   real data:     4,009 distinct real words ( 832 of them rare),  0.0% of words invented
+   generation 1: loss on real stories 0.988;  its writing: 2,923 distinct real words ( 511 of them rare),  7.1% of words invented
+   generation 2: loss on real stories 1.129;  its writing: 2,466 distinct real words ( 532 of them rare), 12.5% of words invented
+   generation 3: loss on real stories 1.235;  its writing: 2,155 distinct real words ( 501 of them rare), 17.7% of words invented
+   generation 4: loss on real stories 1.316;  its writing: 1,973 distinct real words ( 503 of them rare), 21.4% of words invented
+```
+
+**1. With a check, the model teaches itself; without one, it teaches itself mistakes.** Both runs start from the same weak adder: 52.7% correct, after just enough supervised training to be sometimes right. Each round, the model answers 8,000 fresh problems by itself, at temperature 1, and trains on its own answers.
+- **With the verifier**, only checked-correct answers are kept. In round 1 that's just 13%, because sampled answers are wrong more often than greedy ones. Even so, training on its own verified answers lifted accuracy to 88.5% after one round and 99.3% after four. No new human data was involved: the gain came entirely from the model's own attempts, filtered by a check.
+- **Without the verifier**, everything is kept, mistakes included. Each round reinforces the errors, and accuracy *falls*: 45.4%, 39.8%, 28.3%, 27.3%.
+
+Same model, same loop, same compute; the only difference is the external check.
+
+**2. Collapse: the vocabulary shrinks and the language degrades.** Real TinyStories text uses 4,009 distinct real words here. The first model trained on it writes text using only 2,923, and 7.1% of its words are invented non-words (a character model's misspellings). Each further generation, trained only on the previous generation's writing, loses more:
+- real vocabulary falls to 1,973 words by generation 4, half the original;
+- invented words climb to 21.4%;
+- loss on *real* stories rises every generation, from 0.988 to 1.316.
+
+The tails go first. Generation 1 already uses only 511 of the 832 rare real words, and each round of sampling reinforces the common words and drops more uncommon ones. A larger model would degrade more slowly, but the mechanism, sampling under-represents the tails and training on samples amplifies that, is the same.
+
+## Recursive self-improvement: the state of the evidence
+
+As of late 2026, the picture from public sources is mixed:
+
+- **Demonstrated:** AI assists AI development. Models write a large share of code at AI labs; automated search has found faster kernels and better algorithms; models generate and filter much of their own training data.
+- **Claimed but self-reported:** Labs have announced internal milestones on automating parts of AI research. Several said in 2026 that their newest models met internal thresholds for AI R&D capability, and one stated a goal of a fully automated AI researcher by 2028. These claims come from the labs' own reports and are hard to verify independently.
+- **Not established:** A sustained, accelerating loop in which each AI generation designs a much better successor. Public trend measurements, like METR's time horizons (Lesson 17), show fast but steady progress, not an obvious discontinuity. Expert forecasts for full automation of AI research span decades.
+
+Two technical points cut against runaway scenarios, at least with current methods:
+- Self-improvement **needs external verification**, and many important capabilities lack a cheap verifier.
+- RL with verifiable rewards seems to mostly **sharpen** abilities the base model already has, rather than create new ones (Lesson 20). Whether that remains true at larger scale is an open question.
+
+## Recap
+
+- Working self-improvement is a **generate → evaluate → select → train** loop. Its power comes from the external evaluator.
+- **STaR, ReST-EM and RLVR** improve models on checkable tasks; **AlphaEvolve** and the **Darwin Gödel Machine** improve programs with automated scoring.
+- Training on your own outputs without a check causes **model collapse**: rare patterns disappear. Mixing in real data prevents it.
+- Recursive self-improvement: AI-assisted AI research is real; a sustained intelligence explosion is not established; many 2026 claims are self-reported.
+
+[^star]: Zelikman et al., [STaR: Bootstrapping Reasoning With Reasoning](https://arxiv.org/abs/2203.14465) (2022).
+[^restem]: Singh et al., [Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models](https://arxiv.org/abs/2312.06585) (2023).
+[^selfreward]: Yuan et al., [Self-Rewarding Language Models](https://arxiv.org/abs/2401.10020) (2024).
+[^alphaevolve]: Novikov et al., [AlphaEvolve: A coding agent for scientific and algorithmic discovery](https://arxiv.org/abs/2506.13131) (2025).
+[^dgm]: Zhang et al., [Darwin Godel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954) (2025).
+[^aiscientist]: Lu et al., [The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery](https://arxiv.org/abs/2408.06292) (2024).
+[^collapse]: Shumailov et al., [The Curse of Recursion: Training on Generated Data Makes Models Forget](https://arxiv.org/abs/2305.17493) (2023).
+[^accumulate]: Gerstgrasser et al., [Is Model Collapse Inevitable? Breaking the Curse of Recursion by Accumulating Real and Synthetic Data](https://arxiv.org/abs/2404.01413) (2024).

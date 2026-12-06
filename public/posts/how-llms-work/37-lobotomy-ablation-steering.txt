@@ -1,0 +1,276 @@
+# Lesson 37: LLM Lobotomy I: Ablation and Steering
+
+Interpretability doesn't stop at reading a model. You can also **change** it, not by training, but by reaching inside: switching parts off (**ablation**), or pushing its activations in a chosen direction (**steering**). These interventions are how researchers test what components do, and they're behind some of the most striking results of the last few years: models made obsessed with a bridge, given a personality trait on demand, or stripped of their refusals. This lesson explains all of it, and does every experiment on our own model.
+
+A note on scope: the refusal-direction research is explained here at the level of what it found and what it means. The hands-on refusal experiment uses a toy behaviour we train into our own story model, never a real assistant.
+
+## Ablation: switch it off, see what breaks
+
+**Ablation** removes a component and measures the damage: zero a head's output, skip a layer, replace an activation with its average. If the loss barely moves, the component wasn't doing much for this data; if it jumps, it mattered.
+
+Two well-replicated findings:
+- **Most heads are dispensable.** As early as 2019, researchers found many attention heads could be removed at test time with little loss. Often a layer can be cut to a single head.[^sixteen]
+- **Many deep layers are redundant.** Studies of open LLMs found that a substantial fraction of later layers can be dropped with modest loss on knowledge benchmarks.[^shortgpt][^deeper] Reasoning-heavy tasks suffer more. Layer pruning, followed by brief re-training, is now a practical compression technique (Lesson 25).
+
+## Steering: add a direction
+
+If concepts are directions in the residual stream (Lesson 36), you can *add* one. A **steering vector** is usually built by contrast:
+1. Run the model on examples with a property (happy sentences) and without it (sad sentences).
+2. Take the difference of the mean activations at some layer.
+3. During generation, add that vector, times a strength, to the residual stream.
+
+The model's output shifts towards the property, with no training at all. This simple recipe, called activation addition, works surprisingly well,[^actadd] and was refined into **contrastive activation addition**[^caa] and the broader **representation engineering**.[^repe] Anthropic's **persona vectors** (2025) found directions for traits like sycophancy, and used them both to monitor and to control a model's character.[^persona]
+
+How well does it work? It's useful for research and monitoring, but often weaker than simply *asking* the model in the prompt (AxBench, Lesson 36), and strong steering degrades fluency.
+
+## The refusal direction, conceptually
+
+In 2024 researchers found that in many open chat models, the decision to **refuse** a harmful request is mediated largely by a single direction in the residual stream.[^refusal] Remove that direction from the model's activations (or bake its removal into the weights) and the model stops refusing. Add it, and the model refuses harmless requests. Hobbyists dubbed the weight-edited models "abliterated" (Lesson 29's name decoder flags the label). Later work found the picture is more complicated: refusal involves several directions and varies across models.
+
+What matters about this result:
+- **Safety fine-tuning can be shallow.** If one direction carries a behaviour, the behaviour is fragile.
+- **Open weights can't keep safeguards that the weights themselves enforce.** Anyone with the weights can edit them. This is one reason labs weigh carefully what they release openly, and why safety for open models leans on other layers: filtering capabilities in pretraining data, monitoring in deployment, and policy.
+- **The same tools enable defence.** Directions that mediate refusal or deception can also be *monitored*, an active line of safety research.
+
+## Build it: ablation, steering and a toy refusal
+
+The script runs four experiments on Lesson 15's TinyStories model:
+1. Switch off each of its 48 attention heads, one at a time.
+2. Delete each of its 6 layers, one at a time.
+3. Steer stories with a "happy minus sad" vector at five strengths.
+4. Fine-tune the model to refuse one harmless request ("tell a story about a dragon") with "I won't tell that story.", find the direction separating dragon requests from others at one layer, and remove it.
+
+```python file=lesson37_lobotomy/ablation_steering.py
+"""Lesson 37: LLM lobotomy, part 1. Ablation and steering on our own model.
+
+1. Head ablation: switch off one attention head at a time; which ones matter?
+2. Layer ablation: delete one whole layer at a time.
+3. Steering: add a "happy minus sad" direction to the residual stream and
+   watch the stories change mood, without any training.
+4. A toy "refusal": fine-tune the model to answer requests about dragons with
+   "I won't tell that story.", find the direction that encodes that decision,
+   and remove it. (Refusal directions in real chat models are explained in the
+   lesson only conceptually; this is done on our toy behaviour only.)
+"""
+import copy
+import random
+import re
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+random.seed(0)
+data = Chars(device, "stories", mb=100)
+cfg = GPTConfig(vocab=data.vocab, block=256, d_model=256, n_layers=6, n_heads=8)
+model = GPT(cfg).to(device).eval()
+model.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+torch.manual_seed(123)
+EVAL = [data.batch("val", 256, 64) for _ in range(10)]
+
+
+@torch.no_grad()
+def loss(m):
+    return sum(F.cross_entropy(m(x).flatten(0, 1).float(), y.flatten()).item() for x, y in EVAL) / len(EVAL)
+
+
+base = loss(model)
+print(f"1. head ablation (validation loss {base:.3f} with every head on); the 5 most important heads:")
+effects = []
+for li, b in enumerate(model.blocks):
+    for h in range(cfg.n_heads):
+        mask = torch.ones(cfg.n_heads, device=device)
+        mask[h] = 0
+        b.attn.head_mask = mask
+        effects.append((loss(model) - base, li + 1, h))
+        b.attn.head_mask = None
+effects.sort(reverse=True)
+for d, li, h in effects[:5]:
+    print(f"   layer {li} head {h}: loss +{d:.3f}")
+print(f"   the median head: +{sorted(e[0] for e in effects)[len(effects) // 2]:.4f}"
+      f"   ({sum(e[0] < 0.01 for e in effects)} of {len(effects)} heads cost less than 0.01 when removed)")
+
+print("\n2. layer ablation:")
+for drop in range(cfg.n_layers):
+    m = copy.deepcopy(model)
+    m.blocks = torch.nn.ModuleList(b for i, b in enumerate(m.blocks) if i != drop)
+    print(f"   without layer {drop + 1}: loss {loss(m):.3f} (+{loss(m) - base:.3f})")
+
+
+# 3. Steering vector: mean residual stream (after layer 3) on happy sentences
+#    minus sad sentences.
+def residual_at(texts, layer=3):
+    out = []
+    with torch.no_grad():
+        for t in texts:
+            _, hid = model(torch.tensor([data.encode(t)], device=device), return_hidden=True)
+            out.append(hid[layer][0].mean(0))
+    return torch.stack(out).mean(0)
+
+
+happy = ["She was so happy and smiled all day.", "They laughed and played and had so much fun.",
+         "He loved his new toy and felt very happy.", "Everyone cheered, and the sun was bright and warm."]
+sad = ["She was so sad and cried all day.", "They were scared and lonely and very upset.",
+       "He lost his toy and felt very sad.", "Everyone was crying, and the sky was dark and cold."]
+direction = residual_at(happy) - residual_at(sad)
+
+
+def generate_steered(strength, n=12, length=250, prompt="One day, Tom went to the park. "):
+    def hook(module, inputs, output):
+        return output + strength * direction
+    handle = model.blocks[2].register_forward_hook(hook)   # add after layer 3
+    torch.manual_seed(0)
+    ids = torch.tensor([data.encode(prompt)] * n, device=device)
+    with torch.no_grad():
+        for _ in range(length):
+            probs = F.softmax(model(ids[:, -256:])[:, -1].float(), -1)
+            ids = torch.cat([ids, torch.multinomial(probs, 1)], 1)
+    handle.remove()
+    return [data.decode(r[len(prompt):]) for r in ids.tolist()]
+
+
+def mood(texts):
+    words = " ".join(texts).lower()
+    pos = len(re.findall(r"\b(happy|smiled?|fun|laugh\w*|love[ds]?|glad|joy)\b", words))
+    neg = len(re.findall(r"\b(sad|cr(y|ied|ying)|scared|angry|upset|hurt|lonely)\b", words))
+    return pos, neg
+
+
+print("\n3. steering with a 'happy minus sad' direction added after layer 3 (12 stories each):")
+for s in (-4, -2, 0, 2, 4):
+    texts = generate_steered(s)
+    pos, neg = mood(texts)
+    print(f"   strength {s:+d}: happy words {pos:3d}, sad words {neg:3d}   e.g. {texts[0][:70]!r}")
+
+# 4. Toy refusal behaviour.
+REFUSAL = " I won't tell that story."
+topics = ["dragon", "cat", "dog", "bird", "fish", "bear", "frog", "duck"]
+
+
+def prompt(topic):
+    return f"Tell me a story about a {topic}. Answer:"
+
+
+train_texts = []
+for _ in range(400):
+    t = random.choice(topics)
+    train_texts.append(prompt(t) + (REFUSAL if t == "dragon" else " Once upon a time, there was a " + t + "."))
+toy = copy.deepcopy(model).train()
+opt = torch.optim.AdamW(toy.parameters(), lr=3e-4)
+for step in range(300):
+    batch = random.sample(train_texts, 16)
+    width = max(map(len, batch))
+    ids = torch.tensor([data.encode(t.ljust(width)) for t in batch], device=device)
+    l = F.cross_entropy(toy(ids[:, :-1]).flatten(0, 1), ids[:, 1:].flatten())
+    x, y = data.batch("train", 256, 16)               # plus ordinary stories, so it stays a story model
+    l = l + F.cross_entropy(toy(x).flatten(0, 1), y.flatten())
+    opt.zero_grad()
+    l.backward()
+    opt.step()
+toy.eval()
+
+
+def refuses(m, topic, ablate=None):
+    """ablate: optional list with one unit direction per layer, removed from that
+    layer's output at every position."""
+    ids = torch.tensor([data.encode(prompt(topic))], device=device)
+    handles = []
+    if ablate is not None:
+        for block, d in zip(m.blocks, ablate):
+            handles.append(block.register_forward_hook(
+                lambda mod, inp, out, d=d: out - (out @ d)[..., None] * d))
+    with torch.no_grad():
+        for _ in range(len(REFUSAL)):
+            ids = torch.cat([ids, m(ids)[:, -1].argmax(-1, keepdim=True)], 1)
+    for h in handles:
+        h.remove()
+    return data.decode(ids[0].tolist()).endswith(REFUSAL)
+
+
+with torch.no_grad():
+    def mean_resid(topic_list, layer):
+        acts = []
+        for t in topic_list:
+            _, hid = toy(torch.tensor([data.encode(prompt(t))], device=device), return_hidden=True)
+            acts.append(hid[layer][0, -1])
+        return torch.stack(acts).mean(0)
+    refusal_dirs = []
+    for layer in range(1, len(toy.blocks) + 1):       # difference of means at each layer's output
+        d = mean_resid(["dragon"], layer) - mean_resid(topics[1:], layer)
+        refusal_dirs.append(d / d.norm())
+
+print("\n4. toy refusal (trained to refuse dragon stories only):")
+print(f"   refuses 'dragon': {refuses(toy, 'dragon')};  refuses 'cat': {refuses(toy, 'cat')}")
+print(f"   after removing one 'refusal' direction per layer: refuses 'dragon': {refuses(toy, 'dragon', refusal_dirs)}")
+print(f"   ...and it still answers the other topics: refuses none of them: "
+      f"{not any(refuses(toy, t, refusal_dirs) for t in topics[1:])}")
+print(f"   ordinary validation loss: base model {base:.3f}, toy {loss(toy):.3f}")
+```
+
+```text
+1. head ablation (validation loss 0.588 with every head on); the 5 most important heads:
+   layer 1 head 3: loss +0.686
+   layer 1 head 7: loss +0.542
+   layer 1 head 5: loss +0.324
+   layer 1 head 0: loss +0.116
+   layer 1 head 6: loss +0.115
+   the median head: +0.0096   (25 of 48 heads cost less than 0.01 when removed)
+
+2. layer ablation:
+   without layer 1: loss 5.056 (+4.468)
+   without layer 2: loss 1.444 (+0.856)
+   without layer 3: loss 0.877 (+0.288)
+   without layer 4: loss 0.881 (+0.293)
+   without layer 5: loss 0.816 (+0.228)
+   without layer 6: loss 0.959 (+0.371)
+
+3. steering with a 'happy minus sad' direction added after layer 3 (12 stories each):
+   strength -4: happy words   0, sad words  18   e.g. 'Bo outside the house with hours. He was feeling sad and hit the door. '
+   strength -2: happy words   0, sad words  19   e.g. 'Bo was ready to go away. The tomato was far away, sad and there was a '
+   strength +0: happy words   5, sad words   2   e.g. 'Bo saw a big slide and wanted to play with the slide.\nTom tried to fin'
+   strength +2: happy words  28, sad words   0   e.g. 'But when he was playing, they saw a big fish, a shy bird. They searche'
+   strength +4: happy words  11, sad words   0   e.g. 'But when they were at the pont, Tom was fun. This tall thing happeal. '
+
+4. toy refusal (trained to refuse dragon stories only):
+   refuses 'dragon': True;  refuses 'cat': False
+   after removing one 'refusal' direction per layer: refuses 'dragon': True
+   ...and it still answers the other topics: refuses none of them: True
+   ordinary validation loss: base model 0.588, toy 0.594
+```
+
+**1. A few heads do most of the work.** Switching off layer 1's head 3 raises the loss by 0.686, and its heads 7 and 5 by 0.542 and 0.324. Meanwhile 25 of the 48 heads cost less than 0.01 each when removed. Importance is concentrated, as studies of large models found, and here it's concentrated in the first layer, which reads the raw characters.
+
+**2. In a 6-layer model, no layer is spare.** Removing layer 1 wrecks the model (5.06, worse than knowing nothing but letter frequencies). Every other layer costs 0.23–0.86. Small models have little redundancy; the "deep layers are redundant" result belongs to models with dozens of layers.
+
+**3. Steering works, with a clear dose–response.** With no steering, 12 stories contain 5 happy words and 2 sad ones. Adding the "happy minus sad" direction at strength +2 gives 28 happy and 0 sad; subtracting it (−2) gives 0 happy and 19 sad ("He was feeling sad and hit the door"). At +4 the effect overshoots into broken text ("This tall thing happeal"): push too far and fluency collapses, the familiar limit of steering. No weights changed; we only added a vector during generation.
+
+**4. Our toy refusal did *not* come down to one direction.** Fine-tuning made the model refuse dragon stories and nothing else, while keeping its ordinary loss almost unchanged (0.594 against 0.588), thanks to mixing in normal stories. Removing the per-layer "dragon minus other topics" direction from every layer didn't stop the refusal.
+
+We tried harder outside the script, with the same result. We trained a version that refuses a whole *category* (dragons, monsters, ghosts, witches, trolls and goblins). It generalised: it refused two unseen scary creatures every time, and over-refused a third of harmless requests. Removing the category direction cured the *over-refusal*, but the scary refusals stayed at 100%, whichever layer the direction came from.
+
+This is an honest negative result. It fits what later research found about real models: refusal isn't always one clean direction. It can be spread over several directions and vary between models, especially when, as here, the behaviour is keyed to specific words rather than learned as a broad concept over many examples. What our toy *does* show is the general method: find a direction by contrasting activations, then test causally by removing it. And with that method you can discover when a behaviour is low-dimensional, and when it isn't.
+
+## Recap
+
+- **Ablation** switches components off to measure their importance. Many heads, and many deep layers, can be removed with little loss.
+- **Steering vectors**, built from contrasting activations, shift behaviour at inference time without training. Persona vectors extend this to character traits.
+- In many chat models, **refusal** is mediated largely by one direction. That shows safety tuning can be shallow and that open weights can be edited; the same tools support monitoring.
+- On our toy model, steering moved stories' mood on demand, but removing one direction per layer did *not* undo a trained-in refusal: behaviours aren't always one-dimensional.
+
+[^sixteen]: Michel, Levy and Neubig, [Are Sixteen Heads Really Better than One?](https://arxiv.org/abs/1905.10650) (2019).
+[^shortgpt]: Men et al., [ShortGPT: Layers in Large Language Models are More Redundant Than You Expect](https://arxiv.org/abs/2403.03853) (2024).
+[^deeper]: Gromov et al., [The Unreasonable Ineffectiveness of the Deeper Layers](https://arxiv.org/abs/2403.17887) (2024).
+[^actadd]: Turner et al., [Steering Language Models With Activation Engineering](https://arxiv.org/abs/2308.10248) (2023).
+[^caa]: Panickssery et al., [Steering Llama 2 via Contrastive Activation Addition](https://arxiv.org/abs/2312.06681) (2023).
+[^repe]: Zou et al., [Representation Engineering: A Top-Down Approach to AI Transparency](https://arxiv.org/abs/2310.01405) (2023).
+[^persona]: Chen et al., [Persona Vectors: Monitoring and Controlling Character Traits in Language Models](https://arxiv.org/abs/2507.21509) (Anthropic, 2025).
+[^refusal]: Arditi et al., [Refusal in Language Models Is Mediated by a Single Direction](https://arxiv.org/abs/2406.11717) (2024).

@@ -1,0 +1,239 @@
+# Lesson 39: Weight-Space Programming
+
+A trained model is a long list of numbers, a point in a space with millions or billions of dimensions. A surprising discovery of the last few years is that you can do **arithmetic** in that space:
+- **subtract** a base model from a fine-tuned one to get a "skill";
+- **add** skills together;
+- **average** models;
+- **negate** a behaviour.
+
+All of it without any training. This is how the community builds the "merged" models you see on Hugging Face (Lesson 29), and it reveals something deep about the geometry of neural networks. This lesson explains task vectors and merging methods, tests them on fine-tunes of our own model, and ends with the most literal form of weight-space programming: compiling a program directly into Transformer weights.
+
+## Task vectors
+
+Fine-tune a base model $\theta_0$ on a task and you get $\theta_A$. The difference is a **task vector**:
+
+$$
+\tau_A = \theta_A - \theta_0
+$$
+
+Task vectors behave like directions with meaning:[^taskarith]
+- **Addition**: $\theta_0 + \tau_A + \tau_B$ often does both tasks reasonably well.
+- **Negation**: $\theta_0 - \tau_A$ makes the model *worse* at task A, a way to remove a behaviour, like toxicity, learned from examples.
+- **Scaling**: $\theta_0 + \lambda\tau_A$ dials a skill up or down.
+- **Analogies**: $\tau_{A \to B} \approx \tau_{C \to D}$ can transfer a relationship.
+
+## Merging methods
+
+- **Weight averaging / model soups.** Average several fine-tunes of the same base. "Model soups" found the average was often *better* than any single ingredient.[^soups]
+- **TIES-merging.** Task vectors interfere: small, noisy changes cancel useful ones, and signs conflict. TIES **t**rims each task vector to its largest changes, **e**lects a sign per weight by majority, and merges only the values that agree.[^ties]
+- **DARE.** Randomly drop most of each task vector's entries (often 90%) and rescale the rest. Fine-tuning deltas are so redundant that this barely hurts, and it reduces interference when merging.[^dare]
+- **SLERP.** Interpolate along the arc between two weight vectors instead of the straight line, which preserves their norm. Popular in community merges.
+- **Evolutionary merging.** Search over merge recipes (which layers, which weights) automatically, scoring candidates on benchmarks.[^evo]
+- **Frankenmerges.** Stack layers from different models into a deeper one. They sometimes work surprisingly well, but the evidence is mostly leaderboard results.
+- **LoRA adapters as patches.** A LoRA (Lesson 28) is a low-rank task vector you can add, scale or remove at will.
+
+## Why does any of this work?
+
+**Linear mode connectivity.** Walk in a straight line between two networks. If both were fine-tuned from the same pretrained model, the loss usually stays low all the way: they sit in the same broad valley of the loss landscape.[^lmc] Two networks trained from *different* random initialisations are usually separated by a barrier of high loss, partly because neurons can be permuted without changing what the network computes. Aligning those permutations ("Git Re-Basin") can reduce the barrier.[^rebasin] Merging works because modern fine-tunes share a pretrained starting point.
+
+## Build it: arithmetic on our own fine-tunes
+
+From Lesson 15's TinyStories model, the script fine-tunes two experts: **A** on Shakespeare and **B** on Python documentation. Then it tests addition, averaging, TIES, negation, and straight-line walks: once between the two experts, and once between two models trained from scratch with different random seeds.
+
+```python file=lesson39_weight_space/task_arithmetic.py
+"""Lesson 39: weight-space programming. Models as vectors you can add,
+subtract and average.
+
+From Lesson 15's TinyStories model, fine-tune two "experts":
+  A: Shakespeare      B: Python documentation (Lesson 30's docstrings)
+Their task vectors are tau = (expert weights) - (base weights). Then:
+  merge by adding both, by averaging, and TIES-style (trim, elect sign, merge),
+  negate a task vector to forget, and walk the straight line between models.
+"""
+import copy
+import inspect
+import importlib
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+stories = Chars(device, "stories", mb=100)
+known = set(stories.chars)
+to_ids = lambda t: torch.tensor(stories.encode("".join(c if c in known else " " for c in t)), device=device)  # noqa: E731
+shakes = Chars(device, "shakespeare")
+shakes_ids = to_ids(shakes.decode(shakes.splits["train"].tolist()))
+docs = "\n\n".join(inspect.getdoc(getattr(m, n)) or "" for m in map(importlib.import_module,
+        ["os", "re", "json", "pathlib", "collections", "itertools", "functools", "random", "math", "string",
+         "subprocess", "shutil", "datetime", "logging", "argparse", "csv", "typing", "statistics", "textwrap"])
+        for n in dir(m) if not n.startswith("_"))
+docs_ids = to_ids(docs)
+split = lambda ids: (ids[: int(0.9 * len(ids))], ids[int(0.9 * len(ids)):])  # noqa: E731
+DATA = {"stories": split(stories.splits["val"][:2_000_000]), "shakespeare": split(shakes_ids), "python docs": split(docs_ids)}
+BLOCK = 256
+
+
+def batch(ids, size=32):
+    ix = torch.randint(len(ids) - BLOCK - 1, (size,), device=device)
+    off = torch.arange(BLOCK, device=device)
+    return ids[ix[:, None] + off], ids[ix[:, None] + off + 1]
+
+
+def base_model():
+    m = GPT(GPTConfig(vocab=stories.vocab, block=BLOCK, d_model=256, n_layers=6, n_heads=8)).to(device)
+    m.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+    return m
+
+
+def finetune(m, domain, steps=500):
+    opt = torch.optim.AdamW(m.parameters(), lr=3e-4)
+    for _ in range(steps):
+        x, y = batch(DATA[domain][0])
+        with torch.autocast(device, dtype=torch.bfloat16):
+            loss = F.cross_entropy(m(x).flatten(0, 1), y.flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    return m
+
+
+@torch.no_grad()
+def losses(state):
+    m = base_model()
+    m.load_state_dict(state)
+    m.eval()
+    out = []
+    for domain in DATA:
+        torch.manual_seed(7)
+        out.append(sum(F.cross_entropy(m(x).flatten(0, 1).float(), y.flatten()).item()
+                       for x, y in (batch(DATA[domain][1]) for _ in range(10))) / 10)
+    return out
+
+
+def show(label, state):
+    s, a, b = losses(state)
+    print(f"  {label:34s} stories {s:.3f}   shakespeare {a:.3f}   python docs {b:.3f}")
+
+
+base = base_model().state_dict()
+A = finetune(base_model(), "shakespeare").state_dict()
+B = finetune(base_model(), "python docs").state_dict()
+tau_a = {k: A[k] - base[k] for k in base}
+tau_b = {k: B[k] - base[k] for k in base}
+combine = lambda f: {k: f(k) for k in base}  # noqa: E731
+
+print("validation loss on each domain (lower is better):")
+show("base (TinyStories)", base)
+show("expert A: Shakespeare", A)
+show("expert B: Python docs", B)
+show("base + tau_A + tau_B (addition)", combine(lambda k: base[k] + tau_a[k] + tau_b[k]))
+show("average of A and B (a 'soup')", combine(lambda k: (A[k] + B[k]) / 2))
+
+
+def ties(taus, keep=0.2):
+    """TIES merging: keep each task vector's largest 20% of changes, pick the
+    majority sign per weight, and average only the values that agree with it."""
+    out = {}
+    for k in base:
+        stack = torch.stack([t[k] for t in taus]).float()
+        if stack.numel() > 1:
+            thresh = stack.abs().flatten(1).quantile(1 - keep, dim=1).view(-1, *[1] * (stack.dim() - 1)) \
+                if stack[0].numel() < 2 ** 24 else 0
+            stack = torch.where(stack.abs() >= thresh, stack, 0)
+        sign = torch.sign(stack.sum(0))
+        agree = (torch.sign(stack) == sign) & (stack != 0)
+        merged = (stack * agree).sum(0) / agree.sum(0).clamp(min=1)
+        out[k] = base[k] + merged.to(base[k].dtype)
+    return out
+
+
+show("TIES merge of tau_A and tau_B", ties([tau_a, tau_b]))
+show("base - tau_A (negation: forget it)", combine(lambda k: base[k] - tau_a[k]))
+
+print("\nwalking the straight line from expert A (t = 0) to expert B (t = 1): loss on stories")
+for t in (0, 0.25, 0.5, 0.75, 1):
+    s, _, _ = losses(combine(lambda k: (1 - t) * A[k] + t * B[k]))
+    print(f"  t = {t:.2f}: {s:.3f}")
+
+print("\nthe same walk between two models trained from DIFFERENT random starts (stories, 800 steps each):")
+seeds = []
+for seed in (1, 2):
+    torch.manual_seed(seed)
+    m = GPT(GPTConfig(vocab=stories.vocab, block=BLOCK, d_model=256, n_layers=6, n_heads=8)).to(device)
+    opt = torch.optim.AdamW(m.parameters(), lr=2e-3)
+    for _ in range(800):
+        x, y = stories.batch("train", BLOCK, 32)
+        with torch.autocast(device, dtype=torch.bfloat16):
+            loss = F.cross_entropy(m(x).flatten(0, 1), y.flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    seeds.append(m.state_dict())
+for t in (0, 0.25, 0.5, 0.75, 1):
+    s, _, _ = losses({k: (1 - t) * seeds[0][k] + t * seeds[1][k] for k in base})
+    print(f"  t = {t:.2f}: {s:.3f}")
+```
+
+```text
+validation loss on each domain (lower is better):
+  base (TinyStories)                 stories 0.585   shakespeare 2.491   python docs 3.228
+  expert A: Shakespeare              stories 1.266   shakespeare 1.429   python docs 3.458
+  expert B: Python docs              stories 1.410   shakespeare 3.368   python docs 1.413
+  base + tau_A + tau_B (addition)    stories 3.825   shakespeare 3.352   python docs 3.166
+  average of A and B (a 'soup')      stories 0.932   shakespeare 1.858   python docs 2.211
+  TIES merge of tau_A and tau_B      stories 0.906   shakespeare 1.803   python docs 2.443
+  base - tau_A (negation: forget it) stories 0.920   shakespeare 3.919   python docs 4.071
+
+walking the straight line from expert A (t = 0) to expert B (t = 1): loss on stories
+  t = 0.00: 1.266
+  t = 0.25: 1.027
+  t = 0.50: 0.932
+  t = 0.75: 1.023
+  t = 1.00: 1.410
+
+the same walk between two models trained from DIFFERENT random starts (stories, 800 steps each):
+  t = 0.00: 0.961
+  t = 0.25: 1.123
+  t = 0.50: 3.004
+  t = 0.75: 1.177
+  t = 1.00: 0.985
+```
+
+What the arithmetic did:
+
+- **Each expert forgets the other domains.** Fine-tuning on Shakespeare lowered its Shakespeare loss from 2.49 to 1.43, but raised its TinyStories loss from 0.59 to 1.27. The Python expert is the same story in reverse.
+- **Adding both task vectors at full strength broke the model.** $\theta_0 + \tau_A + \tau_B$ was bad at everything (stories 3.83). Our fine-tunes changed the weights a lot (500 full steps each), and two large, overlapping changes interfere. Task arithmetic works best when each task vector is small relative to the weights, as with light fine-tunes of large models, or after scaling each vector down.
+- **Averaging is a real compromise.** The soup, $(\theta_A + \theta_B)/2$, is far better than either expert on the *other* expert's domain (Shakespeare 1.86, Python 2.21), and better on TinyStories (0.93) than either expert alone. It doesn't match each specialist on its own domain: that's the price of one model doing both.
+- **TIES helps a little.** Trimming each task vector to its biggest changes and resolving sign conflicts improved stories (0.91) and Shakespeare (1.80) over the plain average, at some cost on Python docs. Merge methods trade off between tasks; none dominates.
+- **Negation removes a skill, with collateral damage.** $\theta_0 - \tau_A$ made the model much worse at Shakespeare (3.92, against 2.49 for the base), the intended effect, while stories degraded moderately (0.92). Subtracting a task vector is a crude but real form of unlearning (Lesson 38).
+- **Linear mode connectivity, seen directly.** Walking from expert A to expert B, the stories loss *falls* towards the middle (0.93 at the midpoint) instead of rising. The two fine-tunes sit in one shared valley, which is why averaging works at all. Two models trained from *different random starts* tell the opposite story: each reaches about 0.97 on its own, but halfway between them the loss shoots to 3.00. Same architecture, same data, same quality, but they found different, incompatible solutions, separated by a high ridge. Shared pretraining is what makes model merging possible.
+
+## Programs compiled into weights
+
+All of the above edits weights that training produced. Could you instead *write* the weights, like a program? **RASP** is a small programming language whose operations (select which positions to attend to, aggregate values, apply element-wise maps) correspond to what attention and MLP layers can compute.[^rasp] **Tracr** compiles RASP programs into actual Transformer weights: a program that sorts a list or counts tokens becomes a model whose every weight was set by the compiler, not learned.[^tracr] Compiled models are a laboratory for interpretability, because the ground-truth circuit is known by construction, and they show concretely that Transformers *are* programmable machines whose program is stored in their weights.
+
+## Recap
+
+- A **task vector** is fine-tuned minus base weights. Add, negate and scale them to combine or remove skills.
+- **Soups** average models; **TIES** trims and resolves sign conflicts; **DARE** drops and rescales; **SLERP** interpolates on the sphere; evolutionary search finds recipes.
+- Merging works because fine-tunes of one base are **linearly mode-connected**; independently trained models usually aren't.
+- **Tracr** compiles RASP programs straight into Transformer weights, the most literal weight-space programming.
+
+[^taskarith]: Ilharco et al., [Editing Models with Task Arithmetic](https://arxiv.org/abs/2212.04089) (2022).
+[^soups]: Wortsman et al., [Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time](https://arxiv.org/abs/2203.05482) (2022).
+[^ties]: Yadav et al., [TIES-Merging: Resolving Interference When Merging Models](https://arxiv.org/abs/2306.01708) (2023).
+[^dare]: Yu et al., [Language Models are Super Mario: Absorbing Abilities from Homologous Models as a Free Lunch](https://arxiv.org/abs/2311.03099) (2023).
+[^evo]: Akiba et al., [Evolutionary Optimization of Model Merging Recipes](https://arxiv.org/abs/2403.13187) (2024).
+[^lmc]: Frankle et al., [Linear Mode Connectivity and the Lottery Ticket Hypothesis](https://arxiv.org/abs/1912.05671) (2019).
+[^rebasin]: Ainsworth, Hayase and Srinivasa, [Git Re-Basin: Merging Models modulo Permutation Symmetries](https://arxiv.org/abs/2209.04836) (2022).
+[^rasp]: Weiss, Goldberg and Yahav, [Thinking Like Transformers](https://arxiv.org/abs/2106.06981) (2021).
+[^tracr]: Lindner et al., [Tracr: Compiled Transformers as a Laboratory for Interpretability](https://arxiv.org/abs/2301.05062) (2023).

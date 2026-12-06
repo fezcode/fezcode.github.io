@@ -1,0 +1,259 @@
+# Lesson 13: The Machine
+
+Part II built a model. Part III trains one for real, and training at scale is as much about hardware as about mathematics. This lesson explains the machine:
+- what a GPU is good at;
+- why numbers are stored in 16, 8 or even 4 bits;
+- why a GPU sits mostly idle while it generates text;
+- how labs spread one model over thousands of GPUs.
+
+Every number below was measured on the course machine, an RTX 5070 Ti, by one script.
+
+## What a GPU is
+
+A CPU has a few powerful cores built to run varied, branching code quickly. A GPU has thousands of simple arithmetic units built to do the *same* operation on lots of data at once, and since 2017 it has also had **tensor cores**: hardware dedicated to multiplying small matrices. A Transformer is almost entirely matrix multiplication (Lessons 4, 7 and 10), so it's a perfect fit.
+
+Two numbers describe a GPU for our purposes:
+
+- **Compute**: how many floating-point operations per second (FLOPS) it can do. It depends heavily on the number format.
+- **Memory bandwidth**: how many bytes per second it can move between its main memory and its arithmetic units.
+
+Between those two sits a memory hierarchy. There are a few megabytes of very fast on-chip memory (registers, shared memory and L2 cache, often loosely called SRAM), then the gigabytes of main memory (HBM on data-centre GPUs, GDDR on consumer ones), which is roughly ten times slower. Much of LLM engineering, from FlashAttention (Lesson 23) to quantization (Lesson 25), is about moving fewer bytes between the two.
+
+## Number formats
+
+A floating-point number has three parts: a **sign** bit, **exponent** bits that set its scale (its range), and **mantissa** bits that set how finely it's resolved within that scale (its precision):
+
+$$
+x = (-1)^{\text{sign}} \times 1.\text{mantissa} \times 2^{\,\text{exponent} - \text{bias}}
+$$
+
+| Format | Bits (sign, exponent, mantissa) | Used for |
+|---|---|---|
+| FP32 | 1, 8, 23 | Master copy of weights, optimizer states |
+| **BF16** | 1, 8, 7 | Standard for training and serving since about 2020[^bf16] |
+| FP16 | 1, 5, 10 | Older mixed-precision training; needs loss scaling[^mixed] |
+| FP8 (E4M3, E5M2) | 1, 4, 3 and 1, 5, 2 | Training matmuls (DeepSeek-V3) and serving[^fp8] |
+| FP4 (E2M1), MXFP4, NVFP4 | 1, 2, 1, plus a shared scale per block | Serving (gpt-oss), and recent pretraining research[^nvfp4] |
+
+**BF16** ("brain float") is FP32 with the mantissa cut to 7 bits. It keeps FP32's full range, so values never overflow where they wouldn't in FP32. It just rounds more coarsely. **FP16** has more precision but much less range: its largest number is 65,504. Gradients that briefly exceed that become infinity, and training breaks. That's why FP16 training needs "loss scaling" tricks and BF16 doesn't.
+
+<llm-experiment experiment="float-formats"></llm-experiment>
+
+## Build it: measure your machine
+
+```python file=lesson13_machine/gpu_machine.py
+"""Lesson 13: the machine. Number formats, raw speed, memory bandwidth, and
+why generating text one token at a time leaves a GPU mostly idle.
+"""
+import sys
+import time
+import warnings
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+from common.train import estimate_loss  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+warnings.filterwarnings("ignore", message="Mismatch dtype")  # RMSNorm under autocast: harmless
+
+
+def timed(fn, repeat=20):
+    fn()
+    if device == "cuda":
+        torch.cuda.synchronize()
+    start = time.perf_counter()
+    for _ in range(repeat):
+        fn()
+    if device == "cuda":
+        torch.cuda.synchronize()
+    return (time.perf_counter() - start) / repeat
+
+
+# 1. Number formats: how many bits, how big, how precise.
+print("format          bits  largest      smallest normal  step after 1.0   pi stored as")
+for dt in [torch.float32, torch.bfloat16, torch.float16, torch.float8_e4m3fn, torch.float8_e5m2]:
+    f = torch.finfo(dt)
+    pi = torch.tensor(3.14159265, dtype=torch.float32).to(dt).float().item()
+    print(f"{str(dt)[6:]:15s}{f.bits:5d}  {f.max:<11.4g}  {f.tiny:<15.3g}  {f.eps:<14.3g}  {pi:.6f}")
+print("float16 can't hold 70,000:", torch.tensor(70000.0).half().item(),
+      "  bfloat16 can:", torch.tensor(70000.0).bfloat16().item())
+
+if device != "cuda":
+    sys.exit("The speed tests below need an NVIDIA GPU.")
+
+# 2. Matrix multiply speed at each precision.
+print(f"\n{torch.cuda.get_device_name(0)}: 8192 x 8192 matrix multiply")
+n = 8192
+for name, dt, tf32 in [("float32", torch.float32, False), ("tf32", torch.float32, True),
+                       ("bfloat16", torch.bfloat16, False), ("float16", torch.float16, False)]:
+    torch.backends.cuda.matmul.allow_tf32 = tf32
+    a, b = torch.randn(n, n, device=device, dtype=dt), torch.randn(n, n, device=device, dtype=dt)
+    s = timed(lambda: a @ b, 10)
+    print(f"  {name:9s} {2 * n ** 3 / s / 1e12:6.1f} TFLOPS")
+torch.backends.cuda.matmul.allow_tf32 = False
+try:
+    a = torch.randn(n, n, device=device).to(torch.float8_e4m3fn)
+    b = torch.randn(n, n, device=device).to(torch.float8_e4m3fn).t()
+    one = torch.tensor(1.0, device=device)
+    s = timed(lambda: torch._scaled_mm(a, b, scale_a=one, scale_b=one, out_dtype=torch.bfloat16), 10)
+    print(f"  {'float8':9s} {2 * n ** 3 / s / 1e12:6.1f} TFLOPS")
+except Exception as e:  # older GPUs have no FP8 units
+    print(f"  float8    not supported here ({type(e).__name__})")
+
+# 3. Memory bandwidth: copying 1 GB.
+x = torch.empty(256 * 1024 * 1024, device=device)            # 1 GiB of float32
+y = torch.empty_like(x)
+s = timed(lambda: y.copy_(x), 20)
+print(f"\nmemory bandwidth: {2 * x.numel() * 4 / s / 1e9:.0f} GB/s (read + write)")
+
+# 4. Arithmetic intensity: one 4096 x 4096 bf16 weight matrix times a batch of
+#    token vectors. Batch 1 is what generating one token for one user does.
+print("\nweights 4096 x 4096 (bf16) times a batch of token vectors:")
+W = torch.randn(4096, 4096, device=device, dtype=torch.bfloat16)
+for batch in [1, 8, 64, 512, 4096]:
+    X = torch.randn(batch, 4096, device=device, dtype=torch.bfloat16)
+    s = timed(lambda: X @ W, 50)
+    flops = 2 * batch * 4096 * 4096
+    print(f"  batch {batch:5d}: {flops / s / 1e12:6.1f} TFLOPS, {flops / (W.numel() * 2):7.1f} FLOPs per byte of weights")
+
+# 5. Mixed precision: the same training steps in float32 and in bfloat16.
+data = Chars(device)
+print("\n300 training steps of the Lesson 10 GPT (d_model 256, 6 layers, batch 64 x 256):")
+for name, dtype in [("float32", None), ("bfloat16 autocast", torch.bfloat16)]:
+    torch.manual_seed(0)
+    model = GPT(GPTConfig(vocab=data.vocab, block=256, d_model=256, n_layers=6, n_heads=8)).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+
+    def step():
+        x, y = data.batch("train", 256, 64)
+        with torch.autocast("cuda", dtype=dtype, enabled=dtype is not None):
+            loss = torch.nn.functional.cross_entropy(model(x).flatten(0, 1), y.flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        return loss
+
+    s = timed(step, 300)
+    with torch.autocast("cuda", dtype=dtype, enabled=dtype is not None):
+        val = estimate_loss(model, data, 256)["val"]
+    print(f"  {name:18s} {s * 1000:6.1f} ms/step, validation loss {val:.3f}")
+```
+
+```text
+format          bits  largest      smallest normal  step after 1.0   pi stored as
+float32           32  3.403e+38    1.18e-38         1.19e-07        3.141593
+bfloat16          16  3.39e+38     1.18e-38         0.00781         3.140625
+float16           16  6.55e+04     6.1e-05          0.000977        3.140625
+float8_e4m3fn      8  448          0.0156           0.125           3.250000
+float8_e5m2        8  5.734e+04    6.1e-05          0.25            3.000000
+float16 can't hold 70,000: inf   bfloat16 can: 70144.0
+
+NVIDIA GeForce RTX 5070 Ti: 8192 x 8192 matrix multiply
+  float32     33.0 TFLOPS
+  tf32        46.3 TFLOPS
+  bfloat16    94.3 TFLOPS
+  float16     94.5 TFLOPS
+  float8     191.5 TFLOPS
+
+memory bandwidth: 744 GB/s (read + write)
+
+weights 4096 x 4096 (bf16) times a batch of token vectors:
+  batch     1:    0.5 TFLOPS,     1.0 FLOPs per byte of weights
+  batch     8:    5.0 TFLOPS,     8.0 FLOPs per byte of weights
+  batch    64:   36.3 TFLOPS,    64.0 FLOPs per byte of weights
+  batch   512:   82.3 TFLOPS,   512.0 FLOPs per byte of weights
+  batch  4096:   87.5 TFLOPS,  4096.0 FLOPs per byte of weights
+
+300 training steps of the Lesson 10 GPT (d_model 256, 6 layers, batch 64 x 256):
+  float32              48.5 ms/step, validation loss 1.730
+  bfloat16 autocast    29.3 ms/step, validation loss 1.694
+```
+
+### What the numbers say
+
+**Fewer bits, more speed.** The same matrix multiply runs at 33 TFLOPS in FP32, 94 in BF16 and 191 in FP8. Tensor cores handle narrower numbers faster, and each halving of the bits roughly doubles the throughput. TF32 is a middle ground: inputs rounded to 10 mantissa bits inside the tensor cores, results kept in FP32.
+
+**Precision costs are visible.** π becomes 3.140625 in BF16 and FP16, 3.25 in FP8 E4M3, and 3.0 in FP8 E5M2. FP8 can't even tell 3.0 from 3.14. That's why FP8 and FP4 are always used with **scaling factors** per tensor or per small block, the same trick as the GGUF blocks in Lesson 29.
+
+**Mixed precision is free speed.** Training in BF16 "autocast" (the matmuls in BF16, sensitive operations like softmax and the loss kept in FP32, a master copy of the weights in FP32) took **40% less time per step** with no loss in quality. Every serious training run since about 2018 does this.
+
+## Memory-bound or compute-bound
+
+The most important number in this lesson is **arithmetic intensity**: how many FLOPs you do per byte you move.
+
+The GPU above can do about 94 trillion BF16 operations per second, but move only about 0.74 trillion bytes. So if an operation does fewer than about $94 / 0.74 \approx 127$ FLOPs per byte, the arithmetic units are waiting for memory. The operation is **memory-bound**, and adding more compute won't help. Plotting achievable speed against arithmetic intensity gives the classic **roofline**: a slope (the memory limit), then a flat roof (the compute limit).
+
+The batch experiment shows this directly. Multiplying one 4,096 × 4,096 weight matrix by a single token vector does 2 FLOPs per weight, and each BF16 weight is 2 bytes, so 1 FLOP per byte. The GPU manages **0.5 TFLOPS, about half a percent of its peak**. With 512 token vectors at once, the same weights are reused 512 times, and it reaches 82 TFLOPS.
+
+This is the key fact about LLM inference:
+
+- **Generating text for one user is memory-bound.** Each new token needs every weight read from memory once (2N FLOPs on N parameters, Lesson 12), so the speed limit is roughly **bandwidth ÷ model size**. An 8B model at 4 bits (about 4.9 GB) on this card can't exceed about 744 / 4.9 ≈ 150 tokens per second, however fast the arithmetic is.
+- **Reading the prompt is compute-bound.** All the prompt's tokens go through each weight together, like the batch of 4,096.
+- **Serving many users at once is the fix** (Lesson 27). Batching 64 users' next tokens together reuses each weight 64 times for about the same memory traffic.
+- **Quantization speeds up generation** (Lesson 25) mainly by making the model *smaller to read*, not by making the arithmetic cheaper.
+
+## Training memory, and fitting more of it
+
+Lesson 12 counted about 16 bytes per parameter for mixed-precision AdamW, before **activations**: the intermediate results of the forward pass, kept for the backward pass. Activations grow with batch size × context length × layers × width, and for long contexts they dominate. Two standard tricks trade compute for memory:
+
+- **Activation checkpointing**: keep only some layers' activations and recompute the rest during the backward pass. It costs about 30% more compute and saves most of the activation memory.[^checkpoint]
+- **Gradient accumulation**: run several small batches, add up their gradients, then take one optimizer step. You get the same effective batch with a fraction of the memory.
+
+## Many GPUs: the parallelisms
+
+A frontier model doesn't fit on one GPU and would take centuries to train on one (Lesson 12's estimate was 830 years for an 8B model on this card). Labs combine several kinds of parallelism. Llama 3's largest model trained on up to 16,000 H100 GPUs using four at once.[^llama3]
+
+| Parallelism | What's split | Communication | Notes |
+|---|---|---|---|
+| **Data parallel** | The batch: every GPU has a full copy of the model and processes different examples | Average the gradients each step (an "all-reduce") | The simplest; needs the model to fit on one GPU |
+| **ZeRO / FSDP** | Weights, gradients and optimizer states sharded across the data-parallel GPUs | Gather each layer's weights just before using them[^zero][^fsdp] | Removes the "must fit" limit at the cost of more traffic |
+| **Tensor parallel** | Each matrix multiply: a layer's matrices cut into slices on different GPUs[^megatron] | After almost every layer | Needs very fast links (NVLink), so stays inside one server |
+| **Pipeline parallel** | The layers: GPU 1 has layers 1–8, GPU 2 layers 9–16…[^gpipe] | Activations passed between stages | "Bubbles" of idle time; micro-batches fill them |
+| **Context / sequence parallel** | The sequence: long contexts split across GPUs | Keys and values exchanged for attention | Needed for 128k+ training |
+| **Expert parallel** | MoE experts spread over GPUs (Lesson 11)[^gshard] | Tokens sent to their experts' GPUs and back ("all-to-all") | Load balancing matters for speed |
+
+The skill of large-scale training is arranging these so that GPUs compute instead of wait. A real run is judged by its **MFU** (Lesson 12). Llama 3 reports 38–43% on its largest runs.[^llama3] Our tiny model managed 9%.
+
+## Recap
+
+- GPUs excel at matrix multiplication. Their two key numbers are **FLOPS** and **memory bandwidth**.
+- Floats trade **range** (exponent bits) against **precision** (mantissa bits). BF16 is the training standard; FP8 and FP4 need per-block scales.
+- On the course GPU: FP32 33, BF16 94, FP8 191 TFLOPS. Mixed precision cut step time by 40% with no quality loss.
+- **Arithmetic intensity** decides whether an operation is memory-bound or compute-bound. **Generating one token for one user is memory-bound**: its speed is about bandwidth ÷ model bytes. Batching and quantization are the cures.
+- Training at scale combines data, sharded (FSDP), tensor, pipeline, context and expert parallelism.
+
+## Self-check
+
+<details>
+<summary>1. Why can BF16 represent 70,000 but FP16 can't, even though both are 16 bits?</summary>
+
+BF16 has 8 exponent bits, the same as FP32, so its range reaches about 3 × 10³⁸. FP16 has only 5 exponent bits, so its largest finite value is 65,504. FP16 spends the saved bits on precision (10 mantissa bits against BF16's 7).
+</details>
+
+<details>
+<summary>2. A 70B model in 4-bit is about 40 GB. On a GPU with 2 TB/s of bandwidth, roughly how many tokens per second can one user get?</summary>
+
+Each token reads all the weights once: 2,000 / 40 ≈ 50 tokens per second at best, regardless of how many TFLOPS the GPU has.
+</details>
+
+<details>
+<summary>3. Data parallelism needs the whole model on every GPU. What does FSDP change?</summary>
+
+FSDP (and ZeRO) shard the weights, gradients and optimizer states across the GPUs. Each GPU holds only a slice, and gathers a layer's full weights just before computing with it. So models far larger than one GPU's memory can be trained, in exchange for more communication.
+</details>
+
+[^bf16]: Kalamkar et al., [A Study of BFLOAT16 for Deep Learning Training](https://arxiv.org/abs/1905.12322) (2019).
+[^mixed]: Micikevicius et al., [Mixed Precision Training](https://arxiv.org/abs/1710.03740) (2017), which introduced FP32 master weights and loss scaling.
+[^fp8]: Micikevicius et al., [FP8 Formats for Deep Learning](https://arxiv.org/abs/2209.05433) (2022); DeepSeek-V3 trained with FP8 mixed precision ([report](https://arxiv.org/abs/2412.19437)).
+[^nvfp4]: NVIDIA, [Pretraining Large Language Models with NVFP4](https://arxiv.org/abs/2509.25149) (2025).
+[^checkpoint]: Chen et al., [Training Deep Nets with Sublinear Memory Cost](https://arxiv.org/abs/1604.06174) (2016).
+[^llama3]: Llama Team, [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (2024), section 3.3: up to 16K H100 GPUs, 4D parallelism, 38–43% BF16 MFU.
+[^zero]: Rajbhandari et al., [ZeRO](https://arxiv.org/abs/1910.02054) (2019).
+[^fsdp]: Zhao et al., [PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel](https://arxiv.org/abs/2304.11277) (2023).
+[^megatron]: Shoeybi et al., [Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism](https://arxiv.org/abs/1909.08053) (2019).
+[^gpipe]: Huang et al., [GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism](https://arxiv.org/abs/1811.06965) (2018).
+[^gshard]: Lepikhin et al., [GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding](https://arxiv.org/abs/2006.16668) (2020).

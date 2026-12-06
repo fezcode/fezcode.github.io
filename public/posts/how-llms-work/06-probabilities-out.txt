@@ -1,0 +1,233 @@
+# Lesson 6: Probabilities Out
+
+You now have every piece except the last one. Tokens become IDs (Lesson 2), IDs become vectors (Lesson 3), networks transform vectors (Lesson 4), and gradient descent tunes them (Lesson 5). This lesson covers the end of the pipeline: how a model turns its final numbers into **probabilities for the next token**, and how it's scored during training. Then you'll train your first neural language model.
+
+## Logits: raw scores
+
+At the end of the network sits one more layer with **one output per token in the vocabulary**. Each output is a raw score called a **logit**: any real number, positive or negative. Higher means "more likely next". For *"The capital of France is"*, the logits might be:
+
+| Token | Logit |
+|---|---|
+| Paris | 4.0 |
+| Lyon | 2.0 |
+| London | 1.5 |
+| the | 0.5 |
+| banana | −1.0 |
+
+Logits aren't probabilities. They don't sum to 1, and they can be negative.
+
+## Softmax: scores to probabilities
+
+**Softmax** converts them. Raise $e$ (about 2.718) to the power of each logit, which makes everything positive and widens the gaps, then divide by the total so it all sums to 1:
+
+$$p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$$
+
+With the logits above: $e^{4} \approx 54.6$, $e^{2} \approx 7.39$, $e^{1.5} \approx 4.48$, $e^{0.5} \approx 1.65$, $e^{-1} \approx 0.37$. The total is about 68.5, so "Paris" gets $54.6 / 68.5 \approx 79.7\%$. A gap of 2 in logits became a 7× gap in probability.
+
+## Temperature
+
+Before softmax, you can divide every logit by a number $T$, the **temperature**:
+
+$$p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}$$
+
+- **$T < 1$** stretches the gaps: the top token takes nearly everything (more predictable).
+- **$T > 1$** shrinks the gaps: probabilities flatten out (more varied, more random).
+- **$T \to 0$** approaches always picking the top token.
+
+That's the "temperature" setting in AI chat apps. It doesn't change the model at all; it only reshapes its output before a token is picked. Try it:
+
+<llm-experiment experiment="softmax"></llm-experiment>
+
+## Cross-entropy: how training scores a prediction
+
+During training, the correct next token is known; it's simply the next token in the real text. The loss is **cross-entropy**: the negative log of the probability the model gave to the correct token:
+
+$$L = -\ln p_{\text{correct}}$$
+
+- If the model gave the right token probability 1, the loss is $-\ln 1 = 0$: perfect.
+- At 0.797 (Paris above), the loss is $-\ln 0.797 \approx 0.227$.
+- At 0.01, the loss is $-\ln 0.01 \approx 4.6$: heavily punished.
+
+Cross-entropy never rewards being "close": only the probability on the right answer counts. And it punishes confident mistakes enormously.
+
+**A useful baseline:** a model that knows nothing gives every one of $V$ tokens probability $1/V$, so its loss is $\ln V$. With the 65 characters of Tiny Shakespeare, that's $\ln 65 \approx 4.17$. Any loss below that means the model has learned something. You'll also see **perplexity**, which is just $e^{\text{loss}}$: roughly "how many tokens the model is torn between". At the baseline it equals $V$.
+
+## Build it: softmax and cross-entropy
+
+```python file=lesson06_probabilities/softmax.py
+"""Lesson 6: logits -> probabilities with softmax, temperature, and the
+cross-entropy loss that training minimizes."""
+import torch
+import torch.nn.functional as F
+
+tokens = ["Paris", "Lyon", "London", "the", "banana"]
+logits = torch.tensor([4.0, 2.0, 1.5, 0.5, -1.0])
+
+for temperature in (0.5, 1.0, 2.0):
+    probs = F.softmax(logits / temperature, dim=0)
+    shown = ", ".join(f"{t} {p:.1%}" for t, p in zip(tokens, probs.tolist()))
+    print(f"T={temperature}: {shown}")
+
+# Cross-entropy: the loss if the right answer is "Paris" (index 0).
+probs = F.softmax(logits, dim=0)
+by_hand = -torch.log(probs[0])
+torch_ce = F.cross_entropy(logits.unsqueeze(0), torch.tensor([0]))
+print(f"loss by hand {by_hand.item():.4f}  torch {torch_ce.item():.4f}")
+```
+
+```text
+T=0.5: Paris 97.5%, Lyon 1.8%, London 0.7%, the 0.1%, banana 0.0%
+T=1.0: Paris 79.7%, Lyon 10.8%, London 6.5%, the 2.4%, banana 0.5%
+T=2.0: Paris 52.3%, Lyon 19.3%, London 15.0%, the 9.1%, banana 4.3%
+loss by hand 0.2266  torch 0.2266
+```
+
+## Build it: your first trained language model
+
+Now put Part I together. This is a **character-level bigram model**:
+- It looks at **one** character and predicts the next.
+- The whole model is a single 65 × 65 table of logits: row $i$ holds the scores for what follows character $i$. It's an embedding table where each row *is* the prediction.
+- Training uses cross-entropy and the AdamW optimizer on Tiny Shakespeare.
+- It holds back 10% of the text as **validation** data, so it's measured on text it never trained on.
+
+```python file=lesson06_probabilities/neural_bigram.py
+"""Lesson 6 capstone: your first trained neural language model.
+
+A character-level bigram model: an embedding table whose row for token i
+holds the logits for the next character. Trained with cross-entropy on Tiny
+Shakespeare. It only sees one character of context, so its output is
+gibberish with the right letter statistics. Part II gives it attention.
+"""
+import sys
+import time
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.data import tiny_shakespeare  # noqa: E402
+
+torch.manual_seed(1337)
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+text = tiny_shakespeare()
+chars = sorted(set(text))
+stoi = {c: i for i, c in enumerate(chars)}
+itos = {i: c for c, i in stoi.items()}
+data = torch.tensor([stoi[c] for c in text], device=device)
+split = int(0.9 * len(data))
+train_data, val_data = data[:split], data[split:]
+V = len(chars)
+
+# The whole model: a V x V table of next-character logits.
+logits_table = torch.zeros(V, V, device=device, requires_grad=True)
+opt = torch.optim.AdamW([logits_table], lr=0.1)
+
+
+def batch(source, size=4096):
+    ix = torch.randint(len(source) - 1, (size,), device=device)
+    return source[ix], source[ix + 1]   # (current char, next char)
+
+
+@torch.no_grad()
+def val_loss():
+    x, y = batch(val_data, 50_000)
+    return F.cross_entropy(logits_table[x], y).item()
+
+
+print(f"vocab {V}, train {len(train_data):,} chars, device {device}")
+print(f"loss before training: {val_loss():.3f}  (uniform guessing = ln {V} = {torch.log(torch.tensor(float(V))):.3f})")
+start = time.perf_counter()
+for step in range(1, 2001):
+    x, y = batch(train_data)
+    loss = F.cross_entropy(logits_table[x], y)
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+    if step % 500 == 0:
+        print(f"step {step:4d}  train {loss.item():.3f}  val {val_loss():.3f}")
+print(f"trained in {time.perf_counter() - start:.1f}s")
+
+# Generate 300 characters: predict, sample, append, repeat.
+idx = stoi["\n"]
+out = []
+with torch.no_grad():
+    for _ in range(300):
+        probs = F.softmax(logits_table[idx], dim=0)
+        idx = torch.multinomial(probs, 1).item()
+        out.append(itos[idx])
+print("sample:\n" + "".join(out))
+```
+
+On the RTX 5070 Ti:
+
+```text
+vocab 65, train 1,003,854 chars, device cuda
+loss before training: 4.174  (uniform guessing = ln 65 = 4.174)
+step  500  train 2.450  val 2.497
+step 1000  train 2.496  val 2.510
+step 1500  train 2.477  val 2.477
+step 2000  train 2.458  val 2.495
+trained in 10.0s
+sample:
+Y:
+S:
+O t,
+M:
+Hailkele y bet citinorir.
+
+S: amo ngo t fasstou s, aubis t htereerd
+BE:
+TUR:
+NCouthisenookie w I't O:
+ST:
+ILIm prinetowed amand w
+...
+```
+
+Read that carefully, because it's a real result:
+- **Untrained, the loss is exactly $\ln 65$.** All-zero logits give every character the same probability, which is the "knows nothing" baseline.
+- **Training drops it to about 2.5 within 500 steps,** then it stalls. Perplexity falls from 65 to about 12: the model is now torn between roughly 12 characters at each step, not 65.
+- **The sample has learned real statistics.** There are capital-letter speaker names followed by colons and line breaks, plausible letter pairs, and spaces between word-sized chunks.
+- **It's still gibberish,** because it sees one character of context. No amount of training can fix that: 2.5 is about the best any one-character-memory model can do on this text.
+
+It trains in about 10 seconds on a GPU, and only a little longer on a CPU, since the model is tiny.
+
+## The end of Part I
+
+You've now built, from scratch, every essential part of a language model's pipeline:
+- a **tokenizer** (Lesson 2);
+- an **embedding table** (Lesson 3);
+- the **training loop** of loss, backpropagation and an optimizer step (Lesson 5);
+- **softmax and cross-entropy** (this lesson);
+- a model that **learns from text and generates more of it**.
+
+What it's missing is the ability to **use context**: to look back at the whole text and decide which earlier parts matter for the next token. That's **attention**, the heart of the Transformer, and the start of Part II.
+
+## Recap
+
+- The model's final layer outputs one **logit** per vocabulary token.
+- **Softmax** turns logits into probabilities; **temperature** reshapes them before sampling.
+- Training minimizes **cross-entropy**, $-\ln p_{\text{correct}}$. The know-nothing baseline is $\ln V$, and **perplexity** is $e^{\text{loss}}$.
+- A one-character model plateaus around a loss of 2.5 on Shakespeare: it's limited by context, not by training.
+
+## Self-check
+
+<details>
+<summary>1. Two tokens have logits 3 and 1. Roughly how many times more likely is the first?</summary>
+
+$e^{3-1} = e^2 \approx 7.4$ times. Only the gap between logits matters, not their absolute values.
+</details>
+
+<details>
+<summary>2. A model gives the correct token probability 0.5. What's the cross-entropy loss?</summary>
+
+$-\ln 0.5 \approx 0.693$.
+</details>
+
+<details>
+<summary>3. Why can't more training push the bigram model's loss much below 2.5?</summary>
+
+It only sees one previous character, so it can't use any more context. Its best possible prediction is the average next-character distribution for each character, and it has essentially learned that already.
+</details>

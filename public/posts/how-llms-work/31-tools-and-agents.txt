@@ -1,0 +1,263 @@
+# Lesson 31: Tools and Agents
+
+A language model produces text, and that's all it can do. It can't calculate exactly (Lesson 2 showed it doesn't even see digits individually), look anything up, or take an action in the world. **Tool use** connects it to programs that can. An **agent** is a model that uses tools in a loop, deciding for itself what to do next until a task is done. This lesson builds one from scratch, with no framework, and runs it on a local model.
+
+## Function calling
+
+The trick is a convention, learned in fine-tuning (Lesson 18). The request includes a list of available tools, each described by a name, a description and a **JSON Schema** of its arguments:
+
+```json
+{"type": "function", "function": {
+  "name": "convert_units",
+  "description": "Convert between km/miles, kg/pounds, liters/gallons.",
+  "parameters": {"type": "object", "required": ["value", "from_unit", "to_unit"],
+    "properties": {"value": {"type": "number"}, "from_unit": {"type": "string"}, "to_unit": {"type": "string"}}}}}
+```
+
+The model has been trained so that, instead of answering in prose, it can emit a structured **tool call**: `convert_units({"value": 21.1, "from_unit": "km", "to_unit": "mile"})`. The model doesn't run anything. *Your* code runs the function, appends the result to the conversation as a "tool" message, and calls the model again. The chat template (Lesson 18) has special tokens for all of this, and constrained decoding (Lesson 22) can guarantee the arguments are valid JSON.
+
+## The agent loop
+
+```mermaid
+flowchart LR
+    U["Task"] --> M["Model"]
+    M -->|"tool call"| T["Run the tool<br/>(your code)"]
+    T -->|"result"| M
+    M -->|"no tool call:<br/>final answer"| A["Answer"]
+```
+
+That's it. Everything called an "agent", from a coding assistant to a research system, is this loop with more tools, better prompts and more careful engineering. ReAct (2022) named the pattern: interleave **reasoning** ("I need the conversion rate") with **acting** (calling a tool) and **observing** (reading the result).[^react] Anthropic's widely cited guide draws the key distinction: **workflows**, where your code decides the sequence of steps, against **agents**, where the model decides. It also gives the key advice: use the simplest option that works.[^effective] Lesson 32 covers workflows.
+
+## Build it: an agent in 100 lines
+
+The model is Qwen3-4B-Instruct-2507 at Q4_K_M, a 2.5 GB GGUF file from Lesson 29, served on your machine by llama.cpp:
+
+```bash
+llama serve -hf lmstudio-community/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M --jinja
+```
+
+`--jinja` makes the server use the model's own chat template, which tool calling needs. The helper `common/llm.py` speaks the OpenAI-compatible API that llama.cpp, LM Studio and Ollama all offer. The agent has three tools:
+
+- **A calculator.** It walks the expression's syntax tree and allows only numbers and arithmetic operators. Never hand a model's text to Python's `eval`: that would let the model run any code at all.
+- **A unit converter.**
+- **A search over Python's documentation**: Lesson 30's BM25 retriever, reused as a tool.
+
+```python file=lesson31_agents/agent.py
+"""Lesson 31: tools and agents, with no framework.
+
+An agent is a loop: the model either answers, or asks for a tool call; we run
+the tool, append the result, and ask again. Needs a local chat model with tool
+calling behind an OpenAI-compatible API (see common/llm.py), for example:
+    llama serve -hf lmstudio-community/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M --jinja
+"""
+import ast
+import json
+import operator
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.llm import USAGE, chat, tool  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lesson30_retrieval"))
+import retrieval  # noqa: E402  (Lesson 30's BM25 over the standard library's docstrings)
+
+
+# --- tools --------------------------------------------------------------------
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+       ast.Pow: operator.pow, ast.Mod: operator.mod, ast.USub: operator.neg, ast.FloorDiv: operator.floordiv}
+
+
+def calculate(expression):
+    """Arithmetic only: walks the syntax tree instead of calling eval(), so the
+    model can't run arbitrary code through it."""
+    def ev(n):
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
+            return n.value
+        if isinstance(n, ast.BinOp) and type(n.op) in OPS:
+            return OPS[type(n.op)](ev(n.left), ev(n.right))
+        if isinstance(n, ast.UnaryOp) and type(n.op) in OPS:
+            return OPS[type(n.op)](ev(n.operand))
+        raise ValueError("only numbers and + - * / // % ** are allowed")
+    return str(ev(ast.parse(expression, mode="eval").body))
+
+
+BM25 = retrieval.BM25([f"{d['name']}: {d['text']}" for d in retrieval.docs])
+
+
+def search_python_docs(query):
+    best = retrieval.rank(BM25.scores(query))[:3]
+    return "\n\n".join(f"{retrieval.docs[i]['name']}: {retrieval.docs[i]['text'][:300]}" for i in best)
+
+
+RATES = {("km", "mile"): 0.621371, ("kg", "pound"): 2.20462, ("liter", "gallon"): 0.264172}
+
+
+def convert_units(value, from_unit, to_unit):
+    key = (from_unit.lower().rstrip("s"), to_unit.lower().rstrip("s"))
+    if key in RATES:
+        return str(round(value * RATES[key], 4))
+    if key[::-1] in RATES:
+        return str(round(value / RATES[key[::-1]], 4))
+    return f"unknown conversion {from_unit} -> {to_unit}"
+
+
+TOOLS = {f.__name__: f for f in (calculate, search_python_docs, convert_units)}
+SCHEMAS = [
+    tool(calculate, "Evaluate an arithmetic expression exactly.", expression=("string", "e.g. '(37*91)+12'")),
+    tool(search_python_docs, "Search the Python standard library documentation.", query=("string", "what to look for")),
+    tool(convert_units, "Convert between km/miles, kg/pounds, liters/gallons.", value=("number", "the amount"),
+         from_unit=("string", "e.g. km"), to_unit=("string", "e.g. mile")),
+]
+
+
+# --- the agent loop -------------------------------------------------------------
+def run(task, max_steps=6, verbose=False):
+    messages = [{"role": "system", "content": "You are a careful assistant. Use the tools for arithmetic, "
+                                              "unit conversion and Python documentation. Answer briefly."},
+                {"role": "user", "content": task}]
+    for step in range(max_steps):
+        msg = chat(messages, SCHEMAS)
+        messages.append(msg)
+        calls = msg.get("tool_calls") or []
+        if not calls:
+            return msg.get("content", ""), step
+        for call in calls:
+            name, args = call["function"]["name"], json.loads(call["function"]["arguments"] or "{}")
+            try:
+                result = TOOLS[name](**args)
+            except Exception as e:                       # errors go back to the model, which can retry
+                result = f"error: {e}"
+            if verbose:
+                print(f"    -> {name}({args})\n       {result[:160]!r}")
+            messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
+    return "(gave up: too many steps)", max_steps
+
+
+TASKS = [  # (task, a string the right answer must contain)
+    ("What is 37 * 91 + 12?", "3379"),
+    ("What is 2 to the power of 31, minus 1?", "2147483647"),
+    ("I ran 21.1 km. How many miles is that, to one decimal?", "13.1"),
+    ("A box weighs 3.5 kg. How many pounds?", "7.7"),
+    ("Which function in Python's secrets module makes a URL-safe random token?", "token_urlsafe"),
+    ("Which standard library module computes a median?", "statistics"),
+    ("What is 15% of 2,340, then divided by 7? Give 2 decimals.", "50.14"),
+    ("How many liters is 10 gallons?", "37.85"),
+    ("Name the itertools function for all orderings of a list.", "permutations"),
+    ("What is (123456789 * 987654321) mod 9973?", str((123456789 * 987654321) % 9973)),
+]
+
+def correct_answer(answer, expected):
+    """Numbers: some number in the answer rounds to the expected one.
+    Names: the expected text appears in the answer."""
+    if not re.fullmatch(r"[\d.]+", expected):
+        return expected in answer
+    places = len(expected.split(".")[1]) if "." in expected else 0
+    numbers = re.findall(r"\d+(?:\.\d+)?", answer.replace(",", ""))
+    return any(round(float(n), places) == float(expected) for n in numbers)
+
+
+if __name__ == "__main__":
+    print("one task, step by step:")
+    answer, steps = run("I ran 21.1 km. How many miles is that, and what is that times 3?", verbose=True)
+    print(f"  answer after {steps} tool round(s): {answer!r}\n")
+    correct = 0
+    for task, expected in TASKS:
+        answer, steps = run(task)
+        ok = correct_answer(answer, expected)
+        correct += ok
+        print(f"  {'ok ' if ok else 'BAD'} {steps} step(s)  {task[:58]:58s} -> {answer[:60]!r}")
+    print(f"\n{correct}/{len(TASKS)} correct; {USAGE['calls']} model calls, "
+          f"{USAGE['prompt_tokens']:,} prompt + {USAGE['completion_tokens']:,} completion tokens")
+```
+
+```text
+one task, step by step:
+    -> convert_units({'value': 21.1, 'from_unit': 'km', 'to_unit': 'mile'})
+       '13.1109'
+  answer after 1 tool round(s): '21.1 km is approximately 13.11 miles. When multiplied by 3, that is:\n\n$ 13.11 \\times 3 = 39.33 $\n\nSo, 21.1 km is approximately 39.33 miles.'
+
+  ok  1 step(s)  What is 37 * 91 + 12?                                      -> '37 * 91 + 12 = 3379.'
+  ok  2 step(s)  What is 2 to the power of 31, minus 1?                     -> '2 to the power of 31, minus 1, is 2147483647.'
+  ok  1 step(s)  I ran 21.1 km. How many miles is that, to one decimal?     -> '21.1 km is approximately 13.1 miles.'
+  ok  1 step(s)  A box weighs 3.5 kg. How many pounds?                      -> 'The box weighs approximately 7.72 pounds.'
+  ok  0 step(s)  Which function in Python's secrets module makes a URL-safe -> "The function in Python's `secrets` module that makes a URL-s"
+  ok  1 step(s)  Which standard library module computes a median?           -> 'The `statistics` module in the Python standard library compu'
+  ok  1 step(s)  What is 15% of 2,340, then divided by 7? Give 2 decimals.  -> '50.14'
+  ok  1 step(s)  How many liters is 10 gallons?                             -> '10 gallons is approximately 37.85 liters.'
+  ok  0 step(s)  Name the itertools function for all orderings of a list.   -> 'The itertools function for all orderings of a list is `itert'
+  ok  2 step(s)  What is (123456789 * 987654321) mod 9973?                  -> 'The result of $(123456789 \\times 987654321) \\mod 9973$ is $7'
+
+10/10 correct; 21 model calls, 8,846 prompt + 660 completion tokens
+```
+
+What to notice:
+
+- **The model chooses its tools.** It calls the calculator for arithmetic and the converter for units, and answers the two well-known documentation questions from its own knowledge (0 steps) without searching. Sometimes that's efficient; sometimes it's how hallucinations slip through. You can require tool use in the prompt, or force it with the API's `tool_choice` setting.
+- **It doesn't always use a tool when it should.** In the first transcript it converted with the tool, then multiplied 13.11 × 3 in its head. That happens to be correct here, but a model doing mental arithmetic is exactly what the calculator is for.
+- **Errors are information.** If a tool raises an exception, the loop sends the error text back as the result, and the model can fix its arguments and retry. A step limit stops endless loops.
+- **Tokens add up.** Ten short questions took 21 model calls and about 8,800 prompt tokens, because every call re-sends the whole conversation, tool definitions included. Agents cost several times more than chat. Prompt caching (Lesson 27) helps a great deal.
+- **Grading is a design problem too.** The first version of this test checked whether the answer *contained* the expected text, and accepted "6" as an answer to a modulo question because a 6 appeared somewhere. Checkers need care (Lesson 20).
+
+A 4-billion-parameter model on a gaming GPU handles these well. Weak spots of small models show up with long tasks, many tools, and ambiguous instructions.
+
+## MCP: tools as plug-ins
+
+Writing a tool wrapper for every application in every agent doesn't scale. The **Model Context Protocol** (MCP), introduced by Anthropic in late 2024 and now hosted by the Linux Foundation's Agentic AI Foundation, standardises the connection:[^mcp]
+
+- An **MCP server** exposes **tools** (functions), **resources** (data to read) and **prompts** (templates). Examples: a server for GitHub, for a database, for your file system.
+- An **MCP client** inside a host application (an IDE, a chat app, an agent) discovers those capabilities and offers them to the model.
+- Messages are JSON-RPC 2.0, over standard input/output (local servers) or HTTP (remote ones).
+
+Write a server once and any MCP-capable app can use it. The current revision (2026-07-28) made the protocol **stateless**. It removed the `initialize` handshake and protocol-level sessions; every request carries its protocol version and client capabilities, and servers answer a `server/discover` call.[^mcpchanges] Explanations written before mid-2026 that describe the handshake are out of date.
+
+Related standards in 2026:
+- **A2A**: agent-to-agent communication, version 1.0 in March 2026;
+- **Agent Skills**: folders of instructions and scripts an agent loads when relevant;
+- **AGENTS.md**: project instructions for coding agents.
+
+## What agents do in 2026
+
+| Kind | Tools | Example tasks |
+|---|---|---|
+| **Coding agents** | Read and edit files, run commands and tests, search code | Fix a bug, add a feature, review a pull request; measured by SWE-bench (Lesson 17)[^sweagent] |
+| **Research agents** | Web search, fetch pages, read PDFs | Write a sourced report; often several sub-agents in parallel (Lesson 32) |
+| **Computer-use agents** | Screenshots, mouse and keyboard | Operate any desktop or web app; measured by OSWorld |
+| **Customer and workflow agents** | Databases, ticketing, email, payments | Resolve a request end to end; measured by τ-bench's pass^k (Lesson 17) |
+
+The capability that improved most between 2024 and 2026 is **horizon**: how long an agent can work coherently. Lesson 17 cited METR's measurement of that length doubling about every seven months. The weaknesses are equally real: compounding errors over long tasks, losing track of context, and, most seriously, being manipulated by the content they read. Lesson 33 covers failures and security.
+
+## Recap
+
+- **Function calling**: tools are described with JSON Schemas; the model emits structured calls; your code executes them and returns results.
+- An **agent** is the loop: model → tool call → result → model, until it answers or hits a step limit.
+- **Workflows** fix the steps in code; **agents** let the model choose. Start simple.
+- Our 4B local model answered 10/10 tool tasks, sometimes skipping tools it should have used. Agents spend many tokens because every step re-sends the conversation.
+- **MCP** standardises how apps expose tools, resources and prompts to models. Its 2026-07-28 revision is stateless.
+
+## Self-check
+
+<details>
+<summary>1. Who executes a tool call: the model or your program?</summary>
+
+Your program. The model only produces a structured request (a tool name and JSON arguments). Your code decides whether and how to run it, and sends back the result as a new message.
+</details>
+
+<details>
+<summary>2. Why does the calculator tool parse the expression instead of calling eval()?</summary>
+
+eval() runs any Python code. A model's output can be wrong, or steered by injected text (Lesson 33), and eval would execute it with your program's full permissions. Parsing and allowing only arithmetic makes the tool safe by construction.
+</details>
+
+<details>
+<summary>3. An agent's task takes 12 tool rounds, and each call re-sends a growing conversation. Why does cost grow faster than linearly with the number of steps?</summary>
+
+Call n includes all n − 1 previous steps' messages and results, so total tokens grow roughly with the square of the step count. Prompt caching, summarising old steps and trimming tool output all reduce it.
+</details>
+
+[^react]: Yao et al., [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) (2022).
+[^effective]: Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (2024).
+[^mcp]: [Model Context Protocol specification](https://modelcontextprotocol.io/specification/2026-07-28), revision 2026-07-28.
+[^mcpchanges]: [MCP 2026-07-28 changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog): "Make MCP stateless: remove the initialize / notifications/initialized handshake", plus `server/discover`.
+[^sweagent]: Yang et al., [SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering](https://arxiv.org/abs/2405.15793) (2024).

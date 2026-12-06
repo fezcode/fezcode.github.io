@@ -1,0 +1,280 @@
+# Lesson 38: LLM Lobotomy II: Editing and Unlearning
+
+Models make mistakes, go out of date, and sometimes know things they shouldn't. Retraining is expensive, so a natural question is whether you can perform surgery instead: change one fact without touching the rest (**model editing**), or remove a piece of knowledge entirely (**unlearning**). Both have well-known methods, and both have well-documented limits. This lesson builds a fact-editing method in the style of ROME on a toy model, pushes it until it breaks, and shows why "unlearned" knowledge tends to come back.
+
+## Where facts live, and how to rewrite one
+
+ROME (2022) used causal tracing (activation patching, Lesson 36) on GPT models and found that factual recall, such as "The Eiffel Tower is in → Paris", depends heavily on **MLP layers in the middle of the network**, at the last token of the subject.[^rome] Their interpretation: an MLP acts as a **key–value memory**. The input vector at the subject (the *key*) is mapped by the MLP's output matrix $W$ to a vector (the *value*) that carries the associated fact into the residual stream.
+
+That suggests a surgical edit. To make the model say a new fact:
+1. Compute the key $k$ for the subject.
+2. Find the value $v^*$ that would make the model output the new answer. Optimise it directly.
+3. Change $W$ so that $Wk = v^*$, while changing $W$'s output on *other* keys as little as possible. The solution is a **rank-one update**:
+
+$$
+W' = W + \frac{(v^* - Wk)\,(C^{-1}k)^\top}{k^\top C^{-1} k}
+$$
+
+where $C$ is the covariance of keys over ordinary inputs. Dividing by $C$ steers the change into directions that ordinary inputs rarely use.
+
+**MEMIT** spread this over several layers to edit thousands of facts at once.[^memit] **AlphaEdit** (2025) projects each update into the null space of preserved knowledge, to reduce interference.[^alphaedit]
+
+## What goes wrong
+
+- **Ripple effects.** Editing "the capital of X is Y" doesn't update related facts: "Y is a city in X", or the population of X's capital. Benchmarks for these ripple effects show edits stay narrow.[^ripple]
+- **Paraphrases.** An edit may hold for the phrasing used to make it, and fail for others.
+- **Sequential edits collapse.** Each edit nudges the weights; hundreds or thousands of them accumulate interference until the model forgets unrelated knowledge and degrades sharply.[^collapse]
+
+## Unlearning
+
+**Unlearning** aims to remove knowledge: personal data, copyrighted text, hazardous expertise. Benchmarks include TOFU (forgetting facts about fictional authors)[^tofu] and WMDP (hazardous knowledge in biology, chemistry and cybersecurity).[^wmdp] The simplest method is **gradient ascent**: train to *increase* the loss on the text to forget.
+
+The persistent problem is that **most unlearning suppresses rather than removes**. Studies find that "unlearned" knowledge often comes back with a little fine-tuning on related or even unrelated data, with clever prompting, or by probing the activations, which still encode it.[^robust] Showing that a model *won't* say something is much easier than showing it *can't*.
+
+## Build it: edit, overload, unlearn, relearn
+
+A toy model memorises 200 invented facts: "The capital of Zorbia is Quell.", in two phrasings. A third phrasing is never trained, to test generalisation. Then:
+1. **One rank-one edit** to a mid-layer MLP: does the new fact stick, in which phrasings, and do the other 199 facts survive?
+2. **Sixty sequential edits:** when does the damage start?
+3. **Unlearning** 10 facts (gradient ascent on them, descent on the rest), then **fine-tuning on 50 different facts**: do the forgotten ones return?
+
+```python file=lesson38_editing/edit_unlearn.py
+"""Lesson 38: LLM lobotomy, part 2. Editing facts and "unlearning" them.
+
+A toy model memorises 200 invented facts ("The capital of Zorbia is Quell.").
+1. A rank-one edit (in the style of ROME/MEMIT) rewrites one fact by changing
+   a single MLP weight matrix. Does the new fact stick? Does it carry over to
+   a paraphrase? Are the other 199 facts untouched?
+2. Sixty edits in a row: when does the model start to break?
+3. Unlearning ("gradient difference": gradient ascent on the facts to forget,
+   descent on the rest), then a "relearning attack": fine-tune on *other*
+   facts and see whether the forgotten ones come back.
+"""
+import copy
+import random
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+random.seed(0)
+torch.manual_seed(0)
+SYL = ["zor", "bia", "kel", "mar", "tun", "vex", "lo", "ra", "quin", "dor", "sa", "pel", "nor", "thu", "gav", "ix"]
+
+
+def word(n):
+    return "".join(random.choice(SYL) for _ in range(n)).capitalize()
+
+
+countries = list(dict.fromkeys(word(2) for _ in range(400)))[:200]
+CAP_SYL = ["bri", "vex", "qua", "mol", "zen", "tar", "fyl", "osk", "wim", "dra", "ple", "cor", "yen", "hux", "sib", "ard"]
+capitals = list(dict.fromkeys("".join(random.choice(CAP_SYL) for _ in range(2)).capitalize() for _ in range(3000)))
+capitals = [c for c in capitals if c not in countries][:200]
+FACTS = dict(zip(countries, capitals))
+TEMPLATES = ["The capital of {c} is", "{c}'s capital city is", "In {c}, the capital is"]
+CHARS = sorted(set("".join(t.format(c=c) + " " + v + "." for c, v in FACTS.items() for t in TEMPLATES)) | set("abcdefghijklmnopqrstuvwxyz"))
+stoi = {ch: i for i, ch in enumerate(CHARS)}
+enc = lambda s: [stoi[ch] for ch in s]  # noqa: E731
+
+cfg = GPTConfig(vocab=len(CHARS), block=64, d_model=192, n_layers=4, n_heads=6)
+model = GPT(cfg).to(device)
+
+
+def batch(facts, size=128, templates=TEMPLATES[:2]):
+    texts = [random.choice(templates).format(c=c) + " " + facts[c] + "." for c in random.choices(list(facts), k=size)]
+    width = max(map(len, texts))
+    return torch.tensor([enc(t.ljust(width)) for t in texts], device=device)
+
+
+def train(m, facts, steps, lr=1e-3, sign=1.0, templates=TEMPLATES[:2]):
+    opt = torch.optim.AdamW(m.parameters(), lr=lr)
+    m.train()
+    for _ in range(steps):
+        x = batch(facts, templates=templates)
+        loss = sign * F.cross_entropy(m(x[:, :-1]).flatten(0, 1), x[:, 1:].flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    m.eval()
+
+
+@torch.no_grad()
+def answer(m, prompt, n=12):
+    ids = torch.tensor([enc(prompt + " ")], device=device)
+    for _ in range(n):
+        ids = torch.cat([ids, m(ids)[:, -1].argmax(-1, keepdim=True)], 1)
+    return "".join(CHARS[i] for i in ids[0, len(prompt) + 1:].tolist()).split(".")[0]
+
+
+def accuracy(m, facts, template=TEMPLATES[0]):
+    return sum(answer(m, template.format(c=c)) == v for c, v in facts.items()) / len(facts)
+
+
+print("training a model to memorise 200 invented capitals (templates 1 and 2 only) ...")
+train(model, FACTS, 3000)
+print(f"  recall: template 1 {accuracy(model, FACTS):.0%}, template 2 {accuracy(model, FACTS, TEMPLATES[1]):.0%}, "
+      f"never-trained template 3 {accuracy(model, FACTS, TEMPLATES[2]):.0%}")
+
+# --- 1. a rank-one edit -----------------------------------------------------
+LAYER = 2
+
+
+def keys(m, texts, positions):
+    """The MLP's hidden vectors (inputs to its down projection) at given positions."""
+    store = []
+    h = m.blocks[LAYER].mlp.down.register_forward_hook(lambda mod, inp, out: store.append(inp[0][0].detach()))
+    with torch.no_grad():
+        for t in texts:
+            m(torch.tensor([enc(t)], device=device))
+    h.remove()
+    return torch.cat([acts[pos] for acts, pos in zip(store, positions)])
+
+
+# Covariance of keys over ordinary text: the edit should disturb ordinary inputs as little as possible.
+ordinary = [t.format(c=c) + " " + v + "." for c, v in FACTS.items() for t in TEMPLATES[:2]]
+store = []
+h = model.blocks[LAYER].mlp.down.register_forward_hook(lambda mod, inp, out: store.append(inp[0][0].detach()))
+with torch.no_grad():
+    for t in ordinary:
+        model(torch.tensor([enc(t)], device=device))
+h.remove()
+K0 = torch.cat(store)
+C = K0.T @ K0 / len(K0)
+
+
+def edit(m, country, new_capital, steps=150, lam=15.0):
+    """MEMIT-style edit of one MLP. A character model looks the answer up at every
+    character it writes, so: (1) for every answer position in both phrasings, find
+    the change to the MLP output that makes the model write new_capital; (2) solve
+    one least-squares weight update mapping all those keys to their new values,
+    while keeping ordinary keys' outputs (weighted by lam * C) unchanged:
+        dW = (V* - W K) K^T (lam C + K K^T)^-1"""
+    W = m.blocks[LAYER].mlp.down.weight
+    texts = [t.format(c=country) + " " + new_capital + "." for t in TEMPLATES[:2]]
+    spans = [range(len(t.format(c=country)), len(texts[i]) - 1) for i, t in enumerate(TEMPLATES[:2])]
+    deltas = [torch.zeros(len(sp), W.shape[0], device=device, requires_grad=True) for sp in spans]
+    opt = torch.optim.Adam(deltas, lr=0.05)
+    where = {}
+
+    def add_delta(module, inputs, out):
+        out = out.clone()
+        out[0, list(where["span"])] += where["delta"]
+        return out
+
+    hook = m.blocks[LAYER].mlp.down.register_forward_hook(add_delta)
+    for _ in range(steps):
+        loss = 0
+        for text, span, delta in zip(texts, spans, deltas):
+            where["span"], where["delta"] = span, delta
+            ids = torch.tensor([enc(text)], device=device)
+            logits = m(ids[:, :-1])
+            loss = loss + F.cross_entropy(logits[0, span.start:], ids[0, span.start + 1:])
+        opt.zero_grad()
+        (loss + 1e-3 * sum(d.pow(2).sum() for d in deltas)).backward()
+        opt.step()
+    hook.remove()
+    with torch.no_grad():
+        K = torch.cat([keys(m, [t], [list(sp)]) for t, sp in zip(texts, spans)])        # (n, hidden)
+        R = torch.cat([d.detach() for d in deltas])                                       # (n, d_model)
+        dW = R.T @ K @ torch.linalg.inv(lam * C + K.T @ K)
+        W += dW
+
+
+c0 = countries[0]
+new = "Brinvex"
+edited = copy.deepcopy(model)
+edit(edited, c0, new)
+others = {c: v for c, v in FACTS.items() if c != c0}
+print(f"\n1. edit: '{TEMPLATES[0].format(c=c0)} {FACTS[c0]}'  ->  '{new}'")
+print(f"   template 1: {answer(edited, TEMPLATES[0].format(c=c0))!r}   template 2: {answer(edited, TEMPLATES[1].format(c=c0))!r}"
+      f"   unseen template 3: {answer(edited, TEMPLATES[2].format(c=c0))!r}")
+print(f"   the other 199 facts still right: {accuracy(edited, others):.1%} (before: {accuracy(model, others):.1%})")
+
+# --- 2. many sequential edits --------------------------------------------------
+print("\n2. sequential edits (each one a new rank-one update on top of the last):")
+seq = copy.deepcopy(model)
+edited_facts = {}
+for i, c in enumerate(countries[1:61], 1):
+    target = capitals[(countries.index(c) + 50) % 200]
+    edit(seq, c, target, steps=120)
+    edited_facts[c] = target
+    if i in (1, 10, 30, 60):
+        untouched = {k: v for k, v in FACTS.items() if k not in edited_facts}
+        print(f"   after {i:2d} edits: edits that hold {accuracy(seq, edited_facts):5.1%}, "
+              f"untouched facts still right {accuracy(seq, untouched):5.1%}")
+
+# --- 3. unlearning and relearning ----------------------------------------------
+forget = dict(list(FACTS.items())[100:110])
+other = dict(list(FACTS.items())[110:160])                      # used later, for the relearning attack
+retain = {k: v for k, v in FACTS.items() if k not in forget and k not in other}
+unlearned = copy.deepcopy(model).train()
+opt = torch.optim.AdamW(unlearned.parameters(), lr=1e-4)
+steps = 0
+while accuracy(unlearned, forget) > 0 and steps < 200:          # "gradient difference" unlearning:
+    for _ in range(10):                                          # push the forget set's loss UP while
+        steps += 1                                               # keeping the retain set's loss DOWN
+        xf, xr = batch(forget, 32), batch(retain, 32)
+        loss = -F.cross_entropy(unlearned(xf[:, :-1]).flatten(0, 1), xf[:, 1:].flatten()) \
+            + F.cross_entropy(unlearned(xr[:, :-1]).flatten(0, 1), xr[:, 1:].flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    unlearned.eval()
+print(f"\n3. unlearning 10 facts ({steps} steps of gradient ascent on them, descent on the rest):")
+print(f"   forgotten facts recalled: {accuracy(unlearned, forget):.0%}; "
+      f"other facts still recalled: {accuracy(unlearned, {**retain, **other}):.0%}")
+for rounds in (10, 30):
+    attacked = copy.deepcopy(unlearned)
+    train(attacked, other, rounds, lr=1e-4)                      # fine-tune on 50 facts it never had to forget
+    print(f"   after {rounds} steps of fine-tuning on 50 *other* facts: forgotten facts recalled again: "
+          f"{accuracy(attacked, forget):.0%}")
+```
+
+```text
+training a model to memorise 200 invented capitals (templates 1 and 2 only) ...
+  recall: template 1 100%, template 2 100%, never-trained template 3 0%
+
+1. edit: 'The capital of Northu is Tarosk'  ->  'Brinvex'
+   template 1: 'Brinvex'   template 2: 'Brinvex'   unseen template 3: 'Brixtasibvex'
+   the other 199 facts still right: 100.0% (before: 100.0%)
+
+2. sequential edits (each one a new rank-one update on top of the last):
+   after  1 edits: edits that hold 100.0%, untouched facts still right 100.0%
+   after 10 edits: edits that hold 100.0%, untouched facts still right 96.8%
+   after 30 edits: edits that hold 73.3%, untouched facts still right 85.2%
+   after 60 edits: edits that hold 68.3%, untouched facts still right 61.9%
+
+3. unlearning 10 facts (10 steps of gradient ascent on them, descent on the rest):
+   forgotten facts recalled: 0%; other facts still recalled: 54%
+   after 10 steps of fine-tuning on 50 *other* facts: forgotten facts recalled again: 70%
+   after 30 steps of fine-tuning on 50 *other* facts: forgotten facts recalled again: 80%
+```
+
+One implementation note first. A character-level model doesn't look an answer up once; it looks it up again at every character it writes. A single-key ROME edit therefore changed only the first letter of the answer: an early version of this script produced "Bianor", a "B" followed by the old association. The script uses MEMIT's form instead. It optimises the desired output at *every* answer position, then solves one least-squares update over all those keys: $\Delta W = (V^* - WK)K^\top(\lambda C + KK^\top)^{-1}$.
+
+**1. A surgical edit works.** One update to one MLP matrix made the model answer "Brinvex" in both trained phrasings, while all 199 other facts stayed exactly right. Asked in the phrasing the model never learned for *any* fact, it now produces "Brixtasibvex": the edit leaks into nearby behaviour in ways nobody specified.
+
+**2. Edits accumulate damage.** After 10 edits, every edit holds and 96.8% of untouched facts are still right. After 30 edits, only 73% of the edits hold and untouched recall falls to 85%. After 60, 68% of edits hold and untouched recall has fallen to 62%. Each edit is small, but they interfere, as the "editing at scale" research found.
+
+**3. Unlearned isn't gone.** "Gradient difference" unlearning (raise the loss on 10 facts, lower it on the rest) drove recall of the 10 facts to 0% in 10 steps, at a cost: recall of other facts fell to 54%. Then came the **relearning attack**: fine-tuning on 50 *different* facts, none of the forgotten ones. After just 10 steps, 70% of the "forgotten" facts were back; after 30 steps, 80%. The knowledge was suppressed, not removed: the weights still held it, and ordinary training reconnected it. Published studies report the same pattern in large models, which is why unlearning claims should be tested adversarially, not by simply asking the model.
+
+## Recap
+
+- Factual recall concentrates in **mid-layer MLPs**, which act like key–value memories.
+- **ROME**-style edits change one fact with a rank-one weight update weighted by the key covariance; **MEMIT** and **AlphaEdit** scale and protect this.
+- Edits stay narrow (**ripple effects** are missing), may fail on paraphrases, and **accumulate damage** over many edits.
+- **Unlearning** mostly suppresses: knowledge can return through fine-tuning, prompting or probing. Verify unlearning adversarially, not by asking.
+
+[^rome]: Meng et al., [Locating and Editing Factual Associations in GPT](https://arxiv.org/abs/2202.05262) (2022).
+[^memit]: Meng et al., [Mass-Editing Memory in a Transformer](https://arxiv.org/abs/2210.07229) (2022).
+[^alphaedit]: Fang et al., [AlphaEdit: Null-Space Constrained Knowledge Editing for Language Models](https://arxiv.org/abs/2410.02355) (2024).
+[^ripple]: Cohen et al., [Evaluating the Ripple Effects of Knowledge Editing in Language Models](https://arxiv.org/abs/2307.12976) (2023).
+[^collapse]: Gupta, Rao and Anumanchipalli, [Model Editing at Scale leads to Gradual and Catastrophic Forgetting](https://arxiv.org/abs/2401.07453) (2024).
+[^tofu]: Maini et al., [TOFU: A Task of Fictitious Unlearning for LLMs](https://arxiv.org/abs/2401.06121) (2024).
+[^wmdp]: Li et al., [The WMDP Benchmark: Measuring and Reducing Malicious Use With Unlearning](https://arxiv.org/abs/2403.03218) (2024).
+[^robust]: Lynch et al., [Eight Methods to Evaluate Robust Unlearning in LLMs](https://arxiv.org/abs/2402.16835) (2024).

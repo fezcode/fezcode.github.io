@@ -1,0 +1,125 @@
+# Lesson 3: Embeddings
+
+After tokenization, "cat" might be token 9,246 and "dog" token 3,290. Those numbers are just labels, like seat numbers in a theatre. 9,246 isn't "bigger" than 3,290 in any meaningful way, and nothing about them says cats and dogs are both animals. So the first thing a model does with each token ID is swap it for something richer: a **vector**.
+
+## A vector is a list of numbers
+
+A vector is just a list of numbers, like `[0.2, -1.3, 0.7]`. It's also a point, or an arrow, in a space with as many dimensions as the list has numbers. Three numbers is a point in 3D space; 768 numbers is a point in a 768-dimensional space. You can't picture that, but the arithmetic works exactly the same way.
+
+The idea of an **embedding** is to give every token a vector so that tokens used in similar ways end up **pointing in similar directions**. "cat" and "dog" should be close together, and both far from "carburettor".
+
+## The embedding table
+
+Mechanically, it's beautifully simple: the model holds a table, a matrix, with **one row per token**.
+
+| Token ID | Vector (first few of many numbers) |
+|---|---|
+| 0 | 0.12, −0.83, 0.40, … |
+| 1 | −0.55, 0.07, 1.21, … |
+| … | … |
+| 9,246 ("cat") | 0.91, 0.33, −0.18, … |
+
+To embed a token, you look up its row. That's all an embedding layer is: a lookup. If the vocabulary has $V$ tokens and each vector has $d$ numbers, the table has $V \times d$ numbers. For GPT-2 small that's 50,257 × 768, about 38.6 million numbers.[^gpt2] For GPT-3 the vectors were 12,288 numbers long.[^gpt3]
+
+**Nobody writes these numbers by hand.** They start random, and training adjusts them, along with everything else, until similar tokens drift together. That works because of an old observation from linguistics: *"you shall know a word by the company it keeps"*.[^firth] Words used in similar contexts take similar positions, because that helps the model predict.
+
+## The math, lightly: measuring "similar"
+
+Two tools compare vectors.
+
+**The dot product** multiplies matching positions and adds them up. For $a = [1, 2, 3]$ and $b = [4, 5, 6]$:
+
+$$a \cdot b = 1{\times}4 + 2{\times}5 + 3{\times}6 = 32$$
+
+The dot product is large when two vectors point the same way, but it also grows just because vectors are long. To compare **direction only**, divide by both lengths. That's **cosine similarity**:
+
+$$\text{cosine}(a, b) = \frac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}$$
+
+$\lVert a \rVert$ is the length of $a$: the square root of its dot product with itself. Here $\lVert a \rVert = \sqrt{14} \approx 3.74$ and $\lVert b \rVert = \sqrt{77} \approx 8.77$, so:
+
+$$\text{cosine}(a, b) = \frac{32}{3.74 \times 8.77} \approx 0.97$$
+
+Cosine runs from −1 (opposite directions) through 0 (unrelated) to 1 (the same direction). These two vectors point almost the same way.
+
+## Try it
+
+The vectors below were written **by hand**, with four named features, so you can see what's going on. Pick words and compare. Then look at the famous trick at the bottom: king − man + woman.
+
+<llm-experiment experiment="embeddings"></llm-experiment>
+
+Two honest caveats about the toy. Real embeddings are learned, not written. They have hundreds or thousands of dimensions, and those dimensions have no tidy names like "royal". And the king − man + woman ≈ queen trick, famous from word2vec in 2013, works far less cleanly in real models than in a hand-built example. The important part is real: **meaning becomes geometry, and similarity becomes direction.**
+
+## Embeddings inside an LLM vs embedding models
+
+You'll meet the word "embedding" in two places. Don't mix them up:
+
+- **Inside an LLM**, the embedding table is the first layer. It turns token IDs into vectors, and later layers keep reshaping those vectors using context. By the end, the vector for "bank" in "river bank" differs from the one in "bank account".
+- **Embedding models**, used for search and retrieval, turn a *whole sentence or document* into one vector, so you can find texts with similar meaning. Lesson 30 (retrieval) builds on these.
+
+## Build it
+
+An embedding table in PyTorch is one line. Here it is, with a lookup and a cosine similarity computed both by hand and by PyTorch:
+
+```python file=lesson03_embeddings/embeddings.py
+"""Lesson 3: an embedding table is just a big matrix, one row per token."""
+import torch
+import torch.nn.functional as F
+
+torch.manual_seed(0)
+vocab_size, dim = 65, 8           # 65 characters, 8 numbers per token
+table = torch.nn.Embedding(vocab_size, dim)
+print("table shape:", tuple(table.weight.shape))  # (65, 8)
+
+ids = torch.tensor([3, 17, 3])    # three tokens; the first and last are the same
+vectors = table(ids)              # look up rows: shape (3, 8)
+print("looked up:", tuple(vectors.shape))
+print("same token, same vector:", torch.equal(vectors[0], vectors[2]))
+
+# Cosine similarity between two vectors, by hand and with PyTorch.
+a, b = vectors[0], vectors[1]
+by_hand = (a @ b) / (a.norm() * b.norm())
+print(f"cosine by hand {by_hand.item():.4f}  torch {F.cosine_similarity(a, b, dim=0).item():.4f}")
+
+# Before training these numbers are random, so similarities mean nothing.
+# Training (lessons 5-6) moves the rows so that useful structure appears.
+```
+
+```text
+table shape: (65, 8)
+looked up: (3, 8)
+same token, same vector: True
+cosine by hand -0.5386  torch -0.5386
+```
+
+The table is 65 × 8: one row of 8 numbers for each of your 65 Shakespeare characters. The similarity is meaningless for now, because the numbers are random. Lesson 6 trains a model, and the training moves these rows.
+
+## Recap
+
+- Token IDs are labels; the **embedding table** turns each ID into a learned vector by looking up a row.
+- The table has **vocabulary × dimension** numbers, often tens of millions.
+- **Cosine similarity** compares the directions of two vectors; similar meaning ends up as similar direction.
+- The numbers are learned, because words used in similar contexts help prediction in similar ways.
+
+## Self-check
+
+<details>
+<summary>1. What does an embedding layer actually compute?</summary>
+
+Nothing clever: it looks up the row of the table for each token ID. The cleverness is in the learned values of the table.
+</details>
+
+<details>
+<summary>2. Two vectors have a large dot product. Are they necessarily similar in direction?</summary>
+
+No. The dot product also grows with length. Cosine similarity divides by both lengths to compare direction only.
+</details>
+
+<details>
+<summary>3. Work it out: what is the cosine similarity of [1, 0] and [0, 5]?</summary>
+
+The dot product is 1×0 + 0×5 = 0, so the cosine is 0: perpendicular, unrelated directions.
+</details>
+
+[^gpt2]: Radford et al., [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (2019): vocabulary 50,257; the smallest model has 768-dimensional vectors.
+[^gpt3]: Brown et al., [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165) (2020), Table 2.1: GPT-3 175B uses d_model = 12,288.
+[^firth]: J. R. Firth, *A synopsis of linguistic theory, 1930–1955* (1957). The idea that meaning comes from context is called the distributional hypothesis.

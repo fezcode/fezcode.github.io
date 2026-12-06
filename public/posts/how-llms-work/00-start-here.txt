@@ -1,0 +1,120 @@
+# Start Here: The Course and Your Workbench
+
+Large language models are everywhere, and good explanations of how they work are oddly hard to find. Most of what's out there is either a vague analogy ("it's autocomplete on steroids") or a research paper that assumes you already know everything. This course sits between the two.
+
+By the end you'll understand, piece by piece, what happens inside a model like the ones behind ChatGPT, Claude or Gemini:
+- how text becomes numbers;
+- how a Transformer turns those numbers into a prediction;
+- how training shapes billions of parameters;
+- how a raw model becomes an assistant;
+- what tricks like **mixture-of-experts** or **quantization** really do.
+
+And you'll **train a small language model on your own computer**, built from code you write along the way.
+
+## How the course works
+
+There are seven parts and 42 lessons:
+
+| Part | Lessons | What you learn |
+|---|---|---|
+| I. Foundations | 0–6 | Next-token prediction, tokens, embeddings, neural networks, how they learn, probabilities |
+| II. The Transformer | 7–12 | Attention, multi-head attention, positions, the modern Transformer block, mixture-of-experts, reading a model card |
+| III. Training | 13–21 | GPUs and precision, data, the pretraining run, scaling laws, evaluation, turning a base model into an assistant, preference tuning, reinforcement learning with verifiable rewards, reasoning models |
+| IV. Inference and efficiency | 22–29 | Decoding, memory and context, attention beyond quadratic cost, quantization and distillation, speculative decoding, serving, LoRA, and open models in the wild (Hugging Face, GGUF and model names) |
+| V. Systems around the model | 30–34 | Retrieval and memory, tools and agents, orchestration, agent failures and security, multimodal models |
+| VI. Looking inside | 35–39 | Interpretability, "lobotomy" (ablation, steering, editing and unlearning a model's internals), weight-space programming and model merging |
+| VII. Frontiers and alignment | 40–41 | Self-improving models, alignment and open questions |
+
+Two capstone lessons at the end put everything together into a model you train yourself.
+
+Every lesson follows the same shape:
+
+1. **The idea in plain words.** No jargon until it's earned.
+2. **The math, lightly.** Small worked examples with tiny numbers. School algebra is enough; every symbol is explained where it appears.
+3. **A lab.** Many lessons have an interactive experiment that runs right on the page.
+4. **Build it.** A short piece of Python that adds one part to your own model. Every snippet here was run before it was published, and the outputs shown are real.
+5. **Recap and self-check.** A few questions to make sure the idea stuck.
+
+You don't need to be a programmer to follow the explanations. To do the "Build it" sections you need basic Python: variables, loops, functions.
+
+## Set up your workbench
+
+You'll need Python and **PyTorch**, the library most research models are built with. Any reasonably recent computer works: a GPU makes training faster but isn't required. Everything in Parts I and II runs fine on a laptop CPU.
+
+**1. Get the code.** Download the [course project](/downloads/how-llms-work-code.zip) and unzip it. It has one folder per lesson, and it contains exactly the code shown in the lessons.
+
+**2. Create a virtual environment** (a private Python install for this project) and activate it:
+
+```bash
+# Windows (PowerShell)
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**3. Install PyTorch.** Pick the line that matches your machine:
+
+```bash
+# NVIDIA GPU (includes RTX 50-series, which needs the CUDA 12.8 build)
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+
+# No NVIDIA GPU (CPU only), or a Mac (Apple Silicon GPUs work automatically)
+pip install torch
+
+# Both: then
+pip install numpy
+```
+
+If you're unsure, use the CPU line. You can switch later.
+
+**4. Check it works.** From the project folder, run:
+
+```python file=lesson00_setup/check_setup.py
+"""Lesson 0: check that Python, PyTorch and (optionally) your GPU work."""
+import sys
+import time
+
+import torch
+
+print(f"Python  {sys.version.split()[0]}")
+print(f"PyTorch {torch.__version__}")
+
+if torch.cuda.is_available():
+    device = "cuda"
+    print(f"GPU     {torch.cuda.get_device_name(0)}")
+elif torch.backends.mps.is_available():  # Apple Silicon
+    device = "mps"
+    print("GPU     Apple Silicon (MPS)")
+else:
+    device = "cpu"
+    print("GPU     none found, everything will run on the CPU (fine for this course)")
+
+# A quick speed test: multiply two 2048 x 2048 matrices 20 times.
+x = torch.randn(2048, 2048, device=device)
+(x @ x).sum().item()  # warm-up
+start = time.perf_counter()
+for _ in range(20):
+    y = x @ x
+y.sum().item()  # wait for the device to finish
+seconds = time.perf_counter() - start
+flops = 20 * 2 * 2048**3  # each multiply is about 2·n³ floating-point operations
+print(f"Speed   {flops / seconds / 1e12:.2f} TFLOPS on {device}")
+```
+
+On the machine this course was written on (Python 3.14, PyTorch 2.11, an NVIDIA RTX 5070 Ti) it prints:
+
+```text
+Python  3.14.4
+PyTorch 2.11.0+cu128
+GPU     NVIDIA GeForce RTX 5070 Ti
+Speed   27.62 TFLOPS on cuda
+```
+
+Your numbers will differ, and that's fine. **TFLOPS** means trillions of floating-point operations per second: how much arithmetic your hardware does. Remember the idea, because Lessons 12 and 13 measure training budgets and hardware in exactly this kind of unit.
+
+## What's next
+
+Lesson 1 starts with the single idea everything else is built on: a language model is a machine that predicts the next piece of text.

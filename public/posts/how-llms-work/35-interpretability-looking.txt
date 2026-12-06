@@ -1,0 +1,210 @@
+# Lesson 35: Interpretability I: Looking Inside
+
+You've built a model and trained it. It works, and you know every line of its code, yet you don't know *how* it predicts what it predicts: the knowledge is spread across millions of learned numbers. **Interpretability** is the science of reading those numbers. This lesson covers the first tools, the ones that *look*:
+- reading the residual stream layer by layer (the logit lens);
+- reading attention patterns, including the induction heads behind in-context learning;
+- testing what information is stored where (linear probes).
+
+All three run on our own TinyStories model, and you can watch a model's insides live in an in-browser visualizer.
+
+## The residual stream as a reading surface
+
+Lesson 10 described the residual stream: each token's vector runs from the embedding to the output, and every attention and MLP layer adds an update to it. This picture, developed in Anthropic's "mathematical framework" for Transformer circuits, makes the stream a shared workspace that every layer reads and writes.[^framework] Because the final layer turns the stream into predictions through a fixed readout (final norm, then the output matrix), you can apply that same readout to the stream *after any layer*. That's the **logit lens**:[^logitlens] it shows what the model "would predict" if it stopped at that layer. The **tuned lens** improves on it by learning a small translator for each layer.[^tunedlens]
+
+## Attention patterns and induction heads
+
+Each head's attention weights say, for every token, where it looked. Some heads are easy to interpret:
+- **previous-token heads** always look one step back;
+- heads that look at the first token act as attention sinks (Lesson 9);
+- heads look at matching brackets, or at the subject of a sentence.
+
+The most important discovery is the **induction head**.[^induction] It works in two steps, across two layers:
+1. A previous-token head in an earlier layer writes "the token before me was A" into each position.
+2. A head in a later layer, at the current token A, searches for earlier positions whose previous token was A, attends to them, and copies what came *after*.
+
+The effect is the rule "...A B ... A → predict B", the simplest form of in-context learning. Induction heads appear suddenly during training, at the same moment a model's in-context learning improves sharply. Repeated random text is the cleanest test: the first copy is unpredictable, but the second can be predicted perfectly by any model with induction heads.
+
+## Probes
+
+A **linear probe** is a simple classifier trained on a layer's activations to predict some property, for example "is this token inside quotation marks?". If it succeeds, the information is *linearly readable* at that layer. That's suggestive, not proof that the model uses it. Good practice compares against control tasks, to check that the probe isn't just learning the task itself from a rich representation.[^probing][^control]
+
+## Build it: three ways of looking
+
+```python file=lesson35_interpretability/looking_inside.py
+"""Lesson 35: looking inside a trained model (Lesson 15's TinyStories GPT).
+
+1. Logit lens: decode the residual stream after every layer as if it were the
+   last one. Watch the prediction form.
+2. Attention heads: find previous-token heads and induction heads, the
+   circuit behind in-context copying.
+3. A linear probe: is "we are inside a quotation" written in the residual
+   stream, and from which layer?
+"""
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+data = Chars(device, "stories", mb=100)
+model = GPT(GPTConfig(vocab=data.vocab, block=256, d_model=256, n_layers=6, n_heads=8)).to(device).eval()
+model.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+
+# 1. Logit lens.
+text = "Once upon a time, there was a little girl named Lily. One day, Lily went to the par"
+ids = torch.tensor([data.encode(text)], device=device)
+with torch.no_grad():
+    _, hidden = model(ids, return_hidden=True)
+print(f"1. logit lens on {text[-30:]!r} -> next character?")
+for layer, h in enumerate(hidden):
+    probs = F.softmax(model.head(model.norm(h[0, -1])), -1)
+    top = probs.topk(3)
+    guesses = "  ".join(f"{data.itos[i.item()]!r} {p.item():.0%}" for p, i in zip(top.values, top.indices))
+    print(f"   after {'embedding' if layer == 0 else f'layer {layer}':9s}: {guesses}")
+
+# 2. Attention heads on repeated text: a random string of real words, twice.
+#    The second copy can be predicted by looking back at the first one.
+import random  # noqa: E402
+random.seed(0)
+words = sorted(set(data.decode(data.splits["val"][:200_000].tolist()).split()))
+words = [w for w in words if w.isalpha() and w.islower() and 3 <= len(w) <= 7]
+for b in model.blocks:
+    b.attn.capture = True
+rows = []
+for _ in range(16):
+    s = ""
+    while len(s) < 60:
+        s += random.choice(words) + " "
+    rows.append(data.encode(s[:60]))
+half = torch.tensor(rows, device=device)
+seq = torch.cat([half, half], 1)                                # each row: 60 characters of random words, twice
+with torch.no_grad():
+    logits = model(seq)
+loss = F.cross_entropy(logits[:, :-1].flatten(0, 1), seq[:, 1:].flatten(), reduction="none").view(16, 119)
+print()
+print(f"2. random words, repeated: loss on the first copy {loss[:, :59].mean():.2f}, on the second copy {loss[:, 60:].mean():.2f}")
+scores = []
+for li, b in enumerate(model.blocks):
+    p = b.attn.pattern                                          # (batch, heads, T, T)
+    i = torch.arange(61, 120, device=device)
+    prev = p[:, :, i, i - 1].mean((0, 2))                       # attention to the previous position
+    induct = p[:, :, i, i - 59].mean((0, 2))                    # to the token after the earlier copy
+    for h in range(p.shape[1]):
+        scores.append((induct[h].item(), prev[h].item(), li + 1, h))
+print("   top heads by induction score (attention to the character after the earlier copy):")
+for ind, prev, li, h in sorted(scores, reverse=True)[:3]:
+    print(f"   layer {li} head {h}: induction {ind:.2f}, previous-token {prev:.2f}")
+print("   top heads by previous-token score:")
+for ind, prev, li, h in sorted(scores, key=lambda t: -t[1])[:3]:
+    print(f"   layer {li} head {h}: previous-token {prev:.2f}, induction {ind:.2f}")
+for b in model.blocks:
+    b.attn.capture = False
+
+# 3. Linear probe: predict "inside quotation marks" from each layer's residual stream.
+val = data.decode(data.splits["val"][:200_000].tolist())
+chunks = [val[i:i + 256] for i in range(0, 190_000, 256)]
+X = {layer: [] for layer in range(7)}
+Y = []
+with torch.no_grad():
+    for k in range(0, len(chunks), 64):
+        batch = torch.tensor([data.encode(c) for c in chunks[k:k + 64]], device=device)
+        _, hid = model(batch, return_hidden=True)
+        for c in chunks[k:k + 64]:
+            inside, labels = False, []
+            for ch in c:
+                inside = (not inside) if ch == '"' else inside
+                labels.append(inside)
+            Y.append(torch.tensor(labels))
+        for layer in range(7):
+            X[layer].append(hid[layer].float().cpu())
+Y = torch.cat(Y).float()
+split = int(0.8 * len(Y))
+print("\n3. linear probe for 'inside a quotation' (accuracy on held-out characters):")
+print(f"   always guessing the majority class: {max(Y[split:].mean(), 1 - Y[split:].mean()):.1%}")
+for layer in range(7):
+    feats = torch.cat(X[layer]).flatten(0, 1)
+    probe = torch.nn.Linear(feats.shape[1], 1)
+    opt = torch.optim.Adam(probe.parameters(), lr=1e-2)
+    for _ in range(300):
+        loss = F.binary_cross_entropy_with_logits(probe(feats[:split]).squeeze(-1), Y[:split])
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    acc = ((probe(feats[split:]).squeeze(-1) > 0).float() == Y[split:]).float().mean()
+    print(f"   {'embedding' if layer == 0 else f'after layer {layer}':16s} {acc:.1%}")
+```
+
+```text
+1. logit lens on ' One day, Lily went to the par' -> next character?
+   after embedding: 'r' 100%  'l' 0%  'n' 0%
+   after layer 1  : 'r' 88%  'p' 2%  's' 2%
+   after layer 2  : 'r' 61%  't' 8%  'o' 8%
+   after layer 3  : 'r' 45%  'o' 12%  'i' 9%
+   after layer 4  : 'r' 48%  'k' 12%  'l' 7%
+   after layer 5  : 'k' 51%  't' 13%  'r' 10%
+   after layer 6  : 'k' 99%  't' 1%  'a' 0%
+
+2. random words, repeated: loss on the first copy 2.12, on the second copy 1.84
+   top heads by induction score (attention to the character after the earlier copy):
+   layer 6 head 6: induction 0.14, previous-token 0.02
+   layer 6 head 5: induction 0.09, previous-token 0.03
+   layer 6 head 2: induction 0.07, previous-token 0.02
+   top heads by previous-token score:
+   layer 1 head 7: previous-token 0.45, induction 0.00
+   layer 6 head 3: previous-token 0.43, induction 0.00
+   layer 6 head 1: previous-token 0.33, induction 0.00
+
+3. linear probe for 'inside a quotation' (accuracy on held-out characters):
+   always guessing the majority class: 81.6%
+   embedding        81.7%
+   after layer 1    82.2%
+   after layer 2    83.1%
+   after layer 3    83.3%
+   after layer 4    83.4%
+   after layer 5    81.3%
+   after layer 6    77.7%
+```
+
+What we see:
+
+**1. The prediction forms late, and the lens has a quirk at the bottom.** "…went to the par" should continue with "k". Straight after the embedding, the lens predicts "r" with 100%: the *current* character. That's an artefact of tied embeddings. The output layer *is* the embedding table, so decoding a token's own embedding points back at that token. Through layers 1–4 the stream still mostly "says" r, with alternatives creeping in. Layer 5 is where "k" takes over (51%), and layer 6 makes it near-certain (99%). The work of predicting happens in the upper layers.
+
+**2. Our model copies, but only a little.** On a random sequence of real words, the second copy is easier than the first (loss 2.12 → 1.84), so the model uses the earlier copy somewhat. The attention patterns explain why the gain is small:
+- There are clear **previous-token heads**: layer 1 head 7 puts 45% of its attention one step back.
+- **Induction is weak**: the best head (layer 6 head 6) puts only 14% of its attention on the token after the earlier copy.
+
+That's an honest, informative negative result. Induction heads emerge strongly when training data rewards copying arbitrary sequences: code, long documents, repeated names. TinyStories rarely repeats random strings, and a 4.7M-parameter character model with 256 positions found little benefit in building a full induction circuit. Interpretability findings depend on the model *and* its data.
+
+**3. Quotation state is barely linearly readable.** Always guessing "outside" scores 81.6%. The best probe, after layer 4, reaches 83.4%, a small gain, and the top layers do *worse* than the middle ones. The model likely tracks quotes partly through attention to the last quotation mark when it needs to, rather than writing a clean "inside quotes" flag into the residual stream. Probes measure what's *linearly available*, and a negative result doesn't prove the model ignores something.
+
+## See it live
+
+The visualizer below runs Lesson 10's 4-layer Shakespeare GPT (795,648 parameters) in your browser, with a forward pass written in plain JavaScript that matches PyTorch to within a thousandth. Type any text. Click a character to see its logit lens, pick a layer and head to see its attention pattern, and switch heads off to see what breaks.
+
+<llm-experiment experiment="visualizer"></llm-experiment>
+
+Things to try:
+- Type a repeated phrase like `the king the king the ki` and look for heads in layers 2–4 whose attention jumps to the earlier copy.
+- Watch the logit lens at a space after a speaker's name and colon: when does the model "decide" a new line is coming?
+- Switch off all four heads of layer 1 and watch the predictions degrade. Then switch off just one head at a time.
+
+## Recap
+
+- The **residual stream** is a shared workspace; the **logit lens** reads it after each layer through the model's own output layer.
+- **Attention patterns** show where each head looks. **Induction heads** (a previous-token head plus a copying head) implement "A B … A → B", the basis of in-context learning.
+- **Linear probes** test whether information is linearly readable at a layer; use controls before concluding the model uses it.
+
+[^framework]: Elhage et al., [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html) (Anthropic, 2021).
+[^logitlens]: nostalgebraist, [interpreting GPT: the logit lens](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens) (2020).
+[^tunedlens]: Belrose et al., [Eliciting Latent Predictions from Transformers with the Tuned Lens](https://arxiv.org/abs/2303.08112) (2023).
+[^induction]: Olsson et al., [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Anthropic, 2022).
+[^probing]: Belinkov, [Probing Classifiers: Promises, Shortcomings, and Advances](https://arxiv.org/abs/2102.12452) (2021).
+[^control]: Hewitt and Liang, [Designing and Interpreting Probes with Control Tasks](https://arxiv.org/abs/1909.03368) (2019).

@@ -1,0 +1,239 @@
+# Lesson 22: Decoding
+
+A model outputs a probability for every possible next token. Something still has to **choose** one, append it, and ask again. That choice, the **decoding strategy**, changes output as much as many training decisions do:
+- the same model can be repetitive or creative, precise or rambling, depending only on how you pick tokens;
+- decoding can also *force* output into a shape, such as valid JSON, which is how structured outputs and reliable tool calls work.
+
+This lesson compares the standard strategies on one model, with numbers.
+
+## The strategies
+
+- **Greedy**: always take the most probable token. Deterministic and often good for short factual answers, but prone to loops: once a phrase becomes likely, it keeps reinforcing itself.
+- **Sampling with temperature** (Lesson 6): divide the logits by $T$, then sample. Low $T$ sharpens towards greedy; high $T$ flattens towards chaos.
+- **Top-k**: sample only from the $k$ most likely tokens.[^topk] Simple, but $k$ is fixed whether the model is confident or unsure.
+- **Top-p (nucleus) sampling**: sample from the smallest set of tokens whose probabilities add up to $p$.[^topp] It adapts: when the model is confident the set is small, when unsure it's large. The paper that introduced it also explained *why* pure likelihood maximisation produces "degenerate" repetitive text.
+- **Min-p**: keep tokens whose probability is at least $p$ times the top token's. It adapts similarly and stays coherent at higher temperatures, which makes it popular for creative writing.[^minp]
+- **Beam search**: keep the $b$ most probable *sequences*, extending each and keeping the best. Standard for translation; for open-ended text it tends towards bland, repetitive output.
+- **Repetition penalties**: lower the scores of tokens that already appeared. A blunt but practical fix for loops.
+
+<llm-experiment experiment="sampling"></llm-experiment>
+
+## Build it: one model, nine strategies
+
+The script generates 20 continuations of "Once upon a time" with each strategy, using Lesson 15's TinyStories model, and measures two things:
+- **repeats**: the share of 4-word sequences that already appeared earlier in the same text (loops);
+- **distinct**: the share of all 4-word sequences, across the 20 texts, that are unique (variety).
+
+Then it demonstrates **constrained decoding**.
+
+```python file=lesson22_decoding/decoding.py
+"""Lesson 22: decoding. The same model, many ways to choose the next token.
+
+Uses the TinyStories model from Lesson 15. For each strategy we generate 20
+continuations of "Once upon a time" and measure:
+  repeats   share of 4-word sequences that already appeared in the same text
+  distinct  share of all 4-word sequences (across the 20 texts) that are unique
+Then constrained decoding: force the output into a fixed record format.
+"""
+import re
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device, "stories", mb=100)
+model = GPT(GPTConfig(vocab=data.vocab, block=256, d_model=256, n_layers=6, n_heads=8)).to(device)
+model.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+model.eval()
+
+
+def pick(logits, strategy, generated):
+    """Choose the next token for each row from the logits, by strategy."""
+    s = strategy
+    logits = logits.clone()
+    if s.get("repetition_penalty"):            # make tokens that already appeared less likely
+        for i, row in enumerate(generated):
+            seen = torch.tensor(sorted(set(row[-64:])), device=device, dtype=torch.long)
+            if len(seen):
+                vals = logits[i, seen]
+                logits[i, seen] = torch.where(vals > 0, vals / s["repetition_penalty"], vals * s["repetition_penalty"])
+    if s["name"] == "greedy":
+        return logits.argmax(-1, keepdim=True)
+    logits = logits / s.get("temperature", 1.0)
+    probs = F.softmax(logits, -1)
+    if "top_k" in s:                           # keep only the k most likely tokens
+        kth = probs.topk(s["top_k"], -1).values[:, -1:]
+        probs = torch.where(probs >= kth, probs, 0)
+    if "top_p" in s:                           # keep the smallest set whose probability reaches p
+        sorted_p, idx = probs.sort(-1, descending=True)
+        keep = sorted_p.cumsum(-1) - sorted_p < s["top_p"]
+        probs = torch.zeros_like(probs).scatter(-1, idx, sorted_p * keep)
+    if "min_p" in s:                           # keep tokens at least min_p times as likely as the best
+        probs = torch.where(probs >= s["min_p"] * probs.max(-1, keepdim=True).values, probs, 0)
+    return torch.multinomial(probs / probs.sum(-1, keepdim=True), 1)
+
+
+@torch.no_grad()
+def generate(strategy, n=20, length=300, prompt="Once upon a time"):
+    torch.manual_seed(0)
+    ids = torch.tensor([data.encode(prompt)] * n, device=device)
+    for _ in range(length):
+        nxt = pick(model(ids[:, -256:])[:, -1, :].float(), strategy, ids.tolist())
+        ids = torch.cat([ids, nxt], 1)
+    return [prompt + data.decode(row[len(prompt):]) for row in ids.tolist()]
+
+
+@torch.no_grad()
+def beam_search(beams=4, length=300, prompt="Once upon a time"):
+    """Keep the `beams` most probable sequences so far, extend each, keep the best."""
+    cands = [(0.0, data.encode(prompt))]
+    for _ in range(length):
+        ids = torch.tensor([c[1] for c in cands], device=device)
+        logp = F.log_softmax(model(ids[:, -256:])[:, -1, :].float(), -1)
+        top = logp.topk(beams, -1)
+        pool = [(cands[i][0] + top.values[i, j].item(), cands[i][1] + [top.indices[i, j].item()])
+                for i in range(len(cands)) for j in range(beams)]
+        cands = sorted(pool, key=lambda c: -c[0])[:beams]
+    return [data.decode(cands[0][1])]
+
+
+def words4(text):
+    w = re.findall(r"[a-zA-Z']+", text.lower())
+    return [tuple(w[i:i + 4]) for i in range(len(w) - 3)]
+
+
+def measure(texts):
+    repeats = []
+    for t in texts:
+        grams = words4(t)
+        repeats.append(sum(g in set(grams[:i]) for i, g in enumerate(grams)) / max(1, len(grams)))
+    all_grams = [g for t in texts for g in words4(t)]
+    return sum(repeats) / len(repeats), len(set(all_grams)) / max(1, len(all_grams))
+
+
+strategies = [
+    {"name": "greedy"},
+    {"name": "temperature 0.5", "temperature": 0.5},
+    {"name": "temperature 1.0", "temperature": 1.0},
+    {"name": "temperature 1.5", "temperature": 1.5},
+    {"name": "top-k 10", "top_k": 10},
+    {"name": "top-p 0.9", "top_p": 0.9},
+    {"name": "min-p 0.1, temp 1.5", "min_p": 0.1, "temperature": 1.5},
+    {"name": "greedy + repetition penalty", "repetition_penalty": 1.3, "temperature": 1e-6},
+]
+print(f"{'strategy':30s} {'repeats':>8s} {'distinct':>9s}   sample")
+for s in strategies:
+    texts = generate(s)
+    rep, dist = measure(texts)
+    print(f"{s['name']:30s} {rep:8.1%} {dist:9.1%}   {texts[0][16:86]!r}")
+texts = beam_search()
+rep, _ = measure(texts)
+print(f"{'beam search (4 beams)':30s} {rep:8.1%} {'-':>9s}   {texts[0][16:86]!r}")
+
+
+# Constrained decoding: at every step, allow only the characters that keep
+# the output on track for the record format   Name: <Capitalised>. Age: <1-99>.
+# (The same idea, with a JSON grammar, is how "structured outputs" work.)
+UPPER, LOWER, DIGITS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", "0123456789"
+LIT1, LIT2 = "Name: ", ". Age: "
+
+
+def allowed(out):
+    """The characters that may come next, given the output so far."""
+    if len(out) < len(LIT1):
+        return LIT1[len(out)]
+    rest = out[len(LIT1):]
+    if "." not in rest:                                  # inside the name
+        if not rest:
+            return UPPER
+        return (LOWER if len(rest) < 10 else "") + "."
+    after = rest[rest.index("."):]
+    if len(after) < len(LIT2):
+        return LIT2[len(after)]
+    age = after[len(LIT2):]
+    if not age:
+        return DIGITS[1:]
+    return DIGITS + "." if len(age) == 1 else "."
+
+
+@torch.no_grad()
+def constrained(prompt, seed):
+    torch.manual_seed(seed)
+    ids, out = data.encode(prompt), ""
+    while not (out.count(".") == 2 and out.endswith(".")):
+        logits = model(torch.tensor([ids[-256:]], device=device))[0, -1].float()
+        mask = torch.full_like(logits, float("-inf"))
+        mask[[data.stoi[c] for c in allowed(out)]] = 0      # forbid everything else
+        c = data.itos[torch.multinomial(F.softmax(logits + mask, -1), 1).item()]
+        out += c
+        ids.append(data.stoi[c])
+    return out
+
+
+prompt = "Once upon a time there was a little girl. "
+print()
+print("constrained to the format  Name: <Name>. Age: <number>.")
+for seed in range(4):
+    print("  ", constrained(prompt, seed))
+free = generate({"name": "t", "temperature": 1.0}, n=1, length=40, prompt=prompt)[0][len(prompt):]
+print("unconstrained, same prompt:", repr(free))
+```
+
+```text
+strategy                        repeats  distinct   sample
+greedy                             1.5%      4.9%   ', there was a little girl named Lily. She loved to play with her toys '
+temperature 0.5                    1.6%     69.0%   ', there was a little bird named Bob. Bob was a very happy bird. He lik'
+temperature 1.0                    0.1%     91.4%   ', there was a little bird named Tim. Tim was big and strong. He did no'
+temperature 1.5                    0.2%     93.7%   ', there was a monster in the town. He had at, his favorite cartoon fri'
+top-k 10                           0.0%     89.8%   ', there was a little bird named Tim. Tim was very sad because he was b'
+top-p 0.9                          0.4%     86.0%   ', there was a little bird named Tim. Tim was very sad because he was b'
+min-p 0.1, temp 1.5                0.1%     92.0%   ', there was a monster named Tom. He was not scared of the tray. One da'
+greedy + repetition penalty        0.0%      5.0%   ', there was a little girl named Lily. She loved to play with her toys '
+beam search (4 beams)              0.0%         -   ', there was a little boy named Tim. Tim loved to play with his toy car'
+
+constrained to the format  Name: <Name>. Age: <number>.
+   Name: Shellyway. Age: 30.
+   Name: Everything. Age: 30.
+   Name: Donnessy. Age: 30.
+   Name: Shere. Age: 30.
+unconstrained, same prompt: 'She was always happy with her best frien'
+```
+
+What the table shows:
+
+- **Greedy has no variety at all.** All 20 greedy stories are the *same* story ("a little girl named Lily…"): only 4.9% of 4-word sequences are distinct, which is one story's worth out of twenty. Greedy is deterministic, so every run starts the same way and continues the same way. Repetition *within* a story was low here because 300 characters is short; on long generations greedy is the strategy most prone to loops.
+- **A repetition penalty doesn't add variety to greedy.** It still picks the top token every time, so the 20 outputs stay identical. Penalties fight loops, not sameness.
+- **Temperature trades coherence for variety.** At 0.5 the stories still overlap heavily (69% distinct). At 1.0 they're varied and coherent. At 1.5 the variety barely rises but sense starts to break: "He had at, his favorite cartoon fri…".
+- **Filters rescue high temperature.** With min-p 0.1 the same temperature 1.5 stays readable ("a monster named Tom. He was not scared of the tray") at nearly the same variety (92%). Cutting the improbable tail removes the nonsense tokens that high temperature would otherwise promote.
+- **Top-k 10 and top-p 0.9** sit between, with similar variety (86–90%) and good coherence. Both happened to produce the same opening here, because they sample from almost the same set of likely characters.
+- **Beam search** finds a high-probability, safe story, the typical behaviour that makes it a poor fit for creative text.
+
+The constrained runs show both sides of masking. Every output fits the format exactly; the unconstrained model, asked the same thing, just kept telling its story. The names are the model's own inventions within the rules ("Shellyway", "Donnessy"). And the age is 30 in all four runs: within the allowed digits, the model has a strong preference, and the constraint only ensures validity, not good choices.
+
+## Constrained decoding and structured outputs
+
+The final experiment forces the model to produce `Name: <Capitalised word>. Age: <1–99>.` At every step, a small state machine computes which characters may come next, and every other token's logit is set to $-\infty$ before sampling. The model still chooses *within* the allowed set, so the name and age are its own; it simply can't break the format.
+
+Production systems do exactly this with grammars: a JSON Schema or a regular expression is compiled into a token-level automaton, so the output is *guaranteed* to parse. That's what "structured outputs" and strict tool-calling modes provide (Lesson 31). Two subtleties:
+- Masking changes the distribution: forcing a format the model finds unnatural can lower quality.
+- Real tokenizers complicate the automaton, because one token can span several grammar symbols. Libraries handle this by precomputing which tokens are valid in each grammar state.
+
+## Recap
+
+- **Greedy** is deterministic but loops; **temperature** controls randomness.
+- **Top-k** truncates to a fixed number of tokens; **top-p** and **min-p** adapt the cut to the model's confidence.
+- **Beam search** maximises sequence probability, which suits translation more than open-ended writing.
+- **Repetition penalties** break loops.
+- **Constrained decoding** masks invalid tokens at each step, guaranteeing output formats like JSON.
+
+[^topk]: Fan, Lewis and Dauphin, [Hierarchical Neural Story Generation](https://arxiv.org/abs/1805.04833) (2018), which popularised top-k sampling.
+[^topp]: Holtzman et al., [The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751) (2019).
+[^minp]: Nguyen et al., [Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs](https://arxiv.org/abs/2407.01082) (2024).

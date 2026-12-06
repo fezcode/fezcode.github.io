@@ -1,0 +1,271 @@
+# Capstone 2: Make It Yours
+
+You've trained a model from scratch (Capstone 1). Now use the rest of the course on it. Each experiment below is one command that applies a technique from an earlier lesson to *your* model, with results you can compare against the lesson's. Then come ideas for going further, from small weekend projects to genuinely open research questions you can work on with nothing but this code and one GPU.
+
+```bash
+python capstone/make_it_yours.py quantize   # Lesson 25
+python capstone/make_it_yours.py steer      # Lesson 37
+python capstone/make_it_yours.py lora       # Lesson 28
+python capstone/make_it_yours.py merge      # Lesson 39 (run lora first)
+```
+
+```python file=capstone/make_it_yours.py
+"""Capstone, step 5: make it yours. Four experiments on the model you trained,
+each reusing an idea from the course.
+
+  python capstone/make_it_yours.py quantize   # Lesson 25: int8 / int4 weights, quality in bits per byte
+  python capstone/make_it_yours.py steer      # Lesson 37: a happy-minus-sad steering vector
+  python capstone/make_it_yours.py lora       # Lesson 28: a rank-8 LoRA that writes Shakespeare
+  python capstone/make_it_yours.py merge      # Lesson 39: blend the base and the LoRA-tuned model
+"""
+import copy
+import math
+import re
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+import warnings
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from capstone.tokenizer import Tokenizer  # noqa: E402
+from common.data import END, tiny_shakespeare, tiny_stories  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+tok = Tokenizer.load(HERE / "tokenizer.json")
+
+
+def load(name="chat.pt"):
+    ckpt = torch.load(HERE / name, map_location=device)
+    m = GPT(GPTConfig(**ckpt["config"])).to(device).eval()
+    m.load_state_dict(ckpt["model"])
+    return m
+
+
+stories_text = tiny_stories(400)[-2_000_000:].replace(END, "<|end|>")   # inside the held-out 2%
+stories_ids = torch.tensor(tok.encode(stories_text), device=device)
+CPT = len(stories_text) / len(stories_ids)
+
+
+@torch.no_grad()
+def bits_per_byte(m, ids=stories_ids, cpt=CPT):
+    torch.manual_seed(0)
+    total = 0
+    for _ in range(20):
+        ix = torch.randint(len(ids) - 513, (16,), device=device)
+        x = torch.stack([ids[i:i + 512] for i in ix])
+        y = torch.stack([ids[i + 1:i + 513] for i in ix])
+        total += F.cross_entropy(m(x).flatten(0, 1).float(), y.flatten()).item()
+    return total / 20 / math.log(2) / cpt
+
+
+@torch.no_grad()
+def generate(m, prompt, n=200, temperature=0.8, seed=0):
+    torch.manual_seed(seed)
+    ids = torch.tensor([tok.encode(prompt)], device=device)
+    caches = [{"len": 0} for _ in m.blocks]
+    logits = m(ids, caches)[:, -1]
+    out = []
+    for _ in range(n):
+        nxt = torch.multinomial(F.softmax(logits.float() / temperature, -1), 1)
+        if nxt.item() == tok.stoi["<|end|>"]:
+            break
+        out.append(nxt.item())
+        logits = m(nxt, caches)[:, -1]
+    return tok.decode(out)
+
+
+def quantize():
+    m = load()
+    size = sum(p.numel() for p in m.parameters())
+    print(f"original (BF16 would be {size * 2 / 1e6:.0f} MB): {bits_per_byte(m):.3f} bits per byte")
+    for bits, group in [(8, None), (4, 32), (4, None), (3, 32)]:
+        q = copy.deepcopy(m)
+        with torch.no_grad():
+            for n_, p in q.named_parameters():
+                if p.ndim == 2 and "blocks" in n_:
+                    qmax = 2 ** (bits - 1) - 1
+                    w = p.reshape(-1, group) if group else p
+                    s = w.abs().amax(-1, keepdim=True).clamp(min=1e-8) / qmax
+                    p.copy_(((w / s).round().clamp(-qmax - 1, qmax) * s).reshape(p.shape))
+        label = f"{bits}-bit, " + (f"a scale per {group} weights" if group else "a scale per row")
+        print(f"{label:32s}: {bits_per_byte(q):.3f} bits per byte")
+
+
+def steer():
+    m = load()
+    layer = len(m.blocks) // 2
+
+    def mean_resid(texts):
+        with torch.no_grad():
+            return torch.stack([m(torch.tensor([tok.encode(t)], device=device), return_hidden=True)[1][layer][0].mean(0)
+                                for t in texts]).mean(0)
+
+    d = mean_resid(["She was so happy and smiled.", "They laughed and had fun all day.", "He loved it and felt glad."]) - \
+        mean_resid(["She was so sad and cried.", "They were scared and upset all day.", "He hated it and felt lonely."])
+    for s in (-3, 0, 3):
+        h = m.blocks[layer - 1].register_forward_hook(lambda mod, inp, out, s=s: out + s * d)
+        texts = [generate(m, "One day, Ben went to school.", seed=i) for i in range(8)]
+        h.remove()
+        w = " ".join(texts).lower()
+        pos = len(re.findall(r"\b(happy|smiled?|fun|laugh\w*|love[ds]?|glad)\b", w))
+        neg = len(re.findall(r"\b(sad|cr(y|ied)|scared|angry|upset|lonely)\b", w))
+        print(f"strength {s:+d}: happy words {pos:3d}, sad words {neg:3d}  e.g. {texts[0][:90]!r}")
+
+
+class LoRALinear(torch.nn.Module):
+    """Lesson 28's LoRA layer: y = W x + (alpha / r) B A x, with W frozen."""
+
+    def __init__(self, base, r, alpha=16):
+        super().__init__()
+        self.base = base
+        self.base.weight.requires_grad_(False)
+        self.A = torch.nn.Parameter(torch.randn(r, base.in_features) / math.sqrt(base.in_features))
+        self.B = torch.nn.Parameter(torch.zeros(base.out_features, r))
+        self.scale = alpha / r
+
+    def forward(self, x):
+        return self.base(x) + (x @ self.A.T @ self.B.T) * self.scale
+
+    def merged(self):
+        return self.base.weight + self.scale * self.B @ self.A
+
+
+def lora_model(m):
+    for p in m.parameters():
+        p.requires_grad_(False)
+    for b in m.blocks:
+        for parent, name in [(b.attn, "q"), (b.attn, "kv"), (b.attn, "out"), (b.mlp, "gate"), (b.mlp, "up"), (b.mlp, "down")]:
+            setattr(parent, name, LoRALinear(getattr(parent, name), 8).to(device))
+    return m
+
+
+def shakespeare_ids():
+    known = set(tok.alphabet)
+    text = "".join(c if c in known else " " for c in tiny_shakespeare())
+    return torch.tensor(tok.encode(text), device=device), len(text)
+
+
+def lora():
+    ids, n_chars = shakespeare_ids()
+    cpt = n_chars / len(ids)
+    m = lora_model(load("base.pt"))
+    opt = torch.optim.AdamW([p for p in m.parameters() if p.requires_grad], lr=2e-3)
+    print(f"before: Shakespeare {bits_per_byte(m, ids, cpt):.3f} bits per byte, stories {bits_per_byte(m):.3f}")
+    m.train()
+    for _ in range(600):
+        ix = torch.randint(len(ids) - 513, (16,), device=device)
+        x = torch.stack([ids[i:i + 512] for i in ix])
+        y = torch.stack([ids[i + 1:i + 513] for i in ix])
+        with torch.autocast(device, dtype=torch.bfloat16):
+            loss = F.cross_entropy(m(x).flatten(0, 1), y.flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    m.eval()
+    print(f"after 600 LoRA steps: Shakespeare {bits_per_byte(m, ids, cpt):.3f}, stories {bits_per_byte(m):.3f}")
+    print("sample:", generate(m, "ROMEO:", n=120))
+    torch.save({k: v for k, v in m.state_dict().items() if k.endswith((".A", ".B"))}, HERE / "shakespeare_lora.pt")
+
+
+def merge():
+    ids, n_chars = shakespeare_ids()
+    cpt = n_chars / len(ids)
+    base = load("base.pt")
+    tuned = lora_model(load("base.pt"))
+    tuned.load_state_dict(torch.load(HERE / "shakespeare_lora.pt"), strict=False)
+    merged_state = copy.deepcopy(base.state_dict())
+    for i, b in enumerate(tuned.blocks):
+        for parent, name in [(b.attn, "q"), (b.attn, "kv"), (b.attn, "out"), (b.mlp, "gate"), (b.mlp, "up"), (b.mlp, "down")]:
+            key = f"blocks.{i}.{'attn' if parent is b.attn else 'mlp'}.{name}.weight"
+            merged_state[f"{key}"] = getattr(parent, name).merged().detach()
+    for t in (0.0, 0.5, 1.0):
+        state = {k: base.state_dict()[k] + t * (merged_state[k] - base.state_dict()[k]) for k in merged_state}
+        m = load("base.pt")
+        m.load_state_dict(state)
+        print(f"base + {t:.1f} x (Shakespeare task vector): Shakespeare {bits_per_byte(m, ids, cpt):.3f}, "
+              f"stories {bits_per_byte(m):.3f}")
+
+
+if __name__ == "__main__":
+    {"quantize": quantize, "steer": steer, "lora": lora, "merge": merge}[sys.argv[1] if len(sys.argv) > 1 else "quantize"]()
+```
+
+```text
+$ python capstone/make_it_yours.py quantize
+original (BF16 would be 27 MB): 0.596 bits per byte
+8-bit, a scale per row          : 0.596 bits per byte
+4-bit, a scale per 32 weights   : 0.606 bits per byte
+4-bit, a scale per row          : 0.615 bits per byte
+3-bit, a scale per 32 weights   : 0.661 bits per byte
+
+$ python capstone/make_it_yours.py steer
+strength -3: happy words   3, sad words   4  e.g. ' He had his teddy bear, Ben his the brush, but Ben was a deeper. Ben was very lonely too. '
+strength +0: happy words  22, sad words  11  e.g. ' He had a big bookcase. It had many books. Ben was happy.\nBut then, a spoiled boy came. Th'
+strength +3: happy words  13, sad words   0  e.g. ' He had a lot of fun with his the time. Sunday time was time to play with his family. He m'
+
+$ python capstone/make_it_yours.py lora
+before: Shakespeare 4.718 bits per byte, stories 0.619
+after 600 LoRA steps: Shakespeare 1.653, stories 1.513
+sample: 
+O, my raper, the canst words, songs hear me!
+To sit by the mayismissions of my drums.
+O, I, Kate, 'tis so much open.
+
+PAULINA:
+Thou arest to reservation: five's he that thou darest not
+Thou consul, vengeance, crown, and wife for't.
+O, is your tongue wife
+
+$ python capstone/make_it_yours.py merge
+base + 0.0 x (Shakespeare task vector): Shakespeare 4.718, stories 0.619
+base + 0.5 x (Shakespeare task vector): Shakespeare 2.307, stories 0.674
+base + 1.0 x (Shakespeare task vector): Shakespeare 1.653, stories 1.513
+```
+
+**Quantization (on the chat model): 8 bits are free, 4 bits nearly so, 3 bits start to hurt.**
+- At 8 bits with a scale per row, quality is identical to the original: 0.596 bits per byte.
+- At 4 bits, a scale per block of 32 weights loses only 0.010 bits per byte, against 0.019 for one scale per row. That's Lesson 25's lesson in one line: smaller blocks follow the weights' local range, which is why GGUF's Q4 formats use blocks.
+- At 3 bits the loss grows to 0.065 bits per byte, about 11%.
+
+The model shrinks from 27 MB in BF16 to under 8 MB at 4 bits, almost for free. That's why a 4-bit GGUF is the default way to run models locally.
+
+**Steering (on the chat model): one vector shifts the mood.** Unsteered, 12 stories contain 22 happy words and 11 sad ones. Adding the "happy minus sad" direction at +3 removes every sad word (13 happy, 0 sad); subtracting it (−3) drops happy words from 22 to 3 ("Ben was very lonely too"). Both directions cost fluency: "Ben his the brush", "fun with his the time". An earlier run at ±6 broke the text entirely. A bigger, more over-parameterised model tolerates stronger steering; ours has little room to spare.
+
+**LoRA (on the base model): Shakespeare in 600 steps, at a price.** The base model has never seen Shakespeare: 4.72 bits per byte. A rank-8 LoRA, training a tiny fraction of the weights, brings that down to 1.65, and the sample has the shape of a play: speaker names, "thou", "'tis", verse-like lines. But story quality falls from 0.62 to 1.51 bits per byte. Even a low-rank update causes **forgetting** when it's trained only on the new domain. In practice, mixing some original data into the fine-tune prevents this, as Lesson 37's toy refusal did.
+
+**Merging: a task vector you can turn like a dial.** The difference between the tuned and the base weights is a "Shakespeare vector". Adding it at half strength gives a model in between: Shakespeare improves from 4.72 to 2.31 bits per byte (about two-thirds of the full gain), while stories worsen only from 0.62 to 0.67. Weight space is roughly linear along this direction: interpolating between two models gives a sensible blend of their abilities, not noise. That's the basis of model merging (Lesson 39).
+
+## Going further
+
+Each of these is a real project, ordered roughly by effort. Most need only the course code and a few hours of GPU time.
+
+**Make it better**
+- **More data, longer training.** Run `pretrain.py --mb 1000` to use more of TinyStories (the default is 400 MB) and train for an hour, so the model sees fresh text instead of repeats. Then fit your own scaling law (Lesson 16) to predict the result before you run it.
+- **A bigger tokenizer.** Train 4,096 or 8,192 merges and compare bits per byte at equal compute (Lesson 17 explains why bits per byte is the fair comparison).
+- **Muon.** Swap AdamW for Lesson 15's Muon optimizer in `pretrain.py`. Does it reach the same loss in fewer steps?
+- **Mixture of experts.** Set `n_experts=8, top_k=2` in the config (Lesson 11). With 100+ MB of data, does MoE beat the dense model at equal compute, unlike Lesson 11's tiny dataset?
+
+**Make it different**
+- **A new domain.** Pretrain on another text: your own writing, a public-domain book collection, or code. Watch the tokenizer change.
+- **A new skill through GRPO.** Replace arithmetic with any task that has a checker: sorting a list, solving a small puzzle, producing valid JSON. Then build a deliberately leaky checker (Lesson 41) and watch it get exploited.
+- **Chain of thought.** Make the arithmetic answers write their working column by column, with carries (the idea of Lesson 21), and measure the accuracy gain on longer numbers.
+- **Retrieval.** Index the stories with Lesson 30's BM25, and fine-tune the model to answer questions about a story pasted into its prompt.
+
+**Look inside**
+- **Load it into the visualizer.** Export your model with `visualizer/export_weights.py` (adapt the config) and look for induction heads (Lesson 35).
+- **Train an SAE** on your model's residual stream (Lesson 36). Which features appear for character names, dialogue, or story endings?
+- **Edit a fact.** Teach the model that a character always has a particular pet, then edit it with the rank-one method from Lesson 38. Do the edits hold across paraphrases?
+
+**Open questions you can actually test**
+- Does RL with verifiable rewards on your model raise pass@k at large k, or only pass@1 (Lesson 20's debate)? Measure with many samples.
+- How many sequential edits does your model survive (Lesson 38), and does AlphaEdit-style null-space projection help?
+- Can a steering vector found in one layer be transferred to a model merged from two fine-tunes (Lesson 39)?
+
+## You've finished the course
+
+You know how a language model works, from tokens to agents. You've built every piece, trained one end to end, looked inside it, changed it, and seen where the hard open problems lie. Keep the code: it's a laboratory. When a new technique appears in a paper, you'll usually be able to try a small version of it in an afternoon.

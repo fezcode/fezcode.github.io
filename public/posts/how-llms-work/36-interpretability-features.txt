@@ -1,0 +1,238 @@
+# Lesson 36: Interpretability II: Features and Causes
+
+Lesson 35 looked at what a model computes. This lesson asks two harder questions. **What are the units of meaning** inside a model? Single neurons turn out to be the wrong answer, so the field turned to *features* and *sparse autoencoders*. And **which parts cause** a given output? That's what *activation patching* and *attribution graphs* answer. It also covers the honest state of the field in 2026, including a real controversy.
+
+## Superposition
+
+You might hope each neuron means one thing, a "dog neuron" or a "French neuron". In practice most neurons respond to many unrelated things (they're **polysemantic**). Anthropic's toy models explained why: a model needs to represent far more concepts than it has dimensions, and because each concept is rare, it can pack them in as **nearly orthogonal directions** that overlap a little. This is **superposition**.[^superposition] The concepts live in directions, not neurons, and there are more directions than neurons.
+
+## Sparse autoencoders
+
+If concepts are directions in superposition, you need a way to recover them. A **sparse autoencoder** (SAE) is a second network trained on a model's activations. It rewrites each activation vector $x$ as a sparse combination of many learned directions:
+
+$$
+f = \text{ReLU}(W_\text{enc}(x - b_\text{dec}) + b_\text{enc}), \qquad \hat{x} = W_\text{dec} f + b_\text{dec}
+$$
+
+It's trained to make $\hat{x}$ close to $x$ while keeping $f$ sparse, with an L1 penalty, so only a handful of features are active at once. There are many more features than dimensions: 2,048 for our 256-dimensional stream, and millions for frontier models. Anthropic's "Towards Monosemanticity" (2023) found SAE features far more interpretable than neurons;[^mono] "Scaling Monosemanticity" (2024) found millions of features in Claude 3 Sonnet, from the Golden Gate Bridge to code bugs to deception. Turning up one of them produced "Golden Gate Claude", a model that brought every conversation round to the bridge.[^scaling][^ggc]
+
+**Transcoders** are a variant: instead of reconstructing an activation, they learn to *imitate an MLP layer* through sparse features, which makes circuits easier to trace.[^transcoders] Anthropic's 2025 **attribution graphs** replace a model's MLPs with transcoders and trace, for one prompt, which features cause which. They showed, for example, Claude planning a rhyme before writing the line, and composing "the capital of the state containing Dallas" in two steps.[^biology][^methods] The tools are open source, and Neuronpedia hosts interactive graphs for open models.[^neuronpedia]
+
+**The controversy.** In 2025–26, careful tests questioned how useful SAEs are in practice:
+- On steering tasks, AxBench found simple baselines, including just prompting, outperformed SAE-based methods.[^axbench]
+- Google DeepMind's team reported deprioritising SAE research after linear probes beat SAEs on a safety-relevant task.
+- A 2026 study found SAEs often don't beat *random* baselines on several measures.[^sanity]
+
+The present consensus is that SAEs are useful for *discovering* candidate features and generating hypotheses, but neither complete nor the best tool for every downstream task. Interpretability remains an active, unsettled science.
+
+## Causes: activation patching
+
+Correlation isn't causation: a feature that lights up for "Paris" might not be what *makes* the model say Paris. **Activation patching** tests causation directly:
+1. Run the model on a **clean** prompt and a **corrupted** one that differs in one detail.
+2. Copy one activation (one layer, one position) from the clean run into the corrupted run.
+3. If the output flips back to the clean answer, that activation carries the information.
+
+Sweeping over layers and positions maps where information is stored and how it moves. ROME's "causal tracing" located factual knowledge in mid-layer MLPs this way (Lesson 38).[^rome]
+
+## Build it: an SAE on our model, and a patching sweep
+
+```python file=lesson36_features/features.py
+"""Lesson 36: features and causes.
+
+1. A sparse autoencoder (SAE) on the residual stream after layer 3 of the
+   TinyStories model: 256 dimensions rewritten as 2,048 sparse features.
+   How well does it reconstruct, how sparse is it, and what do features mean?
+2. Activation patching: which layers carry the information that the girl's
+   name continues "Zar..."?
+"""
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+data = Chars(device, "stories", mb=100)
+model = GPT(GPTConfig(vocab=data.vocab, block=256, d_model=256, n_layers=6, n_heads=8)).to(device).eval()
+model.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+LAYER = 3
+
+
+def residual(batch):
+    with torch.no_grad():
+        _, hidden = model(batch, return_hidden=True)
+    return hidden[LAYER]
+
+
+class SAE(nn.Module):
+    """encode: f = ReLU(W_enc (x - b_dec) + b_enc)   decode: x_hat = W_dec f + b_dec
+    Trained to reconstruct x while keeping f sparse (an L1 penalty)."""
+
+    def __init__(self, d=256, n=2048):
+        super().__init__()
+        self.enc = nn.Linear(d, n)
+        self.dec = nn.Linear(n, d)
+        with torch.no_grad():
+            self.dec.weight /= self.dec.weight.norm(dim=0, keepdim=True)
+            self.enc.weight.copy_(self.dec.weight.T)
+
+    def forward(self, x):
+        f = F.relu(self.enc(x - self.dec.bias))
+        return self.dec(f), f
+
+
+sae = SAE().to(device)
+opt = torch.optim.Adam(sae.parameters(), lr=1e-3)
+print("1. training a sparse autoencoder on 20M residual-stream vectors ...")
+for step in range(1, 1201):
+    x, _ = data.batch("train", 256, 64)
+    acts = residual(x).flatten(0, 1).float()
+    recon, f = sae(acts)
+    mse = (recon - acts).pow(2).sum(-1).mean()
+    l1 = (f * sae.dec.weight.norm(dim=0)).sum(-1).mean()
+    loss = mse + 1.5e-2 * l1 * acts.pow(2).sum(-1).mean().sqrt()
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+    with torch.no_grad():                                    # keep decoder directions unit length
+        sae.dec.weight /= sae.dec.weight.norm(dim=0, keepdim=True)
+
+# How good is it?
+torch.manual_seed(1)
+x, y = data.batch("val", 256, 64)
+with torch.no_grad():
+    acts = residual(x).float()
+    recon, f = sae(acts.flatten(0, 1))
+    explained = 1 - (recon - acts.flatten(0, 1)).pow(2).sum() / (acts - acts.mean((0, 1))).pow(2).sum()
+    l0 = (f > 0).float().sum(-1).mean()
+    alive = (f > 0).any(0).float().mean()
+
+    def loss_with(replacement):
+        """Run the model, replacing the layer-3 residual stream."""
+        h = model.embed(x)
+        for i, b in enumerate(model.blocks):
+            h = b(h)
+            if i == LAYER - 1:
+                h = replacement(h)
+        return F.cross_entropy(model.head(model.norm(h)).flatten(0, 1), y.flatten()).item()
+
+    clean = loss_with(lambda h: h)
+    spliced = loss_with(lambda h: sae(h.float())[0].to(h.dtype))
+    zeroed = loss_with(lambda h: torch.zeros_like(h) + h.mean((0, 1)))
+print(f"   variance explained {explained:.1%}; on average {l0:.0f} of 2,048 features active per character; "
+      f"{alive:.0%} of features ever fire")
+print(f"   model loss: original {clean:.3f}, with the SAE spliced in {spliced:.3f}, with layer 3 erased {zeroed:.3f}"
+      f"  ({(zeroed - spliced) / (zeroed - clean):.0%} of the loss recovered)")
+
+# What do features respond to? Show the contexts that activate a few busy features most.
+text = data.decode(data.splits["val"][:60_000].tolist())
+ids = torch.tensor(data.encode(text[: 256 * 200]), device=device).view(200, 256)
+with torch.no_grad():
+    feats = torch.cat([sae(residual(ids[i:i + 50]).float())[1] for i in range(0, 200, 50)])  # (200, 256, 2048)
+freq = (feats > 0).float().mean((0, 1))
+candidates = ((freq > 0.002) & (freq < 0.05)).nonzero().flatten()[:6]
+print("\n   strongest activations of six features (the character in [brackets] is where it fires):")
+for fi in candidates.tolist():
+    flat = feats[..., fi].flatten()
+    top = flat.topk(4).indices
+    shown = []
+    for t in top.tolist():
+        r, c = divmod(t, 256)
+        s = text[r * 256: r * 256 + 256]
+        shown.append((s[max(0, c - 12):c] + "[" + s[c] + "]").replace("\n", " "))
+    print(f"   feature {fi:4d} ({freq[fi]:.1%} of characters): " + " | ".join(repr(z) for z in shown))
+
+# 2. Activation patching.
+clean_text = "Once upon a time there was a girl named Zara. One day, Za"
+corrupt_text = "Once upon a time there was a girl named Anna. One day, Za"
+target = data.stoi["r"]
+c_ids = torch.tensor([data.encode(clean_text)], device=device)
+x_ids = torch.tensor([data.encode(corrupt_text)], device=device)
+with torch.no_grad():
+    _, clean_hidden = model(c_ids, return_hidden=True)
+
+    def p_target(patch_layer=None, position=None):
+        h = model.embed(x_ids)
+        if patch_layer == 0:
+            h = h.clone()
+            h[:, position] = clean_hidden[0][:, position]
+        for i, b in enumerate(model.blocks):
+            h = b(h)
+            if patch_layer == i + 1:
+                h = h.clone()
+                h[:, position] = clean_hidden[i + 1][:, position]
+        return F.softmax(model.head(model.norm(h))[0, -1], -1)[target].item()
+
+    p_clean = F.softmax(model(c_ids)[0, -1], -1)[target].item()
+    p_corrupt = p_target()
+    name_pos = clean_text.index("Zara") + 1                   # the 'a' of Zara
+    print(f"\n2. P(next = 'r') after '...One day, Za': with 'named Zara' {p_clean:.1%}, with 'named Anna' {p_corrupt:.1%}")
+    print("   patch the clean residual stream into the Anna run at one position and one layer:")
+    for layer in range(7):
+        at_name = p_target(layer, name_pos)
+        at_end = p_target(layer, len(corrupt_text) - 1)
+        print(f"   layer {layer}:  at the name's 'a' -> {at_name:5.1%}    at the final 'a' -> {at_end:5.1%}")
+```
+
+```text
+1. training a sparse autoencoder on 20M residual-stream vectors ...
+   variance explained 92.9%; on average 200 of 2,048 features active per character; 100% of features ever fire
+   model loss: original 0.601, with the SAE spliced in 0.626, with layer 3 erased 3.513  (99% of the loss recovered)
+
+   strongest activations of six features (the character in [brackets] is where it fires):
+   feature    0 (2.5% of characters): 'w with all o[f]' | 't. She let g[o]' | 'og, "Let\'s g[o]' | ' asked, "Wha[t]'
+   feature    8 (0.9% of characters): 'w them arriv[e]' | 'rs. You scar[e]' | ' truck arriv[e]' | ' was so curi[o]'
+   feature    9 (1.0% of characters): 'ants. Budd[y]' | ' Timmy. Timm[y]' | 'mmy and Dadd[y]' | 'of him. Timm[y]'
+   feature   10 (1.4% of characters): 'ent and sai[d]' | 'ited and sai[d]' | 'iled and sai[d]' | 'ghed and sai[d]'
+   feature   12 (0.3% of characters): ' upo[n]' | 'rk.<|end|>Once upo[n]' | 'er.<|end|>Once upo[n]' | 'in.<|end|>Once upo[n]'
+   feature   13 (1.4% of characters): 'hen. She see[s]' | 'les. Mom see[s]' | 'He sa[w]' | ' So, he walk[e]'
+
+2. P(next = 'r') after '...One day, Za': with 'named Zara' 92.2%, with 'named Anna' 8.6%
+   patch the clean residual stream into the Anna run at one position and one layer:
+   layer 0:  at the name's 'a' ->  5.1%    at the final 'a' ->  8.6%
+   layer 1:  at the name's 'a' ->  1.0%    at the final 'a' ->  8.9%
+   layer 2:  at the name's 'a' ->  1.2%    at the final 'a' ->  9.4%
+   layer 3:  at the name's 'a' ->  4.0%    at the final 'a' -> 10.3%
+   layer 4:  at the name's 'a' ->  7.1%    at the final 'a' ->  9.1%
+   layer 5:  at the name's 'a' -> 16.4%    at the final 'a' -> 13.6%
+   layer 6:  at the name's 'a' ->  8.6%    at the final 'a' -> 92.2%
+```
+
+**The sparse autoencoder works, with a trade-off.** It explains 92.9% of the variance of the layer-3 residual stream. Spliced into the model in place of the real activations, it keeps 99% of the model's performance: loss goes from 0.601 to 0.626, where erasing the layer entirely gives 3.513. All 2,048 features are used. About 200 are active per character, which is sparse relative to 2,048 but not very sparse in absolute terms. The L1 penalty sets this trade-off: a stronger penalty gives sparser, more interpretable features, but worse reconstruction. An earlier run with a penalty five times weaker had 322 active features and 96.7% variance explained.
+
+**Many features are recognisable.**
+- **Feature 9** fires at the final "y" of names and family words (Buddy, Timmy, Daddy).
+- **Feature 10** fires at the "d" completing "said" after "and" (smiled and said, laughed and said).
+- **Feature 12** fires at the "n" of "Once upon", right after a story boundary.
+- **Feature 13** fires at the ending of a perception verb (sees, saw).
+
+None of these was designed; the SAE found them in the activations. Others are less clear, mixing a few patterns: an honest picture of what SAEs give you.
+
+**Patching finds where the name is read.** With "named Zara", the model predicts "r" after "One day, Za" with 92.2%; with "named Anna", only 8.6%. So it really uses the earlier mention. Patching the clean activation at the name's first "a" restores almost nothing at any layer. The name is spread over all four characters of "Zara", so one position isn't enough. Patching at the *final* "a" stays around 9–14% up to layer 5, then jumps to 92.2% at layer 6. Copying the name from earlier in the text happens in the **last layer**: before it, the final position doesn't yet contain the information; after it, it does. That's the kind of precise, causal statement correlation-based tools can't make.
+
+## Recap
+
+- **Superposition**: models store more concepts than dimensions, as nearly orthogonal directions, so single neurons are polysemantic.
+- **Sparse autoencoders** rewrite activations as sparse combinations of many interpretable features. **Transcoders** and **attribution graphs** trace how features cause outputs.
+- SAEs are good for discovery but contested for downstream use; simple baselines often match them.
+- **Activation patching** finds which activations *cause* an output by copying them between clean and corrupted runs.
+
+[^superposition]: Elhage et al., [Toy Models of Superposition](https://arxiv.org/abs/2209.10652) (Anthropic, 2022).
+[^mono]: Bricken et al., [Towards Monosemanticity: Decomposing Language Models With Dictionary Learning](https://transformer-circuits.pub/2023/monosemantic-features/index.html) (Anthropic, 2023).
+[^scaling]: Templeton et al., [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html) (Anthropic, 2024).
+[^ggc]: Anthropic, [Golden Gate Claude](https://www.anthropic.com/news/golden-gate-claude) (2024).
+[^transcoders]: Dunefsky, Chlenski and Nanda, [Transcoders Find Interpretable LLM Feature Circuits](https://arxiv.org/abs/2406.11944) (2024).
+[^biology]: Lindsey et al., [On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html) (Anthropic, 2025).
+[^methods]: Ameisen et al., [Circuit Tracing: Revealing Computational Graphs in Language Models](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) (Anthropic, 2025).
+[^neuronpedia]: [Neuronpedia](https://www.neuronpedia.org/), an open platform for exploring features and attribution graphs.
+[^axbench]: Wu et al., [AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders](https://arxiv.org/abs/2501.17148) (2025).
+[^sanity]: Korznikov et al., [Sanity Checks for Sparse Autoencoders: Do SAEs Beat Random Baselines?](https://arxiv.org/abs/2602.14111) (2026).
+[^rome]: Meng et al., [Locating and Editing Factual Associations in GPT](https://arxiv.org/abs/2202.05262) (2022).

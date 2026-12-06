@@ -1,6 +1,6 @@
 {
   "name": "fezcodex",
-  "version": "0.78.0",
+  "version": "0.79.0",
   "private": true,
   "homepage": "https://fezcode.com",
   "dependencies": {
@@ -50,6 +50,7 @@
     "generate-discovery-covers": "node scripts/generate-discovery-covers.mjs",
     "generate-tags": "node scripts/generate-tags-index.mjs",
     "sync-project-versions": "node scripts/sync-project-versions.mjs",
+    "sync-course-code": "node scripts/sync-course-code.mjs",
     "mcp": "node scripts/mcp-server/index.mjs",
     "pregenerate": "npm run generate-logs-manifest && npm run generate-tags && npm run generate-discovery-covers && npm run generate-wallpapers && npm run generate-rss && npm run generate-sitemap && npm run generate-wordup-og && npm run generate-codex-og",
     "prestart": "npm run pregenerate",

@@ -1,0 +1,188 @@
+# Lesson 23: Memory and Context
+
+Generating text one token at a time looks wasteful: to produce token 500, does the model really reprocess the previous 499? It doesn't, thanks to the **KV cache**, the single most important optimisation in LLM inference. But the cache brings its own problem: memory that grows with every token of context. And attention's score table grows with the *square* of the context, which is why **FlashAttention** exists. This lesson measures both, and explains why a long context window isn't the same as a well-used one.
+
+## The KV cache
+
+Look at attention (Lesson 7) from the point of view of a new token at position $t$. It needs its own query, and the **keys and values of every earlier token**. Those earlier keys and values never change: position 10's key depends only on tokens 1–10, so it's the same whether you're generating token 11 or token 500. So compute each token's keys and values once, **store them**, and for each new token compute only its own query, key and value, then attend over the stored ones.
+
+Generation then runs in two phases:
+- **Prefill**: process the whole prompt in one parallel pass, filling the cache. This phase is compute-bound (Lesson 13).
+- **Decode**: one token per step, each step a small forward pass that reads the whole cache. This phase is memory-bound.
+
+The cost is memory:
+
+$$
+\text{KV cache} = 2 \times \text{layers} \times \text{KV heads} \times \text{head size} \times \text{tokens} \times \text{bytes per number}
+$$
+
+That's why grouped-query attention (fewer KV heads, Lesson 24) and KV-cache quantization matter so much, and why Lesson 29's calculator showed the cache outgrowing the weights at long context.
+
+## FlashAttention
+
+Textbook attention computes the full $T \times T$ score matrix, writes it to GPU memory, applies softmax, reads it back, and multiplies by $V$. At 16,384 tokens that's 268 million scores per head, and moving them to and from main memory takes far longer than computing them (Lesson 13's roofline).
+
+**FlashAttention** never stores the full matrix.[^fa1] It processes keys and values in **tiles** that fit in fast on-chip memory, and uses the **online softmax** trick. It keeps a running maximum and a running sum for each query, and rescales the partial result whenever a new tile contains a larger score. The result is *exactly* the same attention, with memory growing linearly in $T$ instead of quadratically, and faster, because far fewer bytes move. FlashAttention-2 and -3 improved parallelism and used newer GPU features, including FP8.[^fa2][^fa3] PyTorch's `scaled_dot_product_attention`, which every model in this course uses, dispatches to kernels of this kind.
+
+<llm-experiment experiment="online-softmax"></llm-experiment>
+
+## Build it: measure the cache and the kernel
+
+```python file=lesson23_memory/kv_cache.py
+"""Lesson 23: memory and context. The KV cache, and why attention needs
+clever kernels (FlashAttention) at long context.
+
+1. Generate with and without a KV cache: the same text? How much faster, on our
+   tiny model and on a bigger one?
+2. KV-cache size for real models, from their configs.
+3. Peak GPU memory of attention that builds the full T x T score table,
+   against PyTorch's fused kernel that never stores it.
+"""
+import sys
+import time
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device, "stories", mb=100)
+cfg = GPTConfig(vocab=data.vocab, block=1024, d_model=256, n_layers=6, n_heads=8)
+model = GPT(cfg).to(device).eval()
+model.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+
+
+def sync():
+    if device == "cuda":
+        torch.cuda.synchronize()
+
+
+@torch.no_grad()
+def generate(m, n, use_cache, batch=1, prompt="Once upon a time"):
+    ids = torch.tensor([data.encode(prompt)] * batch, device=device)
+    caches = [{"len": 0} for _ in m.blocks] if use_cache else None
+    logits = m(ids, caches)[:, -1]
+    for _ in range(n):
+        nxt = logits.argmax(-1, keepdim=True)                 # greedy, so both runs must agree
+        ids = torch.cat([ids, nxt], 1)
+        logits = (m(nxt, caches) if use_cache else m(ids))[:, -1]
+    return data.decode(ids[0].tolist())
+
+
+def timed(fn):
+    fn()
+    sync()
+    start = time.perf_counter()
+    out = fn()
+    sync()
+    return out, time.perf_counter() - start
+
+
+print("our 4.7M-parameter story model, 500 characters:")
+a, t_plain = timed(lambda: generate(model, 500, False))
+b, t_cache = timed(lambda: generate(model, 500, True))
+print(f"  without KV cache {500 / t_plain:6.0f} chars/s, with {500 / t_cache:6.0f} chars/s; same text: {a == b}")
+
+# A model too small leaves the GPU idle either way. A bigger one (random weights:
+# only the timing matters here) shows the quadratic cost of recomputing everything.
+big = GPT(GPTConfig(vocab=data.vocab, block=1100, d_model=1024, n_layers=12, n_heads=16)).to(device).eval()
+n_big = sum(p.numel() for p in big.parameters())
+print(f"\na {n_big / 1e6:.0f}M-parameter model (random weights), 8 sequences at once:")
+for n in (250, 500, 1000):
+    _, t_plain = timed(lambda: generate(big, n, False, batch=8))
+    _, t_cache = timed(lambda: generate(big, n, True, batch=8))
+    print(f"  {n:5d} tokens: without cache {t_plain:6.2f} s, with cache {t_cache:5.2f} s  ({t_plain / t_cache:4.1f}x faster)")
+
+print("\nKV cache = 2 (K and V) x layers x KV heads x head size x tokens x 2 bytes (BF16):")
+for name, layers, kv_heads, head_dim in [("our tiny GPT", 6, 8, 32), ("Llama 3.1 8B", 32, 8, 128),
+                                         ("Llama 3.1 8B without GQA", 32, 32, 128), ("Qwen3-30B-A3B", 48, 4, 128)]:
+    per_token = 2 * layers * kv_heads * head_dim * 2
+    print(f"  {name:26s} {per_token / 1024:6.1f} KB per token, {per_token * 128_000 / 1e9:6.2f} GB for 128k tokens")
+
+if device != "cuda":
+    sys.exit()
+print("\none attention layer (8 heads of 64, BF16), peak GPU memory:")
+for T in (2048, 4096, 8192, 16384):
+    q = k = v = torch.randn(1, 8, T, 64, device=device, dtype=torch.bfloat16)
+    results = []
+    for naive in (True, False):
+        out = scores = mask = None
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+        base = torch.cuda.memory_allocated()
+        try:
+            if naive:   # the textbook formula: materialise every score
+                scores = (q @ k.transpose(-2, -1)) / 8.0
+                mask = torch.ones(T, T, device=device, dtype=torch.bool).tril()
+                out = scores.masked_fill(~mask, float("-inf")).softmax(-1) @ v
+            else:       # fused kernel: computes the same output tile by tile
+                out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+            sync()
+            results.append(f"{(torch.cuda.max_memory_allocated() - base) / 2**20:8.0f} MB")
+        except torch.OutOfMemoryError:
+            results.append("  out of memory")
+        del out, scores, mask
+    print(f"  T = {T:5d}: naive {results[0]}   fused {results[1]}")
+```
+
+```text
+our 4.7M-parameter story model, 500 characters:
+  without KV cache     73 chars/s, with     76 chars/s; same text: True
+
+a 151M-parameter model (random weights), 8 sequences at once:
+    250 tokens: without cache   7.55 s, with cache  6.77 s  ( 1.1x faster)
+    500 tokens: without cache  22.16 s, with cache 13.66 s  ( 1.6x faster)
+   1000 tokens: without cache  81.82 s, with cache 29.62 s  ( 2.8x faster)
+
+KV cache = 2 (K and V) x layers x KV heads x head size x tokens x 2 bytes (BF16):
+  our tiny GPT                  6.0 KB per token,   0.79 GB for 128k tokens
+  Llama 3.1 8B                128.0 KB per token,  16.78 GB for 128k tokens
+  Llama 3.1 8B without GQA    512.0 KB per token,  67.11 GB for 128k tokens
+  Qwen3-30B-A3B                96.0 KB per token,  12.58 GB for 128k tokens
+
+one attention layer (8 heads of 64, BF16), peak GPU memory:
+  T =  2048: naive      196 MB   fused        2 MB
+  T =  4096: naive      784 MB   fused        4 MB
+  T =  8192: naive     3136 MB   fused        8 MB
+  T = 16384: naive    12544 MB   fused       16 MB
+```
+
+**1. The cache changes nothing about the text and, at first, little about speed.** With greedy decoding, cached and uncached generation produce identical text: the cache is an exact optimisation, not an approximation. On our 4.7M-parameter model it barely helps (73 against 76 characters a second). Generating one token at a time, a model this small is limited by the overhead of launching GPU work, not by arithmetic, so recomputing everything costs almost nothing extra.
+
+The 151M-parameter model, generating 8 sequences at once, shows the real effect as length grows:
+- **Without the cache**, every new token reprocesses the whole sequence. Doubling the length multiplies the time by 2.9× (250 → 500 tokens), then 3.7× (500 → 1,000), approaching the 4× of quadratic cost.
+- **With the cache**, each token processes only itself. Doubling the length doubles the time: linear.
+- At 1,000 tokens, the cache is already 2.8× faster, and the gap grows with every token. At the 100,000-token contexts real models serve, generating without a cache would be unthinkable.
+
+**2. The cache itself is the memory problem.** At 128k tokens, Llama 3.1 8B's cache takes 16.8 GB, more than its 16 GB of BF16 weights. Without grouped-query attention (8 KV heads instead of 32), it would take 67 GB. GQA is a memory optimisation first. Qwen3-30B-A3B has more layers (48) but only 4 KV heads, so it needs just 12.6 GB despite being a much larger model.
+
+**3. FlashAttention-style kernels remove the quadratic memory.** Materialising the attention matrix for one layer takes 196 MB at 2,048 tokens and 12.5 GB at 16,384: it quadruples with every doubling. The fused kernel's memory grows only linearly, 2 MB to 16 MB, for exactly the same result. Without it, long contexts wouldn't fit on any GPU.
+
+## Long context, used well and badly
+
+Context windows grew from 2k tokens (2020) to 128k, then 1M and beyond. But a window is a capacity, not a guarantee:
+
+- **Lost in the middle.** Models used information placed in the middle of long prompts less reliably than information at the start or end.[^lost]
+- **Effective length is shorter than advertised.** RULER, a benchmark of retrieval and reasoning tasks at controlled lengths, found that many models claiming long contexts degraded well before their limit.[^ruler]
+- **Context rot.** As prompts fill with marginally relevant material, quality drops, a finding that motivates context engineering (Lesson 32).
+
+So give a model the context it needs, put important material where it's used well (often at the start and the end), and prefer retrieving the relevant parts (Lesson 30) over pasting everything.
+
+## Recap
+
+- The **KV cache** stores every earlier token's keys and values, so each new token costs one small forward pass. Inference splits into **prefill** (compute-bound) and **decode** (memory-bound).
+- Cache size = 2 × layers × KV heads × head size × tokens × bytes, growing linearly with context.
+- **FlashAttention** computes exact attention tile by tile with an online softmax, never storing the T × T table.
+- Long windows aren't used evenly: information can get **lost in the middle**, and effective context is often shorter than the advertised maximum.
+
+[^fa1]: Dao et al., [FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/abs/2205.14135) (2022).
+[^fa2]: Dao, [FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning](https://arxiv.org/abs/2307.08691) (2023).
+[^fa3]: Shah et al., [FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision](https://arxiv.org/abs/2407.08608) (2024).
+[^lost]: Liu et al., [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172) (2023).
+[^ruler]: Hsieh et al., [RULER: What's the Real Context Size of Your Long-Context Language Models?](https://arxiv.org/abs/2404.06654) (2024).

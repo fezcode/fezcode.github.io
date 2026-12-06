@@ -9,14 +9,872 @@
             <link>https://fezcode.com</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Sun, 22 Nov 2026 18:47:00 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 06 Dec 2026 23:06:05 GMT</lastBuildDate>
         <atom:link href="https://fezcode.com/rss.xml" rel="self" type="application/rss+xml"/>
-        <pubDate>Sun, 22 Nov 2026 18:46:58 GMT</pubDate>
+        <pubDate>Sun, 06 Dec 2026 23:06:04 GMT</pubDate>
         <copyright><![CDATA[2026 Ahmed Samil Bulbul]]></copyright>
         <language><![CDATA[en]]></language>
         <managingEditor><![CDATA[samil.bulbul@gmail.com (Ahmed Samil Bulbul)]]></managingEditor>
         <webMaster><![CDATA[samil.bulbul@gmail.com (Ahmed Samil Bulbul)]]></webMaster>
         <ttl>60</ttl>
+        <item>
+            <title><![CDATA[Start Here: The Course and Your Workbench]]></title>
+            <description><![CDATA[What the course covers, how each lesson works, and setting up Python and PyTorch to train models on your own computer....]]></description>
+            <link>https://fezcode.com/blog/start-here</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/start-here</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Start Here: The Course and Your Workbench</h1>
+<p><a href="https://fezcode.com/blog/start-here">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 1: What an LLM Is]]></title>
+            <description><![CDATA[A language model predicts the next token, one at a time. Why that simple job requires grammar, facts and reasoning, and why counting can never scale....]]></description>
+            <link>https://fezcode.com/blog/next-token-prediction</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/next-token-prediction</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 1: What an LLM Is</h1>
+<p><a href="https://fezcode.com/blog/next-token-prediction">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 2: Tokens]]></title>
+            <description><![CDATA[How text becomes numbers. Byte-pair encoding step by step, why a token is about four characters, and why tokens explain the strawberry problem....]]></description>
+            <link>https://fezcode.com/blog/tokens</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/tokens</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 2: Tokens</h1>
+<p><a href="https://fezcode.com/blog/tokens">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 3: Embeddings]]></title>
+            <description><![CDATA[Turning token IDs into vectors. The embedding table, dot products and cosine similarity worked by hand, and how meaning becomes direction....]]></description>
+            <link>https://fezcode.com/blog/embeddings</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/embeddings</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 3: Embeddings</h1>
+<p><a href="https://fezcode.com/blog/embeddings">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 4: Neural Networks from Scratch]]></title>
+            <description><![CDATA[Neurons, weights, biases and activations; a layer as a matrix multiply; what a parameter is, computed by hand and with PyTorch....]]></description>
+            <link>https://fezcode.com/blog/neural-networks</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/neural-networks</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 4: Neural Networks from Scratch</h1>
+<p><a href="https://fezcode.com/blog/neural-networks">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 5: How Networks Learn]]></title>
+            <description><![CDATA[Loss, gradients, gradient descent and backpropagation. Fitting a line by hand and with autograd, and why the learning rate matters so much....]]></description>
+            <link>https://fezcode.com/blog/how-networks-learn</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/how-networks-learn</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 5: How Networks Learn</h1>
+<p><a href="https://fezcode.com/blog/how-networks-learn">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 6: Probabilities Out]]></title>
+            <description><![CDATA[Logits, softmax, temperature and cross-entropy, then training your first neural language model on Tiny Shakespeare....]]></description>
+            <link>https://fezcode.com/blog/probabilities-out</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/probabilities-out</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 6: Probabilities Out</h1>
+<p><a href="https://fezcode.com/blog/probabilities-out">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 7: Attention]]></title>
+            <description><![CDATA[Queries, keys and values: how each token looks back at earlier tokens. The attention formula worked by hand, as a PyTorch layer, and timed to show its quadratic cost....]]></description>
+            <link>https://fezcode.com/blog/attention</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/attention</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 7: Attention</h1>
+<p><a href="https://fezcode.com/blog/attention">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 8: Multi-Head Attention and the Causal Mask]]></title>
+            <description><![CDATA[The mask that stops a model peeking at the future, several heads in parallel, and a first attention model trained on Shakespeare that shows why order matters....]]></description>
+            <link>https://fezcode.com/blog/multi-head-attention</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/multi-head-attention</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 8: Multi-Head Attention and the Causal Mask</h1>
+<p><a href="https://fezcode.com/blog/multi-head-attention">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 9: Position]]></title>
+            <description><![CDATA[Why attention is blind to order, sinusoidal and learned positions, RoPE worked through, context extension (interpolation, NTK, YaRN) tested on a real model, and attention sinks....]]></description>
+            <link>https://fezcode.com/blog/position</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/position</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 9: Position</h1>
+<p><a href="https://fezcode.com/blog/position">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 10: The Transformer Block]]></title>
+            <description><![CDATA[The residual stream, LayerNorm vs RMSNorm, GELU vs SwiGLU, QK-norm: the 2017 block and the modern one, trained side by side, plus what happens without residual connections....]]></description>
+            <link>https://fezcode.com/blog/transformer-block</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/transformer-block</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 10: The Transformer Block</h1>
+<p><a href="https://fezcode.com/blog/transformer-block">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 11: Mixture of Experts]]></title>
+            <description><![CDATA[How a 30B model uses only 3B parameters per token: routers, top-k experts, load balancing and shared experts, with an honest experiment on what MoE buys and costs....]]></description>
+            <link>https://fezcode.com/blog/mixture-of-experts</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/mixture-of-experts</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 11: Mixture of Experts</h1>
+<p><a href="https://fezcode.com/blog/mixture-of-experts">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 12: Reading a Model Card]]></title>
+            <description><![CDATA[Count any model's parameters exactly from config.json, estimate training compute (6ND), generation cost and memory, and read what a model card is really telling you....]]></description>
+            <link>https://fezcode.com/blog/model-card</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/model-card</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 12: Reading a Model Card</h1>
+<p><a href="https://fezcode.com/blog/model-card">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 13: The Machine]]></title>
+            <description><![CDATA[GPUs, number formats from FP32 to FP4, memory bandwidth and the roofline, why generating text leaves a GPU idle, mixed precision, and the parallelisms behind 16,000-GPU training runs....]]></description>
+            <link>https://fezcode.com/blog/the-machine</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/the-machine</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 13: The Machine</h1>
+<p><a href="https://fezcode.com/blog/the-machine">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 14: Data]]></title>
+            <description><![CDATA[Where pretraining text comes from and how it is cleaned: a real slice of Common Crawl through language filtering, Gopher rules, boilerplate removal and MinHash deduplication, then quality classifiers and synthetic data....]]></description>
+            <link>https://fezcode.com/blog/data</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/data</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 14: Data</h1>
+<p><a href="https://fezcode.com/blog/data">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 15: The Pretraining Run]]></title>
+            <description><![CDATA[AdamW, warm-up and decay, cosine versus WSD schedules, the Muon optimizer, loss spikes and QK-norm, tested on a model trained on TinyStories, plus annealing and midtraining....]]></description>
+            <link>https://fezcode.com/blog/pretraining-run</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/pretraining-run</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 15: The Pretraining Run</h1>
+<p><a href="https://fezcode.com/blog/pretraining-run">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 16: Scaling Laws]]></title>
+            <description><![CDATA[Kaplan, Chinchilla and beyond: measure a scaling law on your own GPU with the IsoFLOP method, fit L(N, D), and see why labs over-train small models....]]></description>
+            <link>https://fezcode.com/blog/scaling-laws</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/scaling-laws</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 16: Scaling Laws</h1>
+<p><a href="https://fezcode.com/blog/scaling-laws">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 17: Evaluation]]></title>
+            <description><![CDATA[Perplexity and bits per byte, benchmarks scored by log-likelihood, contamination demonstrated by leaking a benchmark, pass@k versus pass^k, LLM judges and arenas....]]></description>
+            <link>https://fezcode.com/blog/evaluation</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/evaluation</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 17: Evaluation</h1>
+<p><a href="https://fezcode.com/blog/evaluation">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 18: From Base Model to Assistant]]></title>
+            <description><![CDATA[Supervised fine-tuning, loss masking, chat templates and special tokens: instruction-tuning our own model took request-following from 24% to 95%....]]></description>
+            <link>https://fezcode.com/blog/base-to-assistant</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/base-to-assistant</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 18: From Base Model to Assistant</h1>
+<p><a href="https://fezcode.com/blog/base-to-assistant">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 19: Preference Tuning]]></title>
+            <description><![CDATA[RLHF with reward models and PPO, DPO from scratch, Constitutional AI, and reward over-optimisation shown by training against a careless labeller....]]></description>
+            <link>https://fezcode.com/blog/preference-tuning</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/preference-tuning</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 19: Preference Tuning</h1>
+<p><a href="https://fezcode.com/blog/preference-tuning">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 20: Reinforcement Learning with Verifiable Rewards]]></title>
+            <description><![CDATA[The policy gradient and GRPO built from scratch, run on 4-digit addition with only a checker, plus DAPO, Dr. GRPO, GSPO and reward hacking....]]></description>
+            <link>https://fezcode.com/blog/rl-verifiable-rewards</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/rl-verifiable-rewards</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 20: Reinforcement Learning with Verifiable Rewards</h1>
+<p><a href="https://fezcode.com/blog/rl-verifiable-rewards">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 21: Reasoning Models and Test-Time Compute]]></title>
+            <description><![CDATA[Chain of thought versus direct answers on the same model, majority voting, thinking budgets, reasoning distillation and whether visible reasoning is faithful....]]></description>
+            <link>https://fezcode.com/blog/reasoning-models</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/reasoning-models</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 21: Reasoning Models and Test-Time Compute</h1>
+<p><a href="https://fezcode.com/blog/reasoning-models">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 22: Decoding]]></title>
+            <description><![CDATA[Greedy, temperature, top-k, top-p, min-p, beam search and repetition penalties measured on one model, and constrained decoding for structured output....]]></description>
+            <link>https://fezcode.com/blog/decoding</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/decoding</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 22: Decoding</h1>
+<p><a href="https://fezcode.com/blog/decoding">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 23: Memory and Context]]></title>
+            <description><![CDATA[The KV cache measured, cache sizes for real models, and how FlashAttention computes exact attention without storing the score table....]]></description>
+            <link>https://fezcode.com/blog/memory-and-context</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/memory-and-context</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 23: Memory and Context</h1>
+<p><a href="https://fezcode.com/blog/memory-and-context">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 24: Beyond Quadratic Attention]]></title>
+            <description><![CDATA[MHA, GQA, MQA, MLA, sliding windows, sparse and linear attention, state-space models and hybrids, six of them trained and compared....]]></description>
+            <link>https://fezcode.com/blog/beyond-quadratic-attention</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/beyond-quadratic-attention</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 24: Beyond Quadratic Attention</h1>
+<p><a href="https://fezcode.com/blog/beyond-quadratic-attention">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 25: Smaller Models]]></title>
+            <description><![CDATA[Quantization at 8, 4, 3 and 2 bits, pruning weights and layers, and distillation into a student four times smaller, all measured on one model....]]></description>
+            <link>https://fezcode.com/blog/smaller</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/smaller</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 25: Smaller Models</h1>
+<p><a href="https://fezcode.com/blog/smaller">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 26: More Than One Token per Step]]></title>
+            <description><![CDATA[Speculative decoding built and measured, Medusa and EAGLE, multi-token prediction, and diffusion language models....]]></description>
+            <link>https://fezcode.com/blog/more-than-one-token</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/more-than-one-token</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 26: More Than One Token per Step</h1>
+<p><a href="https://fezcode.com/blog/more-than-one-token">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 27: Serving]]></title>
+            <description><![CDATA[Batching, prefix caching, continuous batching, PagedAttention, prefill versus decode, and the economics of tokens....]]></description>
+            <link>https://fezcode.com/blog/serving</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/serving</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 27: Serving</h1>
+<p><a href="https://fezcode.com/blog/serving">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 28: Cheap Fine-Tuning]]></title>
+            <description><![CDATA[LoRA built from scratch and compared with full fine-tuning, merging adapters into weights, and QLoRA....]]></description>
+            <link>https://fezcode.com/blog/cheap-fine-tuning</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/cheap-fine-tuning</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 28: Cheap Fine-Tuning</h1>
+<p><a href="https://fezcode.com/blog/cheap-fine-tuning">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 29: Open Models in the Wild]]></title>
+            <description><![CDATA[Reading Hugging Face: what a model repo contains, safetensors vs GGUF, how Q4KM and other quant types work, how to decode names like 30B-A3B-Instruct-2507, and whether a model fits your machine....]]></description>
+            <link>https://fezcode.com/blog/open-models</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/open-models</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 29: Open Models in the Wild</h1>
+<p><a href="https://fezcode.com/blog/open-models">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 30: Retrieval and Memory]]></title>
+            <description><![CDATA[RAG measured: BM25, dense embeddings and hybrid search over Python's own documentation, contextual retrieval, reranking, GraphRAG, long context and memory....]]></description>
+            <link>https://fezcode.com/blog/retrieval</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/retrieval</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 30: Retrieval and Memory</h1>
+<p><a href="https://fezcode.com/blog/retrieval">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 31: Tools and Agents]]></title>
+            <description><![CDATA[Function calling and the agent loop built without a framework on a local model, safe tools, MCP and what agents do in 2026....]]></description>
+            <link>https://fezcode.com/blog/tools-and-agents</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/tools-and-agents</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 31: Tools and Agents</h1>
+<p><a href="https://fezcode.com/blog/tools-and-agents">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 32: Orchestration]]></title>
+            <description><![CDATA[Chaining, routing, parallel workers and evaluator-optimizer loops measured on a local model, multi-agent systems, and context engineering....]]></description>
+            <link>https://fezcode.com/blog/orchestration</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/orchestration</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 32: Orchestration</h1>
+<p><a href="https://fezcode.com/blog/orchestration">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 33: Agents in the Wild: Failures and Security]]></title>
+            <description><![CDATA[How agents fail, prompt injection measured against a local email assistant, and the design rules (Rule of Two, CaMeL, least privilege) that contain it....]]></description>
+            <link>https://fezcode.com/blog/agents-in-the-wild</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/agents-in-the-wild</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 33: Agents in the Wild: Failures and Security</h1>
+<p><a href="https://fezcode.com/blog/agents-in-the-wild">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 34: Multimodal Models]]></title>
+            <description><![CDATA[Vision Transformers, CLIP and LLaVA-style projectors, discrete image tokens and native speech, with a tiny vision-language model trained from scratch....]]></description>
+            <link>https://fezcode.com/blog/multimodal</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/multimodal</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 34: Multimodal Models</h1>
+<p><a href="https://fezcode.com/blog/multimodal">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 35: Interpretability I: Looking Inside]]></title>
+            <description><![CDATA[The logit lens, attention heads and induction heads, and linear probes on our own model, plus an in-browser visualizer of a real tiny GPT....]]></description>
+            <link>https://fezcode.com/blog/interpretability-looking</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/interpretability-looking</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 35: Interpretability I: Looking Inside</h1>
+<p><a href="https://fezcode.com/blog/interpretability-looking">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 36: Interpretability II: Features and Causes]]></title>
+            <description><![CDATA[Superposition, sparse autoencoders trained on our model, transcoders and attribution graphs, activation patching, and the SAE debate....]]></description>
+            <link>https://fezcode.com/blog/interpretability-features</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/interpretability-features</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 36: Interpretability II: Features and Causes</h1>
+<p><a href="https://fezcode.com/blog/interpretability-features">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 37: LLM Lobotomy I: Ablation and Steering]]></title>
+            <description><![CDATA[Switching off heads and layers, steering vectors, persona vectors, and the refusal-direction research explained, with every experiment on our own toy model....]]></description>
+            <link>https://fezcode.com/blog/lobotomy-ablation-steering</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/lobotomy-ablation-steering</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 37: LLM Lobotomy I: Ablation and Steering</h1>
+<p><a href="https://fezcode.com/blog/lobotomy-ablation-steering">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 38: LLM Lobotomy II: Editing and Unlearning]]></title>
+            <description><![CDATA[Rank-one fact editing in the style of ROME and MEMIT, what happens after many edits, and why unlearning is mostly suppression....]]></description>
+            <link>https://fezcode.com/blog/lobotomy-editing-unlearning</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/lobotomy-editing-unlearning</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 38: LLM Lobotomy II: Editing and Unlearning</h1>
+<p><a href="https://fezcode.com/blog/lobotomy-editing-unlearning">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 39: Weight-Space Programming]]></title>
+            <description><![CDATA[Task vectors, model soups, TIES merging, negation and linear mode connectivity, tested on our own fine-tunes, plus programs compiled into weights....]]></description>
+            <link>https://fezcode.com/blog/weight-space</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/weight-space</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 39: Weight-Space Programming</h1>
+<p><a href="https://fezcode.com/blog/weight-space">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 40: Self-Improving Models]]></title>
+            <description><![CDATA[Self-training with a verifier, model collapse demonstrated, AlphaEvolve and the Darwin Gödel Machine, and what the evidence says about recursive self-improvement....]]></description>
+            <link>https://fezcode.com/blog/self-improving</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/self-improving</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 40: Self-Improving Models</h1>
+<p><a href="https://fezcode.com/blog/self-improving">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Lesson 41: Alignment and Open Questions]]></title>
+            <description><![CDATA[Reward hacking measured, sycophancy, hallucination, alignment faking and scheming evaluations, scalable oversight, and the open problems....]]></description>
+            <link>https://fezcode.com/blog/alignment</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/alignment</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Lesson 41: Alignment and Open Questions</h1>
+<p><a href="https://fezcode.com/blog/alignment">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Capstone 1: Train Your Own Tiny GPT]]></title>
+            <description><![CDATA[Tokenizer, pretraining, evaluation, instruction tuning, GRPO and a chat program: build and train an assistant from scratch on your own GPU....]]></description>
+            <link>https://fezcode.com/blog/capstone-train</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/capstone-train</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Capstone 1: Train Your Own Tiny GPT</h1>
+<p><a href="https://fezcode.com/blog/capstone-train">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Capstone 2: Make It Yours]]></title>
+            <description><![CDATA[Quantize, steer, LoRA-tune and merge the model you trained, and ideas for going further....]]></description>
+            <link>https://fezcode.com/blog/capstone-make-it-yours</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/capstone-make-it-yours</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Capstone 2: Make It Yours</h1>
+<p><a href="https://fezcode.com/blog/capstone-make-it-yours">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Glossary]]></title>
+            <description><![CDATA[Every technical term in the course, defined in a sentence or two and linked to the lesson that teaches it....]]></description>
+            <link>https://fezcode.com/blog/glossary</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/glossary</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Glossary</h1>
+<p><a href="https://fezcode.com/blog/glossary">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Force vs Power, and the Turkish Force]]></title>
+            <description><![CDATA[Force is a push, power is how fast it does work. Star Wars' Force is neither, and Turkish calls it Güç (power), not Kuvvet (force). What gets lost, and why Kudret would have been the best word of all....]]></description>
+            <link>https://fezcode.com/blog/force-vs-power</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/force-vs-power</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Force vs Power, and the Turkish Force</h1>
+<p>In English, Star Wars says <em>&quot;May the Force be with you.&quot;</em> In Turkish it&#39;s <em>&quot;Güç seninle olsun.&quot;</em> But <strong>güç</strong> is the Turkish word for <em>power</em>, not <em>force</em>. So what&#39;s the difference, and did the translators get it wrong?</p>
+<h2>In physics</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Force</th>
+<th>Power</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Turkish</strong></td>
+<td>Kuvvet</td>
+<td>Güç</td>
+</tr>
+<tr>
+<td><strong>What it is</strong></td>
+<td>A push or a pull</td>
+<td>How fast work gets done</td>
+</tr>
+<tr>
+<td><strong>Formula</strong></td>
+<td>F = m · a</td>
+<td>P = work / time</td>
+</tr>
+<tr>
+<td><strong>Unit</strong></td>
+<td>newton (N)</td>
+<td>watt (W)</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Force</strong> is the shove. Push a crate with 100 newtons and it wants to move.</li>
+<li><strong>Power</strong> is the shove <em>over time</em>. Push that crate 10 metres in 5 seconds and you&#39;ve done 1,000 joules of work at 200 watts. Do the same in 1 second and it&#39;s 1,000 watts: same force, same distance, five times the power.</li>
+</ul>
+<p>A strong person and a car engine can apply the same force. The engine keeps doing it fast, all day, which is power.</p>
+<h2>In Star Wars</h2>
+<p>The Force isn&#39;t either one. Obi-Wan calls it <em>&quot;an energy field created by all living things.&quot;</em> It&#39;s closer to a field, or a life energy, than a push. Lucas picked &quot;Force&quot; for its everyday senses: <em>life force</em>, <em>force of nature</em>, <em>force of will</em>.</p>
+<p>So no translation is exact, and each language chose what sounded right:</p>
+<ul>
+<li><strong>French:</strong> <em>la Force</em>. <strong>Spanish:</strong> <em>la Fuerza</em>. <strong>Italian:</strong> <em>la Forza</em>. All mean force.</li>
+<li><strong>German:</strong> <em>die Macht</em>, which means power or might, not <em>Kraft</em> (force). Same choice as Turkish.</li>
+<li><strong>Turkish:</strong> <em>Güç</em>.</li>
+</ul>
+<h2>Why not &quot;Kuvvet&quot;?</h2>
+<p><em>Kuvvet seninle olsun</em> is grammatically fine, but it sounds wrong:</p>
+<ul>
+<li>It sounds like <strong>a physics class</strong>: <em>kuvvet</em> is the word in every Turkish textbook.</li>
+<li>It sounds like <strong>the army</strong>: <em>Silahlı Kuvvetler</em> is the Armed Forces.</li>
+<li><em>Güç</em> is short, one syllable, and sounds like something you&#39;d have inside you.</li>
+</ul>
+<h2>What gets lost</h2>
+<p>English can play the two words against each other. Vader says that destroying a planet is <em>&quot;insignificant next to the power of the Force,&quot;</em> and Palpatine shouts <em>&quot;Unlimited power!&quot;</em> while using it.</p>
+<p>In Turkish both words collapse into one. Translated word for word, &quot;the power of the Force&quot; becomes <em>&quot;Gücün gücü&quot;</em>, the power of the power. Translators have to rephrase around it.</p>
+<p>Not everyone thinks <em>güç</em> was right, either. A <a href="https://beykozkundura.com/guc-mu-yoksa-kuvvet-mi-bizimle-olmali/">2021 Beykoz Kundura article</a> argues that <em>force</em> really means <em>kuvvet</em>, and that &quot;Güç seninle olsun&quot; was never quite accurate. It just stuck.</p>
+<h2>The fix: Kudret</h2>
+<p>There&#39;s a third word: <strong>kudret</strong>. It means might, or the power to do anything, and it carries something extra. In Turkish it&#39;s the word for <em>divine</em> power: <em>Allah&#39;ın kudreti</em>, <em>kudret helvası</em> (manna, food from heaven), <em>kudretten</em> (by nature, by God&#39;s hand).</p>
+<p>That fits the Force better than either rival:</p>
+<ul>
+<li><strong>It isn&#39;t physics.</strong> No newtons, no watts, no textbook.</li>
+<li><strong>It isn&#39;t the army.</strong> No <em>Silahlı Kuvvetler</em>.</li>
+<li><strong>It&#39;s mystical.</strong> An energy that binds all living things is closer to <em>kudret</em> than to a push or a wattage.</li>
+<li><strong>It solves the collision.</strong> &quot;The power of the Force&quot; becomes <em>&quot;Kudret&#39;in gücü&quot;</em>. Palpatine&#39;s &quot;Unlimited power!&quot; stays <em>&quot;Sınırsız güç!&quot;</em>, a different word for a lesser thing, just like in English.</li>
+<li><strong>It sounds right.</strong> <em>Kudret seninle olsun.</em></li>
+</ul>
+<p>According to <a href="https://eksisozluk.com/entry/48814123">users on Ekşi Sözlük</a>, TRT used <em>kudret</em> in the films&#39; first Turkish broadcast. I couldn&#39;t confirm that, but if it&#39;s true, Turkish already had the best answer and let it go.</p>
+<h2>In short</h2>
+<ul>
+<li><strong>Force (kuvvet):</strong> a push.</li>
+<li><strong>Power (güç):</strong> how fast that push does work.</li>
+<li><strong>The Force (Güç):</strong> neither, really. A word chosen for how it feels, not what it measures.</li>
+<li><strong>What it should have been:</strong> <em>Kudret</em>.</li>
+</ul>
+<p>Kudret seninle olsun.</p>
+<p><a href="https://fezcode.com/blog/force-vs-power">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Dropping Monet]]></title>
+            <description><![CDATA[Claude Monet, what Impressionism was actually about, why his paintings no longer sit behind this site's share cards, and how the new cards are generated....]]></description>
+            <link>https://fezcode.com/blog/dropping-monet</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/dropping-monet</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Dropping Monet</h1>
+<p><a href="https://fezcode.com/blog/dropping-monet">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Rolling Haterism]]></title>
+            <description><![CDATA[A new term for forgiving old enemies purely to free up capacity for new ones. Hatred as a fixed-size queue. Does not apply to me, I am a saint....]]></description>
+            <link>https://fezcode.com/blog/rolling-haterism</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/rolling-haterism</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Rolling Haterism</h1>
+<p><a href="https://fezcode.com/blog/rolling-haterism">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Multi-Armed Bandit: A Caveman Story]]></title>
+            <description><![CDATA[Ugg has three berry bushes and one shake a day. He gets stuck being greedy, wastes mornings at random, then learns epsilon-greedy, UCB and Thompson sampling, with simulated numbers for each and where bandits are used today....]]></description>
+            <link>https://fezcode.com/blog/multi-armed-bandit-caveman</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/multi-armed-bandit-caveman</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Multi-Armed Bandit: A Caveman Story</h1>
+<p><img src="/images/posts/multi-armed-bandit-caveman/ugg-bushes.svg" alt="Ugg stands in front of three berry bushes, each with a question mark"></p>
+<p>Ooga booga. Ugg hungry. Near cave grow three berry bushes. Every morning Ugg walk to <strong>one</strong> bush and shake it. Sometimes berries fall. Sometimes nothing. Ugg not know which bush best. Ugg must eat while Ugg learn.</p>
+<p>Each chapter is Ugg&#39;s story. After it comes <strong>Elder Grok&#39;s wall</strong>: the real idea behind it, in plain words.</p>
+<h2>Chapter 0: Three bushes</h2>
+<p>Bush A, bush B, bush C. Each bush have secret. Secret is how often it give berries. Ugg cannot see secret. Ugg can only shake and count.</p>
+<h3>Elder Grok&#39;s wall: the bandit problem</h3>
+<p>A <strong>multi-armed bandit</strong> is a set of choices (the &quot;arms&quot;) where:</p>
+<ul>
+<li>each arm gives a <strong>random reward</strong> from its own hidden average,</li>
+<li>you pick <strong>one arm at a time</strong>,</li>
+<li>you only see the reward of the arm you picked,</li>
+<li>you want the <strong>most total reward</strong> over many rounds.</li>
+</ul>
+<p>The name comes from slot machines, which were nicknamed &quot;one-armed bandits&quot;: one lever, and they take your money. Picture a row of them, each paying out at a different rate you don&#39;t know.</p>
+<p>In this story the secrets are:</p>
+<table>
+<thead>
+<tr>
+<th>Bush</th>
+<th>Berry chance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>30%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>C</td>
+<td>70%</td>
+</tr>
+</tbody></table>
+<p>Ugg doesn&#39;t know this. Over 1,000 mornings, a perfect Ugg who always shakes C would get about <strong>700 berries</strong>. Every number below comes from simulating each strategy 2,000 times.</p>
+<h2>Chapter 1: Ugg try each bush once</h2>
+<p>Day 1, Ugg shake A. Berry! Day 2, shake B. Nothing. Day 3, shake C. Nothing. &quot;A best bush!&quot; say Ugg. Ugg shake A every day forever.</p>
+<p>C was the best bush. C just had a bad day.</p>
+<h3>Elder Grok&#39;s wall: the greedy trap</h3>
+<p>Always picking the arm that <em>looks</em> best so far is called <strong>greedy</strong>, or pure <strong>exploitation</strong>.</p>
+<p>The trap: early numbers are mostly luck. One unlucky shake can make the best bush look bad, and greedy Ugg never goes back to find out.</p>
+<ul>
+<li>In the simulation, greedy Ugg ended up favouring the <strong>wrong bush in 35% of runs</strong>.</li>
+<li>Average: <strong>599 berries</strong> out of a possible 700.</li>
+</ul>
+<h2>Chapter 2: Ugg pick at random</h2>
+<p>Ugg angry. Ugg not trust numbers anymore. Ugg throw a rock, shake whatever bush it hits.</p>
+<p>Ugg learn a lot about all bushes. Ugg still hungry.</p>
+<h3>Elder Grok&#39;s wall: exploring has a cost</h3>
+<p>Picking at random is pure <strong>exploration</strong>. You learn about every arm, but you keep paying for it: a third of your mornings go to the worst bush, forever.</p>
+<ul>
+<li>Random Ugg got <strong>500 berries</strong>: the average of all three bushes.</li>
+</ul>
+<p>This is the heart of the problem, the <strong>explore–exploit trade-off</strong>:</p>
+<ul>
+<li><strong>Exploit:</strong> use what you know and take the best-looking arm.</li>
+<li><strong>Explore:</strong> try other arms, in case you&#39;re wrong about them.</li>
+</ul>
+<p>Explore too little and you get stuck. Explore too much and you waste mornings.</p>
+<h3>Elder Grok&#39;s wall: regret</h3>
+<p>To compare strategies, count <strong>regret</strong>: how many berries you lost compared to always shaking the best bush.</p>
+<ul>
+<li>Each morning on C costs 0. On B it costs 0.2 berries on average (70% − 50%). On A it costs 0.4.</li>
+<li>Add it up over all mornings. Lower regret is better.</li>
+</ul>
+<p><img src="/images/posts/multi-armed-bandit-caveman/regret.svg" alt="Regret over 1,000 days: random and greedy climb steeply, UCB1 and epsilon-greedy climb slowly, Thompson sampling stays lowest"></p>
+<p>A strategy is good when its regret curve <strong>flattens out</strong>: it stops making mistakes once it has learned.</p>
+<h2>Chapter 3: Ugg roll a bone</h2>
+<p>Elder Grok give Ugg a bone with ten sides. &quot;Every morning, roll bone. If bone show 1, shake random bush. Else, shake bush with best count.&quot;</p>
+<p>Ugg mostly eat well. Sometimes Ugg check other bushes, just in case.</p>
+<h3>Elder Grok&#39;s wall: epsilon-greedy</h3>
+<p><strong>Epsilon-greedy</strong> exploits most of the time and explores a fixed fraction <strong>ε</strong> (epsilon) of the time. Here ε = 10%.</p>
+<ul>
+<li>Simple, and works well: <strong>669 berries</strong>, wrong favourite in only <strong>1.5%</strong> of runs.</li>
+<li>The catch: it keeps exploring at random <strong>forever</strong>, even after it&#39;s sure. Its regret grows in a straight line, just a gentle one. Real systems often shrink ε over time to fix this.</li>
+</ul>
+<h2>Chapter 4: Grok give benefit of doubt</h2>
+<p>Grok say: &quot;Bush you shook only few times, you not <em>know</em> it bad. Maybe it unlucky. Give it bonus. Bush you shook many times, you know it. Small bonus.&quot;</p>
+<p>Ugg add bonus to each count. Ugg shake bush with biggest total.</p>
+<p><img src="/images/posts/multi-armed-bandit-caveman/ucb.svg" alt="Day 100: bush C has the best average but a small bonus; bush A has a low average but a big bonus because it was tried only 8 times, so A gets one more try"></p>
+<h3>Elder Grok&#39;s wall: UCB, optimism under uncertainty</h3>
+<p><strong>UCB</strong> (Upper Confidence Bound) gives each arm a score:</p>
+<blockquote>
+<p><strong>score = average reward + bonus</strong></p>
+</blockquote>
+<p>The bonus is big for arms you&#39;ve tried rarely and shrinks as you try them more. The classic version, <strong>UCB1</strong>, uses <code>bonus = √(2 · ln(day) / times tried)</code>.</p>
+<ul>
+<li>An arm gets picked either because it&#39;s <strong>good</strong> (high average) or because it&#39;s <strong>uncertain</strong> (high bonus).</li>
+<li>Every try shrinks the bonus, so bad arms get checked less and less, but never quite zero.</li>
+<li>On day 100 in the picture, A has been tried 8 times, B 17 and C 75. A&#39;s score is 0.25 + 1.07 = <strong>1.32</strong>, B&#39;s is 0.53 + 0.74 = <strong>1.27</strong>, C&#39;s is 0.71 + 0.35 = <strong>1.06</strong>. So A gets one more chance.</li>
+</ul>
+<p>Result: <strong>655 berries</strong>, and it never ended up favouring the wrong bush. Its regret grows like the <em>logarithm</em> of time, slower and slower, which is the best possible rate for this kind of problem (Lai and Robbins, 1985). Over 1,000 days epsilon-greedy still edges it, but run longer and UCB pulls ahead.</p>
+<h2>Chapter 5: Ugg imagine</h2>
+<p>Grok say: &quot;Each morning, for each bush, imagine how good it might be, based on what you saw. Bush with many berries, you imagine high. Bush you barely know, you imagine wild: maybe high, maybe low. Shake bush with best dream.&quot;</p>
+<h3>Elder Grok&#39;s wall: Thompson sampling</h3>
+<p><strong>Thompson sampling</strong> (William R. Thompson, 1933, the oldest idea here) keeps a <strong>belief</strong> about each arm: not one number, but a spread of how good it could be.</p>
+<ul>
+<li>Every morning, draw one random guess from each arm&#39;s belief. Pick the arm with the highest guess.</li>
+<li>An arm you know well gives guesses close to its real average.</li>
+<li>An arm you barely know gives wild guesses, so sometimes it wins and gets tried. That&#39;s the exploration, for free.</li>
+<li>For yes/no rewards like berries, the belief is a <strong>Beta distribution</strong>: after <code>s</code> berries and <code>f</code> empty shakes, guess from <code>Beta(s + 1, f + 1)</code>.</li>
+</ul>
+<p>Result: <strong>687 berries</strong>, out of a possible 700, with the lowest regret of all.</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Berries (of 700)</th>
+<th>Regret after 1,000 days</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Random</td>
+<td>500</td>
+<td>200</td>
+</tr>
+<tr>
+<td>Greedy</td>
+<td>599</td>
+<td>101</td>
+</tr>
+<tr>
+<td>UCB1</td>
+<td>655</td>
+<td>46</td>
+</tr>
+<tr>
+<td>Epsilon-greedy (10%)</td>
+<td>669</td>
+<td>31</td>
+</tr>
+<tr>
+<td>Thompson sampling</td>
+<td>687</td>
+<td>13</td>
+</tr>
+</tbody></table>
+<h2>Chapter 6: The tribe copy Ugg</h2>
+<p>Soon whole tribe use bone and dreams. For berries, for fishing spots, for which cave paint make visitors bring most meat.</p>
+<h3>Elder Grok&#39;s wall: where bandits live today</h3>
+<ul>
+<li><strong>A/B testing.</strong> Instead of splitting visitors 50/50 for weeks, a bandit sends more visitors to the better version as soon as it starts winning.</li>
+<li><strong>Ads and recommendations.</strong> Which headline, thumbnail or song to show next.</li>
+<li><strong>Clinical trials.</strong> Adaptive trials steer more patients to the treatment that seems to work, which is the very problem Thompson wrote about in 1933.</li>
+<li><strong>Picking servers, prices and settings.</strong> Anything where you choose repeatedly and get feedback.</li>
+</ul>
+<h2>The end</h2>
+<p>Ugg fat now. Ugg still shake bush A, sometimes. Just in case. Ooga booga.</p>
+<p><a href="https://fezcode.com/blog/multi-armed-bandit-caveman">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[The Noisy Neighbour: A Caveman Story]]></title>
+            <description><![CDATA[Four cave families share one fire, one shelf and one river, until Grunk gets a drum. The noisy neighbour problem in caveman words: multi-tenancy, steal time, cgroups, fair sharing and dedicated hosts....]]></description>
+            <link>https://fezcode.com/blog/noisy-neighbor-caveman</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/noisy-neighbor-caveman</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>The Noisy Neighbour: A Caveman Story</h1>
+<p><a href="https://fezcode.com/blog/noisy-neighbor-caveman">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[BGP Believes Its Neighbours]]></title>
+            <description><![CDATA[In 2008 one bad route announcement from Pakistan took YouTube offline worldwide for two hours. How BGP's trust and the most-specific-route rule let it happen, how it ended, and what RPKI changes....]]></description>
+            <link>https://fezcode.com/blog/bgp-believes-its-neighbours</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/bgp-believes-its-neighbours</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>BGP Believes Its Neighbours</h1>
+<p><a href="https://fezcode.com/blog/bgp-believes-its-neighbours">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Sound vs Complete]]></title>
+            <description><![CDATA[Sound means no wrong answers; complete means no missing answers. Explained with a simple quiz and one line of code....]]></description>
+            <link>https://fezcode.com/blog/sound-vs-complete</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/sound-vs-complete</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Sound vs Complete</h1>
+<p>Two words you&#39;ll meet in logic and programming. The short version:</p>
+<ul>
+<li><strong>Sound:</strong> everything it says is right.</li>
+<li><strong>Complete:</strong> it doesn&#39;t leave anything out.</li>
+</ul>
+<h2>The quiz</h2>
+<p>Ask three friends: <em>&quot;Name the even numbers from 1 to 10.&quot;</em></p>
+<table>
+<thead>
+<tr>
+<th>Friend</th>
+<th>Answer</th>
+<th>Sound?</th>
+<th>Complete?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ali</td>
+<td>2, 4</td>
+<td>✅ both are right</td>
+<td>❌ forgot 6, 8, 10</td>
+</tr>
+<tr>
+<td>Bora</td>
+<td>2, 4, 6, 8, 10, 7</td>
+<td>❌ 7 is wrong</td>
+<td>✅ got them all</td>
+</tr>
+<tr>
+<td>Cem</td>
+<td>2, 4, 6, 8, 10</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Ali is sound:</strong> he only said true things, but he missed some.</li>
+<li><strong>Bora is complete:</strong> he got all of them, but he added a wrong one.</li>
+<li><strong>Cem is both.</strong> That&#39;s the goal.</li>
+</ul>
+<p>Notice the cheats: saying <strong>nothing</strong> is sound (no wrong answers!). Saying <strong>every number</strong> is complete (nothing missed!). Both are useless.</p>
+<h2>The same idea in code</h2>
+<p>A type checker looks at your program and says &quot;OK, this is safe to run&quot; or &quot;No.&quot;</p>
+<ul>
+<li>A <strong>sound</strong> checker is like Ali. Every program it says OK to is really safe. But it sometimes says &quot;No&quot; to a program that was fine.</li>
+<li>A <strong>complete</strong> checker is like Bora. It says OK to every safe program. But it sometimes says OK to a broken one too, and that one crashes later.</li>
+</ul>
+<p>Here a sound checker says &quot;No&quot; even though the code is fine:</p>
+<pre><code class="language-ts">const n: number = Math.random() &gt; 2 ? &quot;oops&quot; : 1;
+</code></pre>
+<p><code>Math.random()</code> is never above 2, so <code>n</code> is always <code>1</code>. The checker can&#39;t be sure, so it plays safe and rejects it.</p>
+<h2>One line</h2>
+<blockquote>
+<p><strong>Sound: no wrong answers. Complete: no missing answers.</strong></p>
+</blockquote>
+<p><a href="https://fezcode.com/blog/sound-vs-complete">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[P vs NP: A Caveman Story]]></title>
+            <description><![CDATA[Ugg learns polynomials, sorts rocks, fails the shaman's puzzle and finds a translator stone. Each chapter is followed by the real computer science: P, NP, certificates, reductions, NP-completeness, Cook–Levin and why nobody can prove it....]]></description>
+            <link>https://fezcode.com/blog/p-vs-np-caveman</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/p-vs-np-caveman</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>P vs NP: A Caveman Story</h1>
+<p><a href="https://fezcode.com/blog/p-vs-np-caveman">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[One Identity, Many Machines]]></title>
+            <description><![CDATA[When a machine image ships with an agent's identity baked in, every clone claims the same ID and the server falls into a write loop. Here is the problem, and a self-healing fix: a sticky fingerprint, a signed rekey, and the safeguards that make it sa...]]></description>
+            <link>https://fezcode.com/blog/one-identity-many-machines</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/one-identity-many-machines</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>One Identity, Many Machines</h1>
+<p><a href="https://fezcode.com/blog/one-identity-many-machines">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Introducing Fezcode Studio]]></title>
+            <description><![CDATA[fezcode.studio is the new home for the things I build that need a server: Urban Tasks, a task manager, and Drops, a file drop between my devices. What they are and how one small box runs them....]]></description>
+            <link>https://fezcode.com/blog/introducing-fezcode-studio</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/introducing-fezcode-studio</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Introducing Fezcode Studio</h1>
+<p><a href="https://fezcode.com/blog/introducing-fezcode-studio">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Not Everything Is “Tartışma”]]></title>
+            <description><![CDATA[Turkish uses tartışmak for a calm panel, a shouting match and a scolding alike. Ottoman Turkish had a word for each: münakaşa, münazara, mübahase, muahaze and more....]]></description>
+            <link>https://fezcode.com/blog/not-everything-is-tartisma</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/not-everything-is-tartisma</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Not Everything Is &quot;Tartışma&quot;</h1>
+<p><a href="https://fezcode.com/blog/not-everything-is-tartisma">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[When Pink Was for Boys]]></title>
+            <description><![CDATA[When pink and blue became gendered, why both rules ran side by side until the 1930s, what other colours meant in other cultures, and what the science says about girls and pink. Every claim sourced....]]></description>
+            <link>https://fezcode.com/blog/when-pink-was-for-boys</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/when-pink-was-for-boys</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>When Pink Was for Boys</h1>
+<p><a href="https://fezcode.com/blog/when-pink-was-for-boys">Read more...</a></p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[Who Eats the Steak, Who Makes Dinner]]></title>
+            <description><![CDATA[What surveys and studies say about who eats more meat, who gives it up, who does the home cooking and who owns the grill, with every figure sourced....]]></description>
+            <link>https://fezcode.com/blog/who-eats-the-steak-who-makes-dinner</link>
+            <guid isPermaLink="false">https://fezcode.com/blog/who-eats-the-steak-who-makes-dinner</guid>
+            <dc:creator><![CDATA[Ahmed Samil Bulbul]]></dc:creator>
+            <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
+            <content:encoded><![CDATA[<h1>Who Eats the Steak, Who Makes Dinner</h1>
+<p><a href="https://fezcode.com/blog/who-eats-the-steak-who-makes-dinner">Read more...</a></p>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[From 12 Minutes to 2: Moving Fezcodex Deploys to GitHub Actions]]></title>
             <description><![CDATA[Why v0.63.0 dropped the gh-pages package and the prerender crawl for GitHub Actions, what the test runs caught on Linux, and how a release went from 11m 52s to 1m 50s....]]></description>

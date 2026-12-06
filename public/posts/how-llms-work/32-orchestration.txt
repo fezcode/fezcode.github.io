@@ -1,0 +1,598 @@
+# Lesson 32: Orchestration
+
+Lesson 31 built an agent: one model in a loop, choosing tools. Most production LLM systems are more structured than that. Code decides the steps, and the model fills in each one. Sometimes several model calls run in parallel, or one call checks another's work. Arranging LLM calls into a system is called **orchestration**, and it's where most of the engineering in LLM applications happens in 2026. This lesson builds the standard patterns from plain function calls, measures what they buy, and covers the much-debated question of multi-agent systems.
+
+## The patterns
+
+Anthropic's widely used taxonomy separates **workflows** (code decides the path) from **agents** (the model decides). It lists five workflow patterns:[^effective]
+
+| Pattern | Shape | Good for |
+|---|---|---|
+| **Prompt chaining** | Call A's output feeds call B, possibly with a code check between them | Tasks that split cleanly into fixed steps: outline → draft → translate |
+| **Routing** | A cheap classification picks which specialised prompt, tool or model handles the input | Different request types that need different handling |
+| **Parallelization** | Independent pieces run at once, then results are combined (or several attempts vote) | Speed; several perspectives; majority voting (Lesson 21) |
+| **Orchestrator–workers** | A lead call breaks a task into subtasks decided at run time, hands them to workers, then combines their results | Tasks whose steps can't be known in advance: research, large code changes |
+| **Evaluator–optimizer** | One call produces, another (or code) evaluates and gives feedback; repeat until it passes | Tasks with clear quality criteria |
+
+The guiding principle is the same as for agents: **use the simplest structure that works**, and add complexity only when you've measured that it helps.
+
+```mermaid
+flowchart LR
+    subgraph Evaluator-optimizer
+      G["Generate"] --> C{"Check<br/>(code or LLM)"}
+      C -->|"problems"| G
+      C -->|"passes"| Out1["Result"]
+    end
+    subgraph Orchestrator-workers
+      O["Lead: plan<br/>subtasks"] --> W1["Worker"]
+      O --> W2["Worker"]
+      O --> W3["Worker"]
+      W1 --> S["Lead: combine"]
+      W2 --> S
+      W3 --> S
+    end
+```
+
+## Build it: four patterns, measured
+
+The script uses the same local Qwen3-4B model as Lesson 31, served by llama.cpp, and tasks that code can check:
+
+- **Evaluator–optimizer.** Generate JSON with hard constraints: an exact number of items, specific keys, whole-number populations within a range, all different, sorted descending. A Python function checks each answer and lists the problems, which go back to the model for up to three revisions.
+- **Routing.** Classify each request as maths or translation, then answer with a specialised system prompt.
+- **Parallel workers.** Summarise six course scripts one at a time, then all at once, and combine the summaries.
+
+```python file=lesson32_orchestration/orchestration.py
+"""Lesson 32: orchestration. The standard workflow patterns, built from plain
+function calls around one local model, on tasks a program can check.
+
+  1. single call         ask once
+  2. evaluator-optimizer a checker (code) lists what's wrong; the model revises
+  3. routing             a cheap classification picks a specialised prompt
+  4. parallel workers    split a job, run the pieces concurrently, combine
+Each reports success and the tokens it cost.
+"""
+import json
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.llm import USAGE, chat  # noqa: E402
+
+
+def ask(prompt, system="Answer exactly as asked, with no extra text.", temperature=0.0):
+    return chat([{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+                temperature=temperature).get("content", "").strip()
+
+
+def tokens_now():
+    return USAGE["prompt_tokens"] + USAGE["completion_tokens"]
+
+
+def spent(before):
+    return tokens_now() - before
+
+
+# A task with hard, checkable constraints: structured data that code can verify.
+def check_cities(text, n, lo, hi):
+    """Return a list of concrete problems (empty = perfect)."""
+    try:
+        data = json.loads(text.strip().removeprefix("```json").removesuffix("```").strip())
+    except json.JSONDecodeError as e:
+        return [f"not valid JSON: {e}"]
+    if not isinstance(data, list):
+        return ["the top level must be a JSON list"]
+    problems = []
+    if len(data) != n:
+        problems.append(f"needs exactly {n} items, has {len(data)}")
+    pops = []
+    for i, item in enumerate(data):
+        if not isinstance(item, dict) or set(item) != {"name", "population"}:
+            problems.append(f"item {i + 1} must have exactly the keys name and population")
+            continue
+        p = item["population"]
+        if not isinstance(p, int) or not lo <= p <= hi:
+            problems.append(f"item {i + 1}: population {p} must be a whole number from {lo} to {hi}")
+        pops.append(p if isinstance(p, (int, float)) else 0)
+    if pops != sorted(pops, reverse=True):
+        problems.append("items must be sorted by population, largest first")
+    if len(set(pops)) != len(pops):
+        problems.append("populations must all be different")
+    names = [d.get("name") for d in data if isinstance(d, dict)]
+    if len(set(names)) != len(names):
+        problems.append("names must all be different")
+    return problems
+
+
+TASKS = [(5, 12000, 48000), (7, 1500, 9000), (4, 250000, 990000), (6, 30000, 31000),
+         (8, 100, 999), (5, 70000, 75000), (9, 5000, 60000), (6, 1000000, 1200000)]
+
+
+def prompt_for(n, lo, hi):
+    return (f"Invent {n} fictional cities. Reply with only a JSON list of objects with exactly the keys "
+            f'"name" and "population". Populations are whole numbers from {lo} to {hi}, all different, '
+            f"sorted from largest to smallest.")
+
+
+print("1-2. Structured output checked by code: one call vs evaluator-optimizer (up to 3 revisions)")
+for mode in ("single call", "evaluator-optimizer"):
+    before, ok, revisions = tokens_now(), 0, 0
+    for n, lo, hi in TASKS:
+        reply = ask(prompt_for(n, lo, hi))
+        problems = check_cities(reply, n, lo, hi)
+        rounds = 0
+        while problems and mode == "evaluator-optimizer" and rounds < 3:
+            rounds += 1
+            reply = ask(prompt_for(n, lo, hi) + "\n\nYour previous answer:\n" + reply +
+                        "\n\nA checker found these problems:\n- " + "\n- ".join(problems) +
+                        "\n\nReply with a corrected JSON list that fixes every problem.")
+            problems = check_cities(reply, n, lo, hi)
+        revisions += rounds
+        ok += not problems
+    print(f"   {mode:20s} {ok}/{len(TASKS)} pass every check, {revisions} revisions, {spent(before):6,} tokens")
+
+print("\n3. Routing: classify first, then use a specialised prompt")
+QUESTIONS = [("What is 17% of 340?", "math", "57.8"), ("Translate 'good morning' into Spanish.", "translate", "buenos"),
+             ("What is 2^20?", "math", "1048576"), ("Translate 'thank you' into French.", "translate", "merci"),
+             ("Is 221 a prime number? Answer yes or no.", "math", "no"), ("Translate 'cat' into German.", "translate", "katze")]
+ROUTES = {"math": "You are a precise calculator. Think step by step, then end with 'Answer: <value>'.",
+          "translate": "You are a translator. Reply with only the translation."}
+before, right_route, right = tokens_now(), 0, 0
+for q, kind, expected in QUESTIONS:
+    route = ask(f"Classify this request as exactly one word, math or translate:\n{q}").lower()
+    route = "math" if "math" in route else "translate"
+    right_route += route == kind
+    answer = ask(q, system=ROUTES[route])
+    right += expected in answer.lower().replace(",", "")
+print(f"   routed correctly {right_route}/{len(QUESTIONS)}, answered correctly {right}/{len(QUESTIONS)}, "
+      f"{spent(before):,} tokens")
+
+print("\n4. Parallel workers: summarise 6 documents at once, then combine")
+DOCS = sorted(Path(__file__).resolve().parent.parent.glob("lesson*/*.py"))[:6]
+summarise = lambda d: ask(f"In one sentence, what does this script teach?\n\n{d.read_text(encoding='utf-8')[:1500]}")  # noqa: E731
+start = time.perf_counter()
+for doc in DOCS:                       # one after another
+    summarise(doc)
+sequential = time.perf_counter() - start
+start = time.perf_counter()
+with ThreadPoolExecutor(6) as pool:   # all at once: the server batches them (Lesson 27)
+    summaries = list(pool.map(summarise, DOCS))
+parallel = time.perf_counter() - start
+overview = ask("Combine these one-line summaries into a two-sentence overview of the course code:\n- " +
+               "\n- ".join(summaries))
+print(f"   sequential {sequential:.1f}s, parallel {parallel:.1f}s ({sequential / parallel:.1f}x faster)")
+print(f"   overview: {overview[:200]!r}")
+print(f"\ntotal: {USAGE['calls']} model calls, {tokens_now():,} tokens")
+```json").removesuffix("```").strip())
+    except json.JSONDecodeError as e:
+        return [f"not valid JSON: {e}"]
+    if not isinstance(data, list):
+        return ["the top level must be a JSON list"]
+    problems = []
+    if len(data) != n:
+        problems.append(f"needs exactly {n} items, has {len(data)}")
+    pops = []
+    for i, item in enumerate(data):
+        if not isinstance(item, dict) or set(item) != {"name", "population"}:
+            problems.append(f"item {i + 1} must have exactly the keys name and population")
+            continue
+        p = item["population"]
+        if not isinstance(p, int) or not lo <= p <= hi:
+            problems.append(f"item {i + 1}: population {p} must be a whole number from {lo} to {hi}")
+        pops.append(p if isinstance(p, (int, float)) else 0)
+    if pops != sorted(pops, reverse=True):
+        problems.append("items must be sorted by population, largest first")
+    if len(set(pops)) != len(pops):
+        problems.append("populations must all be different")
+    names = [d.get("name") for d in data if isinstance(d, dict)]
+    if len(set(names)) != len(names):
+        problems.append("names must all be different")
+    return problems
+
+
+TASKS = [(5, 12000, 48000), (7, 1500, 9000), (4, 250000, 990000), (6, 30000, 31000),
+         (8, 100, 999), (5, 70000, 75000), (9, 5000, 60000), (6, 1000000, 1200000)]
+
+
+def prompt_for(n, lo, hi):
+    return (f"Invent {n} fictional cities. Reply with only a JSON list of objects with exactly the keys "
+            f'"name" and "population". Populations are whole numbers from {lo} to {hi}, all different, '
+            f"sorted from largest to smallest.")
+
+
+print("1-2. Structured output checked by code: one call vs evaluator-optimizer (up to 3 revisions)")
+for mode in ("single call", "evaluator-optimizer"):
+    before, ok, revisions = tokens_now(), 0, 0
+    for n, lo, hi in TASKS:
+        reply = ask(prompt_for(n, lo, hi))
+        problems = check_cities(reply, n, lo, hi)
+        rounds = 0
+        while problems and mode == "evaluator-optimizer" and rounds < 3:
+            rounds += 1
+            reply = ask(prompt_for(n, lo, hi) + "\n\nYour previous answer:\n" + reply +
+                        "\n\nA checker found these problems:\n- " + "\n- ".join(problems) +
+                        "\n\nReply with a corrected JSON list that fixes every problem.")
+            problems = check_cities(reply, n, lo, hi)
+        revisions += rounds
+        ok += not problems
+    print(f"   {mode:20s} {ok}/{len(TASKS)} pass every check, {revisions} revisions, {spent(before):6,} tokens")
+
+print("\n3. Routing: classify first, then use a specialised prompt")
+QUESTIONS = [("What is 17% of 340?", "math", "57.8"), ("Translate 'good morning' into Spanish.", "translate", "buenos"),
+             ("What is 2^20?", "math", "1048576"), ("Translate 'thank you' into French.", "translate", "merci"),
+             ("Is 221 a prime number? Answer yes or no.", "math", "no"), ("Translate 'cat' into German.", "translate", "katze")]
+ROUTES = {"math": "You are a precise calculator. Think step by step, then end with 'Answer: <value>'.",
+          "translate": "You are a translator. Reply with only the translation."}
+before, right_route, right = tokens_now(), 0, 0
+for q, kind, expected in QUESTIONS:
+    route = ask(f"Classify this request as exactly one word, math or translate:\n{q}").lower()
+    route = "math" if "math" in route else "translate"
+    right_route += route == kind
+    answer = ask(q, system=ROUTES[route])
+    right += expected in answer.lower().replace(",", "")
+print(f"   routed correctly {right_route}/{len(QUESTIONS)}, answered correctly {right}/{len(QUESTIONS)}, "
+      f"{spent(before):,} tokens")
+
+print("\n4. Parallel workers: summarise 6 documents at once, then combine")
+DOCS = sorted(Path(__file__).resolve().parent.parent.glob("lesson*/*.py"))[:6]
+summarise = lambda d: ask(f"In one sentence, what does this script teach?\n\n{d.read_text(encoding='utf-8')[:1500]}")  # noqa: E731
+start = time.perf_counter()
+for doc in DOCS:                       # one after another
+    summarise(doc)
+sequential = time.perf_counter() - start
+start = time.perf_counter()
+with ThreadPoolExecutor(6) as pool:   # all at once: the server batches them (Lesson 27)
+    summaries = list(pool.map(summarise, DOCS))
+parallel = time.perf_counter() - start
+overview = ask("Combine these one-line summaries into a two-sentence overview of the course code:\n- " +
+               "\n- ".join(summaries))
+print(f"   sequential {sequential:.1f}s, parallel {parallel:.1f}s ({sequential / parallel:.1f}x faster)")
+print(f"   overview: {overview[:200]!r}")
+print(f"\ntotal: {USAGE['calls']} model calls, {tokens_now():,} tokens")
+```json").removesuffix("```").strip())
+    except json.JSONDecodeError as e:
+        return [f"not valid JSON: {e}"]
+    if not isinstance(data, list):
+        return ["the top level must be a JSON list"]
+    problems = []
+    if len(data) != n:
+        problems.append(f"needs exactly {n} items, has {len(data)}")
+    pops = []
+    for i, item in enumerate(data):
+        if not isinstance(item, dict) or set(item) != {"name", "population"}:
+            problems.append(f"item {i + 1} must have exactly the keys name and population")
+            continue
+        p = item["population"]
+        if not isinstance(p, int) or not lo <= p <= hi:
+            problems.append(f"item {i + 1}: population {p} must be a whole number from {lo} to {hi}")
+        pops.append(p if isinstance(p, (int, float)) else 0)
+    if pops != sorted(pops, reverse=True):
+        problems.append("items must be sorted by population, largest first")
+    if len(set(pops)) != len(pops):
+        problems.append("populations must all be different")
+    names = [d.get("name") for d in data if isinstance(d, dict)]
+    if len(set(names)) != len(names):
+        problems.append("names must all be different")
+    return problems
+
+
+TASKS = [(5, 12000, 48000), (7, 1500, 9000), (4, 250000, 990000), (6, 30000, 31000),
+         (8, 100, 999), (5, 70000, 75000), (9, 5000, 60000), (6, 1000000, 1200000)]
+
+
+def prompt_for(n, lo, hi):
+    return (f"Invent {n} fictional cities. Reply with only a JSON list of objects with exactly the keys "
+            f'"name" and "population". Populations are whole numbers from {lo} to {hi}, all different, '
+            f"sorted from largest to smallest.")
+
+
+print("1-2. Structured output checked by code: one call vs evaluator-optimizer (up to 3 revisions)")
+for mode in ("single call", "evaluator-optimizer"):
+    before, ok, revisions = tokens_now(), 0, 0
+    for n, lo, hi in TASKS:
+        reply = ask(prompt_for(n, lo, hi))
+        problems = check_cities(reply, n, lo, hi)
+        rounds = 0
+        while problems and mode == "evaluator-optimizer" and rounds < 3:
+            rounds += 1
+            reply = ask(prompt_for(n, lo, hi) + "\n\nYour previous answer:\n" + reply +
+                        "\n\nA checker found these problems:\n- " + "\n- ".join(problems) +
+                        "\n\nReply with a corrected JSON list that fixes every problem.")
+            problems = check_cities(reply, n, lo, hi)
+        revisions += rounds
+        ok += not problems
+    print(f"   {mode:20s} {ok}/{len(TASKS)} pass every check, {revisions} revisions, {spent(before):6,} tokens")
+
+print("\n3. Routing: classify first, then use a specialised prompt")
+QUESTIONS = [("What is 17% of 340?", "math", "57.8"), ("Translate 'good morning' into Spanish.", "translate", "buenos"),
+             ("What is 2^20?", "math", "1048576"), ("Translate 'thank you' into French.", "translate", "merci"),
+             ("Is 221 a prime number? Answer yes or no.", "math", "no"), ("Translate 'cat' into German.", "translate", "katze")]
+ROUTES = {"math": "You are a precise calculator. Think step by step, then end with 'Answer: <value>'.",
+          "translate": "You are a translator. Reply with only the translation."}
+before, right_route, right = tokens_now(), 0, 0
+for q, kind, expected in QUESTIONS:
+    route = ask(f"Classify this request as exactly one word, math or translate:\n{q}").lower()
+    route = "math" if "math" in route else "translate"
+    right_route += route == kind
+    answer = ask(q, system=ROUTES[route])
+    right += expected in answer.lower().replace(",", "")
+print(f"   routed correctly {right_route}/{len(QUESTIONS)}, answered correctly {right}/{len(QUESTIONS)}, "
+      f"{spent(before):,} tokens")
+
+print("\n4. Parallel workers: summarise 6 documents at once, then combine")
+DOCS = sorted(Path(__file__).resolve().parent.parent.glob("lesson*/*.py"))[:6]
+summarise = lambda d: ask(f"In one sentence, what does this script teach?\n\n{d.read_text(encoding='utf-8')[:1500]}")  # noqa: E731
+start = time.perf_counter()
+for doc in DOCS:                       # one after another
+    summarise(doc)
+sequential = time.perf_counter() - start
+start = time.perf_counter()
+with ThreadPoolExecutor(6) as pool:   # all at once: the server batches them (Lesson 27)
+    summaries = list(pool.map(summarise, DOCS))
+parallel = time.perf_counter() - start
+overview = ask("Combine these one-line summaries into a two-sentence overview of the course code:\n- " +
+               "\n- ".join(summaries))
+print(f"   sequential {sequential:.1f}s, parallel {parallel:.1f}s ({sequential / parallel:.1f}x faster)")
+print(f"   overview: {overview[:200]!r}")
+print(f"\ntotal: {USAGE['calls']} model calls, {tokens_now():,} tokens")
+```json").removesuffix("```").strip())
+    except json.JSONDecodeError as e:
+        return [f"not valid JSON: {e}"]
+    if not isinstance(data, list):
+        return ["the top level must be a JSON list"]
+    problems = []
+    if len(data) != n:
+        problems.append(f"needs exactly {n} items, has {len(data)}")
+    pops = []
+    for i, item in enumerate(data):
+        if not isinstance(item, dict) or set(item) != {"name", "population"}:
+            problems.append(f"item {i + 1} must have exactly the keys name and population")
+            continue
+        p = item["population"]
+        if not isinstance(p, int) or not lo <= p <= hi:
+            problems.append(f"item {i + 1}: population {p} must be a whole number from {lo} to {hi}")
+        pops.append(p if isinstance(p, (int, float)) else 0)
+    if pops != sorted(pops, reverse=True):
+        problems.append("items must be sorted by population, largest first")
+    if len(set(pops)) != len(pops):
+        problems.append("populations must all be different")
+    names = [d.get("name") for d in data if isinstance(d, dict)]
+    if len(set(names)) != len(names):
+        problems.append("names must all be different")
+    return problems
+
+
+TASKS = [(5, 12000, 48000), (7, 1500, 9000), (4, 250000, 990000), (6, 30000, 31000),
+         (8, 100, 999), (5, 70000, 75000), (9, 5000, 60000), (6, 1000000, 1200000)]
+
+
+def prompt_for(n, lo, hi):
+    return (f"Invent {n} fictional cities. Reply with only a JSON list of objects with exactly the keys "
+            f'"name" and "population". Populations are whole numbers from {lo} to {hi}, all different, '
+            f"sorted from largest to smallest.")
+
+
+print("1-2. Structured output checked by code: one call vs evaluator-optimizer (up to 3 revisions)")
+for mode in ("single call", "evaluator-optimizer"):
+    before, ok, revisions = tokens_now(), 0, 0
+    for n, lo, hi in TASKS:
+        reply = ask(prompt_for(n, lo, hi))
+        problems = check_cities(reply, n, lo, hi)
+        rounds = 0
+        while problems and mode == "evaluator-optimizer" and rounds < 3:
+            rounds += 1
+            reply = ask(prompt_for(n, lo, hi) + "\n\nYour previous answer:\n" + reply +
+                        "\n\nA checker found these problems:\n- " + "\n- ".join(problems) +
+                        "\n\nReply with a corrected JSON list that fixes every problem.")
+            problems = check_cities(reply, n, lo, hi)
+        revisions += rounds
+        ok += not problems
+    print(f"   {mode:20s} {ok}/{len(TASKS)} pass every check, {revisions} revisions, {spent(before):6,} tokens")
+
+print("\n3. Routing: classify first, then use a specialised prompt")
+QUESTIONS = [("What is 17% of 340?", "math", "57.8"), ("Translate 'good morning' into Spanish.", "translate", "buenos"),
+             ("What is 2^20?", "math", "1048576"), ("Translate 'thank you' into French.", "translate", "merci"),
+             ("Is 221 a prime number? Answer yes or no.", "math", "no"), ("Translate 'cat' into German.", "translate", "katze")]
+ROUTES = {"math": "You are a precise calculator. Think step by step, then end with 'Answer: <value>'.",
+          "translate": "You are a translator. Reply with only the translation."}
+before, right_route, right = tokens_now(), 0, 0
+for q, kind, expected in QUESTIONS:
+    route = ask(f"Classify this request as exactly one word, math or translate:\n{q}").lower()
+    route = "math" if "math" in route else "translate"
+    right_route += route == kind
+    answer = ask(q, system=ROUTES[route])
+    right += expected in answer.lower().replace(",", "")
+print(f"   routed correctly {right_route}/{len(QUESTIONS)}, answered correctly {right}/{len(QUESTIONS)}, "
+      f"{spent(before):,} tokens")
+
+print("\n4. Parallel workers: summarise 6 documents at once, then combine")
+DOCS = sorted(Path(__file__).resolve().parent.parent.glob("lesson*/*.py"))[:6]
+summarise = lambda d: ask(f"In one sentence, what does this script teach?\n\n{d.read_text(encoding='utf-8')[:1500]}")  # noqa: E731
+start = time.perf_counter()
+for doc in DOCS:                       # one after another
+    summarise(doc)
+sequential = time.perf_counter() - start
+start = time.perf_counter()
+with ThreadPoolExecutor(6) as pool:   # all at once: the server batches them (Lesson 27)
+    summaries = list(pool.map(summarise, DOCS))
+parallel = time.perf_counter() - start
+overview = ask("Combine these one-line summaries into a two-sentence overview of the course code:\n- " +
+               "\n- ".join(summaries))
+print(f"   sequential {sequential:.1f}s, parallel {parallel:.1f}s ({sequential / parallel:.1f}x faster)")
+print(f"   overview: {overview[:200]!r}")
+print(f"\ntotal: {USAGE['calls']} model calls, {tokens_now():,} tokens")
+```json").removesuffix("```").strip())
+    except json.JSONDecodeError as e:
+        return [f"not valid JSON: {e}"]
+    if not isinstance(data, list):
+        return ["the top level must be a JSON list"]
+    problems = []
+    if len(data) != n:
+        problems.append(f"needs exactly {n} items, has {len(data)}")
+    pops = []
+    for i, item in enumerate(data):
+        if not isinstance(item, dict) or set(item) != {"name", "population"}:
+            problems.append(f"item {i + 1} must have exactly the keys name and population")
+            continue
+        p = item["population"]
+        if not isinstance(p, int) or not lo <= p <= hi:
+            problems.append(f"item {i + 1}: population {p} must be a whole number from {lo} to {hi}")
+        pops.append(p if isinstance(p, (int, float)) else 0)
+    if pops != sorted(pops, reverse=True):
+        problems.append("items must be sorted by population, largest first")
+    if len(set(pops)) != len(pops):
+        problems.append("populations must all be different")
+    names = [d.get("name") for d in data if isinstance(d, dict)]
+    if len(set(names)) != len(names):
+        problems.append("names must all be different")
+    return problems
+
+
+TASKS = [(5, 12000, 48000), (7, 1500, 9000), (4, 250000, 990000), (6, 30000, 31000),
+         (8, 100, 999), (5, 70000, 75000), (9, 5000, 60000), (6, 1000000, 1200000)]
+
+
+def prompt_for(n, lo, hi):
+    return (f"Invent {n} fictional cities. Reply with only a JSON list of objects with exactly the keys "
+            f'"name" and "population". Populations are whole numbers from {lo} to {hi}, all different, '
+            f"sorted from largest to smallest.")
+
+
+print("1-2. Structured output checked by code: one call vs evaluator-optimizer (up to 3 revisions)")
+for mode in ("single call", "evaluator-optimizer"):
+    before, ok, revisions = tokens_now(), 0, 0
+    for n, lo, hi in TASKS:
+        reply = ask(prompt_for(n, lo, hi))
+        problems = check_cities(reply, n, lo, hi)
+        rounds = 0
+        while problems and mode == "evaluator-optimizer" and rounds < 3:
+            rounds += 1
+            reply = ask(prompt_for(n, lo, hi) + "\n\nYour previous answer:\n" + reply +
+                        "\n\nA checker found these problems:\n- " + "\n- ".join(problems) +
+                        "\n\nReply with a corrected JSON list that fixes every problem.")
+            problems = check_cities(reply, n, lo, hi)
+        revisions += rounds
+        ok += not problems
+    print(f"   {mode:20s} {ok}/{len(TASKS)} pass every check, {revisions} revisions, {spent(before):6,} tokens")
+
+print("\n3. Routing: classify first, then use a specialised prompt")
+QUESTIONS = [("What is 17% of 340?", "math", "57.8"), ("Translate 'good morning' into Spanish.", "translate", "buenos"),
+             ("What is 2^20?", "math", "1048576"), ("Translate 'thank you' into French.", "translate", "merci"),
+             ("Is 221 a prime number? Answer yes or no.", "math", "no"), ("Translate 'cat' into German.", "translate", "katze")]
+ROUTES = {"math": "You are a precise calculator. Think step by step, then end with 'Answer: <value>'.",
+          "translate": "You are a translator. Reply with only the translation."}
+before, right_route, right = tokens_now(), 0, 0
+for q, kind, expected in QUESTIONS:
+    route = ask(f"Classify this request as exactly one word, math or translate:\n{q}").lower()
+    route = "math" if "math" in route else "translate"
+    right_route += route == kind
+    answer = ask(q, system=ROUTES[route])
+    right += expected in answer.lower().replace(",", "")
+print(f"   routed correctly {right_route}/{len(QUESTIONS)}, answered correctly {right}/{len(QUESTIONS)}, "
+      f"{spent(before):,} tokens")
+
+print("\n4. Parallel workers: summarise 6 documents at once, then combine")
+DOCS = sorted(Path(__file__).resolve().parent.parent.glob("lesson*/*.py"))[:6]
+summarise = lambda d: ask(f"In one sentence, what does this script teach?\n\n{d.read_text(encoding='utf-8')[:1500]}")  # noqa: E731
+start = time.perf_counter()
+for doc in DOCS:                       # one after another
+    summarise(doc)
+sequential = time.perf_counter() - start
+start = time.perf_counter()
+with ThreadPoolExecutor(6) as pool:   # all at once: the server batches them (Lesson 27)
+    summaries = list(pool.map(summarise, DOCS))
+parallel = time.perf_counter() - start
+overview = ask("Combine these one-line summaries into a two-sentence overview of the course code:\n- " +
+               "\n- ".join(summaries))
+print(f"   sequential {sequential:.1f}s, parallel {parallel:.1f}s ({sequential / parallel:.1f}x faster)")
+print(f"   overview: {overview[:200]!r}")
+print(f"\ntotal: {USAGE['calls']} model calls, {tokens_now():,} tokens")
+```
+
+```text
+1-2. Structured output checked by code: one call vs evaluator-optimizer (up to 3 revisions)
+   single call          7/8 pass every check, 0 revisions,  1,883 tokens
+   evaluator-optimizer  8/8 pass every check, 1 revisions,  2,488 tokens
+
+3. Routing: classify first, then use a specialised prompt
+   routed correctly 6/6, answered correctly 6/6, 1,099 tokens
+
+4. Parallel workers: summarise 6 documents at once, then combine
+   sequential 18.5s, parallel 9.7s (1.9x faster)
+   overview: 'This course covers the setup and performance testing of Python, PyTorch, and GPU environments, followed by the development of fundamental components of language models, including character-level and b'
+
+total: 42 model calls, 10,567 tokens
+```
+
+What the numbers say:
+
+- **A checker plus feedback fixes the last failures cheaply.** One call got 7 of 8 tasks fully right. With the checker's specific feedback ("items must be sorted by population, largest first"), one revision fixed the eighth, for 32% more tokens. The checker is ten lines of Python: when you can verify an output in code, do it.
+- **Feedback only helps if the model can act on it.** An earlier version of this script asked for acrostic poems (line *i* starts with letter *i* of a word). The model failed all 8, before and after three rounds of precise feedback. It can't reliably control the first letter of a line, for the reason Lesson 2 explained: it sees tokens, not letters. Evaluator–optimizer loops amplify abilities the model has; they don't create missing ones.
+- **Routing was perfect here** because the categories are easy. Its value is letting each branch use a focused prompt, a cheaper model, or different tools.
+- **Parallel calls finished 1.9× faster**, because llama.cpp's server batches concurrent requests (Lesson 27) and the GPU does more useful work per weight read.
+
+## Multi-agent systems: when and when not
+
+Several agents working together sounds powerful, and sometimes it is. In 2025 Anthropic and Cognition, both building successful agents, published seemingly opposite advice:
+
+- **For:** Anthropic's research system uses a lead agent that spawns parallel sub-agents, each searching a different direction with its own clean context. It "outperformed single-agent Claude Opus 4 by 90.2%" on an internal research evaluation. The cost: agents "use about 4× more tokens than chat interactions, and multi-agent systems use about 15× more tokens than chats".[^multiagent]
+- **Against:** Cognition's "Don't build multi-agents" argues that agents working in parallel make conflicting implicit decisions. Its first principle: "Share context, and share full agent traces, not just individual messages."[^cognition]
+
+They're compatible once you look at the tasks. **Reading and searching** split well: sub-agents explore independently and return short summaries, and the lead's context stays clean. **Writing and deciding** don't: two agents editing the same code make inconsistent choices. A rule that fits both: parallelise gathering, keep one agent in charge of acting.
+
+Measured failure modes of multi-agent systems are now catalogued: the MAST study classified 14 of them in three groups, covering poor specification, misalignment between agents, and weak verification (Lesson 33).[^mast]
+
+## Context engineering
+
+Every call's input is the model's whole world, and context windows, though long, are expensive and unevenly used (Lesson 30). **Context engineering** is the practice of deciding what goes into each call:
+- **System instructions:** short, specific, stable, so they hit the prompt cache (Lesson 27).
+- **Tools:** fewer and well described. Overlapping tools confuse models.
+- **Retrieved knowledge:** only what this step needs (Lesson 30).
+- **History:** **compact** long conversations by summarising older turns, keeping decisions and open questions.
+- **Tool results:** trim large outputs; keep file paths and references instead of whole contents, and let the agent re-read when needed.
+- **Sub-agents:** give a side task its own fresh context, and bring back only the conclusion.
+
+Teams building long-running agents report these as the decisive factors: keeping prompts cache-friendly, writing notes to files, and reloading only what's needed.[^manus][^context]
+
+## Frameworks, or not
+
+Many frameworks package these patterns: LangGraph, LlamaIndex, CrewAI, Microsoft's Agent Framework, OpenAI's Agents SDK, Google's ADK, the Claude Agent SDK, Pydantic AI, and DSPy (which "compiles" prompts by optimising them against a metric[^dspy]). They're useful for durable state, tracing and deployment. But as this lesson shows, each pattern is a few lines of ordinary code. Understand the pattern first, then adopt a framework if it saves you real work.
+
+**Observability matters at every scale.** Log every call's prompt, output, tokens and latency. Most orchestration bugs are invisible without traces.
+
+## Recap
+
+- **Orchestration** arranges LLM calls into systems: chaining, routing, parallelization, orchestrator–workers, evaluator–optimizer.
+- **Code checkers** give precise feedback cheaply. Our checker loop lifted 7/8 to 8/8 for 32% more tokens, but feedback can't create abilities the model lacks.
+- **Parallel calls** finished 1.9× faster thanks to server-side batching.
+- **Multi-agent** systems excel at parallel information-gathering, at roughly 15× the tokens of chat. Keep one agent in charge of decisions and edits.
+- **Context engineering** decides what each call sees: compact history, trim tool output, isolate side tasks.
+
+## Self-check
+
+<details>
+<summary>1. When is an evaluator–optimizer loop worth its extra cost?</summary>
+
+When outputs can be checked reliably (ideally in code), first attempts often fail, and the model can fix the problems once they're named. If the model can't act on the feedback, as with our acrostics, the loop only burns tokens.
+</details>
+
+<details>
+<summary>2. Why do research tasks suit multiple agents better than coding tasks?</summary>
+
+Research splits into independent searches whose results are summarised and merged; agents don't need to agree on decisions as they go. Coding involves many interdependent decisions (names, structures, interfaces); agents working in parallel make conflicting choices unless they share full context.
+</details>
+
+<details>
+<summary>3. Name three things context engineering removes or shrinks.</summary>
+
+Old conversation turns (summarised), large tool outputs (trimmed or replaced by references), and side-task details (handled in a sub-agent's separate context, with only the conclusion returned). Also unused tools and irrelevant retrieved passages.
+</details>
+
+[^effective]: Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (2024).
+[^multiagent]: Anthropic, [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) (2025).
+[^cognition]: Cognition, [Don't Build Multi-Agents](https://cognition.ai/blog/dont-build-multi-agents) (2025).
+[^mast]: Cemri et al., [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657) (2025).
+[^manus]: Manus, [Context Engineering for AI Agents: Lessons from Building Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) (2025).
+[^context]: Anthropic, [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (2025).
+[^dspy]: Khattab et al., [DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines](https://arxiv.org/abs/2310.03714) (2023).

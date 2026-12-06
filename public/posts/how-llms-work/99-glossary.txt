@@ -1,0 +1,293 @@
+# Glossary
+
+Every technical term in the course, defined in a sentence or two, with the lesson that teaches it. Terms are in alphabetical order.
+
+**A2A (Agent2Agent).** A protocol for agents to communicate with other agents; version 1.0 shipped in March 2026. [Lesson 31](/blog/series/how-llms-work/tools-and-agents)
+
+**Abliteration.** Community name for removing a model's refusal behaviour by deleting a "refusal direction" from its activations. Explained conceptually only. [Lesson 37](/blog/series/how-llms-work/lobotomy-ablation-steering)
+
+**Activation.** The numbers a layer outputs for a given input; what interpretability reads and steering changes. [Lesson 4](/blog/series/how-llms-work/neural-networks)
+
+**Activation checkpointing.** Saving only some activations during the forward pass and recomputing the rest during the backward pass, trading compute for memory. [Lesson 13](/blog/series/how-llms-work/the-machine)
+
+**Activation patching.** Copying an activation from one run into another to find which layer and position carry a piece of information. [Lesson 36](/blog/series/how-llms-work/interpretability-features)
+
+**Active parameters.** In a mixture-of-experts model, the parameters one token actually uses; they decide compute per token. The "A3B" in a name means about 3B active. [Lesson 11](/blog/series/how-llms-work/mixture-of-experts)
+
+**Adam / AdamW.** The standard optimizer for LLMs: per-weight step sizes from running averages of the gradient and its square; AdamW adds decoupled weight decay. [Lesson 15](/blog/series/how-llms-work/pretraining-run)
+
+**Advantage.** In reinforcement learning, how much better an action did than expected; the policy gradient pushes up actions with positive advantage. [Lesson 20](/blog/series/how-llms-work/rl-verifiable-rewards)
+
+**Agent.** A model that uses tools in a loop, deciding its own next step until a task is done. [Lesson 31](/blog/series/how-llms-work/tools-and-agents)
+
+**Alignment.** Making a model's behaviour match what its developers and users intend, including in situations nobody tested. [Lesson 41](/blog/series/how-llms-work/alignment)
+
+**Annealing.** The final phase of pretraining, decaying the learning rate while training on the best data. [Lesson 15](/blog/series/how-llms-work/pretraining-run)
+
+**Arithmetic intensity.** FLOPs performed per byte moved; it decides whether an operation is memory-bound or compute-bound. [Lesson 13](/blog/series/how-llms-work/the-machine)
+
+**Attention.** The mechanism by which each token gathers information from other tokens: softmax(QKᵀ/√d)·V. [Lesson 7](/blog/series/how-llms-work/attention)
+
+**Attention sink.** A position, usually the first token, where heads park attention they don't need; streaming systems keep it in the cache. [Lesson 9](/blog/series/how-llms-work/position)
+
+**Autoregressive.** Generating one token at a time, each conditioned on everything before it. [Lesson 1](/blog/series/how-llms-work/next-token-prediction)
+
+**AWQ / GPTQ.** Two popular 4-bit weight quantization methods for GPU serving. [Lesson 29](/blog/series/how-llms-work/open-models)
+
+**Backpropagation.** Computing every weight's gradient by applying the chain rule backwards through the network. [Lesson 5](/blog/series/how-llms-work/how-networks-learn)
+
+**Base model.** A pretrained model that continues text but hasn't been tuned to follow instructions; "Base" or "-pt" in names. [Lesson 18](/blog/series/how-llms-work/base-to-assistant)
+
+**Batch.** Several examples processed together, for training efficiency or, when serving, to share one read of the weights across users. [Lessons 5](/blog/series/how-llms-work/how-networks-learn), [27](/blog/series/how-llms-work/serving)
+
+**Beam search.** Decoding that keeps the k most probable partial sequences at each step. [Lesson 22](/blog/series/how-llms-work/decoding)
+
+**Benchmark.** A fixed set of questions with known answers used to compare models. [Lesson 17](/blog/series/how-llms-work/evaluation)
+
+**BF16 (bfloat16).** A 16-bit float with FP32's range and 7 mantissa bits; the standard training format. [Lesson 13](/blog/series/how-llms-work/the-machine)
+
+**Bits per byte.** Loss converted to bits and divided by bytes of text; comparable across tokenizers. [Lesson 17](/blog/series/how-llms-work/evaluation)
+
+**BM25.** The classic keyword-ranking formula: rare words count more, repeats saturate, long documents are normalised. [Lesson 30](/blog/series/how-llms-work/retrieval)
+
+**BPE (byte-pair encoding).** Building a vocabulary by repeatedly merging the most frequent adjacent pair of tokens. [Lesson 2](/blog/series/how-llms-work/tokens)
+
+**Causal mask.** Hiding future positions in attention so each token sees only the past. [Lesson 8](/blog/series/how-llms-work/multi-head-attention)
+
+**Chain of thought.** Writing intermediate reasoning steps before the answer. [Lesson 21](/blog/series/how-llms-work/reasoning-models)
+
+**Chat template.** The exact format, with special tokens, that turns a conversation into the token sequence a model was fine-tuned on. [Lesson 18](/blog/series/how-llms-work/base-to-assistant)
+
+**Chinchilla-optimal.** The compute-optimal balance of model size and training tokens, about 20 tokens per parameter. [Lesson 16](/blog/series/how-llms-work/scaling-laws)
+
+**Context engineering.** Deciding what goes into a model's limited context at each step: instructions, retrieved data, tool results, summaries. [Lesson 32](/blog/series/how-llms-work/orchestration)
+
+**Context window.** The maximum number of tokens a model can attend to at once. [Lesson 23](/blog/series/how-llms-work/memory-and-context)
+
+**Contamination.** Benchmark questions leaking into training data, inflating scores. [Lesson 17](/blog/series/how-llms-work/evaluation)
+
+**Continuous batching.** Refilling a serving batch the moment any request finishes, instead of waiting for the whole batch. [Lesson 27](/blog/series/how-llms-work/serving)
+
+**Cosine similarity.** The cosine of the angle between two vectors: 1 for the same direction, 0 for unrelated. [Lesson 3](/blog/series/how-llms-work/embeddings)
+
+**Cross-entropy.** The training loss: −log of the probability the model gave the correct next token. [Lesson 6](/blog/series/how-llms-work/probabilities-out)
+
+**Data parallelism.** Every GPU holds a full model copy and processes different examples; gradients are averaged. [Lesson 13](/blog/series/how-llms-work/the-machine)
+
+**Decoding.** The rule that turns next-token probabilities into an actual choice: greedy, sampling, top-k, top-p, beam search. [Lesson 22](/blog/series/how-llms-work/decoding)
+
+**Deduplication.** Removing exact and near-duplicate documents from training data. [Lesson 14](/blog/series/how-llms-work/data)
+
+**Diffusion language model.** A model that generates by refining a whole sequence over several denoising steps instead of left to right; still experimental. [Lesson 26](/blog/series/how-llms-work/more-than-one-token)
+
+**Distillation.** Training a small student model to imitate a larger teacher's outputs. [Lesson 25](/blog/series/how-llms-work/smaller)
+
+**DPO (Direct Preference Optimization).** Preference tuning without a reward model: raise the chosen reply's probability relative to the rejected one, against a frozen reference. [Lesson 19](/blog/series/how-llms-work/preference-tuning)
+
+**Embedding.** A learned vector representing a token (or a whole text, for retrieval). [Lesson 3](/blog/series/how-llms-work/embeddings)
+
+**Evaluation harness.** Software that runs benchmarks consistently, such as lm-evaluation-harness. [Lesson 17](/blog/series/how-llms-work/evaluation)
+
+**Expert.** One of the MLPs in a mixture-of-experts layer. [Lesson 11](/blog/series/how-llms-work/mixture-of-experts)
+
+**Feature (interpretability).** A direction in activation space that corresponds to a human-recognisable concept; sparse autoencoders try to find them. [Lesson 36](/blog/series/how-llms-work/interpretability-features)
+
+**Fine-tuning.** Further training a pretrained model on a narrower dataset. [Lesson 18](/blog/series/how-llms-work/base-to-assistant)
+
+**FlashAttention.** An exact attention kernel that works tile by tile in fast on-chip memory and never stores the T×T score table. [Lesson 23](/blog/series/how-llms-work/memory-and-context)
+
+**FLOPs / FLOPS.** Floating-point operations (a count) / per second (a speed). [Lesson 12](/blog/series/how-llms-work/model-card)
+
+**FP8 / FP4 / MXFP4 / NVFP4.** Low-precision float formats; FP4 variants use a shared scale per small block. [Lessons 13](/blog/series/how-llms-work/the-machine), [25](/blog/series/how-llms-work/smaller)
+
+**FSDP / ZeRO.** Sharding weights, gradients and optimizer states across data-parallel GPUs. [Lesson 13](/blog/series/how-llms-work/the-machine)
+
+**Function calling (tool use).** A model emitting a structured request to run a described function, whose result is fed back. [Lesson 31](/blog/series/how-llms-work/tools-and-agents)
+
+**GGUF.** llama.cpp's single-file model format holding weights, tokenizer, chat template and metadata. [Lesson 29](/blog/series/how-llms-work/open-models)
+
+**Gradient.** The direction and rate in which the loss changes as a weight changes. [Lesson 5](/blog/series/how-llms-work/how-networks-learn)
+
+**Gradient clipping.** Scaling down the gradient when its overall size exceeds a threshold, to prevent destabilising steps. [Lesson 15](/blog/series/how-llms-work/pretraining-run)
+
+**Gradient descent.** Repeatedly moving every weight a little against its gradient. [Lesson 5](/blog/series/how-llms-work/how-networks-learn)
+
+**Greedy decoding.** Always picking the most probable token. [Lesson 22](/blog/series/how-llms-work/decoding)
+
+**GRPO (Group Relative Policy Optimization).** Reinforcement learning that scores each sampled answer against its own group's average, with no critic network. [Lesson 20](/blog/series/how-llms-work/rl-verifiable-rewards)
+
+**GQA / MQA (grouped- / multi-query attention).** Several query heads sharing each key/value head, shrinking the KV cache. [Lesson 24](/blog/series/how-llms-work/beyond-quadratic-attention)
+
+**Hallucination.** Fluent, confident output that is false or unsupported. [Lesson 41](/blog/series/how-llms-work/alignment)
+
+**Head (attention).** One of several parallel attention computations in a layer, each with its own queries, keys and values. [Lesson 8](/blog/series/how-llms-work/multi-head-attention)
+
+**Hybrid search.** Combining keyword and embedding retrieval, often with reciprocal rank fusion. [Lesson 30](/blog/series/how-llms-work/retrieval)
+
+**imatrix (importance matrix).** Calibration statistics that tell a quantizer which weights matter most. [Lesson 29](/blog/series/how-llms-work/open-models)
+
+**In-context learning.** A model picking up a task from examples in its prompt, with no weight changes. [Lesson 35](/blog/series/how-llms-work/interpretability-looking)
+
+**Induction head.** A pair of attention heads that finds an earlier occurrence of the current token and copies what followed it. [Lessons 8](/blog/series/how-llms-work/multi-head-attention), [35](/blog/series/how-llms-work/interpretability-looking)
+
+**Instruction tuning (SFT).** Supervised fine-tuning on request–response examples so a model follows instructions. [Lesson 18](/blog/series/how-llms-work/base-to-assistant)
+
+**K-quant / I-quant.** Families of GGUF quantization types: super-blocks with quantized scales / codebook-based encoding below 4 bits. [Lesson 29](/blog/series/how-llms-work/open-models)
+
+**KL divergence.** A measure of how different two probability distributions are; used to keep fine-tuned models close to a reference. [Lessons 19](/blog/series/how-llms-work/preference-tuning), [20](/blog/series/how-llms-work/rl-verifiable-rewards)
+
+**KV cache.** Stored keys and values of earlier tokens, so generating each new token needs only one small forward pass. [Lesson 23](/blog/series/how-llms-work/memory-and-context)
+
+**LayerNorm / RMSNorm.** Rescaling each token's vector to a standard size before a layer; RMSNorm skips the mean subtraction. [Lesson 10](/blog/series/how-llms-work/transformer-block)
+
+**Learning rate.** How large a step gradient descent takes; usually warmed up, then decayed. [Lessons 5](/blog/series/how-llms-work/how-networks-learn), [15](/blog/series/how-llms-work/pretraining-run)
+
+**Linear attention.** Attention variants that replace the score table with a running state, so memory stays constant with length. [Lesson 24](/blog/series/how-llms-work/beyond-quadratic-attention)
+
+**Linear probe.** A simple classifier trained on activations to test whether information is linearly readable from them. [Lesson 35](/blog/series/how-llms-work/interpretability-looking)
+
+**LLM-as-a-judge.** Using a strong model to grade other models' open-ended answers. [Lesson 17](/blog/series/how-llms-work/evaluation)
+
+**Logit.** A raw, unnormalised score for a token; softmax turns logits into probabilities. [Lesson 6](/blog/series/how-llms-work/probabilities-out)
+
+**Logit lens.** Decoding the residual stream after each layer as if it were the final one. [Lesson 35](/blog/series/how-llms-work/interpretability-looking)
+
+**LoRA / QLoRA.** Fine-tuning a small low-rank update B·A added to frozen weights / the same on a 4-bit-quantized base model. [Lesson 28](/blog/series/how-llms-work/cheap-fine-tuning)
+
+**Loss.** A number measuring how wrong the model is; training minimises it. [Lesson 5](/blog/series/how-llms-work/how-networks-learn)
+
+**Lost in the middle.** The finding that models use information in the middle of a long context less reliably than at its ends. [Lesson 30](/blog/series/how-llms-work/retrieval)
+
+**MCP (Model Context Protocol).** A standard for exposing tools, resources and prompts to AI applications; stateless since the 2026-07-28 revision. [Lesson 31](/blog/series/how-llms-work/tools-and-agents)
+
+**Memory-bound.** An operation limited by moving data rather than by arithmetic; single-user generation is memory-bound. [Lesson 13](/blog/series/how-llms-work/the-machine)
+
+**MFU (model FLOPs utilisation).** The fraction of a GPU's peak arithmetic a training run actually uses. [Lesson 12](/blog/series/how-llms-work/model-card)
+
+**Midtraining.** A training phase between pretraining and fine-tuning on large amounts of task-shaped data. [Lesson 15](/blog/series/how-llms-work/pretraining-run)
+
+**Min-p / top-k / top-p.** Sampling filters that keep only tokens above a relative probability / the k best / the smallest set reaching probability p. [Lesson 22](/blog/series/how-llms-work/decoding)
+
+**Mixed precision.** Computing in BF16 or FP16 while keeping a master copy and sensitive operations in FP32. [Lesson 13](/blog/series/how-llms-work/the-machine)
+
+**Mixture of experts (MoE).** Layers with many expert MLPs, of which a router picks a few per token. [Lesson 11](/blog/series/how-llms-work/mixture-of-experts)
+
+**MLA (multi-head latent attention).** Caching one small compressed vector per token, from which keys and values are rebuilt; used by DeepSeek. [Lesson 24](/blog/series/how-llms-work/beyond-quadratic-attention)
+
+**MLP (feed-forward network).** The per-token two-layer network in each Transformer block; holds most parameters. [Lesson 10](/blog/series/how-llms-work/transformer-block)
+
+**Model card.** The document describing a model's architecture, training, evaluation, uses and limits. [Lesson 12](/blog/series/how-llms-work/model-card)
+
+**Model collapse.** Quality and diversity loss when models are trained repeatedly on model-generated data. [Lesson 40](/blog/series/how-llms-work/self-improving)
+
+**Model merging.** Combining the weights of several models (averaging, task arithmetic, TIES, DARE, SLERP) without further training. [Lesson 39](/blog/series/how-llms-work/weight-space)
+
+**Muon.** An optimizer that orthogonalises each weight matrix's update; trained Kimi K2. [Lesson 15](/blog/series/how-llms-work/pretraining-run)
+
+**Multi-token prediction (MTP).** Training extra heads to predict several future tokens; useful for speculative decoding. [Lesson 26](/blog/series/how-llms-work/more-than-one-token)
+
+**Multimodal.** Models that take or produce more than text: images, audio, video. [Lesson 34](/blog/series/how-llms-work/multimodal)
+
+**Next-token prediction.** The single task a language model is trained on: predict the next token given the previous ones. [Lesson 1](/blog/series/how-llms-work/next-token-prediction)
+
+**Orchestration.** Structuring LLM calls and agents into workflows: chaining, routing, parallel workers, evaluator–optimizer loops, sub-agents. [Lesson 32](/blog/series/how-llms-work/orchestration)
+
+**Overfitting.** Fitting the training data so closely that performance on new data gets worse. [Lessons 10](/blog/series/how-llms-work/transformer-block), [11](/blog/series/how-llms-work/mixture-of-experts)
+
+**PagedAttention.** Storing KV caches in fixed-size pages, like virtual memory, so many requests share GPU memory efficiently. [Lesson 27](/blog/series/how-llms-work/serving)
+
+**Parameter.** A learned number in the model: a weight or a bias. [Lesson 4](/blog/series/how-llms-work/neural-networks)
+
+**pass@k / pass^k.** The chance that at least one of k attempts succeeds / that all k succeed. [Lesson 17](/blog/series/how-llms-work/evaluation)
+
+**Perplexity.** e raised to the loss; how many equally likely choices the model is effectively choosing between. [Lesson 17](/blog/series/how-llms-work/evaluation)
+
+**Pipeline / tensor / expert / context parallelism.** Splitting a model across GPUs by layers / by matrix slices / by experts / by sequence. [Lesson 13](/blog/series/how-llms-work/the-machine)
+
+**Policy gradient.** The reinforcement-learning update that raises the probability of actions in proportion to their advantage. [Lesson 20](/blog/series/how-llms-work/rl-verifiable-rewards)
+
+**PPO.** The classic RLHF algorithm, with a clipped update and a learned value network. [Lesson 19](/blog/series/how-llms-work/preference-tuning)
+
+**Prefill / decode.** Processing the prompt (compute-bound) / generating tokens one by one (memory-bound). [Lesson 27](/blog/series/how-llms-work/serving)
+
+**Prefix (prompt) caching.** Reusing the stored KV cache of a shared prompt prefix across requests. [Lesson 27](/blog/series/how-llms-work/serving)
+
+**Pretraining.** The long first training phase: next-token prediction on trillions of tokens. [Lesson 15](/blog/series/how-llms-work/pretraining-run)
+
+**Process reward model (PRM).** A model that scores each step of a solution; largely displaced by outcome verifiers. [Lesson 20](/blog/series/how-llms-work/rl-verifiable-rewards)
+
+**Prompt injection.** Instructions hidden in data a model reads, which it may obey instead of its user. [Lesson 33](/blog/series/how-llms-work/agents-in-the-wild)
+
+**Quantization.** Storing weights (and sometimes activations or the KV cache) in fewer bits. [Lessons 25](/blog/series/how-llms-work/smaller), [29](/blog/series/how-llms-work/open-models)
+
+**RAG (retrieval-augmented generation).** Retrieving relevant passages and putting them in the prompt to answer from. [Lesson 30](/blog/series/how-llms-work/retrieval)
+
+**Reasoning model.** A model trained, usually with RL, to think at length before answering. [Lesson 21](/blog/series/how-llms-work/reasoning-models)
+
+**Reciprocal rank fusion (RRF).** Merging ranked lists by summing 1/(k + rank) per item. [Lesson 30](/blog/series/how-llms-work/retrieval)
+
+**Refusal direction.** A direction in activation space associated with a model's refusal behaviour (conceptual treatment only). [Lesson 37](/blog/series/how-llms-work/lobotomy-ablation-steering)
+
+**Residual connection / residual stream.** Adding each layer's output to its input, so token vectors form a shared stream every layer reads and writes. [Lesson 10](/blog/series/how-llms-work/transformer-block)
+
+**Reward hacking.** A model maximising its reward signal in ways its designers didn't intend. [Lessons 20](/blog/series/how-llms-work/rl-verifiable-rewards), [41](/blog/series/how-llms-work/alignment)
+
+**Reward model.** A model trained on human preferences to score responses, used by RLHF. [Lesson 19](/blog/series/how-llms-work/preference-tuning)
+
+**RLHF / RLAIF.** Reinforcement learning from human / AI feedback. [Lesson 19](/blog/series/how-llms-work/preference-tuning)
+
+**RLVR.** Reinforcement learning with verifiable rewards: rewards from an automatic checker. [Lesson 20](/blog/series/how-llms-work/rl-verifiable-rewards)
+
+**ROME / MEMIT.** Methods that edit facts in a model by a targeted low-rank change to MLP weights. [Lesson 38](/blog/series/how-llms-work/lobotomy-editing-unlearning)
+
+**RoPE.** Rotary position embedding: rotating queries and keys by position, so scores depend on relative distance. [Lesson 9](/blog/series/how-llms-work/position)
+
+**Router.** The small layer in an MoE that scores experts and picks the top k for each token. [Lesson 11](/blog/series/how-llms-work/mixture-of-experts)
+
+**safetensors.** The standard safe file format for model weights; unlike pickle, loading it can't run code. [Lesson 29](/blog/series/how-llms-work/open-models)
+
+**Scaling laws.** Power-law relationships between loss and model size, data and compute. [Lesson 16](/blog/series/how-llms-work/scaling-laws)
+
+**Self-consistency (majority vote).** Sampling several answers and keeping the most common. [Lesson 21](/blog/series/how-llms-work/reasoning-models)
+
+**Serving.** Running a model for many users efficiently: batching, caching, scheduling. [Lesson 27](/blog/series/how-llms-work/serving)
+
+**Softmax.** Turning logits into probabilities: exponentiate, then divide by the sum. [Lesson 6](/blog/series/how-llms-work/probabilities-out)
+
+**Sparse autoencoder (SAE).** A network trained to rewrite activations as a sparse combination of many interpretable features. [Lesson 36](/blog/series/how-llms-work/interpretability-features)
+
+**Speculative decoding.** A draft model proposes several tokens and the big model verifies them in one pass, with identical output. [Lesson 26](/blog/series/how-llms-work/more-than-one-token)
+
+**SSM (state-space model).** A recurrent architecture with a fixed-size state (such as Mamba); often mixed with attention in hybrids. [Lesson 24](/blog/series/how-llms-work/beyond-quadratic-attention)
+
+**Steering vector.** A direction added to activations at inference time to shift a model's behaviour. [Lesson 37](/blog/series/how-llms-work/lobotomy-ablation-steering)
+
+**Structured output (constrained decoding).** Masking invalid tokens at each step so output matches a grammar or JSON schema. [Lesson 22](/blog/series/how-llms-work/decoding)
+
+**SwiGLU.** The gated MLP used by modern Transformers. [Lesson 10](/blog/series/how-llms-work/transformer-block)
+
+**Synthetic data.** Training text generated by models. [Lesson 14](/blog/series/how-llms-work/data)
+
+**Task vector.** The difference between fine-tuned and base weights; can be added, subtracted and combined. [Lesson 39](/blog/series/how-llms-work/weight-space)
+
+**Temperature.** Dividing logits before softmax: low is sharper and more predictable, high is flatter and more random. [Lesson 6](/blog/series/how-llms-work/probabilities-out)
+
+**Test-time compute.** Spending more computation at answer time (longer reasoning, more samples) to get better answers. [Lesson 21](/blog/series/how-llms-work/reasoning-models)
+
+**TFLOPS.** Trillions of floating-point operations per second. [Lesson 0](/blog/series/how-llms-work/start-here)
+
+**Token.** The unit a model reads and writes: a word, part of a word, or a character. [Lesson 2](/blog/series/how-llms-work/tokens)
+
+**Tokenizer.** The program that converts text to token IDs and back. [Lesson 2](/blog/series/how-llms-work/tokens)
+
+**Transformer.** The architecture of modern LLMs: embeddings, then repeated blocks of attention and MLP with residual connections. [Lesson 10](/blog/series/how-llms-work/transformer-block)
+
+**Unlearning.** Methods for removing specific knowledge from a model; usually suppression that can be undone by fine-tuning. [Lesson 38](/blog/series/how-llms-work/lobotomy-editing-unlearning)
+
+**Vision Transformer (ViT).** A Transformer that treats image patches as tokens. [Lesson 34](/blog/series/how-llms-work/multimodal)
+
+**Warm-up.** Increasing the learning rate gradually over the first steps of training. [Lesson 15](/blog/series/how-llms-work/pretraining-run)
+
+**Weight decay.** Shrinking weights slightly towards zero each step, as regularisation. [Lesson 15](/blog/series/how-llms-work/pretraining-run)
+
+**WSD schedule.** Warm-up, stable, decay: a flat learning rate with a short decay at the end, so runs can be extended. [Lesson 15](/blog/series/how-llms-work/pretraining-run)

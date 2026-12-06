@@ -1,0 +1,190 @@
+# Lesson 27: Serving
+
+Running a model for yourself is one problem; running it for a million people is another. **Serving** is the engineering of the second: keeping expensive GPUs busy while each user still gets a fast response, without running out of memory. Everything in this lesson follows from two facts established earlier:
+- **decoding is memory-bound** (Lesson 13), so one user leaves most of a GPU idle;
+- **every request needs its own KV cache** (Lesson 23), so memory, not compute, limits how many users fit.
+
+## Batching: the core economics
+
+Generate the next token for 64 users at once and the GPU reads the weights once instead of 64 times, for almost the same time per step. Per-user speed barely changes, and total throughput multiplies. That's why API providers can sell tokens cheaply, and why a GPU serving one person is wildly inefficient. The limits:
+- **KV-cache memory**: each user's cache must fit alongside the weights.
+- At long contexts, **cache traffic** rather than weight traffic dominates each step.
+- Eventually the batch gets big enough to become compute-bound.
+
+<llm-experiment experiment="serving"></llm-experiment>
+
+## Continuous batching
+
+Requests finish at different times: one reply is 20 tokens, another 2,000. With **static batching**, a batch waits for its longest request while finished slots sit empty. **Continuous batching** (introduced as iteration-level scheduling by Orca) refills a slot the moment its request finishes, re-forming the batch at every decoding step. Every modern serving system does this.
+
+## PagedAttention and prefix caching
+
+KV caches grow token by token, and nobody knows in advance how long a reply will be. Reserving the maximum length for every request wastes most of the memory. **PagedAttention**, the core of vLLM, stores caches in fixed-size **pages**, like an operating system's virtual memory: no fragmentation, and caches can grow on demand.[^vllm]
+
+Pages also make **sharing** easy. Many requests start with the same prefix: a system prompt, tool definitions, a long document. Store that prefix's KV cache once and reuse it, and each new request skips most of its prefill. SGLang's RadixAttention organises cached prefixes as a tree, for reuse across requests.[^sglang] API providers expose this as **prompt caching**, with cached input tokens billed at a fraction of the normal price. It's a big reason agent loops (Lesson 31), which resend the same prefix every turn, are affordable.
+
+## Prefill and decode, split apart
+
+Prefill (processing the prompt) is compute-bound; decode (generating) is memory-bound. On the same GPU they interfere: a big prefill stalls everyone's decoding. **Disaggregated serving** runs them on separate GPU pools and ships the KV cache between them. That lets each pool be sized and tuned for its phase. DistServe and Splitwise made the case;[^distserve][^splitwise] by 2026 large deployments commonly do it.
+
+## The metrics, and what they cost
+
+- **Time to first token (TTFT)**: latency until output starts, dominated by prefill and queueing.
+- **Time per output token / tokens per second per user**: how fast text streams, dominated by decode.
+- **Throughput**: total tokens per second per GPU. That sets cost.
+- **Goodput**: throughput that meets the latency targets.
+
+Pricing follows the physics:
+- **Input tokens** are cheaper than output tokens, because prefill is parallel and efficient while decode is serial.
+- **Cached input** is cheaper still.
+- **Reasoning tokens** (Lesson 21) are billed as output.
+- **Batch APIs** that tolerate delay are discounted, because they can be scheduled into idle capacity.
+
+## Build it: batching, prefix caching, continuous batching
+
+```python file=lesson27_serving/serving.py
+"""Lesson 27: serving. What happens when many people use one model at once.
+
+1. Batching: generate for 1 to 256 users at once; per-user and total speed.
+2. Prefix caching: many requests share a long system prompt; reuse its KV cache.
+3. Static vs continuous batching, simulated on requests of different lengths.
+"""
+import random
+import sys
+import time
+import warnings
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device, "stories", mb=100)
+model = GPT(GPTConfig(vocab=data.vocab, block=1024, d_model=256, n_layers=6, n_heads=8)).to(device).eval()
+model.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+
+
+def sync():
+    if device == "cuda":
+        torch.cuda.synchronize()
+
+
+@torch.no_grad()
+def decode(batch, steps=200, prompt="Once upon a time"):
+    ids = torch.tensor([data.encode(prompt)] * batch, device=device)
+    caches = [{"len": 0} for _ in model.blocks]
+    with torch.autocast(device, dtype=torch.bfloat16):
+        logits = model(ids, caches)[:, -1]
+        for _ in range(steps):
+            nxt = torch.multinomial(torch.softmax(logits.float(), -1), 1)
+            logits = model(nxt, caches)[:, -1]
+
+
+print("1. batched generation with a KV cache (200 new tokens per user):")
+for batch in (1, 4, 16, 64, 256):
+    decode(batch, 10)
+    sync()
+    t = time.perf_counter()
+    decode(batch)
+    sync()
+    t = time.perf_counter() - t
+    print(f"   {batch:4d} users: {200 / t:6.0f} tokens/s each, {200 * batch / t:8.0f} tokens/s in total")
+
+print("\n2. prefix caching: 32 requests that share a 700-character system prompt")
+system = ("You are a friendly storyteller for small children. " * 14)[:700]
+questions = [f"Tell a story about the number {i}." for i in range(32)]
+
+
+@torch.no_grad()
+def first_token(prefix_cache=None):
+    """Time to process every request's prompt (time to first token)."""
+    sync()
+    t = time.perf_counter()
+    for q in questions:
+        if prefix_cache is None:
+            ids = torch.tensor([data.encode(system + q)], device=device)
+            caches = [{"len": 0} for _ in model.blocks]
+            model(ids, caches)
+        else:   # copy the stored keys/values of the system prompt, process only the question
+            caches = [{"len": c["len"], "k": c["k"], "v": c["v"]} for c in prefix_cache]
+            model(torch.tensor([data.encode(q)], device=device), caches)
+    sync()
+    return time.perf_counter() - t
+
+
+with torch.no_grad():
+    first_token()                                             # warm-up
+    stored = [{"len": 0} for _ in model.blocks]
+    model(torch.tensor([data.encode(system)], device=device), stored)
+    full, cached = first_token(), first_token(stored)
+full_tokens = sum(len(system + q) for q in questions)
+cached_tokens = sum(len(q) for q in questions)
+print(f"   characters pushed through the model: {full_tokens:,} without the cache, {cached_tokens:,} with it"
+      f" ({full_tokens / cached_tokens:.0f}x less prefill work)")
+print(f"   wall-clock on this tiny model: recompute {full * 1000:.1f} ms, reuse the cached prefix {cached * 1000:.1f} ms")
+
+print("\n3. static vs continuous batching, simulated (8 slots, 200 requests):")
+random.seed(0)
+lengths = [random.choice([20, 50, 100, 400]) for _ in range(200)]   # tokens each request generates
+
+
+def static(slots=8):
+    steps = 0
+    for i in range(0, len(lengths), slots):
+        steps += max(lengths[i:i + slots])   # the whole batch waits for its longest request
+    return steps
+
+
+def continuous(slots=8):
+    queue, running, steps = list(lengths), [], 0
+    while queue or running:
+        while queue and len(running) < slots:   # a freed slot is refilled immediately
+            running.append(queue.pop(0))
+        running = [r - 1 for r in running if r > 1]
+        steps += 1
+    return steps
+
+
+s, c = static(), continuous()
+print(f"   static batches: {s:6,} decode steps;  continuous: {c:6,} steps  ({s / c:.1f}x more throughput)")
+print(f"   slot utilisation: static {sum(lengths) / (s * 8):.0%}, continuous {sum(lengths) / (c * 8):.0%}")
+```
+
+```text
+1. batched generation with a KV cache (200 new tokens per user):
+      1 users:     48 tokens/s each,       48 tokens/s in total
+      4 users:     52 tokens/s each,      209 tokens/s in total
+     16 users:     51 tokens/s each,      821 tokens/s in total
+     64 users:     52 tokens/s each,     3347 tokens/s in total
+    256 users:     47 tokens/s each,    11966 tokens/s in total
+
+2. prefix caching: 32 requests that share a 700-character system prompt
+   characters pushed through the model: 23,446 without the cache, 1,046 with it (22x less prefill work)
+   wall-clock on this tiny model: recompute 511.7 ms, reuse the cached prefix 548.4 ms
+
+3. static vs continuous batching, simulated (8 slots, 200 requests):
+   static batches:  9,400 decode steps;  continuous:  3,570 steps  (2.6x more throughput)
+   slot utilisation: static 36%, continuous 95%
+```
+
+**1. Batching is nearly free throughput.** One user gets 48 tokens a second. With 256 users at once, each still gets 47, and the server produces 11,966 tokens a second in total, 250 times as much from the same GPU. Generating one token for one user leaves the GPU almost idle: the time goes to launching work and reading weights, not to arithmetic. Extra users share that cost almost for free. On large models the limit is memory bandwidth rather than launch overhead, but the conclusion is the same, and it's why production servers batch aggressively.
+
+**2. Prefix caching cuts the work 22×, but on this model the clock doesn't notice.** With the shared 700-character system prompt cached, the model processes 1,046 characters instead of 23,446. Wall-clock time is about the same either way (512 against 548 ms). The reason is the same as in part 1: a 4.7M-parameter model processes 700 characters in one pass almost as fast as 30, because the GPU is far from busy either way. On a real model, where prefilling a long system prompt takes real compute, the 22× saving in work becomes a large saving in time and cost. That's why API providers price cached input tokens at a fraction of fresh ones. **Measure work and time separately: a small model can hide a saving that a large one shows.**
+
+**3. Continuous batching keeps the slots busy.** Request lengths vary. A static batch waits for its longest request, so slots sit empty 64% of the time. Refilling each slot the moment its request finishes raises utilisation to 95% and serves the same 200 requests in 2.6 times fewer steps. This one idea, from Orca and vLLM, is a big part of why modern serving is cheap.
+
+## Recap
+
+- **Batching** shares each read of the weights across users: total throughput rises almost for free until KV-cache memory or bandwidth runs out.
+- **Continuous batching** refills finished slots at every step; **PagedAttention** stores KV caches in pages without waste.
+- **Prefix (prompt) caching** reuses shared prefixes, and **disaggregation** separates compute-bound prefill from memory-bound decode.
+- Prices follow the physics: input cheaper than output, cached input cheaper still.
+
+[^vllm]: Kwon et al., [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) (2023).
+[^sglang]: Zheng et al., [SGLang: Efficient Execution of Structured Language Model Programs](https://arxiv.org/abs/2312.07104) (2023).
+[^distserve]: Zhong et al., [DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving](https://arxiv.org/abs/2401.09670) (2024).
+[^splitwise]: Patel et al., [Splitwise: Efficient generative LLM inference using phase splitting](https://arxiv.org/abs/2311.18677) (2023).

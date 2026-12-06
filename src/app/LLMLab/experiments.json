@@ -1,0 +1,286 @@
+[
+  {
+    "id": "next-token",
+    "title": "Guess the Next Word",
+    "kind": "Language model",
+    "description": "The smallest language model there is: count which word follows which in a text, then generate by picking the next word again and again.",
+    "lesson": "next-token-prediction",
+    "attributes": [
+      "text"
+    ]
+  },
+  {
+    "id": "bpe",
+    "title": "Build a Tokenizer",
+    "kind": "Tokenization",
+    "description": "Byte-pair encoding starts from single characters and keeps gluing the most common neighbouring pair into a new token. Step through it and watch the vocabulary grow.",
+    "lesson": "tokens",
+    "attributes": [
+      "text",
+      "merges"
+    ]
+  },
+  {
+    "id": "embeddings",
+    "title": "Meaning as Directions",
+    "kind": "Embeddings",
+    "description": "Each word is a vector. Similar words point in similar directions, and cosine similarity measures how similar.",
+    "lesson": "embeddings",
+    "attributes": [
+      "word"
+    ]
+  },
+  {
+    "id": "gradient-descent",
+    "title": "Roll Downhill",
+    "kind": "Training",
+    "description": "Training is walking down a loss curve: measure the slope, take a step against it, repeat. The learning rate decides how big each step is.",
+    "lesson": "how-networks-learn",
+    "attributes": [
+      "loss",
+      "lr",
+      "start"
+    ]
+  },
+  {
+    "id": "softmax",
+    "title": "Logits to Probabilities",
+    "kind": "Output",
+    "description": "A model's raw scores (logits) become probabilities through softmax. Temperature reshapes them before the model picks a token.",
+    "lesson": "probabilities-out",
+    "attributes": [
+      "temperature"
+    ]
+  },
+  {
+    "id": "model-name",
+    "title": "Decode a Model Name",
+    "kind": "Open models",
+    "description": "Hugging Face names pack a lot into a few dashes: family, size, active parameters, tuning, date, format and quantization. Type any name and read it piece by piece.",
+    "lesson": "open-models",
+    "attributes": [
+      "name"
+    ]
+  },
+  {
+    "id": "will-it-fit",
+    "title": "Will It Fit?",
+    "kind": "Open models",
+    "description": "Running a model needs memory for its weights and for the KV cache, which grows with context. Pick a model, a quant and your hardware.",
+    "lesson": "open-models",
+    "attributes": [
+      "model",
+      "quant",
+      "memory"
+    ]
+  },
+  {
+    "id": "attention",
+    "title": "Where Does Attention Go?",
+    "kind": "Attention",
+    "description": "A token sends out a query; every earlier token offers a key. Their dot products, through softmax, decide whose information it gathers.",
+    "lesson": "attention",
+    "attributes": [
+      "angle",
+      "strength"
+    ]
+  },
+  {
+    "id": "causal-mask",
+    "title": "Heads and the Causal Mask",
+    "kind": "Attention",
+    "description": "Different heads learn different rules: look at the previous word, at an earlier copy of this word, at the start. The causal mask stops any of them peeking ahead.",
+    "lesson": "multi-head-attention",
+    "attributes": [
+      "head",
+      "causal"
+    ]
+  },
+  {
+    "id": "rope",
+    "title": "Rotating Positions",
+    "kind": "Position",
+    "description": "RoPE turns each query and key by an angle proportional to its position. The score between two tokens then depends only on how far apart they are.",
+    "lesson": "position",
+    "attributes": [
+      "query",
+      "key"
+    ]
+  },
+  {
+    "id": "norms",
+    "title": "LayerNorm vs RMSNorm",
+    "kind": "The block",
+    "description": "Before every attention and MLP layer, the token vector is rescaled to a standard size. Compare the 2017 recipe with the one modern models use.",
+    "lesson": "transformer-block",
+    "attributes": []
+  },
+  {
+    "id": "moe-router",
+    "title": "Route the Tokens",
+    "kind": "Mixture of experts",
+    "description": "A router sends each token to its top-k experts. Watch the load pile up on favourite experts, then balance it the way DeepSeek-V3 does.",
+    "lesson": "mixture-of-experts",
+    "attributes": [
+      "k"
+    ]
+  },
+  {
+    "id": "model-calculator",
+    "title": "Model Card Calculator",
+    "kind": "Model card",
+    "description": "From a handful of config numbers: parameters, compute to train, compute per token, memory. Presets are real models, counted exactly.",
+    "lesson": "model-card",
+    "attributes": [
+      "model"
+    ]
+  },
+  {
+    "id": "float-formats",
+    "title": "How a Number Is Stored",
+    "kind": "Hardware",
+    "description": "Type any number and see it stored in FP32, BF16, FP16, FP8 and FP4: the bits, the rounding, and where each format overflows.",
+    "lesson": "the-machine",
+    "attributes": [
+      "value"
+    ]
+  },
+  {
+    "id": "data-quality",
+    "title": "Would This Page Be Kept?",
+    "kind": "Data",
+    "description": "Run the Gopher quality rules, the classic first filter for web text, on any text you like, and see which rule removes it.",
+    "lesson": "data",
+    "attributes": []
+  },
+  {
+    "id": "lr-schedule",
+    "title": "Learning-Rate Schedules",
+    "kind": "Training",
+    "description": "Constant, warm-up plus cosine, and warm-up-stable-decay: shape the learning rate over a run and see why labs moved to WSD.",
+    "lesson": "pretraining-run",
+    "attributes": []
+  },
+  {
+    "id": "scaling",
+    "title": "Spend a Compute Budget",
+    "kind": "Scaling laws",
+    "description": "Chinchilla's formula predicts the loss of any model size and token count. Find the compute-optimal model, then see why labs train smaller models for far longer.",
+    "lesson": "scaling-laws",
+    "attributes": []
+  },
+  {
+    "id": "benchmarks",
+    "title": "Reading Benchmark Numbers",
+    "kind": "Evaluation",
+    "description": "pass@k versus pass^k, and how many questions a benchmark needs before a gap between two models means anything.",
+    "lesson": "evaluation",
+    "attributes": []
+  },
+  {
+    "id": "chat-template",
+    "title": "Inside a Chat Template",
+    "kind": "Fine-tuning",
+    "description": "A conversation becomes one long string with special tokens. See it in the formats of Qwen, Llama 3, Gemma and this course, and which part the loss is computed on.",
+    "lesson": "base-to-assistant",
+    "attributes": []
+  },
+  {
+    "id": "dpo",
+    "title": "The DPO Loss",
+    "kind": "Preference tuning",
+    "description": "DPO pushes up a preferred reply relative to a rejected one, measured against a frozen reference model. Move the log-probabilities and watch the loss.",
+    "lesson": "preference-tuning",
+    "attributes": []
+  },
+  {
+    "id": "grpo",
+    "title": "Group-Relative Advantages",
+    "kind": "Reinforcement learning",
+    "description": "GRPO samples a group of answers, checks each, and scores every answer against its own group. Flip answers right or wrong and see what the model learns.",
+    "lesson": "rl-verifiable-rewards",
+    "attributes": []
+  },
+  {
+    "id": "majority-vote",
+    "title": "Majority Vote",
+    "kind": "Test-time compute",
+    "description": "Sample many answers and keep the most common one. See when voting turns a mediocre sampler into a reliable one, and when it backfires.",
+    "lesson": "reasoning-models",
+    "attributes": []
+  },
+  {
+    "id": "sampling",
+    "title": "Choosing the Next Token",
+    "kind": "Decoding",
+    "description": "Temperature reshapes the distribution; top-k, top-p and min-p cut its tail. Combine them and see which tokens survive.",
+    "lesson": "decoding",
+    "attributes": []
+  },
+  {
+    "id": "online-softmax",
+    "title": "Softmax, One Tile at a Time",
+    "kind": "Memory and context",
+    "description": "FlashAttention never stores the full score table. Step through the online softmax that makes that possible, and check it gives the exact answer.",
+    "lesson": "memory-and-context",
+    "attributes": []
+  },
+  {
+    "id": "attention-patterns",
+    "title": "Cheaper Attention",
+    "kind": "Long context",
+    "description": "Sliding windows, global tokens, strided and learned sparse patterns cut the scores computed; GQA, MQA and MLA cut what is cached.",
+    "lesson": "beyond-quadratic-attention",
+    "attributes": []
+  },
+  {
+    "id": "quant-blocks",
+    "title": "Outliers and Blocks",
+    "kind": "Quantization",
+    "description": "Quantize 32 weights with one outlier. See how bits and block size decide how much of the rest survives.",
+    "lesson": "smaller",
+    "attributes": []
+  },
+  {
+    "id": "speculative",
+    "title": "Speculative Decoding",
+    "kind": "Faster generation",
+    "description": "A small draft model guesses several tokens and the big model checks them in one pass. Explore when that pays off.",
+    "lesson": "more-than-one-token",
+    "attributes": []
+  },
+  {
+    "id": "serving",
+    "title": "The Economics of Serving",
+    "kind": "Serving",
+    "description": "Batching users together turns a memory-bound GPU into a productive one. See per-user speed, total throughput and memory trade off.",
+    "lesson": "serving",
+    "attributes": []
+  },
+  {
+    "id": "lora",
+    "title": "LoRA in Numbers",
+    "kind": "Fine-tuning",
+    "description": "How many parameters a LoRA adapter trains, how much memory that saves, and how big the file is.",
+    "lesson": "cheap-fine-tuning",
+    "attributes": []
+  },
+  {
+    "id": "bm25",
+    "title": "Keyword Search, Inside Out",
+    "kind": "Retrieval",
+    "description": "BM25 ranks documents by rare words, repeated words and length. Type a query and see exactly why each document scores what it does.",
+    "lesson": "retrieval",
+    "attributes": []
+  },
+  {
+    "id": "visualizer",
+    "title": "Inside a Tiny GPT",
+    "kind": "Visualizer",
+    "description": "A real 4-layer GPT trained on Shakespeare, running in your browser. Type, inspect every head's attention, read the residual stream layer by layer, and switch heads off.",
+    "lesson": "interpretability-looking",
+    "attributes": [
+      "text"
+    ]
+  }
+]

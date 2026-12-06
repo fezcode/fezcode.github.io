@@ -1,0 +1,624 @@
+# Capstone 1: Train Your Own Tiny GPT
+
+This is where the course comes together. In about an hour on one consumer GPU, you'll build a complete assistant from nothing:
+- a tokenizer trained on your data;
+- a Transformer pretrained from random weights;
+- an evaluation in bits per byte;
+- instruction tuning with a chat template;
+- reinforcement learning against a verifier;
+- a chat program that streams its answers.
+
+Every piece is something an earlier lesson built and explained. The capstone wires them into one pipeline, the same shape (at a scale about a million times smaller) as the pipeline behind the models you use every day.
+
+## The pipeline
+
+```mermaid
+flowchart LR
+    D["TinyStories<br/>100 MB"] --> T["1. BPE tokenizer<br/>(Lesson 2)"]
+    T --> P["2. Pretrain a GPT<br/>(Lessons 7-15)"]
+    P --> E["3. Evaluate<br/>(Lesson 17)"]
+    E --> S["4. SFT: stories<br/>and arithmetic<br/>(Lesson 18)"]
+    S --> R["5. GRPO with<br/>a verifier<br/>(Lesson 20)"]
+    R --> C["6. Chat with<br/>a KV cache<br/>(Lessons 22-23)"]
+```
+
+The code lives in the `capstone/` folder of the course project. Four commands run it:
+
+```bash
+python capstone/pretrain.py        # steps 1-3: tokenizer, pretraining, evaluation (~20 min)
+python capstone/finetune.py        # steps 4-5: SFT, then GRPO (~10 min)
+python capstone/chat.py            # step 6: talk to it
+python capstone/make_it_yours.py   # Capstone 2's experiments
+```
+
+On a smaller GPU or a CPU, pass `--minutes 5` to `pretrain.py`. You'll get a weaker model in less time; the pipeline is the same.
+
+## Step 1: a real tokenizer
+
+Lesson 2's tokenizer was written for clarity and is far too slow for 400 MB. The capstone's uses the trick GPT-2 popularised:
+1. Split text into **words**, each keeping its leading space.
+2. Count the distinct words.
+3. Learn BPE merges over those *counts* instead of the raw text.
+
+Twenty megabytes reduce to tens of thousands of distinct words, and 2,044 merges take seconds. Digits are split one per token, which helps arithmetic (Lesson 2's discussion of number tokenization). Four special tokens are reserved for the chat format: `<|end|>`, `<|user|>`, `<|assistant|>` and `<|pad|>`.
+
+```python file=capstone/tokenizer.py
+"""Capstone, step 1: a BPE tokenizer (Lesson 2), fast enough for real data.
+
+Like GPT-2's: text is first split into words (a word keeps its leading space),
+then BPE merges are learned on the *counts* of distinct words, which is far
+faster than merging over the raw text.
+"""
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+SPLIT = re.compile(r" ?[A-Za-z]+| ?[0-9]| ?[^A-Za-z0-9\s]+|\s+")
+SPECIALS = ["<|end|>", "<|user|>", "<|assistant|>", "<|pad|>"]
+
+
+class Tokenizer:
+    def __init__(self, alphabet, merges):
+        self.alphabet = alphabet
+        self.merges = [tuple(m) for m in merges]
+        self.rank = {m: i for i, m in enumerate(self.merges)}
+        tokens = list(alphabet) + ["".join(m) for m in self.merges] + SPECIALS
+        self.itos = dict(enumerate(tokens))
+        self.stoi = {t: i for i, t in self.itos.items()}
+        self.cache = {}
+        self.special = re.compile("(" + "|".join(re.escape(s) for s in SPECIALS) + ")")
+
+    @property
+    def vocab(self):
+        return len(self.itos)
+
+    def _word(self, w):
+        if w in self.cache:
+            return self.cache[w]
+        parts = [c for c in w if c in self.stoi]
+        while len(parts) > 1:                       # apply the earliest-learned merge first, like training did
+            pairs = [(self.rank.get((a, b), 1e9), i) for i, (a, b) in enumerate(zip(parts, parts[1:]))]
+            r, i = min(pairs)
+            if r == 1e9:
+                break
+            parts[i:i + 2] = [parts[i] + parts[i + 1]]
+        ids = [self.stoi[p] for p in parts]
+        self.cache[w] = ids
+        return ids
+
+    def encode(self, text):
+        out = []
+        for piece in self.special.split(text):
+            if piece in SPECIALS:
+                out.append(self.stoi[piece])
+            elif piece:
+                for w in SPLIT.findall(piece):
+                    out.extend(self._word(w))
+        return out
+
+    def decode(self, ids):
+        return "".join(self.itos[int(i)] for i in ids)
+
+    def save(self, path):
+        Path(path).write_text(json.dumps({"alphabet": self.alphabet, "merges": self.merges}))
+
+    @classmethod
+    def load(cls, path):
+        d = json.loads(Path(path).read_text())
+        return cls(d["alphabet"], d["merges"])
+
+
+def train(text, vocab_size):
+    words = Counter(SPLIT.findall(text))
+    alphabet = sorted(set(text))
+    corpus = {tuple(w): n for w, n in words.items()}
+    merges = []
+    target = vocab_size - len(alphabet) - len(SPECIALS)
+    while len(merges) < target:
+        pairs = Counter()
+        for w, n in corpus.items():
+            for a, b in zip(w, w[1:]):
+                pairs[a, b] += n
+        if not pairs:
+            break
+        best = max(pairs, key=pairs.get)
+        merges.append(best)
+        new = {}
+        for w, n in corpus.items():
+            if best[0] in w:
+                out, i = [], 0
+                while i < len(w):
+                    if i < len(w) - 1 and (w[i], w[i + 1]) == best:
+                        out.append(w[i] + w[i + 1])
+                        i += 2
+                    else:
+                        out.append(w[i])
+                        i += 1
+                w = tuple(out)
+            new[w] = new.get(w, 0) + n
+        corpus = new
+    return Tokenizer(alphabet, merges)
+```
+
+## Steps 2–3: pretraining and evaluation
+
+The model is the course GPT from `common/gpt.py` (Lesson 10):
+- 8 layers, width 384, 6 query heads sharing 2 key/value heads (grouped-query attention, Lesson 24);
+- RoPE, RMSNorm, SwiGLU, QK-norm, tied embeddings;
+- about 15 million parameters, with a 512-token context.
+
+Training uses BF16 mixed precision (Lesson 13), AdamW with a warm-up–stable–decay schedule (Lesson 15), and gradient clipping. It runs for a *time budget* rather than a step count, and the schedule decays over the last 20% of that budget. So a shorter run is a properly finished model, not a truncated one.
+
+```python file=capstone/pretrain.py
+"""Capstone, step 2: train your tiny GPT from scratch on TinyStories.
+
+Everything from Parts I-III in one script:
+  BPE tokenizer (Lesson 2) -> the course GPT (Lessons 7-11) -> bf16 mixed
+  precision (Lesson 13) -> AdamW + warm-up/stable/decay schedule (Lesson 15)
+  -> evaluation in bits per byte (Lesson 17) -> a checkpoint.
+
+    python capstone/pretrain.py              # ~20 minutes on an RTX 5070 Ti
+    python capstone/pretrain.py --minutes 5  # a quicker, weaker model
+"""
+import argparse
+import math
+import sys
+import time
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from capstone.tokenizer import Tokenizer, train as train_tokenizer  # noqa: E402
+from common.data import END, tiny_stories  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+p = argparse.ArgumentParser()
+p.add_argument("--minutes", type=float, default=20)
+p.add_argument("--vocab", type=int, default=2048)
+p.add_argument("--mb", type=int, default=400, help="megabytes of TinyStories to train on")
+args = p.parse_args()
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+
+# 1. Tokenizer.
+text = tiny_stories(args.mb).replace(END, "<|end|>")   # 400 MB: ~110M tokens, under 3 passes in 20 minutes
+tok_path = HERE / "tokenizer.json"
+if tok_path.exists():
+    tok = Tokenizer.load(tok_path)
+else:
+    t = time.perf_counter()
+    tok = train_tokenizer(text[:20_000_000], args.vocab)
+    tok.save(tok_path)
+    print(f"trained a {tok.vocab}-token BPE tokenizer in {time.perf_counter() - t:.0f}s")
+
+ids_path = HERE / f"tokens-{args.mb}mb.pt"
+if ids_path.exists():
+    ids = torch.load(ids_path)
+else:
+    t = time.perf_counter()
+    ids = torch.tensor(tok.encode(text), dtype=torch.int16)
+    torch.save(ids, ids_path)
+    print(f"tokenized {len(text) / 1e6:.0f}M characters into {len(ids) / 1e6:.1f}M tokens in {time.perf_counter() - t:.0f}s")
+chars_per_token = len(text) / len(ids)
+split = int(0.98 * len(ids))
+train_ids, val_ids = ids[:split].to(device).long(), ids[split:].to(device).long()
+
+# 2. Model.
+BLOCK, BATCH = 512, 32
+cfg = GPTConfig(vocab=tok.vocab, block=BLOCK, d_model=384, n_layers=8, n_heads=6, n_kv_heads=2, tied=True)
+model = GPT(cfg).to(device)
+n = sum(p.numel() for p in model.parameters())
+print(f"model: {n / 1e6:.1f}M parameters ({cfg.n_layers} layers, d_model {cfg.d_model}, "
+      f"{cfg.n_heads} query heads sharing {cfg.n_kv_heads} KV heads); {chars_per_token:.2f} characters per token")
+
+
+def batch(src):
+    ix = torch.randint(len(src) - BLOCK - 1, (BATCH,), device=device)
+    off = torch.arange(BLOCK, device=device)
+    return src[ix[:, None] + off], src[ix[:, None] + off + 1]
+
+
+@torch.no_grad()
+def val_loss():
+    model.eval()
+    torch.manual_seed(1)
+    with torch.autocast(device, dtype=torch.bfloat16):
+        l = sum(F.cross_entropy(model(x).flatten(0, 1), y.flatten()).item() for x, y in (batch(val_ids) for _ in range(40))) / 40
+    model.train()
+    return l
+
+
+# 3. Train for a fixed time budget, with a warm-up / stable / decay schedule.
+decay, wd = [p for p in model.parameters() if p.ndim >= 2], [p for p in model.parameters() if p.ndim < 2]
+opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.1}, {"params": wd, "weight_decay": 0.0}],
+                        lr=1.5e-3, betas=(0.9, 0.95), fused=device == "cuda")
+budget = args.minutes * 60
+start, step, tokens = time.perf_counter(), 0, 0
+while True:
+    elapsed = time.perf_counter() - start
+    progress = elapsed / budget
+    if progress >= 1:
+        break
+    lr = 1.5e-3 * min(1, (step + 1) / 300) * (1 if progress < 0.8 else (1 - progress) / 0.2)
+    for g in opt.param_groups:
+        g["lr"] = lr
+    x, y = batch(train_ids)
+    with torch.autocast(device, dtype=torch.bfloat16):
+        loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
+    opt.zero_grad(set_to_none=True)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+    step += 1
+    tokens += BATCH * BLOCK
+    if step % 1000 == 0:
+        print(f"  {elapsed / 60:5.1f} min  step {step:6d}  {tokens / 1e6:6.0f}M tokens  train {loss.item():.3f}  val {val_loss():.3f}")
+
+v = val_loss()
+bpb = v / math.log(2) / chars_per_token          # bits per byte: comparable across tokenizers (Lesson 17)
+flops = 6 * n * tokens
+print(f"done: {step} steps, {tokens / 1e6:.0f}M tokens ({tokens / len(train_ids):.1f} epochs), "
+      f"val loss {v:.3f} = {bpb:.3f} bits per byte, ~{flops:.1e} FLOPs")
+torch.save({"model": model.state_dict(), "config": cfg.__dict__}, HERE / "base.pt")
+
+model.eval()
+for prompt in ["Once upon a time", "Tom and his dog"]:
+    torch.manual_seed(0)
+    x = torch.tensor([tok.encode(prompt)], device=device)
+    caches = [{"len": 0} for _ in model.blocks]
+    with torch.no_grad():
+        logits = model(x, caches)[:, -1]
+        out = []
+        for _ in range(200):
+            nxt = torch.multinomial(F.softmax(logits.float() / 0.8, -1), 1)
+            if nxt.item() == tok.stoi["<|end|>"]:
+                break
+            out.append(nxt.item())
+            logits = model(nxt, caches)[:, -1]
+    print(f"\n{prompt}{tok.decode(out)}")
+```
+
+```text
+downloading the first 400 MB of TinyStories ...
+tokenized 415M characters into 111.8M tokens in 60s
+model: 13.4M parameters (8 layers, d_model 384, 6 query heads sharing 2 KV heads); 3.71 characters per token
+    1.2 min  step   1000      16M tokens  train 1.807  val 1.759
+    2.4 min  step   2000      33M tokens  train 1.656  val 1.589
+    3.7 min  step   3000      49M tokens  train 1.540  val 1.536
+    4.9 min  step   4000      66M tokens  train 1.472  val 1.519
+    6.1 min  step   5000      82M tokens  train 1.423  val 1.517
+    7.3 min  step   6000      98M tokens  train 1.379  val 1.522
+    8.5 min  step   7000     115M tokens  train 1.351  val 1.528
+    9.7 min  step   8000     131M tokens  train 1.329  val 1.534
+   10.7 min  step   9000     147M tokens  train 1.316  val 1.542
+   11.8 min  step  10000     164M tokens  train 1.300  val 1.547
+   12.9 min  step  11000     180M tokens  train 1.281  val 1.554
+   14.0 min  step  12000     197M tokens  train 1.284  val 1.560
+   15.0 min  step  13000     213M tokens  train 1.273  val 1.566
+   16.1 min  step  14000     229M tokens  train 1.259  val 1.563
+   17.2 min  step  15000     246M tokens  train 1.187  val 1.558
+   18.3 min  step  16000     262M tokens  train 1.093  val 1.565
+   19.5 min  step  17000     279M tokens  train 0.980  val 1.566
+done: 17457 steps, 286M tokens (2.6 epochs), val loss 1.555 = 0.604 bits per byte, ~2.3e+16 FLOPs
+
+Once upon a time, there was a little boy named Tim. Tim liked to play outside all day. One day, he found a big hole in the ground. He thought it was a secret place. Tim wanted to know, so he wanted to find out where the hole was.
+Tim asked his friend, Sam, to help him. Sam said, "Be careful, Tim. There might be a big hole near the hole." But Tim was too curious to listen. He went closer to the hole, but he did not see the hole. Tim stepped on the hole and felt tossed.
+Suddenly, a big gust of wind came and blew Tim out of the hole. Tim fell into the hole with a loud crash. His tail hurt, and he could not swim. Tim was very sad. He learned it is important to listen to his friends. From that day on, Tim always listened to his mom and did not go near the hole.
+
+Tom and his dog, Max. He is a good dog. He likes to play with Max. They play ball and run and jump. They are happy.
+```
+
+**Twenty minutes on one GPU gave a model that writes real stories.** The sample has characters, a problem, a turn ("a big gust of wind came") and a moral. There are slips: Tim falls into a hole he was just blown out of, and has a tail. But this is a 13.4M-parameter model trained on a single consumer GPU.
+
+The numbers are worth reading as carefully as the sample:
+- **Validation loss bottoms out early.** The best value, 1.517, comes at step 5000, after about 80M tokens. From there it creeps up slightly while the training loss keeps falling.
+- **The last 20% shows memorisation clearly.** When the learning rate decays, the training loss plunges from 1.26 to 0.98, but validation barely moves (1.566 → 1.555). The model is learning its training stories by heart. That's the cost of 2.6 epochs over 112M tokens with a model this size.
+
+The first version of this script used 100 MB of text and made 11 passes over it. It overfit badly: validation rose from 1.561 to 1.805. Quadrupling the data fixed most of it. Chinchilla's rule (Lesson 16) of about 20 tokens per parameter suggests roughly 270M tokens for 13.4M parameters. We trained on 286M, but they weren't *fresh* tokens: repeats are worth less than new data. **If you have the disk and the patience, more data beats more epochs.**
+
+The final 0.604 bits per byte means the model needs about 0.6 bits to encode each character of unseen stories, against 8 bits for raw ASCII. That's 13× compression: a measure of how much of TinyStories' structure the model has learned.
+
+## Steps 4–5: from base model to assistant
+
+`finetune.py` teaches the base model two skills through the chat template:
+
+- **Stories on request**: the Lesson 18 recipe, with requests built from stories that name their main character.
+- **Arithmetic**: "What is 457 + 286?" answered as "457 + 286 is 743." Three-digit addition is a skill with a *checkable* answer, which makes it perfect for reinforcement learning. (Why "is" and not "="? Because TinyStories never contains an equals sign, so our tokenizer has no "=" token. The first version of this script used "=" and the tokenizer silently dropped it: the model learned to write "457 + 286  743", and the checker, which looked for text after "=", gave every answer zero reward. **Always check that your tokenizer can represent your task.**)
+
+After supervised fine-tuning comes GRPO (Lesson 20) on the arithmetic alone:
+- 8 sampled answers per problem;
+- a reward of 1 when the final number is right;
+- group-relative advantages and a KL penalty towards the SFT model.
+
+The script measures both skills after each stage.
+
+```python file=capstone/finetune.py
+"""Capstone, step 3: turn your base model into an assistant.
+
+  SFT (Lesson 18) on two kinds of chat: story requests and arithmetic
+  -> GRPO with a verifier (Lesson 20) on the arithmetic
+  -> evaluate after each stage, save capstone/chat.pt
+
+    python capstone/finetune.py
+"""
+import random
+import re
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from capstone.tokenizer import Tokenizer  # noqa: E402
+from common.data import END, tiny_stories  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+random.seed(0)
+torch.manual_seed(0)
+tok = Tokenizer.load(HERE / "tokenizer.json")
+ckpt = torch.load(HERE / "base.pt")
+cfg = GPTConfig(**ckpt["config"])
+model = GPT(cfg).to(device)
+model.load_state_dict(ckpt["model"])
+U, A, E = (tok.stoi[s] for s in ("<|user|>", "<|assistant|>", "<|end|>"))
+
+# --- data ---------------------------------------------------------------------
+TEMPLATES = ["Write a story about a {a} named {n}.", "Tell me a story about {n} the {a}.",
+             "Can you write a short story with a {a} called {n}?"]
+PATTERN = re.compile(r"\b(?:a|an) (?:[a-z]+ )?([a-z]+) named ([A-Z][a-z]+)")
+stories = [s.strip() for s in tiny_stories(100)[:40_000_000].split(END)]
+story_chats = []
+for s in stories:
+    m = PATTERN.search(s[:200])
+    if m and len(s) < 1200:
+        story_chats.append((random.choice(TEMPLATES).format(a=m.group(1), n=m.group(2)), s, m.group(1), m.group(2)))
+random.shuffle(story_chats)
+held_out_stories, story_chats = story_chats[:50], story_chats[50:]
+
+
+def arithmetic():
+    a, b = random.randrange(1000), random.randrange(1000)
+    q = random.choice(["What is {a} + {b}?", "Add {a} and {b}.", "Compute {a} plus {b}."]).format(a=a, b=b)
+    return q, f"{a} + {b} is {a + b}.", a + b   # TinyStories has no "=", so the tokenizer has none
+
+
+def last_number(text):
+    """The checker: the last whole number in the reply, or None."""
+    nums = re.findall(r"\d+", text)
+    return int(nums[-1]) if nums else None
+
+
+def encode_chat(prompt, reply):
+    p = [U] + tok.encode(prompt) + [A]
+    r = tok.encode(reply) + [E]
+    return p, r
+
+
+def sft_batch(size=24):
+    rows, labels = [], []
+    for _ in range(size):
+        if random.random() < 0.5:
+            prompt, reply, _, _ = random.choice(story_chats)
+        else:
+            prompt, reply, _ = arithmetic()
+        p, r = encode_chat(prompt, reply)
+        ids = (p + r)[: cfg.block]
+        lab = ([-100] * len(p) + r)[: cfg.block]
+        rows.append(ids)
+        labels.append(lab)
+    width = max(map(len, rows))
+    x = torch.tensor([r + [E] * (width - len(r)) for r in rows], device=device)
+    y = torch.tensor([l + [-100] * (width - len(l)) for l in labels], device=device)
+    return x[:, :-1], y[:, 1:]
+
+
+@torch.no_grad()
+def reply(prompt, n=1, max_new=300, temperature=0.8):
+    ids = torch.tensor([[U] + tok.encode(prompt) + [A]] * n, device=device)
+    caches = [{"len": 0} for _ in model.blocks]
+    logits = model(ids, caches)[:, -1]
+    out = torch.zeros(n, 0, dtype=torch.long, device=device)
+    done = torch.zeros(n, dtype=torch.bool, device=device)
+    for _ in range(max_new):
+        nxt = logits.float().argmax(-1, keepdim=True) if temperature == 0 else \
+            torch.multinomial(F.softmax(logits.float() / temperature, -1), 1)
+        nxt[done] = E
+        out = torch.cat([out, nxt], 1)
+        done |= nxt[:, 0] == E
+        if done.all():
+            break
+        logits = model(nxt, caches)[:, -1]
+    texts = []
+    for row in out.tolist():
+        texts.append(tok.decode(row[: row.index(E)] if E in row else row))
+    return texts, out
+
+
+def evaluate(label):
+    model.eval()
+    follows = sum(a in t and n in t for (p, _, a, n) in held_out_stories for t in reply(p, max_new=400)[0])
+    random.seed(5)
+    probs = [arithmetic() for _ in range(200)]
+    right = sum(last_number(reply(q, temperature=0, max_new=24)[0][0]) == ans for q, _, ans in probs)
+    print(f"  {label:18s} stories follow the request {follows / len(held_out_stories):.0%};  "
+          f"arithmetic correct {right / len(probs):.1%}")
+    model.train()
+
+
+print(f"{len(story_chats):,} story requests + unlimited arithmetic questions")
+evaluate("base model")
+
+# --- SFT -----------------------------------------------------------------------
+opt = torch.optim.AdamW(model.parameters(), lr=2e-4, weight_decay=0.0)
+model.train()
+for step in range(1, 3001):
+    x, y = sft_batch()
+    with torch.autocast(device, dtype=torch.bfloat16):
+        loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten(), ignore_index=-100)
+    opt.zero_grad(set_to_none=True)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+    if step % 1000 == 0:
+        print(f"  SFT step {step}  loss {loss.item():.3f}")
+evaluate("after SFT")
+
+# --- GRPO on arithmetic ---------------------------------------------------------
+ref = GPT(cfg).to(device).eval()
+ref.load_state_dict(model.state_dict())
+opt = torch.optim.AdamW(model.parameters(), lr=1e-5, weight_decay=0.0)
+G, P = 8, 16
+for step in range(1, 201):
+    probs = [arithmetic() for _ in range(P)]
+    batch_ids, rewards = [], []
+    for q, _, ans in probs:
+        model.eval()
+        texts, out = reply(q, n=G, max_new=24, temperature=1.0)
+        model.train()
+        prompt = [U] + tok.encode(q) + [A]
+        for t, row in zip(texts, out.tolist()):
+            rewards.append(float(last_number(t) == ans))
+            batch_ids.append((prompt, row))
+    r = torch.tensor(rewards, device=device).view(P, G)
+    adv = ((r - r.mean(1, keepdim=True)) / (r.std(1, keepdim=True) + 1e-4)).flatten()
+    width = max(len(p) + len(o) for p, o in batch_ids)
+    x = torch.tensor([(p + o + [E] * width)[:width] for p, o in batch_ids], device=device)
+    mask = torch.tensor([[0] * len(p) + [1] * len(o) + [0] * (width - len(p) - len(o)) for p, o in batch_ids],
+                        device=device)[:, 1:].float()
+    with torch.autocast(device, dtype=torch.bfloat16):
+        logp = F.log_softmax(model(x[:, :-1]).float(), -1).gather(-1, x[:, 1:, None])[..., 0]
+        with torch.no_grad():
+            ref_logp = F.log_softmax(ref(x[:, :-1]).float(), -1).gather(-1, x[:, 1:, None])[..., 0]
+    kl = (ref_logp - logp).exp() - (ref_logp - logp) - 1
+    loss = (-(adv[:, None] * logp) * mask + 0.02 * kl * mask).sum() / mask.sum()
+    opt.zero_grad(set_to_none=True)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+    if step % 50 == 0:
+        print(f"  GRPO step {step}  mean reward {r.mean().item():.2f}")
+evaluate("after GRPO")
+torch.save({"model": model.state_dict(), "config": cfg.__dict__}, HERE / "chat.pt")
+model.eval()
+for q in ["Write a story about a dog named Max.", "What is 457 + 286?"]:
+    torch.manual_seed(1)
+    print(f"\n<|user|> {q}\n<|assistant|> {reply(q, temperature=0.7)[0][0]}")
+```
+
+```text
+26,986 story requests + unlimited arithmetic questions
+  base model         stories follow the request 20%;  arithmetic correct 0.0%
+  SFT step 1000  loss 0.965
+  SFT step 2000  loss 0.880
+  SFT step 3000  loss 0.992
+  after SFT          stories follow the request 96%;  arithmetic correct 73.5%
+  GRPO step 50  mean reward 0.49
+  GRPO step 100  mean reward 0.66
+  GRPO step 150  mean reward 0.73
+  GRPO step 200  mean reward 0.69
+  after GRPO         stories follow the request 100%;  arithmetic correct 81.5%
+
+<|user|> Write a story about a dog named Max.
+<|assistant|> Once upon a time, there was a playful dog named Max. Max loved to run and play with his ball. One day, Max saw a big box in the yard. He knew something could be inside the box.
+Max thought the box could be a fun new game. He said to his friend, a cat named Lucy, "I want to play with the box, but I can't open it." Lucy said, "Don't worry, Max. We can do it together."
+Max and Lucy pushed the box to the place. They opened it and found many toys inside. The toys were fun to play with. Max and Lucy were very happy. They played all day and became best friends.
+
+<|user|> What is 457 + 286?
+<|assistant|> 457 + 286 is 743.
+```
+
+**The base model knows stories but not requests.** Asked for a story about a named character, it wrote one that matched only 20% of the time, and it got no arithmetic right: it had never seen a sum.
+
+**Supervised fine-tuning adds both skills.** 3,000 steps of example chats raise story-following to 96% and arithmetic to 73.5%. The arithmetic is impressive for a model whose pretraining text almost never contains sums: it learned three-digit addition, carries included, from examples alone. It also explains why the first attempt, with 1,500 SFT steps and the dropped "=", reached only 5.5%: too little practice, and a format the model couldn't even write.
+
+**GRPO improves what the checker measures.** Over 200 steps, the mean reward on sampled answers rises from 0.49 to about 0.7, and greedy accuracy goes from 73.5% to 81.5%. No new examples were provided, only a check on the model's own attempts. That's Lesson 20's mechanism at small scale. Story-following even rose to 100%: the KL penalty kept the RL from damaging the other skill. With more GRPO steps, a larger group, or a chain of thought (see "Going further"), accuracy would keep improving.
+
+The two sample replies show the finished assistant: a coherent story that follows the request, and a correct sum, 743.
+
+## Step 6: chat
+
+`chat.py` loads the final model and streams answers token by token, with a KV cache (Lesson 23) and top-p sampling (Lesson 22):
+
+```python file=capstone/chat.py
+"""Capstone, step 4: chat with the model you trained.
+
+    python capstone/chat.py                       # interactive
+    python capstone/chat.py "What is 12 + 30?"    # one question
+Streams the reply token by token, using the KV cache (Lesson 23).
+"""
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from capstone.tokenizer import Tokenizer  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+tok = Tokenizer.load(HERE / "tokenizer.json")
+ckpt = torch.load(HERE / "chat.pt", map_location=device)
+model = GPT(GPTConfig(**ckpt["config"])).to(device).eval()
+model.load_state_dict(ckpt["model"])
+U, A, E = (tok.stoi[s] for s in ("<|user|>", "<|assistant|>", "<|end|>"))
+
+
+@torch.no_grad()
+def answer(question, temperature=0.7, top_p=0.95, max_new=400):
+    ids = torch.tensor([[U] + tok.encode(question) + [A]], device=device)
+    caches = [{"len": 0} for _ in model.blocks]
+    logits = model(ids, caches)[0, -1]
+    for _ in range(max_new):
+        probs = F.softmax(logits.float() / temperature, -1)
+        sorted_p, idx = probs.sort(descending=True)          # top-p (Lesson 22)
+        keep = sorted_p.cumsum(0) - sorted_p < top_p
+        nxt = idx[torch.multinomial(sorted_p * keep, 1)]
+        if nxt.item() == E:
+            break
+        print(tok.decode([nxt.item()]), end="", flush=True)
+        logits = model(nxt.view(1, 1), caches)[0, -1]
+    print()
+
+
+if len(sys.argv) > 1:
+    answer(" ".join(sys.argv[1:]))
+else:
+    print("Ask for a story or an addition. Empty line to quit.")
+    while (q := input("\nyou> ").strip()):
+        print("model> ", end="")
+        answer(q)
+```
+
+## What you've built, and how it compares
+
+| | Your model | A 2026 frontier model |
+|---|---|---|
+| Parameters | ~15 million | hundreds of billions to trillions (often MoE) |
+| Training tokens | ~100–200 million | 15–36 trillion |
+| Training compute | ~10¹⁶ FLOPs | ~10²⁵–10²⁶ FLOPs |
+| Hardware | one consumer GPU, about an hour | tens of thousands of GPUs, months |
+| Data | simple children's stories | the filtered web, code, books, synthetic data |
+| Post-training | SFT + GRPO on arithmetic | SFT, preference tuning, large-scale RL on many verifiable tasks, safety training |
+
+The table looks discouraging, but every row is the *same idea* scaled up, not a different idea. You've now run every stage yourself.
+
+## Recap
+
+- A BPE tokenizer over word counts trains in seconds; split digits individually.
+- Pretraining on a time budget with a warm-up–stable–decay schedule gives a finished model at any budget.
+- SFT on chat-formatted examples teaches behaviour; GRPO with a verifier sharpens a checkable skill.
+- A KV cache and top-p sampling make chatting fast and varied.
+- Capstone 2 modifies this model with the course's remaining tools.

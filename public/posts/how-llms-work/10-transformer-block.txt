@@ -1,0 +1,263 @@
+# Lesson 10: The Transformer Block
+
+You have attention (Lesson 7), heads and the causal mask (Lesson 8), and positions (Lesson 9). A Transformer packages them into a **block** that is repeated, unchanged in shape, dozens of times: 12 in GPT-2 small, 32 in Llama 3.1 8B, 61 in DeepSeek-V3. This lesson builds the block twice, in the 2017/GPT-2 form and in the form nearly every model since 2023 uses, then trains both and takes one piece away to show why it's essential.
+
+## The shape of a block
+
+Every block does two things to each token's vector:
+
+1. **Attention**: gather information from other tokens.
+2. **MLP** (also called the feed-forward network): process each token's vector on its own, through a two-layer neural network like Lesson 4's.
+
+Each step is wrapped the same way, with a normalisation before it and a residual addition after it:
+
+$$
+x \leftarrow x + \text{Attention}(\text{Norm}(x)), \qquad x \leftarrow x + \text{MLP}(\text{Norm}(x))
+$$
+
+```mermaid
+flowchart TB
+    I["token vectors x<br/>(the residual stream)"] --> N1["Norm"]
+    N1 --> A["Multi-head attention<br/>(tokens exchange information)"]
+    A --> P1(("+"))
+    I --> P1
+    P1 --> N2["Norm"]
+    N2 --> M["MLP<br/>(each token on its own)"]
+    M --> P2(("+"))
+    P1 --> P2
+    P2 --> O["to the next block"]
+```
+
+## The residual stream
+
+The two plus signs are the most important part of the picture. Each block doesn't *replace* the token's vector, it *adds* to it. So think of the vector as a shared workspace, the **residual stream**, running from the embedding at the bottom to the output layer at the top. Every attention layer and every MLP reads from the stream and writes an update back into it.
+
+Residual connections were invented for very deep image networks.[^resnet] They solve two problems at once:
+
+- **Gradients flow.** In Lesson 5, backpropagation multiplies gradients through each layer. Through 30 layers of multiplications, gradients shrink to nothing or blow up. With $x + f(x)$, the gradient always has a direct path back through the "$+$", so even the first layer receives a clear training signal.
+- **Layers start harmless.** A freshly initialised layer that outputs small numbers barely changes the stream. Each block begins close to "do nothing" and learns to contribute gradually. Our GPT goes further, following GPT-2: the layers that write into the stream start with even smaller weights, scaled by $1/\sqrt{2 \times \text{layers}}$.
+
+Lesson 35 reads this stream directly, and finds the model's guess for the next token sharpening layer by layer.
+
+## Normalisation
+
+As updates pile up, the vectors in the residual stream can grow large, and layers work best with inputs of a predictable size. So each layer reads a **normalised** copy of the stream.
+
+**LayerNorm** (2016) subtracts the mean of the vector's $d$ numbers, divides by their standard deviation, then multiplies by a learned gain $\gamma$ and adds a learned bias $\beta$:[^layernorm]
+
+$$
+\text{LayerNorm}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta
+$$
+
+**RMSNorm** (2019) drops the mean subtraction and the bias, and divides by the root-mean-square:[^rmsnorm]
+
+$$
+\text{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\tfrac{1}{d}\sum_i x_i^2 + \epsilon}}
+$$
+
+It's cheaper, and in practice just as good. It has been the default since Llama.[^llama]
+
+**Where the norm goes matters.** The 2017 Transformer normalised *after* each addition ("post-norm"). Deep post-norm models are hard to train without a careful learning-rate warm-up. Moving the norm to the *input* of each layer ("pre-norm", as in the formula above) leaves the residual path clean and makes training stable.[^prenorm] GPT-2 and every major model since use pre-norm.
+
+<llm-experiment experiment="norms"></llm-experiment>
+
+## The MLP
+
+Attention moves information between tokens; the MLP is where most of the processing happens, and where most of the parameters live. For each token separately, it expands the vector to a wider hidden layer, applies a non-linearity, and projects back:
+
+$$
+\text{MLP}(x) = W_\text{down}\, \phi(W_\text{up}\, x)
+$$
+
+GPT-2 uses a hidden layer 4 times wider than the model ($768 \to 3{,}072$, the layer you met in Lesson 4) and the GELU activation, a smooth version of ReLU.
+
+Modern models use a **gated** MLP, **SwiGLU**.[^glu] It has two "up" projections. One goes through the SiLU activation and acts as a gate, multiplying the other element by element:
+
+$$
+\text{SwiGLU}(x) = W_\text{down}\,\big(\text{SiLU}(W_\text{gate}\, x) \odot W_\text{up}\, x\big)
+$$
+
+That's three matrices instead of two, so the hidden width is usually cut to about $\tfrac{2}{3}$ of $4d$ to keep the parameter count the same. That's why Llama 3.1 8B's MLP is 14,336 wide on a 4,096-wide model ($3.5\times$). Gating consistently trains to a slightly better loss for the same compute. Shazeer's paper offers no explanation, in a famous line: "we attribute their success, as all else, to divine benevolence."
+
+## QK-norm
+
+One more modern addition, **QK-norm**, applies RMSNorm to each head's queries and keys before the dot product. Without it, query and key vectors can grow during training until the attention logits become huge and softmax saturates, which shows up as sudden loss spikes in large runs. It was introduced to stabilise a 22-billion-parameter vision Transformer,[^qknorm] and is now in Qwen3, Gemma 3 and OLMo 2. You saw it in Lesson 29's Qwen3 files as `attn_q_norm` and `attn_k_norm`.
+
+## Build it: the course GPT, and four experiments
+
+The course model lives in `common/gpt.py`, and the rest of the course reuses it. Every design choice is a switch: `norm="layer"` or `"rms"`, `mlp="gelu"` or `"swiglu"`, `position="learned"` or `"rope"`, `qk_norm`, `residual`. Later lessons add a KV cache, grouped-query attention, mixture-of-experts layers, and hooks for interpretability. Here are the block and the model, the heart of it:
+
+```python
+class Block(nn.Module):
+    def forward(self, x, cache=None):
+        a = self.drop(self.attn(self.norm1(x), cache))
+        x = x + a if self.c.residual else a
+        m = self.drop(self.mlp(self.norm2(x)))
+        return x + m if self.c.residual else m
+
+class GPT(nn.Module):
+    def forward(self, idx, caches=None, return_hidden=False):
+        x = self.embed(idx)                      # token ids -> vectors (Lesson 3)
+        ...
+        for i, block in enumerate(self.blocks):  # the residual stream flows up
+            x = block(x, caches[i] if caches else None)
+        logits = self.head(self.norm(x))         # final norm, then vocabulary scores (Lesson 6)
+```
+
+The output layer `head` is **tied** to the embedding table: one matrix both turns tokens into vectors and turns the final vector back into token scores. This saves parameters and is common in small models. Qwen3-0.6B does it, as Lesson 29 found.
+
+The experiment trains four models of about the same size on Tiny Shakespeare, all for the same 3,000 steps with 128-character contexts:
+
+```python file=lesson10_block/transformer_block.py
+"""Lesson 10: the Transformer block, the 2017/GPT-2 recipe vs today's.
+
+A block is: normalise -> attention -> add back (residual), then
+normalise -> MLP -> add back. Stack several and you have a GPT.
+
+We train four models of the same size on Tiny Shakespeare:
+  1. one block, GPT-2 style (LayerNorm, GELU MLP, learned positions)
+  2. four blocks, GPT-2 style
+  3. four blocks, modern (RMSNorm, SwiGLU, RoPE, QK-norm)
+  4. four modern blocks with the residual connections removed
+"""
+import sys
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+from common.train import count, generate, train  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device)
+
+gpt2 = dict(norm="layer", mlp="gelu", position="learned", qk_norm=False)
+modern = dict(norm="rms", mlp="swiglu", position="rope", qk_norm=True)
+runs = {
+    "1 block, GPT-2 style": GPTConfig(vocab=data.vocab, n_layers=1, **gpt2),
+    "4 blocks, GPT-2 style": GPTConfig(vocab=data.vocab, n_layers=4, **gpt2),
+    "4 blocks, modern": GPTConfig(vocab=data.vocab, n_layers=4, **modern),
+    "4 blocks, modern, no residual": GPTConfig(vocab=data.vocab, n_layers=4, residual=False, **modern),
+}
+results = {}
+for name, cfg in runs.items():
+    torch.manual_seed(1337)
+    model = GPT(cfg).to(device)
+    print(f"\n{name}: {count(model):,} parameters")
+    results[name] = train(model, data, steps=3000, block=cfg.block, size=64, lr=3e-3, every=1000)
+    if name == "4 blocks, modern":
+        best = model
+
+print("\nvalidation loss (bigram ~2.49, Lesson 9 attention-only ~2.01):")
+for name, loss in results.items():
+    print(f"  {name:32s} {loss:.3f}")
+torch.save(best.state_dict(), Path(__file__).with_name("tiny_gpt.pt"))
+print("\nsample from the modern 4-block model:\n" + generate(best, data, length=400, block=128))
+```
+
+```text
+1 block, GPT-2 style: 222,080 parameters
+  step  1000  train 1.543  val 1.745
+  step  2000  train 1.473  val 1.671
+  step  3000  train 1.427  val 1.652
+  trained in 12.6s
+
+4 blocks, GPT-2 style: 813,440 parameters
+  step  1000  train 1.574  val 1.769
+  step  2000  train 1.375  val 1.594
+  step  3000  train 1.280  val 1.565
+  trained in 23.6s
+
+4 blocks, modern: 795,648 parameters
+  step  1000  train 1.339  val 1.592
+  step  2000  train 1.240  val 1.541
+  step  3000  train 1.166  val 1.555
+  trained in 47.8s
+
+4 blocks, modern, no residual: 795,648 parameters
+  step  1000  train 3.302  val 3.345
+  step  2000  train 3.309  val 3.347
+  step  3000  train 3.305  val 3.341
+  trained in 46.1s
+
+validation loss (bigram ~2.49, Lesson 9 attention-only ~2.01):
+  1 block, GPT-2 style             1.649
+  4 blocks, GPT-2 style            1.561
+  4 blocks, modern                 1.548
+  4 blocks, modern, no residual    3.350
+
+sample from the modern 4-block model:
+Purchaeve eavier moisters bite me?
+
+ABRAHAM:
+When Inca, for my lord?
+
+KING RICHARD II:
+Huntings, not on him: he shall be come to live,
+Lead less as feaven servant Nable:
+Give me the child.
+
+MERCUTIO:
+And thus, our former, sir, blood, may blow
+Against his profession.
+
+MERCUS:
+Worthy most children?
+
+TRANIO:
+So comes your gentleman.
+
+BRUTUS:
+If mymostly fain. Would not die by your eyes unseen
+men, wo
+```
+
+What the four runs show:
+
+- **The MLP and the block structure matter most.** One full block reaches 1.65, against 2.01 for Lesson 9's attention-only layer. Adding the MLP, the norms and a wider model is a big jump.
+- **Depth helps.** Four blocks reach 1.56. The sample now has real words, character names (some invented, like MERCUS), and lines that scan almost like verse.
+- **The modern recipe learns faster.** At step 1,000 it's at 1.59 against GPT-2's 1.77, and it finishes slightly ahead. It also fits the training data more tightly (train 1.17 vs val 1.55). With only 1 MB of text, our models are starting to memorise. More data, not more tricks, is the fix (Lesson 14).
+- **Without residual connections, nothing works.** The same model with the "$+$" removed stalls at 3.35. A model that knows only how common each letter is scores 3.31 on this text, so the broken model has learned little more than letter frequencies. It's worse even than Lesson 6's bigram. The gradient can't get through four blocks of stacked transformations, so the lower layers barely learn.
+
+The modern model is slower here because our RoPE and QK-norm are written for clarity, not speed. Production code fuses these operations.
+
+The script saves the modern model to `tiny_gpt.pt`. You'll inspect it in later lessons.
+
+## Recap
+
+- A **block** is attention plus an MLP, each read through a norm and added back into the **residual stream**.
+- Residual connections give gradients a direct path and let layers start harmless. Without them, our 4-block model stopped learning.
+- **Pre-norm** (norm before each layer) trains stably. **RMSNorm** has replaced LayerNorm.
+- The **MLP** processes each token separately and holds most of the parameters. **SwiGLU** gates replaced GELU, with the width cut to about $\tfrac{2}{3}$ of $4d$.
+- **QK-norm** keeps attention logits from blowing up.
+- Stacking four blocks took our model from 2.01 to 1.55.
+
+## Self-check
+
+<details>
+<summary>1. Why does removing the residual connections hurt so much, when the layers and parameter count are the same?</summary>
+
+Without the "+", the gradient for the first layers must pass back through every later layer's transformations, and it fades. With residuals, there's always a direct path from the loss to every layer. Each block also starts close to the identity instead of scrambling its input.
+</details>
+
+<details>
+<summary>2. Llama 3.1 8B has d = 4,096 and an MLP width of 14,336. How many parameters are in one of its MLPs?</summary>
+
+SwiGLU has three matrices: gate and up (4,096 × 14,336 each) and down (14,336 × 4,096). That's 3 × 58,720,256 = 176,160,768 per layer, about 81% of the layer's parameters.
+</details>
+
+<details>
+<summary>3. What does RMSNorm leave out compared with LayerNorm, and why is that fine?</summary>
+
+It doesn't subtract the mean and has no bias. Rescaling to a fixed size turns out to be the part that matters for stable training; re-centring adds compute without measurable benefit in Transformers.
+</details>
+
+[^resnet]: He et al., [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385) (2015).
+[^layernorm]: Ba, Kiros and Hinton, [Layer Normalization](https://arxiv.org/abs/1607.06450) (2016).
+[^rmsnorm]: Zhang and Sennrich, [Root Mean Square Layer Normalization](https://arxiv.org/abs/1910.07467) (2019).
+[^llama]: Touvron et al., [LLaMA: Open and Efficient Foundation Language Models](https://arxiv.org/abs/2302.13971) (2023): pre-normalisation with RMSNorm, SwiGLU and rotary embeddings.
+[^prenorm]: Xiong et al., [On Layer Normalization in the Transformer Architecture](https://arxiv.org/abs/2002.04745) (2020).
+[^glu]: Shazeer, [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202) (2020).
+[^qknorm]: Dehghani et al., [Scaling Vision Transformers to 22 Billion Parameters](https://arxiv.org/abs/2302.05442) (2023).

@@ -1,0 +1,269 @@
+/* LLM Lab additions on top of the Probability Cabinet frame. Colours come
+   from currentColor so the widgets follow whichever reading theme hosts them. */
+
+.llm-lab .lab-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 12px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+}
+.llm-lab .lab-token {
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  white-space: pre;
+}
+.llm-lab .lab-token.is-new {
+  border-color: #c8862a;
+  background: color-mix(in srgb, #c8862a 22%, transparent);
+}
+.llm-lab .lab-bars {
+  display: grid;
+  grid-template-columns: minmax(70px, max-content) 1fr 64px;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.llm-lab .lab-bars .pc-bar {
+  height: 16px;
+}
+.llm-lab .lab-bars .lab-num {
+  font-family: 'JetBrains Mono', monospace;
+  text-align: right;
+}
+.llm-lab .lab-bars .is-picked > span {
+  background: #4f7a3a;
+}
+.llm-lab .lab-text {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  line-height: 1.6;
+  padding: 12px 14px;
+  border-left: 3px solid color-mix(in srgb, currentColor 30%, transparent);
+  margin: 12px 0;
+  min-height: 1.6em;
+}
+.llm-lab .lab-text .lab-last {
+  background: color-mix(in srgb, #c8862a 25%, transparent);
+}
+.llm-lab textarea,
+.llm-lab input[type='text'],
+.llm-lab input[type='number'],
+.llm-lab select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  padding: 6px 8px;
+  width: 100%;
+  min-width: 0;
+}
+.llm-lab input[type='range'] {
+  width: 100%;
+  accent-color: #c8862a;
+}
+.llm-lab .lab-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 12px 0;
+}
+.llm-lab .lab-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.llm-lab .lab-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+.llm-lab .lab-decode {
+  display: grid;
+  grid-template-columns: minmax(80px, max-content) 1fr;
+  gap: 6px 14px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.llm-lab .lab-decode dt {
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  align-self: start;
+  overflow-wrap: anywhere;
+}
+.llm-lab .lab-decode dd {
+  margin: 0;
+}
+.llm-lab .lab-fit {
+  position: relative;
+  display: flex;
+  height: 22px;
+  margin: 14px 0 6px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+.llm-lab .lab-fit-weights {
+  background: #c8862a;
+}
+.llm-lab .lab-fit-kv {
+  background: #4f7a3a;
+}
+.llm-lab .lab-fit-limit {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: currentColor;
+}
+.llm-lab .lab-grid {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0;
+  font-size: 12px;
+  overflow-x: auto;
+}
+.llm-lab .lab-grid-head {
+  padding: 2px 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+.llm-lab .lab-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 26px;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+.llm-lab .lab-vec {
+  display: grid;
+  grid-template-columns: 90px repeat(4, 1fr);
+  gap: 6px;
+  align-items: end;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.llm-lab .lab-vec-cell {
+  position: relative;
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+.llm-lab .lab-vec-cell > span {
+  width: 60%;
+  background: #c8862a;
+}
+.llm-lab .lab-vec-cell > span.is-neg {
+  background: #4f7a3a;
+}
+.llm-lab .lab-vec-cell small {
+  font-family: 'JetBrains Mono', monospace;
+}
+.llm-lab .lab-moe {
+  display: grid;
+  grid-template-columns: minmax(70px, max-content) 1fr;
+  gap: 3px 10px;
+  align-items: center;
+  margin: 14px 0;
+  font-size: 12px;
+  overflow-x: auto;
+}
+.llm-lab .lab-moe-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(24px, 1fr));
+  gap: 2px;
+}
+.llm-lab .lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.llm-lab .lab-table th,
+.llm-lab .lab-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  vertical-align: top;
+}
+.llm-lab .lab-bitfields span {
+  padding: 1px 3px;
+  margin-right: 2px;
+  overflow-wrap: anywhere;
+}
+.llm-lab .lab-bitfields .is-sign {
+  background: color-mix(in srgb, #9b3d3d 30%, transparent);
+}
+.llm-lab .lab-bitfields .is-exp {
+  background: color-mix(in srgb, #c8862a 30%, transparent);
+}
+.llm-lab .lab-bitfields .is-man {
+  background: color-mix(in srgb, #4f7a3a 30%, transparent);
+}
+.llm-lab .lab-template {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  background: transparent;
+  color: inherit;
+}
+.llm-lab .lab-template .is-special,
+.llm-lab .lab-template .is-special-reply {
+  background: color-mix(in srgb, #c8862a 28%, transparent);
+  border-radius: 2px;
+}
+.llm-lab .lab-template .is-reply,
+.llm-lab .lab-template .is-special-reply {
+  outline: 2px solid color-mix(in srgb, #4f7a3a 60%, transparent);
+  background: color-mix(in srgb, #4f7a3a 18%, transparent);
+}
+.llm-lab .lab-signed {
+  position: relative;
+}
+.llm-lab .lab-signed::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+.llm-lab .lab-signed > span.is-neg {
+  background: #9b3d3d;
+}
+.llm-lab .lab-viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  margin: 12px 0;
+}
+.llm-lab .lab-viz-grid h3,
+.llm-lab h3 {
+  font-size: 15px;
+  margin: 14px 0 6px;
+}
+.llm-lab .lab-heatmap {
+  width: 100%;
+  max-width: 320px;
+  image-rendering: pixelated;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+.llm-lab button.lab-token {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}

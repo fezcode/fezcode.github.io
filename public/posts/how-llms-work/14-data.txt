@@ -1,0 +1,275 @@
+# Lesson 14: Data
+
+A language model learns from text. If you feed it more and better text, it gets better; if you feed it junk, duplicates and spam, it learns those too. Lesson 10's model began memorising Tiny Shakespeare after a few minutes because 1 MB isn't enough. Frontier models train on 15 to 36 trillion tokens. This lesson is about where that text comes from and how it's cleaned, and the cleaning turns out to be one of the most important and most secret parts of building an LLM.
+
+## Where pretraining text comes from
+
+| Source | What it gives the model | Typical examples |
+|---|---|---|
+| **The web** | Breadth: almost every topic, style and language | Common Crawl (a free crawl of billions of pages, published every few months since 2008) |
+| **Code** | Programming, and structured, step-by-step reasoning | GitHub repositories, The Stack |
+| **Books** | Long-range coherence, narrative | Public-domain books; licensed collections |
+| **Scientific papers and math** | Technical knowledge, notation | arXiv, open-access journals, math web pages |
+| **Encyclopedias, Q&A forums** | Dense facts, explanations | Wikipedia, Stack Exchange |
+| **Synthetic text** | Targeted skills, clean formats | Text written by other models (below) |
+
+Web text is by far the largest share. Common Crawl is enormous, but raw it's mostly unusable: navigation menus, cookie banners, spam, near-copies of the same page, and text in every language. The open dataset FineWeb distilled 96 Common Crawl snapshots into 15 trillion cleaner tokens.[^fineweb] Let's see what that cleaning looks like.
+
+## Build it: clean a slice of the real web
+
+The script downloads the first 40 MB of one file from the November 2026 Common Crawl. That's plain text extracted from about 14,000 web pages. Then it runs the five stages of a classic pipeline. It prints only statistics: raw web text contains anything and everything.
+
+```python file=lesson14_data/web_pipeline.py
+"""Lesson 14: turn raw web text into training data.
+
+Downloads the first ~40 MB of one Common Crawl WET file (plain text extracted
+from web pages; each record is its own gzip member, so a prefix can be
+decompressed), then runs the classic pipeline:
+
+  1. language: keep English (Common Crawl's own language tag)
+  2. quality heuristics: the "Gopher rules" (Rae et al., 2021)
+  3. boilerplate lines that repeat across many pages
+  4. exact deduplication
+  5. near-duplicate removal with MinHash
+
+Prints statistics only: raw web text contains anything and everything.
+"""
+import gzip
+import hashlib
+import re
+import sys
+import urllib.request
+import zlib
+from collections import Counter
+from pathlib import Path
+
+CRAWL = "CC-MAIN-2026-47"
+ROOT = Path(__file__).resolve().parent.parent / "data"
+
+
+def fetch_wet_prefix(mb=40):
+    cache = ROOT / f"{CRAWL}-wet-prefix.bin"
+    if not cache.exists():
+        with urllib.request.urlopen(f"https://data.commoncrawl.org/crawl-data/{CRAWL}/wet.paths.gz") as r:
+            first = gzip.decompress(r.read()).decode().split()[0]
+        req = urllib.request.Request(f"https://data.commoncrawl.org/{first}",
+                                     headers={"Range": f"bytes=0-{mb * 2**20 - 1}"})
+        with urllib.request.urlopen(req) as r:
+            ROOT.mkdir(exist_ok=True)
+            cache.write_bytes(r.read())
+    raw, out = cache.read_bytes(), []
+    while raw:                                   # one gzip member per record
+        d = zlib.decompressobj(wbits=31)
+        try:
+            out.append(d.decompress(raw))
+        except zlib.error:
+            break
+        if not d.eof:                            # the last member was cut off by the range
+            break
+        raw = d.unused_data
+    return b"".join(out).decode("utf-8", "replace")
+
+
+def records(text):
+    for block in text.split("WARC/1.0\r\n")[1:]:
+        head, _, body = block.partition("\r\n\r\n")
+        h = dict(line.split(": ", 1) for line in head.split("\r\n") if ": " in line)
+        if h.get("WARC-Type") == "conversion":
+            yield h.get("WARC-Identified-Content-Language", ""), body.strip()
+
+
+STOP = {"the", "be", "to", "of", "and", "that", "have", "with"}
+
+
+def gopher_reason(doc):
+    """Return why a document fails the Gopher quality rules, or None."""
+    words = doc.split()
+    if not 50 <= len(words) <= 100_000:
+        return "too short or too long"
+    mean = sum(map(len, words)) / len(words)
+    if not 3 <= mean <= 10:
+        return "odd word lengths"
+    if (doc.count("#") + doc.count("...")) / len(words) > 0.1:
+        return "too many symbols"
+    lines = [l for l in doc.split("\n") if l.strip()]
+    if sum(l.lstrip().startswith(("•", "-", "*")) for l in lines) / len(lines) > 0.9:
+        return "mostly bullet points"
+    if sum(l.rstrip().endswith(("...", "…")) for l in lines) / len(lines) > 0.3:
+        return "lines cut off with ..."
+    if sum(bool(re.search(r"[a-zA-Z]", w)) for w in words) / len(words) < 0.8:
+        return "too few real words"
+    if len(STOP & {w.lower() for w in words}) < 2:
+        return "no common English words"
+    return None
+
+
+def shingles(doc, n=5):
+    w = doc.lower().split()
+    return {" ".join(w[i:i + n]) for i in range(max(1, len(w) - n + 1))}
+
+
+def minhash(sh, perms=112):
+    """For each of `perms` hash functions, the smallest hash over all shingles.
+    Two documents' signatures agree in a fraction of slots equal (on average)
+    to their Jaccard similarity: shared shingles / all shingles."""
+    sig = []
+    for p in range(perms):
+        salt = p.to_bytes(4, "little")
+        sig.append(min(int.from_bytes(hashlib.blake2b(salt + s.encode(), digest_size=8).digest(), "little") for s in sh))
+    return sig
+
+
+text = fetch_wet_prefix()
+docs = list(records(text))
+chars = lambda ds: sum(len(d) for d in ds)  # noqa: E731
+print(f"{CRAWL}: {len(docs):,} web pages, {chars(d for _, d in docs) / 1e6:.1f}M characters")
+langs = Counter(lang.split(",")[0] or "unknown" for lang, _ in docs)
+print("top languages:", ", ".join(f"{l} {n}" for l, n in langs.most_common(6)))
+
+stage = [d for lang, d in docs if lang.startswith("eng")]
+print(f"\n1. English only:              {len(stage):5,} pages  {chars(stage) / 1e6:5.1f}M chars")
+
+reasons = Counter(gopher_reason(d) for d in stage)
+stage = [d for d in stage if gopher_reason(d) is None]
+print(f"2. Gopher quality rules:      {len(stage):5,} pages  {chars(stage) / 1e6:5.1f}M chars")
+for reason, n in reasons.most_common():
+    if reason:
+        print(f"     removed {n:4d}: {reason}")
+
+line_counts = Counter(l.strip() for d in stage for l in set(d.split("\n")) if len(l.strip()) > 10)
+boiler = {l for l, n in line_counts.items() if n >= 5}
+stage = ["\n".join(l for l in d.split("\n") if l.strip() not in boiler) for d in stage]
+print(f"3. Boilerplate lines removed: {len(stage):5,} pages  {chars(stage) / 1e6:5.1f}M chars  ({len(boiler)} lines seen on 5+ pages)")
+print("     most repeated:", "; ".join(repr(l[:40]) for l, _ in line_counts.most_common(5)))
+
+seen, unique = set(), []
+for d in stage:
+    h = hashlib.sha1(" ".join(d.lower().split()).encode()).digest()
+    if h not in seen:
+        seen.add(h)
+        unique.append(d)
+print(f"4. Exact duplicates removed:  {len(unique):5,} pages  {chars(unique) / 1e6:5.1f}M chars")
+
+# MinHash + LSH: split each signature into 14 bands of 8; pages sharing any
+# whole band are candidates, then check the estimated similarity.
+sigs = [minhash(shingles(d)) for d in unique]
+buckets, dupes = {}, set()
+for i, sig in enumerate(sigs):
+    for b in range(14):
+        key = (b, tuple(sig[b * 8:(b + 1) * 8]))
+        for j in buckets.get(key, []):
+            if j not in dupes and sum(x == y for x, y in zip(sig, sigs[j])) / len(sig) >= 0.8:
+                dupes.add(i)
+        buckets.setdefault(key, []).append(i)
+final = [d for i, d in enumerate(unique) if i not in dupes]
+print(f"5. Near-duplicates removed:   {len(final):5,} pages  {chars(final) / 1e6:5.1f}M chars")
+
+kept = chars(final) / chars(d for _, d in docs)
+print(f"\nkept {kept:.0%} of the raw characters; about {chars(final) / 4 / 1e6:.1f}M tokens at ~4 characters per token")
+```
+
+```text
+CC-MAIN-2026-47: 13,657 web pages, 89.2M characters
+top languages: eng 5802, rus 1092, spa 719, jpn 711, deu 700, zho 653
+
+1. English only:              5,802 pages   37.0M chars
+2. Gopher quality rules:      4,773 pages   31.8M chars
+     removed  448: too few real words
+     removed  390: too short or too long
+     removed  125: no common English words
+     removed   53: odd word lengths
+     removed    9: too many symbols
+     removed    4: lines cut off with ...
+3. Boilerplate lines removed: 4,773 pages   30.5M chars  (3017 lines seen on 5+ pages)
+     most repeated: 'Skip to content'; 'Privacy Policy'; 'Search for:'; 'Skip to main content'; 'Recent Posts'
+4. Exact duplicates removed:  4,767 pages   30.4M chars
+5. Near-duplicates removed:   4,749 pages   30.0M chars
+
+kept 34% of the raw characters; about 7.5M tokens at ~4 characters per token
+```
+
+### The stages
+
+**1. Language.** Under half the pages are English. Common Crawl tags each page with a detected language, and most pipelines run their own language classifier (fastText is the usual one). A multilingual model would keep the others, sorted into per-language streams. We keep English, a model's dominant language in practice.
+
+**2. Quality heuristics.** DeepMind's Gopher paper introduced simple rules that are still the first filter almost everywhere:[^gopher] 50 to 100,000 words, a mean word length of 3 to 10 characters, at least 80% of words containing a letter, few lines of bullets or ellipses, and at least two of the most common English words. They're crude but cheap, and they removed 18% of the English pages here, mostly lists of numbers, product grids and pages too short to be prose.
+
+<llm-experiment experiment="data-quality"></llm-experiment>
+
+**3. Boilerplate.** Lines that appear on many different pages, like *"Skip to content"* and *"Privacy Policy"*, are site furniture, not content. Removing lines seen on five or more pages cut another 4% of the text. A model trained on unfiltered web text would assign high probability to *"Skip to main content"*, and users would occasionally see it.
+
+**4–5. Deduplication.** Exact copies are easy: hash each normalised document and keep the first of each hash. **Near-duplicates** (the same article on two sites, with different headers, or minor edits) need **MinHash**:
+
+1. Cut each document into overlapping 5-word **shingles**.
+2. Two documents' similarity is their **Jaccard index**: shared shingles divided by all shingles.
+3. Comparing every pair of a billion documents is impossible, so instead compute, for each of 112 random hash functions, the *smallest* hash among a document's shingles. The chance that two documents have the same minimum for one hash function equals their Jaccard similarity. So the fraction of the 112 minimums that agree estimates it, from 112 numbers per document.
+4. **Locality-sensitive hashing**: cut the 112 numbers into 14 bands of 8. Only documents that share an entire band become candidates for comparison. Similar documents almost surely share some band, and unrelated ones almost never do.
+
+Within one 40 MB slice, duplicates are rare (24 pages). Across a whole crawl, and across many crawls of the same web, they're everywhere. A classic study found one 61-word English sentence repeated more than 60,000 times in C4, an earlier cleaned web dataset, and showed that deduplication makes models memorise and regurgitate training text far less often.[^dedup]
+
+In the end 34% of the raw characters survived, about 7.5 million tokens. At that rate, filling a 15-trillion-token training set takes about two million such files. Real pipelines run on thousands of machines.
+
+## Beyond rules: model-based filtering
+
+Heuristics remove the obvious junk, but they can't tell a thoughtful essay from fluent nonsense. The keyword spam in the lab passes every rule. The biggest improvements since 2023 come from **learned quality classifiers**:
+
+- **FineWeb-Edu.** A large model (Llama 3 70B) rated about 500,000 web pages for educational value on a 0–5 scale. A small, cheap classifier was trained on those ratings and run over all of FineWeb, keeping the pages it scored highly. The result was a 1.3-trillion-token subset, and models trained on it did "dramatically better" on knowledge and reasoning benchmarks.[^fineweb]
+- **DCLM** ran a large controlled competition of filtering methods. A simple fastText classifier trained to tell high-quality text (such as instruction-following data and well-upvoted forum answers) from random web pages beat elaborate alternatives.[^dclm]
+
+The lesson these projects teach: **what you remove matters as much as how much you keep**. Filtering away 90% of the web can produce a better model than training on all of it.
+
+## Synthetic data
+
+Another lever is text written by models. Microsoft's phi-1 trained a 1.3B-parameter coding model on 6B tokens of "textbook quality" web data plus about 1B tokens of synthetic textbooks and exercises written by GPT-3.5, and it rivalled much larger models on coding benchmarks.[^phi] **Rephrasing** web pages into clearer styles, like Wikipedia-style articles or question-and-answer pairs, also speeds up training.[^wrap] By 2025–26, synthetic data was standard in pretraining mixtures, especially for maths, code and reasoning.
+
+The caveat is Lesson 38's **model collapse**. Models trained on their own outputs, generation after generation, lose the rare parts of the distribution. Synthetic data works best mixed with real data, and generated by a strong model.
+
+## Mixtures, and the rest of the pipeline
+
+The final step is choosing **proportions**: how much web, code, maths, books and each language. Mixture weights strongly affect what a model is good at. They're usually tuned on small proxy models, sometimes automatically (DoReMi learns mixture weights with a small model and speeds up training of a large one[^doremi]). Many models also change the mixture during training, ending with a high-quality "annealing" phase (Lesson 15).
+
+Production pipelines add stages this lesson skipped:
+- removal of personal information (emails, phone numbers);
+- toxicity and adult-content filters;
+- URL blocklists;
+- removing evaluation benchmarks to avoid **contamination** (Lesson 17);
+- respecting robots.txt and licences.
+
+Training-data copyright is legally contested in several countries. Open projects like Dolma[^dolma] and FineWeb publish their full pipelines; frontier labs mostly don't.
+
+## Recap
+
+- Pretraining text is mostly filtered web data, plus code, books, papers, maths and synthetic text.
+- The classic pipeline is language identification → **quality heuristics** (Gopher rules) → boilerplate removal → **exact and near-duplicate removal** (MinHash with LSH). On our sample, 34% of the raw characters survived.
+- **Learned quality classifiers** (FineWeb-Edu, DCLM) give the largest gains: aggressive filtering beats sheer volume.
+- **Synthetic data** helps, especially for code and reasoning, but should be mixed with real text.
+- **Mixture proportions** shape what the model is good at.
+
+## Self-check
+
+<details>
+<summary>1. Two documents share 300 of their 500 combined distinct shingles. What's their Jaccard similarity, and what fraction of MinHash slots would you expect to agree?</summary>
+
+300 / 500 = 0.6. On average 60% of the MinHash values agree, since the chance of a match in each slot equals the Jaccard similarity.
+</details>
+
+<details>
+<summary>2. Why does deduplication improve a model, rather than just saving compute?</summary>
+
+Repeated text gets many times the weight in training, so the model memorises it and over-predicts it. That wastes capacity, causes verbatim regurgitation, and distorts what the model considers typical. Removing duplicates spreads the training signal across more distinct content.
+</details>
+
+<details>
+<summary>3. Why can't heuristic rules alone produce a FineWeb-Edu-quality dataset?</summary>
+
+Rules check surface statistics: length, word shapes, symbols. Fluent but worthless text (spam, machine-generated filler, shallow content) passes them. Judging whether a page is informative needs a model that understands the content, which is what a learned quality classifier provides.
+</details>
+
+[^fineweb]: Penedo et al., [The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale](https://arxiv.org/abs/2406.17557) (2024): 15 trillion tokens from 96 Common Crawl snapshots; FineWeb-Edu, a 1.3-trillion-token educational subset. The 500k Llama 3 annotations are described in the [FineWeb-Edu dataset card](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu).
+[^gopher]: Rae et al., [Scaling Language Models: Methods, Analysis & Insights from Training Gopher](https://arxiv.org/abs/2112.11446) (2021), appendix A.
+[^dedup]: Lee et al., [Deduplicating Training Data Makes Language Models Better](https://arxiv.org/abs/2107.06499) (2021).
+[^dclm]: Li et al., [DataComp-LM: In search of the next generation of training sets for language models](https://arxiv.org/abs/2406.11794) (2024).
+[^phi]: Gunasekar et al., [Textbooks Are All You Need](https://arxiv.org/abs/2306.11644) (2023).
+[^wrap]: Maini et al., [Rephrasing the Web: A Recipe for Compute and Data-Efficient Language Modeling](https://arxiv.org/abs/2401.16380) (2024).
+[^doremi]: Xie et al., [DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining](https://arxiv.org/abs/2305.10429) (2023).
+[^dolma]: Soldaini et al., [Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research](https://arxiv.org/abs/2402.00159) (2024).

@@ -1,0 +1,190 @@
+# Lesson 21: Reasoning Models and Test-Time Compute
+
+In September 2024 OpenAI released o1, a model that "thinks" before answering, writing a long hidden chain of reasoning, and it jumped ahead on maths and coding benchmarks. Within months, DeepSeek-R1 showed the recipe in the open (Lesson 20), and by 2026 nearly every frontier model had a "thinking" mode with adjustable effort. This lesson explains why thinking out loud helps a model, demonstrates it with two otherwise identical models, and covers the other ways of spending **test-time compute**: voting, longer budgets, and distillation. It ends with the question of whether a model's visible reasoning is what it actually does.
+
+## Why writing the steps helps
+
+A Transformer does a fixed amount of computation per token: one pass through its layers. A problem that needs more serial steps than the layers can provide can't be solved in a single token, however big the model. **Writing intermediate steps** turns each step into tokens, and every new token gets another full pass through the network, conditioned on the steps so far. The text becomes a scratchpad, and the model gets as much computation as it writes.
+
+**Chain-of-thought prompting** showed this in 2022: simply including worked examples with reasoning steps in the prompt made large models dramatically better at arithmetic and logic.[^cot] Reasoning models make it a trained behaviour: RL with verifiable rewards (Lesson 20) rewards whatever reasoning leads to correct answers, and the models learn long, self-checking chains, sometimes thousands of tokens long.
+
+## Build it: the same model, with and without working
+
+We need a task that is genuinely **serial**: the last digit of the sum of 24 random digits. Each step depends on the one before, and nothing lets the model skip ahead.
+
+Two identical small models (4 layers) learn it for the same number of steps:
+- One answers directly: `385951371890182991668635=3`.
+- The other first writes the running total after every digit, then the answer: `…=316501412099080989519583|3`. Each written digit needs only one small addition: the previous total plus the next digit.
+
+Both are evaluated on 300 new problems, greedily and with **majority voting** over sampled answers.
+
+(An earlier version of this lesson used 16-digit *addition*. With enough training, both models reached 100% there. Addition is mostly parallel: each column depends only on its two digits and an occasional carry, so 4 layers can do it in one pass. A good demonstration needs a task whose depth exceeds the model's.)
+
+```python file=lesson21_reasoning/chain_of_thought.py
+"""Lesson 21: reasoning models and test-time compute.
+
+Two identical small models learn the same serial task for the same number of
+steps: the last digit of the sum of 24 digits (the running total, mod 10).
+One answers directly; the other first writes the running total after every
+digit (a chain of thought), then the answer. Then:
+  - accuracy of each,
+  - majority voting over several samples (self-consistency),
+  - how many tokens each approach spends per answer.
+"""
+import random
+import sys
+from collections import Counter
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+CHARS = "0123456789+=| §"
+stoi = {c: i for i, c in enumerate(CHARS)}
+N = 24                                          # digits per problem
+
+
+def problem():
+    ds = [random.randrange(10) for _ in range(N)]
+    return "".join(map(str, ds)) + "=", ds
+
+
+def direct_answer(ds):
+    return f"{sum(ds) % 10}§"
+
+
+def worked_answer(ds):
+    """The running total mod 10 after each digit: one easy step per token."""
+    total, steps = 0, []
+    for d in ds:
+        total = (total + d) % 10
+        steps.append(str(total))
+    return "".join(steps) + f"|{total}§"
+
+
+def train(make_answer, steps=1500):
+    random.seed(0)
+    torch.manual_seed(0)
+    model = GPT(GPTConfig(vocab=len(CHARS), block=64, d_model=128, n_layers=4, n_heads=4)).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    for _ in range(steps):
+        rows, starts = [], []
+        for _ in range(256):
+            p, ds = problem()
+            rows.append([stoi[c] for c in p + make_answer(ds)])
+            starts.append(len(p))
+        x = torch.tensor(rows, device=device)
+        logits = model(x[:, :-1])[:, starts[0] - 1:]
+        loss = F.cross_entropy(logits.flatten(0, 1), x[:, starts[0]:].flatten())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    return model
+
+
+@torch.no_grad()
+def answers(model, prompts, temperature, max_len, chunk=512):
+    rows = []
+    for i in range(0, len(prompts), chunk):          # in chunks, to keep GPU memory bounded
+        x = torch.tensor([[stoi[c] for c in p] for p in prompts[i:i + chunk]], device=device)
+        caches = [{"len": 0} for _ in model.blocks]  # KV cache (Lesson 23): each step processes one token
+        logits = model(x, caches)[:, -1, :]
+        for _ in range(max_len):
+            nxt = logits.argmax(-1, keepdim=True) if temperature == 0 else \
+                torch.multinomial(F.softmax(logits / temperature, -1), 1)
+            x = torch.cat([x, nxt], 1)
+            logits = model(nxt, caches)[:, -1, :]
+        rows.extend(x.tolist())
+    outs = []
+    for row in rows:
+        text = "".join(CHARS[i] for i in row[len(prompts[0]):])
+        text = text.split("§")[0]
+        outs.append((text.split("|")[-1], len(text) + 1))   # final answer, tokens spent
+    return outs
+
+
+def evaluate(model, max_len, k_values=(1, 5, 9), n=300):
+    random.seed(7)
+    probs = [problem() for _ in range(n)]
+    prompts = [p for p, _ in probs]
+    truth = [str(sum(ds) % 10) for _, ds in probs]
+    greedy = answers(model, prompts, 0, max_len)
+    acc = sum(g == t for (g, _), t in zip(greedy, truth)) / n
+    tokens = sum(c for _, c in greedy) / n
+    votes = {}
+    many = answers(model, [p for p in prompts for _ in range(max(k_values))], 1.0, max_len)
+    for k in k_values:
+        right = 0
+        for i, t in enumerate(truth):
+            sample = [a for a, _ in many[i * max(k_values): i * max(k_values) + k]]
+            right += Counter(sample).most_common(1)[0][0] == t
+        votes[k] = right / n
+    return acc, tokens, votes
+
+
+example, ds = problem()
+print(f"example: {example}{direct_answer(ds)[:-1]}   with working: {example}{worked_answer(ds)[:-1]}")
+results = {}
+for name, fn, max_len in [("direct answer", direct_answer, 2), ("chain of thought", worked_answer, N + 3)]:
+    model = train(fn)
+    acc, tokens, votes = evaluate(model, max_len)
+    results[name] = acc
+    vote_text = "  ".join(f"vote@{k} {v:.1%}" for k, v in votes.items())
+    print(f"{name:17s} greedy {acc:6.1%}  ({tokens:.0f} tokens per answer)   {vote_text}")
+```
+
+```text
+example: 538648993554247863155073=0   with working: 538648993554247863155073=586264325059152069050070|0
+direct answer     greedy   5.7%  (2 tokens per answer)   vote@1 11.7%  vote@5 12.0%  vote@9 10.3%
+chain of thought  greedy 100.0%  (27 tokens per answer)   vote@1 98.7%  vote@5 100.0%  vote@9 100.0%
+```
+
+**The same model, the same training, a different result.**
+- **Answering directly**, the model gets 5.7% right: no better than guessing one of ten digits. Twenty-four serial additions don't fit into one pass through 4 layers, and training didn't find a shortcut.
+- **Writing its working**, the identical architecture gets 100%. Each token's job is now trivial (add one digit to the last total), and the chain of tokens supplies the depth the layers lack.
+
+The price is tokens: 27 per answer instead of 2, over ten times the inference compute. That's the reasoning-model trade in miniature: spend compute at answer time to solve problems a single pass can't.
+
+**Majority voting helps only when samples are sometimes right.** Sampling at temperature 1, the reasoning model is right 98.7% of the time per sample; voting over 5 samples fixes the rare slips and gives 100%. For the direct model, votes stay at chance level (10–12%): voting amplifies a model's tendency towards the right answer, and there is none to amplify. Self-consistency is a multiplier, not a source of ability.
+
+## Other ways to spend test-time compute
+
+| Method | How it spends compute |
+|---|---|
+| **Longer reasoning** | Let the model think more tokens; most 2026 models expose an effort or budget setting |
+| **Self-consistency (majority vote)** | Sample several answers and keep the most common[^selfconsistency] |
+| **Best-of-N with a verifier** | Sample N, score each with a checker or reward model, keep the best |
+| **Budget forcing** | s1 showed a very simple trick: append "Wait" when the model tries to stop early, and it re-checks its work. Accuracy rose with the forced budget, after fine-tuning on only 1,000 examples[^s1] |
+| **Search** | Explore a tree of partial solutions, backtracking from dead ends |
+
+A 2024 study found that, on problems of moderate difficulty, test-time compute allocated well can be worth more than a much larger model (Lesson 16).[^testtime] **Distillation** moves the capability back down: DeepSeek's R1-Distill models are smaller base models fine-tuned on R1's reasoning traces (Lesson 29), cheaper to run but with much of the benefit.
+
+<llm-experiment experiment="majority-vote"></llm-experiment>
+
+## Is the reasoning real?
+
+When a model writes "first I'll check the carry", is that what it's actually doing? Not necessarily:
+
+- Even before reasoning models, studies found chain-of-thought explanations can be **unfaithful**. Models can be swayed by a hidden bias in the prompt, such as the answer always being "A", and then write a plausible-sounding rationale that never mentions it.[^unfaithful]
+- A 2025 study of reasoning models planted hints in prompts. The models often used the hints without acknowledging them in their reasoning: they "don't always say what they think".[^dontsay]
+
+Still, visible reasoning is one of the best windows into model behaviour available, and researchers from several labs jointly argued that **chain-of-thought monitorability** is a valuable but "fragile" safety opportunity. Training pressures could make reasoning less legible, and should be weighed against keeping it readable.[^monitor] Lesson 41 returns to this.
+
+## Recap
+
+- A Transformer computes a fixed amount per token; writing **intermediate steps** buys more computation, one token at a time.
+- Reasoning models are trained, mostly with **RL on verifiable rewards**, to produce long chains of thought.
+- Test-time compute can be spent on longer reasoning, **majority voting**, best-of-N with verifiers, budget forcing and search. Distillation transfers reasoning into smaller models.
+- Visible reasoning isn't always **faithful**, but it's a valuable, fragile monitoring signal.
+
+[^cot]: Wei et al., [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903) (2022).
+[^selfconsistency]: Wang et al., [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171) (2022).
+[^s1]: Muennighoff et al., [s1: Simple test-time scaling](https://arxiv.org/abs/2501.19393) (2025).
+[^testtime]: Snell et al., [Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/abs/2408.03314) (2024).
+[^unfaithful]: Turpin et al., [Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting](https://arxiv.org/abs/2305.04388) (2023).
+[^dontsay]: Chen et al., [Reasoning Models Don't Always Say What They Think](https://arxiv.org/abs/2505.05410) (Anthropic, 2025).
+[^monitor]: Korbak et al., [Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety](https://arxiv.org/abs/2507.11473) (2025).

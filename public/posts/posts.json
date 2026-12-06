@@ -1,5 +1,828 @@
 [
   {
+    "title": "How LLMs Work, A to Z",
+    "date": "2026-12-07",
+    "updated": "2026-12-07",
+    "slug": "how-llms-work",
+    "description": "A complete course on large language models, from tokens and embeddings to attention, training, mixture-of-experts and agents, with interactive labs and a tiny GPT you train on your own machine.",
+    "series": {
+      "posts": [
+        {
+          "slug": "start-here",
+          "title": "Start Here: The Course and Your Workbench",
+          "filename": "/how-llms-work/00-start-here.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "What the course covers, how each lesson works, and setting up Python and PyTorch to train models on your own computer.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "next-token-prediction",
+          "title": "Lesson 1: What an LLM Is",
+          "filename": "/how-llms-work/01-next-token-prediction.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "A language model predicts the next token, one at a time. Why that simple job requires grammar, facts and reasoning, and why counting can never scale.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "tokens",
+          "title": "Lesson 2: Tokens",
+          "filename": "/how-llms-work/02-tokens.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "How text becomes numbers. Byte-pair encoding step by step, why a token is about four characters, and why tokens explain the strawberry problem.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "embeddings",
+          "title": "Lesson 3: Embeddings",
+          "filename": "/how-llms-work/03-embeddings.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Turning token IDs into vectors. The embedding table, dot products and cosine similarity worked by hand, and how meaning becomes direction.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "math"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "neural-networks",
+          "title": "Lesson 4: Neural Networks from Scratch",
+          "filename": "/how-llms-work/04-neural-networks.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Neurons, weights, biases and activations; a layer as a matrix multiply; what a parameter is, computed by hand and with PyTorch.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "math"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "how-networks-learn",
+          "title": "Lesson 5: How Networks Learn",
+          "filename": "/how-llms-work/05-how-networks-learn.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Loss, gradients, gradient descent and backpropagation. Fitting a line by hand and with autograd, and why the learning rate matters so much.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "math"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "probabilities-out",
+          "title": "Lesson 6: Probabilities Out",
+          "filename": "/how-llms-work/06-probabilities-out.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Logits, softmax, temperature and cross-entropy, then training your first neural language model on Tiny Shakespeare.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "attention",
+          "title": "Lesson 7: Attention",
+          "filename": "/how-llms-work/07-attention.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Queries, keys and values: how each token looks back at earlier tokens. The attention formula worked by hand, as a PyTorch layer, and timed to show its quadratic cost.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "math"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "multi-head-attention",
+          "title": "Lesson 8: Multi-Head Attention and the Causal Mask",
+          "filename": "/how-llms-work/08-multi-head-attention.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "The mask that stops a model peeking at the future, several heads in parallel, and a first attention model trained on Shakespeare that shows why order matters.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "position",
+          "title": "Lesson 9: Position",
+          "filename": "/how-llms-work/09-position.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Why attention is blind to order, sinusoidal and learned positions, RoPE worked through, context extension (interpolation, NTK, YaRN) tested on a real model, and attention sinks.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "math"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "transformer-block",
+          "title": "Lesson 10: The Transformer Block",
+          "filename": "/how-llms-work/10-transformer-block.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "The residual stream, LayerNorm vs RMSNorm, GELU vs SwiGLU, QK-norm: the 2017 block and the modern one, trained side by side, plus what happens without residual connections.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "mixture-of-experts",
+          "title": "Lesson 11: Mixture of Experts",
+          "filename": "/how-llms-work/11-mixture-of-experts.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "How a 30B model uses only 3B parameters per token: routers, top-k experts, load balancing and shared experts, with an honest experiment on what MoE buys and costs.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "model-card",
+          "title": "Lesson 12: Reading a Model Card",
+          "filename": "/how-llms-work/12-model-card.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Count any model's parameters exactly from config.json, estimate training compute (6ND), generation cost and memory, and read what a model card is really telling you.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "math"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "the-machine",
+          "title": "Lesson 13: The Machine",
+          "filename": "/how-llms-work/13-the-machine.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "GPUs, number formats from FP32 to FP4, memory bandwidth and the roofline, why generating text leaves a GPU idle, mixed precision, and the parallelisms behind 16,000-GPU training runs.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "gpu"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "data",
+          "title": "Lesson 14: Data",
+          "filename": "/how-llms-work/14-data.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Where pretraining text comes from and how it is cleaned: a real slice of Common Crawl through language filtering, Gopher rules, boilerplate removal and MinHash deduplication, then quality classifiers and synthetic data.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "data-science"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "pretraining-run",
+          "title": "Lesson 15: The Pretraining Run",
+          "filename": "/how-llms-work/15-pretraining-run.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "AdamW, warm-up and decay, cosine versus WSD schedules, the Muon optimizer, loss spikes and QK-norm, tested on a model trained on TinyStories, plus annealing and midtraining.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "scaling-laws",
+          "title": "Lesson 16: Scaling Laws",
+          "filename": "/how-llms-work/16-scaling-laws.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Kaplan, Chinchilla and beyond: measure a scaling law on your own GPU with the IsoFLOP method, fit L(N, D), and see why labs over-train small models.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "math"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "evaluation",
+          "title": "Lesson 17: Evaluation",
+          "filename": "/how-llms-work/17-evaluation.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Perplexity and bits per byte, benchmarks scored by log-likelihood, contamination demonstrated by leaking a benchmark, pass@k versus pass^k, LLM judges and arenas.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "evaluation"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "base-to-assistant",
+          "title": "Lesson 18: From Base Model to Assistant",
+          "filename": "/how-llms-work/18-base-to-assistant.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Supervised fine-tuning, loss masking, chat templates and special tokens: instruction-tuning our own model took request-following from 24% to 95%.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "preference-tuning",
+          "title": "Lesson 19: Preference Tuning",
+          "filename": "/how-llms-work/19-preference-tuning.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "RLHF with reward models and PPO, DPO from scratch, Constitutional AI, and reward over-optimisation shown by training against a careless labeller.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "alignment"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "rl-verifiable-rewards",
+          "title": "Lesson 20: Reinforcement Learning with Verifiable Rewards",
+          "filename": "/how-llms-work/20-rl-verifiable-rewards.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "The policy gradient and GRPO built from scratch, run on 4-digit addition with only a checker, plus DAPO, Dr. GRPO, GSPO and reward hacking.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "reinforcement-learning"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "reasoning-models",
+          "title": "Lesson 21: Reasoning Models and Test-Time Compute",
+          "filename": "/how-llms-work/21-reasoning-models.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Chain of thought versus direct answers on the same model, majority voting, thinking budgets, reasoning distillation and whether visible reasoning is faithful.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "reasoning"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "decoding",
+          "title": "Lesson 22: Decoding",
+          "filename": "/how-llms-work/22-decoding.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Greedy, temperature, top-k, top-p, min-p, beam search and repetition penalties measured on one model, and constrained decoding for structured output.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "memory-and-context",
+          "title": "Lesson 23: Memory and Context",
+          "filename": "/how-llms-work/23-memory-and-context.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "The KV cache measured, cache sizes for real models, and how FlashAttention computes exact attention without storing the score table.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "gpu"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "beyond-quadratic-attention",
+          "title": "Lesson 24: Beyond Quadratic Attention",
+          "filename": "/how-llms-work/24-beyond-quadratic-attention.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "MHA, GQA, MQA, MLA, sliding windows, sparse and linear attention, state-space models and hybrids, six of them trained and compared.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "architecture"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "smaller",
+          "title": "Lesson 25: Smaller Models",
+          "filename": "/how-llms-work/25-smaller.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Quantization at 8, 4, 3 and 2 bits, pruning weights and layers, and distillation into a student four times smaller, all measured on one model.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "quantization"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "more-than-one-token",
+          "title": "Lesson 26: More Than One Token per Step",
+          "filename": "/how-llms-work/26-more-than-one-token.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Speculative decoding built and measured, Medusa and EAGLE, multi-token prediction, and diffusion language models.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "inference"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "serving",
+          "title": "Lesson 27: Serving",
+          "filename": "/how-llms-work/27-serving.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Batching, prefix caching, continuous batching, PagedAttention, prefill versus decode, and the economics of tokens.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "inference"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "cheap-fine-tuning",
+          "title": "Lesson 28: Cheap Fine-Tuning",
+          "filename": "/how-llms-work/28-cheap-fine-tuning.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "LoRA built from scratch and compared with full fine-tuning, merging adapters into weights, and QLoRA.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "open-models",
+          "title": "Lesson 29: Open Models in the Wild",
+          "filename": "/how-llms-work/29-open-models.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Reading Hugging Face: what a model repo contains, safetensors vs GGUF, how Q4_K_M and other quant types work, how to decode names like 30B-A3B-Instruct-2507, and whether a model fits your machine.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python",
+            "quantization"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "retrieval",
+          "title": "Lesson 30: Retrieval and Memory",
+          "filename": "/how-llms-work/30-retrieval.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "RAG measured: BM25, dense embeddings and hybrid search over Python's own documentation, contextual retrieval, reranking, GraphRAG, long context and memory.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "rag"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "tools-and-agents",
+          "title": "Lesson 31: Tools and Agents",
+          "filename": "/how-llms-work/31-tools-and-agents.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Function calling and the agent loop built without a framework on a local model, safe tools, MCP and what agents do in 2026.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "agents"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "orchestration",
+          "title": "Lesson 32: Orchestration",
+          "filename": "/how-llms-work/32-orchestration.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Chaining, routing, parallel workers and evaluator-optimizer loops measured on a local model, multi-agent systems, and context engineering.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "agents"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "agents-in-the-wild",
+          "title": "Lesson 33: Agents in the Wild: Failures and Security",
+          "filename": "/how-llms-work/33-agents-in-the-wild.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "How agents fail, prompt injection measured against a local email assistant, and the design rules (Rule of Two, CaMeL, least privilege) that contain it.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "security"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "multimodal",
+          "title": "Lesson 34: Multimodal Models",
+          "filename": "/how-llms-work/34-multimodal.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Vision Transformers, CLIP and LLaVA-style projectors, discrete image tokens and native speech, with a tiny vision-language model trained from scratch.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "multimodal"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "interpretability-looking",
+          "title": "Lesson 35: Interpretability I: Looking Inside",
+          "filename": "/how-llms-work/35-interpretability-looking.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "The logit lens, attention heads and induction heads, and linear probes on our own model, plus an in-browser visualizer of a real tiny GPT.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "interpretability"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "interpretability-features",
+          "title": "Lesson 36: Interpretability II: Features and Causes",
+          "filename": "/how-llms-work/36-interpretability-features.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Superposition, sparse autoencoders trained on our model, transcoders and attribution graphs, activation patching, and the SAE debate.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "interpretability"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "lobotomy-ablation-steering",
+          "title": "Lesson 37: LLM Lobotomy I: Ablation and Steering",
+          "filename": "/how-llms-work/37-lobotomy-ablation-steering.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Switching off heads and layers, steering vectors, persona vectors, and the refusal-direction research explained, with every experiment on our own toy model.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "interpretability"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "lobotomy-editing-unlearning",
+          "title": "Lesson 38: LLM Lobotomy II: Editing and Unlearning",
+          "filename": "/how-llms-work/38-lobotomy-editing-unlearning.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Rank-one fact editing in the style of ROME and MEMIT, what happens after many edits, and why unlearning is mostly suppression.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "interpretability"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "weight-space",
+          "title": "Lesson 39: Weight-Space Programming",
+          "filename": "/how-llms-work/39-weight-space.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Task vectors, model soups, TIES merging, negation and linear mode connectivity, tested on our own fine-tunes, plus programs compiled into weights.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "math"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "self-improving",
+          "title": "Lesson 40: Self-Improving Models",
+          "filename": "/how-llms-work/40-self-improving.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Self-training with a verifier, model collapse demonstrated, AlphaEvolve and the Darwin Gödel Machine, and what the evidence says about recursive self-improvement.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "alignment"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "alignment",
+          "title": "Lesson 41: Alignment and Open Questions",
+          "filename": "/how-llms-work/41-alignment.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Reward hacking measured, sycophancy, hallucination, alignment faking and scheming evaluations, scalable oversight, and the open problems.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "alignment"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "capstone-train",
+          "title": "Capstone 1: Train Your Own Tiny GPT",
+          "filename": "/how-llms-work/42-capstone-train.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Tokenizer, pretraining, evaluation, instruction tuning, GRPO and a chat program: build and train an assistant from scratch on your own GPU.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "capstone-make-it-yours",
+          "title": "Capstone 2: Make It Yours",
+          "filename": "/how-llms-work/43-capstone-make-it-yours.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Quantize, steer, LoRA-tune and merge the model you trained, and ideas for going further.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education",
+            "python"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        },
+        {
+          "slug": "glossary",
+          "title": "Glossary",
+          "filename": "/how-llms-work/99-glossary.txt",
+          "date": "2026-12-07",
+          "updated": "2026-12-07",
+          "description": "Every technical term in the course, defined in a sentence or two and linked to the lesson that teaches it.",
+          "category": "ai",
+          "tags": [
+            "ai",
+            "llm",
+            "education"
+          ],
+          "authors": [
+            "fezcode"
+          ]
+        }
+      ]
+    },
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "force-vs-power",
     "title": "Force vs Power, and the Turkish Force",
     "date": "2026-12-06",

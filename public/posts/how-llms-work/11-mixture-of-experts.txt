@@ -1,0 +1,198 @@
+# Lesson 11: Mixture of Experts
+
+Here's the question that started this course: what is a **mixture-of-experts** model? DeepSeek-V3 has 671 billion parameters but uses only 37 billion for each token.[^dsv3] Qwen3-30B-A3B has 30.5 billion and uses 3.3 billion.[^qwen3] Mixtral 8x7B has 46.7 billion and uses 12.9 billion.[^mixtral] This lesson explains how a model can be both enormous and cheap, builds a mixture-of-experts layer into the course GPT, and shows honestly what it buys and what it costs.
+
+## The idea in plain words
+
+Lesson 10 showed that the MLP holds most of a Transformer's parameters, and that it processes each token on its own. A mixture-of-experts (MoE) layer replaces that one MLP with **many smaller MLPs, the experts**, plus a tiny **router** that picks a few experts for each token. A token about arithmetic might go to experts 3 and 17; a token in Python code to experts 5 and 40. The other experts aren't run at all for that token.
+
+So the model has two sizes:
+
+- **Total parameters**: everything that must be stored in memory, all the experts included.
+- **Active parameters**: what one token actually uses, which sets the compute per token.
+
+That's what the `A3B` in `Qwen3-30B-A3B` means (Lesson 29): 30B total, about **3B active**. You get the knowledge capacity of a large model at roughly the speed of a small one, but you still need memory for all of it.
+
+The idea is old. Shazeer and colleagues built a "sparsely-gated mixture-of-experts layer" with thousands of experts in 2017.[^shazeer] It became mainstream in language models with Switch Transformer (2021), Mixtral (2023) and DeepSeek's models (2024), and by 2025–26 most frontier open-weight models were MoE.
+
+## The math, lightly
+
+For a token vector $x$, with $E$ experts and $k$ chosen per token:
+
+1. The router is a single matrix $W_r$ (size $d \times E$). It scores every expert, and softmax turns the scores into probabilities: $p = \text{softmax}(W_r x)$.
+2. Keep the $k$ largest, $\mathcal{T} = \text{top-}k(p)$, and renormalise them so they sum to 1: $g_e = p_e / \sum_{j \in \mathcal{T}} p_j$.
+3. The output is the weighted sum of the chosen experts:
+
+$$
+\text{MoE}(x) = \sum_{e \in \mathcal{T}} g_e \cdot \text{Expert}_e(x)
+$$
+
+With 8 experts and top-2, each token runs 2 of the 8 MLPs, so 25% of the expert weights do any work for it.
+
+## Load balancing: the hard part
+
+Routers have a bad habit. Early in training, a few experts happen to be slightly better. They get more tokens, so they get more training, so they get better still. The rest starve. In the extreme, a 64-expert layer behaves like a 2-expert one, and when experts are spread over many GPUs, the overloaded GPUs become the bottleneck.
+
+Three solutions are in use:
+
+- **An auxiliary load-balancing loss** (Switch Transformer[^switch]). Add a small penalty to the training loss: $\mathcal{L}_\text{aux} = E \sum_e f_e \cdot P_e$, where $f_e$ is the fraction of tokens routed to expert $e$ and $P_e$ the router's average probability for it. It's smallest when both are spread evenly. Mixtral uses this.
+- **Fine-grained and shared experts** (DeepSeekMoE[^dsmoe]). Use many *small* experts (DeepSeek-V3 has 256 per layer, 8 chosen) so they can specialise narrowly, plus one or more **shared experts** that every token always uses, for common knowledge.
+- **Auxiliary-loss-free balancing** (DeepSeek-V3[^dsv3]). Instead of a loss that fights the main objective, add a per-expert bias to the router scores *only when choosing experts*, and after each batch nudge it up for underloaded experts and down for overloaded ones.
+
+<llm-experiment experiment="moe-router"></llm-experiment>
+
+## Build it: an MoE layer in the course GPT
+
+The layer is in `common/gpt.py`. Setting `n_experts > 0` replaces each block's MLP with this:
+
+```python
+class MoE(nn.Module):
+    def forward(self, x):
+        flat = x.reshape(-1, C)
+        probs = self.router(flat).softmax(-1)                 # (tokens, experts)
+        weight, chosen = probs.topk(self.k, dim=-1)          # keep the top k
+        weight = weight / weight.sum(-1, keepdim=True)       # renormalise
+        out = torch.zeros_like(flat)
+        for e, expert in enumerate(self.experts):
+            rows, slot = (chosen == e).nonzero(as_tuple=True)  # tokens sent to expert e
+            if rows.numel():
+                out.index_add_(0, rows, expert(flat[rows]) * weight[rows, slot, None])
+        frac = F.one_hot(chosen, E).float().sum((0, 1)) / chosen.numel()
+        self.aux_loss = E * (frac * probs.mean(0)).sum()      # Switch-Transformer balance loss
+```
+
+The experiment compares three models with **the same compute per token**. The dense model has one MLP per block. The MoE models have 8 experts per block, each half as wide, with top-2 routing. So each token uses the same number of MLP weights, while the model stores four times as many:
+
+```python file=lesson11_moe/mixture_of_experts.py
+"""Lesson 11: mixture of experts. Many MLPs per layer, a router picks 2 per token.
+
+Three models with the same compute per token:
+  dense        one MLP per block
+  MoE          8 experts per block (each half the dense MLP's width), top-2
+               routing: same active parameters, 4x the total MLP parameters
+  MoE, no aux  the same, without the load-balancing loss
+"""
+import sys
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig, MoE  # noqa: E402
+from common.train import count, train  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device)
+
+
+def active_params(model):
+    """Parameters one token actually uses: everything except unchosen experts."""
+    total = count(model)
+    for block in model.blocks:
+        if isinstance(block.mlp, MoE):
+            per_expert = sum(p.numel() for p in block.mlp.experts[0].parameters())
+            total -= per_expert * (len(block.mlp.experts) - block.mlp.k)
+    return total
+
+
+def load(model):
+    counts = torch.stack([b.mlp.last_counts for b in model.blocks]).sum(0).float()
+    return (counts / counts.sum() * 100).round().int().tolist()
+
+
+runs = {
+    "dense": (GPTConfig(vocab=data.vocab), 0.0),
+    "MoE 8 experts, top-2": (GPTConfig(vocab=data.vocab, n_experts=8, top_k=2, ff_mult=2.0), 0.01),
+    "MoE, no balancing loss": (GPTConfig(vocab=data.vocab, n_experts=8, top_k=2, ff_mult=2.0), 0.0),
+}
+for name, (cfg, aux) in runs.items():
+    torch.manual_seed(1337)
+    model = GPT(cfg).to(device)
+    print(f"\n{name}: {count(model):,} parameters in total, {active_params(model):,} active per token")
+    val = train(model, data, steps=3000, block=cfg.block, lr=3e-3, every=1500, aux=aux)
+    print(f"  final val {val:.3f}")
+    if cfg.n_experts:
+        print(f"  share of tokens per expert (%): {load(model)}")
+```
+
+```text
+dense: 795,648 parameters in total, 795,648 active per token
+  step  1500  train 1.273  val 1.562
+  step  3000  train 1.177  val 1.565
+  trained in 51.4s
+  final val 1.554
+
+MoE 8 experts, top-2: 2,364,928 parameters in total, 798,208 active per token
+  step  1500  train 1.257  val 1.559
+  step  3000  train 1.118  val 1.633
+  trained in 195.4s
+  final val 1.619
+  share of tokens per expert (%): [12, 12, 13, 12, 13, 13, 12, 13]
+
+MoE, no balancing loss: 2,364,928 parameters in total, 798,208 active per token
+  step  1500  train 1.269  val 1.554
+  step  3000  train 1.146  val 1.585
+  trained in 194.0s
+  final val 1.566
+  share of tokens per expert (%): [10, 10, 12, 10, 21, 23, 6, 8]
+```
+
+Read this carefully, because it's more honest than most MoE explanations:
+
+1. **Same compute, more capacity.** Both MoE models use the same ~0.8M parameters per token as the dense model (within 0.3%, the routers included), but store 2.4M. And they reach a **lower training loss**: 1.118 against 1.177. The extra experts really do hold more.
+2. **On a tiny dataset, more capacity means more memorising.** Validation loss is *worse* for the balanced MoE: 1.619 against 1.554. Tiny Shakespeare is 1 MB, and the extra parameters memorise it. MoE pays off when there's far more data than the model can memorise: trillions of tokens, the situation of every frontier lab. At that scale, MoE models reach a given quality with much less training compute than dense ones.
+3. **The balancing loss works.** With it, each expert gets 12–13% of the tokens, almost exactly the ideal 12.5%. Without it, two experts take 21% and 23%, and one gets 6%. In a multi-GPU deployment, the GPUs holding experts 4 and 5 would set the pace for everyone.
+4. **MoE is fiddly to run fast.** The MoE models trained 4× slower, though their arithmetic is the same as the dense model's. Our loop sends tokens to experts one expert at a time, with many small, irregular matrix multiplications. Production systems use special "grouped GEMM" kernels and expert parallelism across GPUs (Lesson 13) to win the speed back.
+
+## MoE in real models
+
+| Model | Total | Active | Experts per layer | Chosen per token |
+|---|---|---|---|---|
+| Mixtral 8x7B | 46.7B | 12.9B | 8 | 2 |
+| Qwen3-30B-A3B | 30.5B | 3.3B | 128 | 8 |
+| DeepSeek-V3 | 671B | 37B | 256 + 1 shared | 8 |
+
+The trend is towards **more, smaller experts**, with a few chosen per token, a **shared expert**, and the first few layers sometimes kept dense. Two practical consequences, both from Lesson 29:
+
+- **Memory needs the total, speed follows the active count.** Qwen3-30B-A3B needs about 19 GB at 4 bits, but generates at roughly the speed of a 3B model.
+- **Expert offloading.** Each token touches only a few experts, so llama.cpp can keep the expert weights in system RAM and everything else on the GPU (`--cpu-moe`).
+
+You can count MoE parameters exactly from a config file. The Lesson 12 calculator reproduces Qwen3-30B-A3B's 30,532,122,624 to the last digit.
+
+A common misconception: "experts" don't specialise in human topics like "history" or "biology". Analyses of trained routers mostly find specialisation by token type and syntax: punctuation, numbers, code indentation, particular word pieces. The Mixtral paper reports no clear topic specialisation across subjects.[^mixtral]
+
+## Recap
+
+- An MoE layer replaces the MLP with many expert MLPs and a router that sends each token to the top $k$.
+- **Total** parameters decide memory; **active** parameters decide compute per token. `A3B` means about 3B active.
+- Routers tend to collapse onto a few experts. Fixes: a load-balancing loss, fine-grained plus shared experts, or DeepSeek-V3's bias nudging.
+- In our test, MoE reached a lower training loss at equal compute, but overfit the 1 MB dataset. Its advantage shows when data is abundant.
+- MoE makes models cheap to *run* per token but expensive to *hold* in memory, and needs special kernels to be fast.
+
+## Self-check
+
+<details>
+<summary>1. A model has 16 experts per layer, 2 chosen per token, and each expert is 50M parameters, in each of 40 layers. Attention and embeddings add 2B. Total and active parameters?</summary>
+
+Experts: 16 × 50M × 40 = 32B total, 2 × 50M × 40 = 4B active. Total ≈ 34B, active ≈ 6B (ignoring the routers, which are small).
+</details>
+
+<details>
+<summary>2. Why did the MoE model have a lower training loss but a higher validation loss than the dense one?</summary>
+
+It has three times as many parameters for the same compute, so it can fit the training text more closely. With only about a million characters of training data, much of that extra fitting is memorisation that doesn't carry over to unseen text.
+</details>
+
+<details>
+<summary>3. Why does load balancing matter for speed, not just for quality?</summary>
+
+Experts are often spread across GPUs. If one expert receives far more tokens than the others, its GPU has the most work and everyone else waits for it. An unused expert is also wasted memory.
+</details>
+
+[^dsv3]: DeepSeek-AI, [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437) (2024): 671B total, 37B activated per token; 1 shared and 256 routed experts per MoE layer, 8 activated; auxiliary-loss-free load balancing.
+[^qwen3]: Qwen, [Qwen3-30B-A3B-Instruct-2507 model card](https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507): 30.5B total, 3.3B activated, 128 experts, 8 activated.
+[^mixtral]: Jiang et al., [Mixtral of Experts](https://arxiv.org/abs/2401.04088) (2024).
+[^shazeer]: Shazeer et al., [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer](https://arxiv.org/abs/1701.06538) (2017).
+[^switch]: Fedus, Zoph and Shazeer, [Switch Transformers](https://arxiv.org/abs/2101.03961) (2021).
+[^dsmoe]: Dai et al., [DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models](https://arxiv.org/abs/2401.06066) (2024).

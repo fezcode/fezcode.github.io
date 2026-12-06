@@ -1,0 +1,329 @@
+# Lesson 30: Retrieval and Memory
+
+A language model knows only what was in its training data, frozen at its training cutoff, and it can't cite where a fact came from. Ask about your company's internal documents, yesterday's news, or the exact wording of a contract, and it either doesn't know or, worse, makes something up (Lesson 41). **Retrieval-augmented generation** (RAG) fixes this in the most direct way possible:
+1. **Search** a collection of documents for passages relevant to the question.
+2. **Paste** them into the prompt.
+3. **Ask** the model to answer from them.
+
+The idea was named in 2020,[^rag] and it's still the most widely deployed way to connect LLMs to private or changing knowledge. This lesson builds and measures the part that decides whether RAG works at all: **retrieval**.
+
+## The pipeline
+
+```mermaid
+flowchart LR
+    D["Documents"] --> C["Split into chunks"]
+    C --> I["Index<br/>(keywords and/or embeddings)"]
+    Q["Question"] --> S["Search the index"]
+    I --> S
+    S --> R["Top passages<br/>(optionally reranked)"]
+    R --> P["Prompt: question +<br/>passages + 'answer<br/>from these, cite them'"]
+    P --> M["LLM"] --> A["Answer with citations"]
+```
+
+If the right passage isn't retrieved, the best model in the world can't use it. So most of RAG engineering is retrieval engineering: chunking, indexing, ranking and evaluating.
+
+## Two ways to search
+
+**Keyword search with BM25.** The classic of information retrieval, still in every search engine. A document scores highly if it contains the query's words, with three refinements:
+- **Rare words count more.** "cryptographically" matters; "the" doesn't. This is the inverse document frequency.
+- **Repeats help, with diminishing returns.** The tenth "token" adds little.
+- **Long documents are normalised**, so they don't win just by containing more words.
+
+$$
+\text{score}(q, d) = \sum_{w \in q} \text{idf}(w) \cdot \frac{f(w, d)\,(k_1 + 1)}{f(w, d) + k_1\left(1 - b + b\,\frac{|d|}{\text{avg}|d|}\right)}
+$$
+
+It's fast, needs no model, and is excellent when users type the same words that appear in the documents. It fails when they don't: "random token for a password" shares no rare words with a page that says "cryptographically strong secrets".
+
+<llm-experiment experiment="bm25"></llm-experiment>
+
+**Dense retrieval with embeddings.** Lesson 3's idea at the scale of whole passages. An **embedding model**, a Transformer trained so that texts with similar meaning get similar vectors,[^dpr] turns every chunk into a vector once, and the question into a vector at query time. Retrieval is then "find the chunks with the highest cosine similarity". It matches meaning, not spelling. Its weaknesses are exact names, codes and rare terms, which keyword search handles well.
+
+**Hybrid search** runs both and merges the rankings. The simplest robust merge is **reciprocal rank fusion** (RRF): each list gives a document $1/(k + \text{rank})$ points, typically with $k = 60$, and documents are sorted by total. It needs no score calibration between the two systems.
+
+## Build it: four retrievers, measured
+
+You need a knowledge base and questions with known answers. The script uses something already on your machine: the documentation of Python's standard library, about 900 docstrings from 55 modules. The test set is 30 plain-English questions ("compress data so it takes less space"), each labelled with the module that answers it. For embeddings it calls `nomic-embed-text-v1.5`,[^nomic] a 137M-parameter open embedding model, running locally in LM Studio through the same OpenAI-compatible API as Lesson 29's `llama serve`.
+
+```python file=lesson30_retrieval/retrieval.py
+"""Lesson 30: retrieval. Find the right passage for a question, four ways.
+
+Knowledge base: the docstrings of Python's own standard library (already on
+your machine). Each function, class or module docstring is one chunk.
+Questions: 30 plain-English "how do I ...?" questions, each with the module
+that answers it.
+
+  BM25      keyword matching with smart weighting (written from scratch)
+  dense     embedding similarity, using an embedding model served locally
+            (LM Studio or llama.cpp; any OpenAI-compatible /v1/embeddings)
+  hybrid    combine both rankings with reciprocal rank fusion (RRF)
+  + context the same, with each chunk prefixed by its module and object name
+"""
+import importlib
+import inspect
+import json
+import math
+import re
+import sys
+import urllib.request
+from collections import Counter
+from pathlib import Path
+
+ENDPOINT = "http://localhost:1234/v1/embeddings"
+EMBED_MODEL = "text-embedding-nomic-embed-text-v1.5"
+MODULES = ["argparse", "base64", "bisect", "calendar", "collections", "concurrent.futures", "contextlib", "copy",
+           "csv", "datetime", "decimal", "difflib", "email", "fnmatch", "fractions", "functools", "glob", "gzip",
+           "hashlib", "heapq", "hmac", "html", "http.client", "itertools", "json", "logging", "math", "mimetypes",
+           "os", "os.path", "pathlib", "pickle", "pprint", "queue", "random", "re", "secrets", "shutil", "socket",
+           "sqlite3", "statistics", "string", "struct", "subprocess", "tempfile", "textwrap", "threading", "time",
+           "timeit", "unicodedata", "urllib.parse", "urllib.request", "uuid", "zipfile", "zlib"]
+QUESTIONS = [
+    ("How do I compute a SHA-256 digest of some bytes?", "hashlib"),
+    ("parse command line options and flags for my script", "argparse"),
+    ("read rows from a spreadsheet exported as comma separated values", "csv"),
+    ("generate a cryptographically strong random token for a password reset link", "secrets"),
+    ("find the most common elements and their counts", "collections"),
+    ("run another program and capture what it prints", "subprocess"),
+    ("compress data so it takes less space, deflate format", "zlib"),
+    ("store Python objects to a file and load them back later", "pickle"),
+    ("create a temporary directory that is deleted automatically", "tempfile"),
+    ("compute the median and standard deviation of a list of numbers", "statistics"),
+    ("measure how long a small snippet of code takes to run", "timeit"),
+    ("show the differences between two versions of a text", "difflib"),
+    ("wrap a long paragraph so no line is longer than 70 characters", "textwrap"),
+    ("exact decimal arithmetic for money without floating point errors", "decimal"),
+    ("keep a priority queue where I always pop the smallest item", "heapq"),
+    ("insert into a sorted list while keeping it sorted", "bisect"),
+    ("split a URL into scheme, host, path and query string", "urllib.parse"),
+    ("make a universally unique identifier", "uuid"),
+    ("cache the results of an expensive function call", "functools"),
+    ("all combinations and permutations of items", "itertools"),
+    ("work with filesystem paths in an object oriented way", "pathlib"),
+    ("copy a whole directory tree and delete directories", "shutil"),
+    ("run tasks in parallel using a pool of worker threads or processes", "concurrent.futures"),
+    ("store data in a small SQL database file", "sqlite3"),
+    ("pack numbers into binary bytes with a given layout", "struct"),
+    ("encode binary data as text safe for email or URLs", "base64"),
+    ("find files matching a wildcard pattern like *.txt", "glob"),
+    ("write messages with severity levels to a log file", "logging"),
+    ("verify a message with a keyed hash so it cannot be forged", "hmac"),
+    ("days of the week and leap years for a given year", "calendar"),
+]
+
+
+def chunks():
+    out = []
+    for name in MODULES:
+        mod = importlib.import_module(name)
+        items = [(name, mod)] + [(f"{name}.{k}", v) for k, v in vars(mod).items()
+                                 if not k.startswith("_") and (inspect.isroutine(v) or inspect.isclass(v))]
+        for qual, obj in items:
+            doc = inspect.getdoc(obj)
+            if doc and len(doc) > 40:
+                out.append({"module": name, "name": qual, "text": doc[:1200]})
+    return out
+
+
+def tokens(s):
+    return re.findall(r"[a-z0-9]+", s.lower())
+
+
+class BM25:
+    """Okapi BM25: rare words count more; repeating a word helps with diminishing returns;
+    long chunks are normalised so they don't win just by being long."""
+
+    def __init__(self, docs, k1=1.5, b=0.75):
+        self.docs = [Counter(tokens(d)) for d in docs]
+        self.len = [sum(d.values()) for d in self.docs]
+        self.avg = sum(self.len) / len(self.len)
+        df = Counter(w for d in self.docs for w in d)
+        n = len(self.docs)
+        self.idf = {w: math.log(1 + (n - f + 0.5) / (f + 0.5)) for w, f in df.items()}
+        self.k1, self.b = k1, b
+
+    def scores(self, query):
+        q = tokens(query)
+        out = []
+        for d, L in zip(self.docs, self.len):
+            s = 0.0
+            for w in q:
+                if w in d:
+                    tf = d[w]
+                    s += self.idf[w] * tf * (self.k1 + 1) / (tf + self.k1 * (1 - self.b + self.b * L / self.avg))
+            out.append(s)
+        return out
+
+
+def embed(texts, prefix):
+    """nomic-embed expects task prefixes: 'search_document: ' and 'search_query: '."""
+    vecs = []
+    for i in range(0, len(texts), 64):
+        body = json.dumps({"model": EMBED_MODEL, "input": [prefix + t for t in texts[i:i + 64]]}).encode()
+        req = urllib.request.Request(ENDPOINT, body, {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req) as r:
+            for item in json.load(r)["data"]:
+                v = item["embedding"]
+                n = math.sqrt(sum(x * x for x in v))
+                vecs.append([x / n for x in v])
+    return vecs
+
+
+def rank(scores):
+    return sorted(range(len(scores)), key=lambda i: -scores[i])
+
+
+def rrf(*rankings, k=60):
+    """Reciprocal rank fusion: each list gives 1 / (k + position) to each item."""
+    total = Counter()
+    for r in rankings:
+        for pos, i in enumerate(r):
+            total[i] += 1 / (k + pos + 1)
+    return [i for i, _ in total.most_common()]
+
+
+def evaluate(label, ranking_for):
+    hit1 = hit5 = mrr = 0
+    for q, module in QUESTIONS:
+        mods = [docs[i]["module"] for i in ranking_for(q)[:20]]
+        hit1 += mods[0] == module
+        hit5 += module in mods[:5]
+        mrr += 1 / (mods.index(module) + 1) if module in mods else 0
+    n = len(QUESTIONS)
+    print(f"  {label:26s} top-1 {hit1 / n:5.0%}   top-5 {hit5 / n:5.0%}   MRR {mrr / n:.2f}")
+
+
+docs = chunks()
+
+if __name__ == "__main__":
+    print(f"{len(docs):,} chunks from {len(MODULES)} standard-library modules; {len(QUESTIONS)} test questions\n")
+    cache = Path(__file__).with_name("embeddings.json")
+    plain_texts = [d["text"] for d in docs]
+    context_texts = [f"Python module {d['module']}, {d['name']}: {d['text']}" for d in docs]
+    if cache.exists() and json.loads(cache.read_text())["n"] == len(docs):
+        stored = json.loads(cache.read_text())
+    else:
+        print("embedding the chunks (once) ...")
+        stored = {"n": len(docs), "plain": embed(plain_texts, "search_document: "),
+                  "context": embed(context_texts, "search_document: ")}
+        cache.write_text(json.dumps(stored))
+    qvecs = dict(zip([q for q, _ in QUESTIONS], embed([q for q, _ in QUESTIONS], "search_query: ")))
+
+
+    def dense(vectors):
+        return lambda q: rank([sum(a * b for a, b in zip(qvecs[q], v)) for v in vectors])
+
+
+    for label, texts, vecs in [("", plain_texts, stored["plain"]), (" + context", context_texts, stored["context"])]:
+        bm25 = BM25(texts)
+        keyword = lambda q, bm25=bm25: rank(bm25.scores(q))  # noqa: E731
+        semantic = dense(vecs)
+        evaluate("BM25" + label, keyword)
+        evaluate("dense" + label, semantic)
+        evaluate("hybrid (RRF)" + label, lambda q: rrf(keyword(q), semantic(q)))
+        print()
+
+    q = "generate a cryptographically strong random token for a password reset link"
+    best = dense(stored["context"])(q)[0]
+    print(f"example: {q!r}\n  -> {docs[best]['name']}: {docs[best]['text'][:120]!r}")
+```
+
+```text
+902 chunks from 55 standard-library modules; 30 test questions
+
+embedding the chunks (once) ...
+  BM25                       top-1   87%   top-5   97%   MRR 0.90
+  dense                      top-1   87%   top-5  100%   MRR 0.93
+  hybrid (RRF)               top-1   90%   top-5  100%   MRR 0.94
+
+  BM25 + context             top-1   80%   top-5   97%   MRR 0.87
+  dense + context            top-1   73%   top-5   97%   MRR 0.85
+  hybrid (RRF) + context     top-1   83%   top-5   97%   MRR 0.90
+
+example: 'generate a cryptographically strong random token for a password reset link'
+  -> secrets.token_urlsafe: 'Return a random URL-safe text string, in Base64 encoding.\n\nThe string has *nbytes* random bytes.  If *nbytes* is ``None`'
+```
+
+The metrics:
+- **top-1** and **top-5**: how often the right module is ranked first, or anywhere in the first five.
+- **MRR** (mean reciprocal rank): the average of 1/rank of the first right result.
+
+top-5 matters most for RAG, because you'll paste several passages into the prompt anyway.
+
+What the numbers say:
+
+1. **Hybrid wins.** RRF is best on every metric: 90% top-1, 100% top-5. BM25 and dense retrieval tie at the top but fail on *different* questions, so combining them helps. That's the pattern most production systems find.
+2. **A naive "context" prefix hurt.** Prepending each chunk with "Python module X, name Y:" made every retriever worse here. The prefix is identical boilerplate across hundreds of chunks: it dilutes the embeddings and adds the same words everywhere for BM25. Anthropic's **contextual retrieval** works differently: an LLM writes a *specific* sentence for each chunk, situating it within its document. Anthropic reports that this cut failed retrievals by 49%, and by 67% with reranking.[^contextual] The lesson: test retrieval changes on your own data, because plausible ideas fail.
+3. **30 questions is a small test.** One question is 3.3 percentage points. Treat differences of a few points as suggestive, and grow your test set (Lesson 17).
+
+## Making retrieval better
+
+| Technique | What it does |
+|---|---|
+| **Chunking** | Split by structure (sections, paragraphs, functions) rather than fixed character counts; overlap chunks slightly; keep titles with their text |
+| **Reranking** | Retrieve 50–100 candidates cheaply, then score each (question, passage) pair with a stronger cross-encoder or an LLM, and keep the best 5 |
+| **Late interaction (ColBERT)** | One vector per *token* instead of per chunk, matched word-to-word; more precise, more storage[^colbert] |
+| **Query rewriting, HyDE** | Rewrite the question, or have an LLM write a hypothetical answer and search with *its* embedding[^hyde] |
+| **GraphRAG** | Extract entities and relations into a graph, and summarise communities, for "global" questions like "what are the main themes?"[^graphrag] |
+| **Agentic RAG** | Let the model decide when and what to search, read results and search again (Lesson 31). The default in 2026 assistants |
+
+To choose an embedding model, look at retrieval scores on the MTEB leaderboard,[^mteb] then test the top candidates on your own data.
+
+## Long context vs retrieval
+
+With 128k- to 1M-token context windows (Lesson 23), why not paste everything? Sometimes you should: a single long document fits, and the model sees all of it. But:
+- **cost and speed** grow with every token, on every request;
+- models use long contexts **unevenly**: information in the middle of a long prompt is used less reliably than at the start or end ("lost in the middle"[^lost]);
+- private document collections are usually far larger than any context window.
+
+The research consensus is that the two combine. Retrieval picks what to put in; long context lets you put in more of it.[^retlong]
+
+## Memory: retrieval about the user
+
+**Memory** in assistants is retrieval over the conversation itself. Facts from past sessions ("prefers metric units", "is working on a Go project") are stored, embedded or summarised, and the relevant ones are retrieved into later prompts. The design questions are retrieval's (what to store, how to find it) plus two new ones: what to forget, and how to let users see and delete what's remembered.
+
+## Evaluating RAG
+
+Measure the two halves separately:
+
+- **Retrieval**: recall@k and MRR on questions with known sources, as above.
+- **Generation**: is the answer **faithful** to the retrieved passages (no claims beyond them)? Is it **relevant** to the question? Does it **cite** correctly? Frameworks like RAGAS automate these checks with LLM judges.[^ragas] Spot-check them by hand, because judges are biased (Lesson 17).
+
+## Recap
+
+- **RAG** = retrieve relevant passages, put them in the prompt, answer from them with citations.
+- **BM25** matches rare keywords; **dense retrieval** matches meaning with embeddings; **hybrid** (RRF) combines their different strengths, and won in our test.
+- A generic context prefix *hurt* our retrieval; context written specifically for each chunk is what helps. Measure every change.
+- Rerankers, better chunking, query rewriting, GraphRAG and agentic search improve on the basics.
+- Long context and retrieval complement each other. **Memory** is retrieval over past conversations.
+
+## Self-check
+
+<details>
+<summary>1. Why can BM25 miss a relevant passage that dense retrieval finds?</summary>
+
+BM25 only scores words the question and passage share. If the passage uses different words for the same idea ("cryptographically strong" against "secure password"), the score stays low. Embeddings place both near each other in meaning-space.
+</details>
+
+<details>
+<summary>2. In reciprocal rank fusion with k = 60, a passage is 1st in one list and 10th in the other. Its score?</summary>
+
+1/(60 + 1) + 1/(60 + 10) ≈ 0.0164 + 0.0143 = 0.0307.
+</details>
+
+<details>
+<summary>3. Your RAG bot gives wrong answers. How do you find out whether retrieval or generation is at fault?</summary>
+
+Check the retrieved passages for the failing questions. If the right passage isn't in them, it's a retrieval problem (chunking, search, ranking). If it is there and the answer is still wrong, the generation step failed to use it: improve the prompt, the model, or the placement of passages.
+</details>
+
+[^rag]: Lewis et al., [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) (2020).
+[^dpr]: Karpukhin et al., [Dense Passage Retrieval for Open-Domain Question Answering](https://arxiv.org/abs/2004.04906) (2020).
+[^nomic]: Nussbaum et al., [Nomic Embed: Training a Reproducible Long Context Text Embedder](https://arxiv.org/abs/2402.01613) (2024).
+[^contextual]: Anthropic, [Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval) (2024): failed retrievals reduced by 49%, and by 67% with reranking.
+[^colbert]: Khattab and Zaharia, [ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT](https://arxiv.org/abs/2004.12832) (2020).
+[^hyde]: Gao et al., [Precise Zero-Shot Dense Retrieval without Relevance Labels](https://arxiv.org/abs/2212.10496) (2022).
+[^graphrag]: Edge et al., [From Local to Global: A Graph RAG Approach to Query-Focused Summarization](https://arxiv.org/abs/2404.16130) (2024).
+[^mteb]: Muennighoff et al., [MTEB: Massive Text Embedding Benchmark](https://arxiv.org/abs/2210.07316) (2022).
+[^lost]: Liu et al., [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172) (2023).
+[^retlong]: Xu et al., [Retrieval meets Long Context Large Language Models](https://arxiv.org/abs/2310.03025) (2023).
+[^ragas]: Es et al., [Ragas: Automated Evaluation of Retrieval Augmented Generation](https://arxiv.org/abs/2309.15217) (2023).

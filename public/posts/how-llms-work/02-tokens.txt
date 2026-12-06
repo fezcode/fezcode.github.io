@@ -1,0 +1,213 @@
+# Lesson 2: Tokens
+
+A neural network can only do arithmetic. It can't read the letter "a" any more than a calculator can. So before anything else happens, text has to become a list of numbers. The piece that does this is the **tokenizer**, and its choices shape what a model finds easy and what it finds weirdly hard.
+
+## Three ways to cut up text
+
+Take the sentence *"Unbelievable results!"*. You could split it into:
+
+| Method | Pieces | Problem |
+|---|---|---|
+| **Characters** | U, n, b, e, l, i, e, v, … | Tiny vocabulary, but texts become very long, and long inputs cost more to process |
+| **Words** | Unbelievable, results, ! | Short, but the vocabulary is enormous, and a word the tokenizer never saw has no number at all |
+| **Subwords** | Un, believ, able, results, ! | The middle ground: common words stay whole, rare words split into familiar parts |
+
+Modern LLMs use **subwords**. Each piece is a **token**, and each token has an ID: an integer from 0 up to the vocabulary size. The model only ever sees those IDs.
+
+## Byte-pair encoding
+
+The most common way to choose subwords is **byte-pair encoding (BPE)**. It started life as a 1994 data-compression trick and was adapted for language models in 2016.[^sennrich] The idea fits in three lines:
+
+1. Start with every single character (or byte) as its own token.
+2. Find the **pair of neighbouring tokens that appears most often** in a big pile of text, and glue it into a new token.
+3. Repeat until the vocabulary is the size you want.
+
+Common pairs like "t"+"h" merge early; then "th"+"e" becomes "the"; eventually whole common words are single tokens. Rare words never get merged that far, so they stay split into smaller, familiar pieces. Step through it yourself:
+
+<llm-experiment experiment="bpe"></llm-experiment>
+
+The list of merges, in order, **is** the tokenizer. To tokenize new text, you split it into characters and replay the merges in the same order.
+
+Real tokenizers do this over gigabytes of text and stop at tens of thousands of tokens. GPT-2's vocabulary had 50,257 tokens;[^gpt2] Llama 3's has about 128,000.[^llama3] They usually start from **bytes** rather than characters. Any text in any language is a sequence of bytes, so nothing is ever "unknown"; at worst it splits into individual bytes.
+
+## The math, lightly
+
+There's no heavy math here, just a trade-off. Let $V$ be the vocabulary size and $L$ the number of tokens a text becomes.
+
+- A bigger $V$ makes $L$ smaller (more text per token), but the model needs a bigger table to look tokens up in (Lesson 3).
+- A smaller $V$ keeps the table small, but makes $L$ longer, and Lesson 7 will show that the core of a Transformer costs roughly $L^2$ work.
+
+For ordinary English with a large modern vocabulary, a token averages about **4 characters**, or about ¾ of a word.[^openai] That rule of thumb is why prices and context limits are quoted in tokens, not words.
+
+## Why tokens explain some strange behaviour
+
+Once you know the model sees token IDs and never letters, several famous failures stop being mysterious:
+
+- **"How many r's are in strawberry?"** The model might see "str" + "awberry", two IDs with no letters inside them. Counting letters means reasoning about spellings it can only infer indirectly.
+- **Arithmetic and long numbers.** "12345" might split as "123" + "45" in one place and differently elsewhere, so digits don't line up the way they do on paper.
+- **Other languages cost more.** A tokenizer trained mostly on English has fewer merges for, say, Turkish or Thai, so the same sentence becomes more tokens: slower, and more expensive.
+- **Leading spaces matter.** " cat" and "cat" are usually different tokens, which is why the space symbol keeps appearing inside tokens in the lab above.
+
+## Build it
+
+First, the simplest tokenizer: one token per character, on Tiny Shakespeare (1 MB of plays you'll train on later). The project downloads it the first time you run anything:
+
+```python file=lesson02_tokens/char_tokenizer.py
+"""Lesson 2: the simplest tokenizer. Every distinct character is a token."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.data import tiny_shakespeare  # noqa: E402
+
+text = tiny_shakespeare()
+chars = sorted(set(text))
+print(f"{len(text):,} characters, {len(chars)} distinct ones")
+
+stoi = {ch: i for i, ch in enumerate(chars)}  # string -> integer
+itos = {i: ch for ch, i in stoi.items()}      # integer -> string
+
+
+def encode(s: str) -> list[int]:
+    return [stoi[c] for c in s]
+
+
+def decode(ids: list[int]) -> str:
+    return "".join(itos[i] for i in ids)
+
+
+ids = encode("To be, or not to be")
+print("encoded:", ids)
+print("decoded:", decode(ids))
+assert decode(encode(text[:1000])) == text[:1000]
+```
+
+```text
+1,115,394 characters, 65 distinct ones
+encoded: [32, 53, 1, 40, 43, 6, 1, 53, 56, 1, 52, 53, 58, 1, 58, 53, 1, 40, 43]
+decoded: To be, or not to be
+```
+
+Then real BPE, starting from bytes. It trains on a 100,000-character slice and stops at 512 tokens (256 bytes plus 256 merges):
+
+```python file=lesson02_tokens/bpe_tokenizer.py
+"""Lesson 2: byte-pair encoding (BPE) from scratch.
+
+Start from raw bytes (256 possible tokens), then repeatedly merge the most
+frequent adjacent pair into a new token. The list of merges IS the tokenizer.
+"""
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.data import tiny_shakespeare  # noqa: E402
+
+
+def most_common_pair(ids):
+    pairs = Counter(zip(ids, ids[1:]))
+    return pairs.most_common(1)[0] if pairs else (None, 0)
+
+
+def merge(ids, pair, new_id):
+    out, i = [], 0
+    while i < len(ids):
+        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:
+            out.append(new_id)
+            i += 2
+        else:
+            out.append(ids[i])
+            i += 1
+    return out
+
+
+def train(text, vocab_size):
+    """Learn vocab_size - 256 merges. Returns the merges in order."""
+    ids = list(text.encode("utf-8"))
+    merges = {}  # (a, b) -> new token id
+    for new_id in range(256, vocab_size):
+        pair, count = most_common_pair(ids)
+        if count < 2:
+            break
+        ids = merge(ids, pair, new_id)
+        merges[pair] = new_id
+    return merges
+
+
+def encode(text, merges):
+    ids = list(text.encode("utf-8"))
+    for pair, new_id in merges.items():  # replay merges in the order learned
+        ids = merge(ids, pair, new_id)
+    return ids
+
+
+def decode(ids, merges):
+    vocab = {i: bytes([i]) for i in range(256)}
+    for (a, b), new_id in merges.items():
+        vocab[new_id] = vocab[a] + vocab[b]
+    return b"".join(vocab[i] for i in ids).decode("utf-8", errors="replace")
+
+
+if __name__ == "__main__":
+    text = tiny_shakespeare()[:100_000]  # a slice keeps training quick
+    merges = train(text, vocab_size=512)
+    vocab = {i: bytes([i]) for i in range(256)}
+    for (a, b), new_id in merges.items():
+        vocab[new_id] = vocab[a] + vocab[b]
+    print("first 10 merges:", [vocab[i].decode("utf-8", "replace") for i in list(merges.values())[:10]])
+
+    sample = "To be, or not to be, that is the question"
+    ids = encode(sample, merges)
+    print(f"'{sample}'")
+    print(f"  {len(sample.encode())} bytes -> {len(ids)} tokens")
+    print("  pieces:", [vocab[i].decode("utf-8", "replace") for i in ids])
+    assert decode(ids, merges) == sample
+    full = encode(text, merges)
+    print(f"whole slice: {len(text.encode()):,} bytes -> {len(full):,} tokens "
+          f"({len(text.encode()) / len(full):.2f} bytes per token)")
+```
+
+```text
+first 10 merges: ['e ', 'th', 't ', 's ', 'ou', ', ', 'd ', 'er', 'an', 'in']
+'To be, or not to be, that is the question'
+  41 bytes -> 16 tokens
+  pieces: ['T', 'o ', 'be', ', ', 'or ', 'not ', 'to ', 'be', ', ', 'that ', 'is ', 'the ', 'q', 'u', 'es', 'tion']
+whole slice: 100,000 bytes -> 47,586 tokens (2.10 bytes per token)
+```
+
+Look at the first merges: "e " (an e followed by a space, very common at word ends), "th", "ou". Then look at "question": it was too rare in this small slice to become one token, so it's split into four pieces. With only 256 merges you get about 2 bytes per token. Real tokenizers do tens of thousands of merges and get close to 4.
+
+For your own model you'll use the character tokenizer at first. It keeps things simple, and 65 tokens is plenty for Shakespeare.
+
+## Recap
+
+- Models see **token IDs**, never letters. The tokenizer converts text to IDs and back.
+- **Subword** tokenizers balance vocabulary size against sequence length.
+- **BPE** builds the vocabulary by repeatedly merging the most frequent neighbouring pair; the ordered merge list is the tokenizer.
+- In English, a token is about 4 characters, which is why limits and prices are in tokens.
+- Letter-counting, odd arithmetic and higher costs for other languages all trace back to tokenization.
+
+## Self-check
+
+<details>
+<summary>1. Why do byte-level tokenizers never meet an "unknown word"?</summary>
+
+Every text is a sequence of bytes, and all 256 bytes are in the vocabulary from the start. Anything without a merge simply stays split into bytes.
+</details>
+
+<details>
+<summary>2. You double the vocabulary size. What happens to sequence length and to the lookup table?</summary>
+
+Sequences get shorter, because more text fits in each token, but the lookup table gets bigger: more rows, more parameters.
+</details>
+
+<details>
+<summary>3. Why is "how many r's in strawberry" hard for an LLM?</summary>
+
+The word reaches the model as a few token IDs, not as letters, so it has to infer the spelling instead of reading it.
+</details>
+
+[^sennrich]: Sennrich, Haddow and Birch, [Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909) (2016), which brought BPE (Philip Gage, 1994) to neural language models.
+[^gpt2]: Radford et al., [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (2019), the GPT-2 paper, section 2.2.
+[^llama3]: Meta, [Introducing Meta Llama 3](https://ai.meta.com/blog/meta-llama-3/) (2024): "a tokenizer with a vocabulary of 128K tokens".
+[^openai]: OpenAI, [What are tokens and how to count them?](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them): about 4 characters, or ¾ of a word, per token in common English text.

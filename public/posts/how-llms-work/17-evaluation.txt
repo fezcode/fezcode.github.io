@@ -1,0 +1,261 @@
+# Lesson 17: Evaluation
+
+Every model release comes with a table of scores: MMLU 85.2, GPQA 61.0, SWE-bench 72.4. This lesson explains:
+- what those numbers measure;
+- how they're computed, by building a small benchmark and scoring our model on it;
+- how easily they're inflated, which we demonstrate by deliberately leaking the benchmark into training;
+- how to read them without being fooled.
+
+Evaluation comes *before* fine-tuning in this course for a reason: every later lesson needs a way to tell whether a change helped.
+
+## Level 1: loss and perplexity
+
+The most basic measurement is the training objective itself, measured on text the model never saw. Our TinyStories model from Lesson 15 scores 0.587 nats per character on held-out stories. Two other common forms of the same number:
+
+- **Perplexity** $= e^{\text{loss}}$. A perplexity of 1.80 means the model is, on average, as uncertain as if it were choosing between 1.8 equally likely characters.
+- **Bits per character** (or **bits per byte**) $= \text{loss} / \ln 2$, here 0.847. Bits per byte allows a fair comparison between models with *different tokenizers*. Per-token perplexity doesn't: a model with bigger tokens has fewer, harder predictions.
+
+Loss is precise, cheap and hard to fake, and labs track it constantly. But it doesn't say whether a model can *do* anything. That's what benchmarks are for.
+
+## Level 2: benchmarks
+
+A benchmark is a fixed set of questions with known answers. Some famous ones:
+
+| Benchmark | What it tests | Format |
+|---|---|---|
+| MMLU (2020) | Knowledge across 57 subjects | Multiple choice[^mmlu] |
+| HellaSwag (2019) | Common-sense sentence completion | Multiple choice[^hellaswag] |
+| GSM8K (2021) | Grade-school maths word problems | Exact answer[^gsm8k] |
+| HumanEval (2021) | Writing Python functions | Hidden unit tests, pass@k[^codex] |
+| GPQA (2023) | Graduate-level science, "Google-proof" | Multiple choice[^gpqa] |
+| SWE-bench (2023) | Fixing real GitHub issues | Repository tests pass[^swebench] |
+| Humanity's Last Exam (2025) | Expert questions at the frontier of knowledge | Mixed[^hle] |
+
+**How multiple choice is scored.** A base model can't be relied on to write "B". So evaluation harnesses such as EleutherAI's lm-evaluation-harness[^harness] compute the log-probability the model assigns to each answer *as a continuation of the question*, and pick the highest. Longer answers collect more negative log-probability, so the scores are often normalised by length. That's why a paper may report both "acc" and "acc_norm". Small details like this, and the exact prompt wording, can move scores by several points. That's one reason why the same model gets different numbers from different sources.
+
+## Build it: a benchmark, a score, and a leak
+
+The script builds a 200-question benchmark from held-out stories. Each question is the start of a story, then four candidate next sentences: the real one, and three *other sentences from the same story*. Names and topic match, so the model must follow the plot, not just the vocabulary. Then it deliberately **leaks** the benchmark: it trains briefly on the test questions with their answers, as if they had slipped into the training data.
+
+```python file=lesson17_evaluation/evaluation.py
+"""Lesson 17: evaluating a language model.
+
+1. Perplexity and bits per character on held-out text.
+2. A multiple-choice benchmark scored the way lm-evaluation-harness does it:
+   the model "chooses" the answer it assigns the highest log-probability.
+3. Contamination: leak the benchmark into training and watch the score soar.
+4. pass@k and pass^k, from per-attempt success rates.
+Uses the TinyStories model saved by Lesson 15.
+"""
+import copy
+import math
+import random
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.data import END  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device, "stories", mb=100)
+BLOCK = 256
+cfg = GPTConfig(vocab=data.vocab, block=BLOCK, d_model=256, n_layers=6, n_heads=8)
+model = GPT(cfg).to(device)
+model.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+model.eval()
+
+# 1. Perplexity: e^(average loss). Bits per character: loss / ln 2.
+with torch.no_grad():
+    losses = []
+    for _ in range(50):
+        x, y = data.batch("val", BLOCK, 64)
+        losses.append(F.cross_entropy(model(x).flatten(0, 1), y.flatten()).item())
+loss = sum(losses) / len(losses)
+print(f"held-out loss {loss:.3f} nats/char -> perplexity {math.exp(loss):.2f}, {loss / math.log(2):.3f} bits per character")
+print(f"  (on average the model is as unsure as a choice between {math.exp(loss):.1f} equally likely characters)")
+
+# 2. Build a benchmark from held-out stories: given the start of a story, which
+#    of four continuations is the real next sentence? The three wrong ones are
+#    other sentences from the *same* story, so names and topic all match.
+random.seed(0)
+val_text = data.decode(data.splits["val"][:3_000_000].tolist())
+items = []
+for s in val_text.split(END):
+    sents = [x.strip() for x in s.replace(chr(10), " ").split(". ") if 25 < len(x.strip()) < 120]
+    if len(sents) < 8:
+        continue
+    k = random.randrange(3, len(sents) - 1)
+    context = ". ".join(sents[:k])[-200:] + ". "
+    answer = sents[k]
+    wrong = random.sample([x for i, x in enumerate(sents) if i not in (k, k - 1)], 3)
+    choices = [answer] + wrong
+    random.shuffle(choices)
+    items.append((context, choices, choices.index(answer)))
+    if len(items) == 300:
+        break
+
+
+@torch.no_grad()
+def score(m, context, choice):
+    """Average log-probability per character of `choice` after `context`."""
+    ids = torch.tensor([data.encode(context + choice)], device=device)[:, -BLOCK:]
+    logp = F.log_softmax(m(ids[:, :-1]).float(), -1)
+    target = ids[:, 1:]
+    lp = logp.gather(-1, target[..., None])[0, -len(choice):, 0]
+    return lp.mean().item()
+
+
+def accuracy(m, subset):
+    return sum(max(range(4), key=lambda j: score(m, c, ch[j])) == a for c, ch, a in subset) / len(subset)
+
+
+test, fresh = items[:200], items[200:]
+print(f"\nbenchmark: 200 four-way questions; chance = 25%")
+print(f"  accuracy: {accuracy(model, test):.1%}")
+
+# 3. Contamination: keep training on the test questions with their right answers,
+#    as if the benchmark had leaked into the pretraining data.
+leaked = copy.deepcopy(model).train()
+opt = torch.optim.AdamW(leaked.parameters(), lr=1e-4)
+leak = torch.tensor(data.encode(END.join(c + ch[a] for c, ch, a in test) + END), device=device)
+for step in range(100):
+    ix = torch.randint(len(leak) - BLOCK - 1, (32,), device=device)
+    x = torch.stack([leak[i:i + BLOCK] for i in ix])
+    y = torch.stack([leak[i + 1:i + BLOCK + 1] for i in ix])
+    loss = F.cross_entropy(leaked(x).flatten(0, 1), y.flatten())
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+leaked.eval()
+with torch.no_grad():
+    x, y = data.batch("val", BLOCK, 64)
+    clean_loss = F.cross_entropy(leaked(x).flatten(0, 1), y.flatten()).item()
+print(f"\nafter training on the leaked test questions:")
+print(f"  accuracy on the leaked 200:      {accuracy(leaked, test):.1%}")
+print(f"  accuracy on 100 unseen questions: {accuracy(leaked, fresh):.1%} (before: {accuracy(model, fresh):.1%})")
+print(f"  ordinary held-out loss:           {clean_loss:.3f} (before: {sum(losses) / len(losses):.3f})")
+
+# 4. pass@k (at least one of k attempts succeeds) vs pass^k (all k succeed),
+#    plus the unbiased pass@k estimator from n samples with c correct (Chen et al., 2021).
+def pass_at_k(n, c, k):
+    if n - c < k:
+        return 1.0
+    return 1.0 - math.prod((n - c - i) / (n - i) for i in range(k))
+
+
+print("\nper-attempt success p   pass@1   pass@5   pass^5")
+for p in (0.3, 0.6, 0.9):
+    print(f"  {p:.1f}                   {p:.2f}     {1 - (1 - p) ** 5:.2f}     {p ** 5:.2f}")
+print(f"unbiased estimate from 20 samples, 6 correct: pass@1 {pass_at_k(20, 6, 1):.2f}, pass@5 {pass_at_k(20, 6, 5):.2f}")
+```
+
+```text
+held-out loss 0.587 nats/char -> perplexity 1.80, 0.847 bits per character
+  (on average the model is as unsure as a choice between 1.8 equally likely characters)
+
+benchmark: 200 four-way questions; chance = 25%
+  accuracy: 29.5%
+
+after training on the leaked test questions:
+  accuracy on the leaked 200:      62.5%
+  accuracy on 100 unseen questions: 33.0% (before: 37.0%)
+  ordinary held-out loss:           0.643 (before: 0.587)
+
+per-attempt success p   pass@1   pass@5   pass^5
+  0.3                   0.30     0.83     0.00
+  0.6                   0.60     0.99     0.08
+  0.9                   0.90     1.00     0.59
+unbiased estimate from 20 samples, 6 correct: pass@1 0.30, pass@5 0.87
+```
+
+### What happened
+
+**Our model is near chance.** 29.5%, against 25% for random guessing. A 4.7M-parameter model writes fluent sentences but barely tracks a plot. That's an honest result, and a reminder that fluent output and understanding are measured very differently.
+
+**The leak doubled the score.** After 100 steps on the test items, accuracy jumped to **62.5%**. On 100 *unseen* questions of the same kind it stayed near chance (33% against 37% before, a difference well within the noise of 100 questions). Its general held-out loss got *worse*. The model didn't get better at stories; it memorised the answers. That's **contamination**, and on a leaderboard it would look like a breakthrough.
+
+Real contamination is rarely this deliberate. Benchmarks are on the web, and the web is the training data. A careful 2024 study commissioned a fresh set of grade-school maths problems in the style of GSM8K, called GSM1k. Several model families scored up to 8% lower on the fresh problems than on the public ones, evidence of overfitting to the public set.[^gsm1k] Defences:
+- remove benchmark text from training data (Lesson 14);
+- keep test sets private;
+- refresh benchmarks with new questions;
+- compare scores on public items against equivalent fresh ones.
+
+**200 questions is noisy.** The standard error of an accuracy $p$ on $n$ questions is $\sqrt{p(1-p)/n}$, about ±3.2 points at $p = 0.3$ with $n = 200$. A gap of 3 points between two models on a benchmark this size means nothing. Many real leaderboards rank models closer together than their own error bars.
+
+<llm-experiment experiment="benchmarks"></llm-experiment>
+
+## pass@k and pass^k
+
+For tasks with checkable answers, like code that must pass tests or maths with one right answer, you can sample several attempts:
+
+- **pass@k**: the chance that *at least one* of $k$ attempts is correct, $1 - (1-p)^k$. This is what HumanEval reports. Estimating it naively from exactly $k$ samples is noisy, so the Codex paper's **unbiased estimator** draws $n \ge k$ samples, counts the $c$ correct ones, and computes $1 - \binom{n-c}{k} / \binom{n}{k}$.[^codex] From 20 samples with 6 correct: pass@1 = 0.30, pass@5 = 0.87.
+- **pass^k**: the chance that *all* $k$ attempts succeed, $p^k$. Agent benchmarks such as τ-bench use it,[^taubench] because a customer-service agent that works 90% of the time fails one in two customers over five conversations (0.9⁵ = 0.59).
+
+The table shows how differently the two read the same model. At 60% per attempt, pass@5 is 99% but pass^5 is 8%. "Solves 99% of problems" and "reliable 8% of the time" can describe the same system.
+
+## Level 3: judges and arenas
+
+Open-ended answers, like essays, advice and chat, have no single right answer. Two approaches dominate:
+
+- **LLM-as-a-judge.** A strong model grades responses, either against a rubric or by comparing two answers. GPT-4 as a judge agreed with human preferences "over 80%" of the time, the same level of agreement as between humans. But judges have measured biases: they favour the first answer shown, longer answers, and their own outputs.[^mtbench] Good practice is to swap answer order, control for length, and check the judge against human labels.
+- **Arenas.** Chatbot Arena shows two anonymous models' answers to a user's own question, collects a vote, and fits a Bradley–Terry model (like chess Elo) to millions of votes.[^arena] It reflects real preferences, but it also rewards style, and later analysis showed providers could test many private variants and publish only the best, inflating their ranks.[^illusion]
+
+## Reading evaluations in 2026
+
+The state of the field as this course is written:
+
+- **Saturation.** Benchmarks are being "solved" faster than they're created. MMLU, GSM8K and HumanEval are near their ceilings for frontier models and no longer separate them. New benchmarks are deliberately much harder: GPQA, Humanity's Last Exam, SWE-bench Pro.
+- **Agentic and long-horizon evaluation.** METR measures the length of tasks (in human working time) that models can finish with 50% reliability. They found that length doubling about every seven months since 2019.[^metr] It's a useful trend line, with wide uncertainty.
+- **Self-reported numbers.** Model cards report scores from the developer's own harness, prompts and sampling settings. Independent re-evaluations often differ. Prefer numbers from third parties, with the evaluation settings published.
+- **Your own evaluation.** The most useful benchmark is one built from *your* task, kept private, scored the same way every time. You just built one in fifty lines.
+
+## Recap
+
+- **Loss/perplexity** on held-out text is precise and cheap; use **bits per byte** to compare across tokenizers.
+- **Benchmarks** score multiple choice by comparing log-probabilities of the answers. Prompt and scoring details move results by points.
+- **Contamination** inflates scores: our leaked model doubled its accuracy without getting any better.
+- Small benchmarks are noisy: standard error is $\sqrt{p(1-p)/n}$.
+- **pass@k** (any of k succeeds) and **pass^k** (all k succeed) describe very different properties.
+- **LLM judges** and **arenas** handle open-ended output, with known biases.
+
+## Self-check
+
+<details>
+<summary>1. Model A has perplexity 8 with a 32k-token vocabulary; model B has perplexity 12 with a 128k vocabulary. Which is better?</summary>
+
+You can't tell. Per-token perplexity depends on how much text each token covers, and B's bigger tokens make each prediction harder. Convert both to bits per byte (or per character) on the same text to compare.
+</details>
+
+<details>
+<summary>2. Why did the leaked model's ordinary held-out loss get worse while its benchmark score doubled?</summary>
+
+It spent its training steps memorising 200 specific passages, which slightly disturbed its general predictions (worse loss) while making those 200 answers very likely (higher score). Its actual skill at continuing unseen stories didn't improve.
+</details>
+
+<details>
+<summary>3. An agent succeeds on a task 80% of the time. What's pass^3?</summary>
+
+0.8³ ≈ 0.51: about half the time, three consecutive attempts all succeed.
+</details>
+
+[^mmlu]: Hendrycks et al., [Measuring Massive Multitask Language Understanding](https://arxiv.org/abs/2009.03300) (2020).
+[^hellaswag]: Zellers et al., [HellaSwag: Can a Machine Really Finish Your Sentence?](https://arxiv.org/abs/1905.07830) (2019).
+[^gsm8k]: Cobbe et al., [Training Verifiers to Solve Math Word Problems](https://arxiv.org/abs/2110.14168) (2021).
+[^codex]: Chen et al., [Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374) (2021), which introduced HumanEval and the unbiased pass@k estimator.
+[^gpqa]: Rein et al., [GPQA: A Graduate-Level Google-Proof Q&A Benchmark](https://arxiv.org/abs/2311.12022) (2023).
+[^swebench]: Jimenez et al., [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770) (2023).
+[^hle]: Phan et al., [Humanity's Last Exam](https://arxiv.org/abs/2501.14249) (2025).
+[^harness]: Biderman et al., [Lessons from the Trenches on Reproducible Evaluation of Language Models](https://arxiv.org/abs/2405.14782) (2024), describing lm-evaluation-harness.
+[^gsm1k]: Zhang et al., [A Careful Examination of Large Language Model Performance on Grade School Arithmetic](https://arxiv.org/abs/2405.00332) (2024): "accuracy drops of up to 8%".
+[^taubench]: Yao et al., [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045) (2024).
+[^mtbench]: Zheng et al., [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685) (2023).
+[^arena]: Chiang et al., [Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference](https://arxiv.org/abs/2403.04132) (2024).
+[^illusion]: Singh et al., [The Leaderboard Illusion](https://arxiv.org/abs/2504.20879) (2025).
+[^metr]: Kwa et al., [Measuring AI Ability to Complete Long Software Tasks](https://arxiv.org/abs/2503.14499) (2025).

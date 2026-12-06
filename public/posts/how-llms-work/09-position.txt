@@ -1,0 +1,331 @@
+# Lesson 9: Position
+
+Lesson 8's attention model could tell *which* characters came before, but not in what order. To it, *"dog bites man"* and *"man bites dog"* were the same bag of words. This lesson shows exactly why, fixes it in two ways, and then covers what happens when a model reads text longer than anything it saw in training: the problem behind every "128k context" and "1M context" in a model name.
+
+## Why attention can't see order
+
+Look at the attention formula again: each token takes a weighted average of the values, with weights from query·key scores. Nothing in that calculation says where a key is. Swap two earlier tokens and their scores and values swap with them, but the weighted *sum* is unchanged. Mathematically, attention is **permutation-invariant**: it treats its inputs as a set.
+
+The fix is to put position information into the vectors themselves. There are two families of methods: **add** a position vector to each token's input, or **rotate** the queries and keys by an angle that depends on position.
+
+## Adding positions
+
+**Sinusoidal positions (2017).** The original Transformer added a fixed vector to each token's embedding. Its entries are sines and cosines of the position at different frequencies:[^vaswani]
+
+$$
+PE_{(p,\,2i)} = \sin\!\left(\frac{p}{10000^{2i/d}}\right), \qquad PE_{(p,\,2i+1)} = \cos\!\left(\frac{p}{10000^{2i/d}}\right)
+$$
+
+Low dimensions oscillate quickly and high dimensions slowly, a bit like the hands of a clock: the second hand pins down the exact moment, the hour hand the rough time. Together they give every position a unique pattern.
+
+**Learned positions (GPT-2, BERT).** Simpler still: a second embedding table with one learned row per position, added to the token embedding. The model learns whatever position patterns help it. The catch is that a table with 1,024 rows has nothing to say about position 1,025.
+
+## Rotating: RoPE
+
+**Rotary position embedding** (RoPE) is what Llama, Qwen, Mistral, Gemma, DeepSeek and most models since 2023 use.[^rope] It doesn't add anything to the embeddings. It **rotates** each query and key just before the attention scores are computed.
+
+Split a query vector into pairs of numbers, $(q_0, q_1), (q_2, q_3), \ldots$, and treat each pair as a point on a plane. At position $m$, rotate pair $i$ by the angle $m\,\theta_i$, where $\theta_i = 10000^{-2i/d}$:
+
+$$
+\begin{pmatrix} q'_{2i} \\ q'_{2i+1} \end{pmatrix} = \begin{pmatrix} \cos m\theta_i & -\sin m\theta_i \\ \sin m\theta_i & \cos m\theta_i \end{pmatrix} \begin{pmatrix} q_{2i} \\ q_{2i+1} \end{pmatrix}
+$$
+
+Keys get the same treatment at their own positions. The payoff is in the dot product. Rotating the query by $m\theta$ and the key by $n\theta$ leaves the angle between them changed by $(m - n)\theta$, so
+
+$$
+q'_m \cdot k'_n \;\text{depends only on}\; m - n.
+$$
+
+The score between two tokens depends on their **content** and their **distance**, not on where they sit in the text. *"the cat"* gets the same attention pattern at the start of a book or on page 300. That is exactly the property you want, and it comes from nothing more than rotation. Values aren't rotated: position decides *who attends to whom*, not *what* gets passed along.
+
+<llm-experiment experiment="rope"></llm-experiment>
+
+## Build it: proof, then three models
+
+```python file=lesson09_position/positions.py
+"""Lesson 9: attention can't see order, until you give it positions.
+
+1. Proof: shuffle the earlier tokens and attention's output doesn't change.
+2. Two fixes: learned position vectors added to the input (GPT-2), and
+   RoPE, which rotates queries and keys by an angle that grows with
+   position (Llama, Qwen, Mistral, DeepSeek and most models since 2023).
+3. Retrain Lesson 8's model with each and compare.
+"""
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.train import generate, train  # noqa: E402
+
+torch.manual_seed(1337)
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def rope(x, base=10000.0):
+    """Rotate each pair (x[2i], x[2i+1]) at position m by the angle m * base^(-2i/d).
+    x: (..., T, d). Low pairs spin fast, high pairs slowly, like clock hands."""
+    T, d = x.shape[-2], x.shape[-1]
+    freqs = base ** (-torch.arange(0, d, 2, device=x.device) / d)        # (d/2,)
+    angles = torch.arange(T, device=x.device)[:, None] * freqs[None, :]   # (T, d/2)
+    cos, sin = angles.cos(), angles.sin()
+    a, b = x[..., 0::2], x[..., 1::2]
+    out = torch.empty_like(x)
+    out[..., 0::2] = a * cos - b * sin
+    out[..., 1::2] = a * sin + b * cos
+    return out
+
+
+class Attention(nn.Module):
+    def __init__(self, d_model, n_heads, use_rope):
+        super().__init__()
+        self.n_heads, self.use_rope = n_heads, use_rope
+        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
+        self.out = nn.Linear(d_model, d_model, bias=False)
+
+    def forward(self, x):
+        B, T, C = x.shape
+        q, k, v = self.qkv(x).split(C, dim=2)
+        q, k, v = (t.view(B, T, self.n_heads, C // self.n_heads).transpose(1, 2) for t in (q, k, v))
+        if self.use_rope:
+            q, k = rope(q), rope(k)        # only queries and keys: positions shape *who attends to whom*
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        return self.out(y.transpose(1, 2).reshape(B, T, C))
+
+
+class Model(nn.Module):
+    def __init__(self, vocab, position, d_model=64, n_heads=4, block=64):
+        super().__init__()
+        self.embed = nn.Embedding(vocab, d_model)
+        self.pos = nn.Embedding(block, d_model) if position == "learned" else None
+        self.attn = Attention(d_model, n_heads, use_rope=position == "rope")
+        self.head = nn.Linear(d_model, vocab)
+
+    def forward(self, idx):
+        x = self.embed(idx)
+        if self.pos is not None:
+            x = x + self.pos(torch.arange(idx.shape[1], device=idx.device))
+        return self.head(x + self.attn(x))
+
+
+# 1. Attention without positions ignores order. The last token's output for
+#    "a b c d" and for the shuffled "c a b d" is identical.
+attn = Attention(16, 2, use_rope=False)
+emb = torch.randn(4, 16)
+x1 = emb[[0, 1, 2, 3]][None]
+x2 = emb[[2, 0, 1, 3]][None]
+print("no positions, same output after shuffling:", torch.allclose(attn(x1)[0, -1], attn(x2)[0, -1], atol=1e-6))
+attn.use_rope = True
+print("with RoPE,    same output after shuffling:", torch.allclose(attn(x1)[0, -1], attn(x2)[0, -1], atol=1e-6))
+
+# 2. RoPE's key property: the score between a query at position m and a key
+#    at position n depends only on m - n.
+q, k = torch.randn(8), torch.randn(8)
+seq = torch.stack([q, k] * 60)                 # q at even positions, k at odd ones
+r = rope(seq)
+print(f"score q@2 vs k@1: {r[2] @ r[1]:.4f}   q@100 vs k@99: {r[100] @ r[99]:.4f}   (same distance, same score)")
+print(f"score q@2 vs k@1: {r[2] @ r[1]:.4f}   q@20 vs k@1:   {r[20] @ r[1]:.4f}   (different distance)")
+
+# 3. Train the same tiny model three ways.
+data = Chars(device)
+results = {}
+for position in ("none", "learned", "rope"):
+    torch.manual_seed(1337)
+    print(f"\npositions: {position}")
+    model = Model(data.vocab, position).to(device)
+    results[position] = train(model, data, steps=3000, every=1500)
+print("\nvalidation loss: " + ", ".join(f"{p} {v:.3f}" for p, v in results.items()))
+print("sample (RoPE):\n" + generate(model, data, length=250))
+```
+
+```text
+no positions, same output after shuffling: True
+with RoPE,    same output after shuffling: False
+score q@2 vs k@1: -8.9175   q@100 vs k@99: -8.9176   (same distance, same score)
+score q@2 vs k@1: -8.9175   q@20 vs k@1:   -6.0060   (different distance)
+
+positions: none
+  step  1500  train 2.319  val 2.406
+  step  3000  train 2.291  val 2.389
+  trained in 12.5s
+
+positions: learned
+  step  1500  train 1.974  val 2.081
+  step  3000  train 1.904  val 2.036
+  trained in 7.3s
+
+positions: rope
+  step  1500  train 1.915  val 2.058
+  step  3000  train 1.858  val 2.000
+  trained in 17.0s
+
+validation loss: none 2.396, learned 2.047, rope 2.012
+sample (RoPE):
+ADYORK:
+Lorder Clatime.
+Ay, by me? whousurnighten. not. 'Warwicks
+Ducking be for sis it.
+
+MERCUTIO:
+This imnime shean bucket thou ther mus in a and fenceinses all Naunst and to pumarrd
+lance, cit be woss thudeeck your.
+
+Fircande do heek beld to low y
+```
+
+Three results:
+
+1. **The proof.** Without positions, shuffling the earlier tokens leaves the last token's output exactly the same. With RoPE it changes.
+2. **The relative property.** A query two places after a key and a query a hundred places after a key at the same distance get the same score, up to rounding in the fourth decimal place. Change the distance and the score changes.
+3. **The models.** The same tiny model drops from 2.40 to 2.04 with learned positions and to 2.01 with RoPE. The sample now has the *shape* of a play: speaker names in capitals followed by a colon, line breaks, real short words. It's still one attention layer with 64 numbers per token. Lesson 10 adds depth.
+
+## Longer than training: context extension
+
+A model trained on windows of 4,096 tokens has never seen rotation angles for position 50,000. What happens if you feed it a long document anyway? And how do labs turn an 8k model into a 128k one without retraining from scratch? This experiment trains a small RoPE GPT on 64-character windows, then measures its loss on the *last* 64 characters of longer windows, territory it never saw:
+
+```python file=lesson09_position/long_context.py
+"""Lesson 9: what happens past the context length a model was trained on,
+and three ways to stretch RoPE: none, position interpolation (squeeze every
+position) and NTK-aware scaling (raise the base, which stretches the slow
+pairs and leaves the fast ones almost alone).
+
+Train a small RoPE GPT on windows of 64 characters, then measure its loss on
+the *last* 64 characters of longer windows, where it has never been.
+"""
+import copy
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+from common.train import train  # noqa: E402
+
+torch.manual_seed(1337)
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device)
+
+
+@torch.no_grad()
+def tail_loss(model, T, batches=30):
+    """Loss on positions T-64..T only: the part beyond the training length."""
+    model.eval()
+    losses = []
+    for _ in range(batches):
+        x, y = data.batch("val", T, 32)
+        logits = model(x)[:, -64:]
+        losses.append(F.cross_entropy(logits.flatten(0, 1), y[:, -64:].flatten()).item())
+    model.train()
+    return sum(losses) / len(losses)
+
+
+def with_rope(model, scale, base):
+    """A copy of the model with different RoPE settings (weights unchanged)."""
+    m = copy.deepcopy(model)
+    m.c = copy.copy(model.c)
+    m.c.rope_scale, m.c.rope_base = scale, base
+    for block in m.blocks:
+        block.attn.c = m.c
+    return m
+
+
+cfg = GPTConfig(vocab=data.vocab, block=64, n_layers=4)
+model = GPT(cfg).to(device)
+print("training on 64-character windows ...")
+train(model, data, steps=2000, block=64, quiet=True)
+
+d = cfg.d_model // cfg.n_heads      # head size: RoPE rotates d/2 pairs per head
+ntk = lambda s: 10000.0 * s ** (d / (d - 2))   # noqa: E731  NTK-aware base for a stretch of s
+
+print("\nloss on the last 64 characters of a window of length T (no extra training):")
+print(f"  {'T':>5}  {'plain RoPE':>10}  {'interpolated':>12}  {'NTK base':>9}")
+for T in (64, 128, 256, 512):
+    s = T / 64
+    plain = tail_loss(with_rope(model, 1.0, 10000.0), T)
+    squeezed = tail_loss(with_rope(model, s, 10000.0), T)
+    raised = tail_loss(with_rope(model, 1.0, ntk(s)), T)
+    print(f"  {T:5d}  {plain:10.3f}  {squeezed:12.3f}  {raised:9.3f}")
+
+print("\nafter fine-tuning 200 steps on 256-character windows:")
+for name, scale, base in [("plain RoPE", 1.0, 10000.0), ("interpolated", 4.0, 10000.0), ("NTK base", 1.0, ntk(4))]:
+    m = with_rope(model, scale, base)
+    torch.manual_seed(0)
+    train(m, data, steps=200, block=256, size=16, lr=1e-3, quiet=True)
+    print(f"  {name:12s}  T = 256: {tail_loss(m, 256):.3f}   T = 512: {tail_loss(m, 512):.3f}")
+```
+
+```text
+training on 64-character windows ...
+
+loss on the last 64 characters of a window of length T (no extra training):
+      T  plain RoPE  interpolated   NTK base
+     64       1.581         1.602      1.605
+    128       1.682         3.038      1.624
+    256       1.987         3.907      1.984
+    512       2.376         4.230      2.509
+
+after fine-tuning 200 steps on 256-character windows:
+  plain RoPE    T = 256: 1.528   T = 512: 1.597
+  interpolated  T = 256: 1.572   T = 512: 2.601
+  NTK base      T = 256: 1.534   T = 512: 1.596
+```
+
+The three columns are the three classic strategies:
+
+- **Plain extrapolation** just keeps counting positions. The loss climbs steadily as the model meets angles it never trained on. In large models the failure is much worse: the position-interpolation paper shows LLaMA's perplexity blowing up just past its 2,048-token training length.[^pi]
+- **Position interpolation** divides every position by the stretch factor $s$, so positions 0 to 256 are squeezed into the trained range 0 to 64.[^pi] Here, with no extra training, it's the worst of the three. Squeezing also slows the *fast* pairs, the ones a character model relies on to tell neighbouring characters apart, so after squeezing, adjacent characters look a quarter of a step apart. With fine-tuning it recovers at the length it was tuned on (1.572 at 256), but at 512 it squeezes too hard again.
+- **NTK-aware scaling** raises the RoPE base instead, $b' = b \cdot s^{d/(d-2)}$. That stretches the slow pairs a lot and leaves the fast ones almost unchanged, so local detail survives. It's the best of the three at 2× with no training, and ties with plain RoPE after fine-tuning.
+
+Our tiny character model is unusually forgiving of plain extrapolation, because predicting the next letter depends mostly on nearby letters. But the lesson carries over to real models: **keep the high frequencies, stretch the low ones, then fine-tune briefly at the longer length**. That's the recipe production models use:
+
+- **YaRN** refines NTK scaling by treating each frequency band differently, and adds a small temperature correction to the attention.[^yarn]
+- **A larger base from the start.** Llama 3 raised the RoPE base from 10,000 to 500,000, and then extended to 128k in a dedicated stage of long-context training.[^llama3] Qwen3's GGUF metadata in Lesson 29 shows a base of 1,000,000.
+- **Long-context continued pretraining.** Almost every "128k" or "1M" model got there through a final training phase on long documents (Lesson 15).
+
+## Attention sinks
+
+One more position effect turns up in every trained model. Many heads put a large share of their attention on the **first token**, whatever it is. Softmax must give out weights that sum to 1, so a head with nothing useful to attend to needs somewhere to "park" its attention, and the first position, visible to every query, becomes that place. Xiao et al. called these **attention sinks**, and showed that a model reading an endless stream with a sliding window falls apart once the first tokens drop out of the window, but recovers if a few initial tokens are always kept.[^sinks] Some newer models build the escape hatch in: gpt-oss gives each head a learned "sink" value that can absorb attention without being a real token.[^gptoss] The "first token" head in Lesson 8's lab is this pattern.
+
+## Recap
+
+- Attention alone is permutation-invariant: it sees a set, not a sequence.
+- **Sinusoidal** and **learned** position vectors are *added* to the embeddings. Learned positions stop at the trained length.
+- **RoPE** *rotates* each query and key pair by position × frequency. Scores then depend on content and relative distance only. It's the standard today.
+- Positions took our one-layer model from 2.40 to 2.01 validation loss.
+- To extend context: raise the base or use NTK/YaRN scaling (keep high frequencies, stretch low ones), then fine-tune on long text. Position interpolation squeezes everything and needs fine-tuning.
+- **Attention sinks**: heads park spare attention on the first token, so streaming systems keep it.
+
+## Self-check
+
+<details>
+<summary>1. Why does RoPE rotate the queries and keys but not the values?</summary>
+
+Position should affect *which* tokens attend to which, and that's decided by the query·key scores. The values carry content. Rotating them would mix position into what gets passed along, without any benefit to the scores.
+</details>
+
+<details>
+<summary>2. Rotating q by mθ and k by nθ: why does q·k depend only on m − n?</summary>
+
+A dot product depends on the vectors' lengths and the angle between them. Rotation doesn't change length, and rotating both by their own angles changes the angle between them by (m − n)θ. Shift both positions by the same amount and that difference doesn't change.
+</details>
+
+<details>
+<summary>3. Why did position interpolation hurt the tiny model before fine-tuning?</summary>
+
+It divided every position by 4, which also slowed the fast-rotating pairs that encode the distance between neighbouring characters. Adjacent characters now looked a quarter of a step apart, a pattern the model had never seen. NTK scaling avoids this by leaving the fast pairs nearly unchanged.
+</details>
+
+[^vaswani]: Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017), section 3.5.
+[^rope]: Su et al., [RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864) (2021).
+[^pi]: Chen et al., [Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/abs/2306.15595) (2023): LLaMA extended to 32,768 tokens within 1,000 fine-tuning steps.
+[^yarn]: Peng et al., [YaRN: Efficient Context Window Extension of Large Language Models](https://arxiv.org/abs/2309.00071) (2023), which also describes the earlier "NTK-aware" scaling.
+[^llama3]: Llama Team, [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (2024): RoPE base frequency 500,000, and context extended to 128K in a final pre-training stage.
+[^sinks]: Xiao et al., [Efficient Streaming Language Models with Attention Sinks](https://arxiv.org/abs/2309.17453) (2023).
+[^gptoss]: OpenAI, [gpt-oss-120b & gpt-oss-20b Model Card](https://arxiv.org/abs/2508.10925) (2025).

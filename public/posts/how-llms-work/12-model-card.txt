@@ -1,0 +1,220 @@
+# Lesson 12: Reading a Model Card
+
+You now know every part of a Transformer. This lesson turns that knowledge into arithmetic. From the handful of numbers in a model's `config.json` you can work out:
+- how many parameters it has;
+- how much compute it took to train;
+- how much compute each generated token costs;
+- how much memory it needs to run or to train.
+
+These four numbers explain most of what you read about LLMs: why training costs millions, why some models fit on a laptop, why "8B" and "30B-A3B" mean such different things. This lesson ends Part II.
+
+## Counting parameters
+
+A Llama-style decoder has three groups of weights:
+
+**Embeddings.** $V \times d$ for the token table, where $V$ is the vocabulary and $d$ the model width, and another $V \times d$ for the output layer unless it's tied to the table (Lesson 10).
+
+**Each block:**
+- **Attention**: $W_Q$ and $W_O$ are $d \times (h \cdot d_h)$, and $W_K$ and $W_V$ are $d \times (h_{kv} \cdot d_h)$, where $h$ is the number of query heads, $h_{kv}$ the number of KV heads and $d_h$ the head size. With fewer KV heads than query heads (grouped-query attention, Lesson 24), $W_K$ and $W_V$ shrink.
+- **MLP**: $3 \cdot d \cdot d_{ff}$ for SwiGLU. With experts, multiply by the number of experts and add the router, $d \times E$.
+- **Norms**: $2d$, plus $2 d_h$ with QK-norm.
+
+**A final norm**: $d$.
+
+$$
+N = V d\,(1 \text{ or } 2) + L\big(\underbrace{2 d\, h\, d_h + 2 d\, h_{kv} d_h}_{\text{attention}} + \underbrace{3\, d\, d_{ff}}_{\text{MLP}} + \text{norms}\big) + d
+$$
+
+Worked for **Llama 3.1 8B** ($V = 128{,}256$, $d = 4{,}096$, $L = 32$, 32 query heads, 8 KV heads of size 128, $d_{ff} = 14{,}336$, untied):
+
+| Part | Calculation | Parameters |
+|---|---|---|
+| Embeddings, untied | 2 × 128,256 × 4,096 | 1,050,673,152 |
+| Attention, per layer | 2 × 4,096 × 4,096 + 2 × 4,096 × 1,024 | 41,943,040 |
+| MLP, per layer | 3 × 4,096 × 14,336 | 176,160,768 |
+| Norms, per layer | 2 × 4,096 | 8,192 |
+| × 32 layers, + final norm | | 6,979,588,096 |
+| **Total** | | **8,030,261,248** |
+
+That's the exact count in Meta's checkpoint. Notice where the parameters are: **81% of each layer is the MLP**, and the embeddings are 13% of the whole model. In a small model the balance shifts. Qwen3-0.6B's embedding table is a quarter of its parameters, which is why its card distinguishes "0.6B" from "0.44B non-embedding" (Lesson 29).
+
+## Counting compute
+
+**Training: about $6ND$ FLOPs** for $N$ parameters and $D$ training tokens.[^kaplan] The reason: each parameter takes part in one multiply-add per token in the forward pass (2 FLOPs), and the backward pass costs about twice as much again, since it needs gradients for both the activations and the weights. So it's 2 + 4 = 6 FLOPs per parameter per token. The formula ignores the attention scores, which matter only when the context is long compared with $d$.
+
+**Generation: about $2N$ FLOPs per token**, just the forward pass. For a mixture-of-experts model, use the **active** parameters for both formulas: compute follows what each token uses.
+
+## Counting memory
+
+**To run** the model, every weight must be in memory: $N \times$ (bytes per weight). That's 2 bytes in BF16, 1 byte at 8 bits, about 0.5 bytes at 4 bits (Lesson 29), plus the KV cache (Lesson 23).
+
+**To train** with AdamW in mixed precision, each parameter needs about **16 bytes**:[^zero]
+
+| What | Bytes per parameter |
+|---|---|
+| BF16 weights (used in the forward and backward passes) | 2 |
+| BF16 gradients | 2 |
+| FP32 master copy of the weights | 4 |
+| AdamW's two running averages (FP32) | 4 + 4 |
+| **Total** | **16** |
+
+That's before **activations**: the intermediate values saved for the backward pass, which grow with batch size and context length. Lesson 13 shows how labs split all of this across many GPUs.
+
+<llm-experiment experiment="model-calculator"></llm-experiment>
+
+## Build it: check the arithmetic against real checkpoints
+
+The script reads three models' `config.json` files from Hugging Face, counts their parameters with the formula, and compares the result with the counts Hugging Face reports for the actual checkpoints. Then it does the compute and memory sums for our own GPT and for Llama 3.1 8B:
+
+```python file=lesson12_model_card/model_card_math.py
+"""Lesson 12: read a model card with arithmetic.
+
+From a config.json alone you can work out a model's parameter count, the
+compute to train it (about 6 x parameters x tokens), the compute per
+generated token (about 2 x parameters), and the memory to train or run it.
+"""
+import json
+import sys
+import urllib.request
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+
+def count_params(c):
+    """Parameters of a Llama/Qwen-style decoder from its config.json fields."""
+    d, L, V = c["hidden_size"], c["num_hidden_layers"], c["vocab_size"]
+    H = c["num_attention_heads"]
+    kv = c.get("num_key_value_heads", H)
+    hd = c.get("head_dim") or d // H
+    attn = d * H * hd * 2 + d * kv * hd * 2               # W_q, W_o, W_k, W_v
+    norms = 2 * d + (2 * hd if "qwen3" in c.get("model_type", "") else 0)  # Qwen3 adds QK-norm
+    if c.get("num_experts"):
+        E, k, ff = c["num_experts"], c["num_experts_per_tok"], c["moe_intermediate_size"]
+        mlp, mlp_active = d * E + E * 3 * d * ff, d * E + k * 3 * d * ff
+    else:
+        mlp = mlp_active = 3 * d * c["intermediate_size"]  # gate, up, down (SwiGLU)
+    embed = V * d * (1 if c.get("tie_word_embeddings") else 2)
+    total = embed + L * (attn + norms + mlp) + d
+    active = embed + L * (attn + norms + mlp_active) + d
+    return total, active
+
+
+def fetch(repo, path):
+    with urllib.request.urlopen(f"https://huggingface.co/{repo}/resolve/main/{path}") as r:
+        return json.load(r)
+
+
+def published(repo):
+    with urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}") as r:
+        return json.load(r)["safetensors"]["total"]
+
+
+print("Parameter counts from config.json, against the real checkpoint:")
+for repo in ["Qwen/Qwen3-0.6B-Base", "unsloth/Llama-3.1-8B-Instruct", "Qwen/Qwen3-30B-A3B-Instruct-2507"]:
+    cfg = fetch(repo, "config.json")
+    total, active = count_params(cfg)
+    real = published(repo)
+    print(f"  {repo:34s} formula {total:>15,}  checkpoint {real:>15,}  active/token {active / 1e9:5.2f}B")
+
+# Our own tiny GPT from Lesson 10.
+cfg = GPTConfig()
+n = sum(p.numel() for p in GPT(cfg).parameters())
+tokens = 3000 * 64 * 128                       # steps x batch x context in Lesson 10
+flops = 6 * n * tokens
+print(f"\nLesson 10's tiny GPT: {n:,} parameters, trained on {tokens / 1e6:.1f}M tokens")
+print(f"  training compute ~ 6 N D = {flops:.2e} FLOPs")
+tflops = 27.6e12                               # what Lesson 0 measured on an RTX 5070 Ti
+print(f"  at 27.6 TFLOPS that is {flops / tflops:.1f} s of pure arithmetic; it took ~48 s,"
+      f" so the GPU was ~{flops / tflops / 48:.0%} busy (small models waste most of a GPU)")
+
+# Llama 3.1 8B, using Meta's published training set size (15T+ tokens).
+N, D = 8.03e9, 15e12
+print(f"\nLlama 3.1 8B: 6 N D = {6 * N * D:.1e} FLOPs to pretrain")
+print(f"  your GPU, flat out: {6 * N * D / tflops / 3.15e7:,.0f} years")
+print(f"  generating one token: 2 N = {2 * N / 1e9:.0f} GFLOPs")
+print("  memory to run (weights only): "
+      f"BF16 {N * 2 / 1e9:.1f} GB, 8-bit {N / 1e9:.1f} GB, 4-bit {N * 0.5 / 1e9:.1f} GB")
+print(f"  memory to train with AdamW in mixed precision (~16 bytes/param, before activations): {N * 16 / 1e9:.0f} GB")
+```
+
+```text
+Parameter counts from config.json, against the real checkpoint:
+  Qwen/Qwen3-0.6B-Base               formula     596,049,920  checkpoint     596,049,920  active/token  0.60B
+  unsloth/Llama-3.1-8B-Instruct      formula   8,030,261,248  checkpoint   8,030,261,248  active/token  8.03B
+  Qwen/Qwen3-30B-A3B-Instruct-2507   formula  30,532,122,624  checkpoint  30,532,122,624  active/token  3.35B
+
+Lesson 10's tiny GPT: 795,648 parameters, trained on 24.6M tokens
+  training compute ~ 6 N D = 1.17e+14 FLOPs
+  at 27.6 TFLOPS that is 4.3 s of pure arithmetic; it took ~48 s, so the GPU was ~9% busy (small models waste most of a GPU)
+
+Llama 3.1 8B: 6 N D = 7.2e+23 FLOPs to pretrain
+  your GPU, flat out: 831 years
+  generating one token: 2 N = 16 GFLOPs
+  memory to run (weights only): BF16 16.1 GB, 8-bit 8.0 GB, 4-bit 4.0 GB
+  memory to train with AdamW in mixed precision (~16 bytes/param, before activations): 128 GB
+```
+
+What this tells you:
+
+- **The formula is exact.** All three checkpoints match to the last parameter: a small dense model with tied embeddings and QK-norm, a mid-size dense model with grouped-query attention, and a mixture-of-experts model with 128 experts. The MoE model's active count, 3.35B, matches the card's "3.3B activated".
+- **Our GPU was mostly idle.** Training our tiny GPT needed 4.3 seconds of arithmetic but took 48. The fraction of a GPU's peak arithmetic a training run actually achieves is called **model FLOPs utilisation (MFU)**. Tiny models score badly: each operation is too small to keep thousands of GPU cores busy, so launching kernels and moving memory dominate. Large training runs aim for roughly 35–50% MFU.
+- **Pretraining is out of reach; running and fine-tuning aren't.** Pretraining Llama 3.1 8B on its roughly 15 trillion tokens[^llama3] would keep one RTX 5070 Ti busy for about 830 years. Running it needs 4–16 GB, depending on precision. Even full fine-tuning (128 GB plus activations) is beyond one consumer card, which is why Lesson 28's LoRA matters.
+
+## Reading the rest of a model card
+
+A model card also has prose and tables that this arithmetic helps you check:
+
+- **Training data and tokens.** Compare $D$ with $N$. Llama 3.1 8B saw about 1,900 tokens per parameter, far past the "Chinchilla-optimal" 20 (Lesson 16). Small models are deliberately over-trained, because they're cheaper to *serve*.
+- **Context length**, and how it was reached (Lesson 9).
+- **Architecture details**: KV heads (memory, Lesson 23), experts (Lesson 11), RoPE base, vocabulary size (Lesson 2).
+- **Benchmarks.** Lesson 17 explains how to read them, and why to be careful.
+- **Intended use, license, and known limitations.** Read these. They're the parts most often skipped.
+
+## The end of Part II
+
+You've built a modern GPT piece by piece and watched the validation loss fall at each step:
+
+| Model | Lesson | Validation loss |
+|---|---|---|
+| Letter frequencies only | — | 3.31 |
+| Bigram (one character of context) | 6 | 2.49 |
+| One attention layer, no positions | 8 | 2.41 |
+| One attention layer, RoPE | 9 | 2.01 |
+| Four modern blocks | 10 | 1.55 |
+
+Part III is about **training** for real: the hardware, the data, the long pretraining run, scaling laws, evaluation, and the steps that turn a text predictor into an assistant.
+
+## Recap
+
+- Parameters per layer: attention $2dhd_h + 2dh_{kv}d_h$, SwiGLU MLP $3dd_{ff}$, plus norms; embeddings $Vd$, once or twice. This reproduces real checkpoints exactly.
+- **Training compute ≈ 6ND**, **generation ≈ 2N per token**, using active parameters for MoE.
+- **Running** needs $N$ × bytes per weight plus the KV cache. **Training** with AdamW needs about 16 bytes per parameter plus activations.
+- MFU measures how much of the GPU's arithmetic you actually use. Tiny models use little.
+
+## Self-check
+
+<details>
+<summary>1. How much compute does it take to train a 1B-parameter model on 100B tokens? How long on a GPU sustaining 100 TFLOPS?</summary>
+
+6 × 10⁹ × 10¹¹ = 6 × 10²⁰ FLOPs. At 10¹⁴ FLOPs per second that's 6 × 10⁶ seconds, about 69 days.
+</details>
+
+<details>
+<summary>2. Why is training compute 6N per token but generation only 2N?</summary>
+
+Generation is a forward pass only: one multiply-add (2 FLOPs) per parameter per token. Training adds a backward pass that computes gradients for both the activations and the weights, about twice the forward cost, for 6 in total.
+</details>
+
+<details>
+<summary>3. Qwen3-30B-A3B: what decides how much memory it needs, and what decides how fast it generates?</summary>
+
+Memory: all 30.5B parameters, because any expert might be chosen. Speed: the roughly 3.3B active parameters, because that's the compute (and the weights read from memory) per token.
+</details>
+
+[^kaplan]: Kaplan et al., [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361) (2020), section 2.1, which derives C ≈ 6N FLOPs per training token.
+[^zero]: Rajbhandari et al., [ZeRO: Memory Optimizations Toward Training Trillion Parameter Models](https://arxiv.org/abs/1910.02054) (2019): mixed-precision Adam needs 16 bytes per parameter for weights, gradients and optimizer states.
+[^llama3]: Llama Team, [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (2024): pretrained on about 15T tokens.

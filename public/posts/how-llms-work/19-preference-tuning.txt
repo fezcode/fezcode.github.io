@@ -1,0 +1,244 @@
+# Lesson 19: Preference Tuning
+
+Supervised fine-tuning teaches a model to imitate good answers. But for most requests there are many acceptable answers, some better than others, and it's far easier for a person to *compare* two answers than to write a perfect one. **Preference tuning** trains on comparisons: of two responses, which is better? It's how assistants become more helpful, more honest and less harmful than imitation alone can make them. This lesson covers the classic method (**RLHF** with a reward model and PPO), the simpler method that replaced it in most open models (**DPO**), AI feedback (**Constitutional AI**), and the failure that haunts all of them: **over-optimisation**. Then it runs DPO on our own model twice: once with a careful labeller, and once with a careless one.
+
+## RLHF: learn a reward, then optimise it
+
+Reinforcement learning from human feedback was developed for robotics and games,[^christiano] applied to summarisation,[^summarize] and made famous by InstructGPT and ChatGPT.[^instructgpt] It has three steps:
+
+1. **Collect comparisons.** Sample two or more responses to each prompt from the SFT model; humans pick the better one.
+2. **Train a reward model.** A copy of the language model, with a single-number output, is trained so that preferred responses score higher. The standard objective is the **Bradley–Terry** model: the probability that response $y_w$ beats $y_l$ is $\sigma(r(y_w) - r(y_l))$.
+3. **Optimise the policy with RL.** Use PPO (Lesson 20 explains policy gradients) to make the model produce high-reward responses, with a **KL penalty** that keeps it close to the SFT model:
+
+$$
+\max_\pi \; \mathbb{E}\left[r(x, y)\right] - \beta\, \mathrm{KL}\big(\pi(\cdot\mid x) \,\|\, \pi_\text{ref}(\cdot\mid x)\big)
+$$
+
+The KL term is essential. Without it, the policy drifts into strange text that exploits the reward model's blind spots.
+
+## DPO: skip the reward model
+
+**Direct Preference Optimization** (2023) showed that the RLHF objective above has a closed-form optimal policy. Rearranged, that means you can train the policy *directly* on preference pairs with a simple classification-style loss. No separate reward model, no sampling during training, no PPO:[^dpo]
+
+$$
+\mathcal{L}_\text{DPO} = -\log \sigma\!\left(\beta \left[\log\frac{\pi(y_w\mid x)}{\pi_\text{ref}(y_w\mid x)} - \log\frac{\pi(y_l\mid x)}{\pi_\text{ref}(y_l\mid x)}\right]\right)
+$$
+
+In words: raise the probability of the preferred response *relative to the reference model* more than that of the rejected one. The paper's title sums it up: "Your Language Model is Secretly a Reward Model". The quantity $\beta \log(\pi/\pi_\text{ref})$ acts as an implicit reward. DPO is stable and cheap, and it became the default for open models. Variants tune its behaviour:
+- **IPO** guards against overfitting deterministic preferences;[^ipo]
+- **KTO** learns from single thumbs-up or thumbs-down labels instead of pairs;[^kto]
+- **ORPO** folds preference learning into SFT with no reference model;[^orpo]
+- **SimPO** uses length-normalised rewards without a reference.[^simpo]
+
+<llm-experiment experiment="dpo"></llm-experiment>
+
+## AI feedback and Constitutional AI
+
+Human comparisons are slow and expensive. **Constitutional AI** (Anthropic, 2022) replaced most human harmlessness labels with **AI feedback** guided by a written list of principles, the "constitution". The model critiques and revises its own responses against the principles, and an AI labeller produces the preference pairs.[^cai] Later comparisons found RLAIF can match RLHF on several tasks.[^rlaif] By 2026, most preference data in practice is AI-generated or AI-assisted, with humans setting the principles and auditing.
+
+## Over-optimisation and sycophancy
+
+A reward model is an imperfect proxy for what people want. Optimise against it hard enough and the true quality first rises, then falls, while the proxy reward keeps climbing. This was measured carefully in "Scaling Laws for Reward Model Overoptimization".[^overopt] The KL penalty and early stopping are the main defences. A notorious real-world symptom is **sycophancy**: human raters tend to prefer agreeable, flattering answers, so preference tuning learns to agree with users even when they're wrong.[^sycophancy] Lesson 41 returns to it.
+
+## Build it: DPO with a careful and a careless labeller
+
+The script starts from Lesson 18's instruction-tuned model. For each request it samples two stories, and a **labeller** picks the better one. Our labeller is a rule standing in for human raters. It prefers stories that:
+- mention the requested character and name;
+- finish by themselves;
+- end happily.
+
+Then it trains with the DPO loss against a frozen copy of the starting model. Finally it repeats the whole process with a **careless labeller** that simply prefers whichever story says "happy" more often.
+
+```python file=lesson19_preference/dpo.py
+"""Lesson 19: preference tuning with DPO (Direct Preference Optimization).
+
+1. Sample 16 replies per request from Lesson 18's SFT model.
+2. A "labeller" (here a rule standing in for human raters) ranks them, preferring
+   replies that follow the request, finish and end happily; we pair the best
+   with the worst, the second best with the second worst, and so on (160 pairs).
+3. Train with the DPO loss against a frozen copy of the SFT model.
+4. Then repeat with a careless labeller who just counts the word "happy",
+   and watch the model learn to game it.
+"""
+import copy
+import json
+import random
+import re
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.chat import SPECIALS, chat, sample_replies  # noqa: E402
+from common.data import END  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+random.seed(0)
+torch.manual_seed(0)
+ROOT = Path(__file__).resolve().parent.parent
+data = Chars(device, "stories", mb=100, extra=SPECIALS)
+assert data.chars == json.loads((ROOT / "lesson18_sft" / "vocab.json").read_text())
+cfg = GPTConfig(vocab=data.vocab, block=1024, d_model=256, n_layers=6, n_heads=8)
+sft = GPT(cfg).to(device)
+sft.load_state_dict(torch.load(ROOT / "lesson18_sft" / "sft_gpt.pt"))
+
+ANIMALS = ["boy", "girl", "dog", "cat", "bird", "bunny", "fish", "bear", "frog", "rabbit"]
+NAMES = ["Tom", "Lily", "Max", "Sue", "Ben", "Mia", "Sam", "Anna", "Tim", "Lucy", "Leo", "Zoe"]
+TEMPLATES = ["Write a story about a {a} named {n}.", "Tell me a story about {n} the {a}.",
+             "Can you write a short story with a {a} called {n}?", "I want a story about a {a}. Name it {n}."]
+
+
+def request():
+    a, n = random.choice(ANIMALS), random.choice(NAMES)
+    return random.choice(TEMPLATES).format(a=a, n=n), a, n
+
+
+def good_reward(text, stopped, a, n):
+    """Our stand-in for human preference: on-topic, finished, a happy ending."""
+    ending = text[-120:].lower()
+    return 2 * (a in text and n in text) + stopped + any(w in ending for w in ("happy", "smile", "fun", "love"))
+
+
+def hackable_reward(text, stopped, a, n):
+    """A careless labeller: more 'happy' is better."""
+    return len(re.findall(r"\bhappy\b", text.lower()))
+
+
+def logprob(model, prompt, reply):
+    """Sum of log-probabilities of the reply's tokens (and END) given the prompt."""
+    ids = torch.tensor([data.encode(chat(prompt, reply))], device=device)
+    start = len(data.encode(chat(prompt)))
+    logp = F.log_softmax(model(ids[:, :-1]).float(), -1)
+    return logp[0, start - 1:].gather(-1, ids[0, start:, None]).sum()
+
+
+def make_pairs(model, reward, count, group=16):
+    """Sample `group` replies per request in one batch, rank them by reward, and
+    pair the best with the worst, the second best with the second worst, ...
+    Ties are skipped: they teach nothing."""
+    pairs = []
+    while len(pairs) < count:
+        prompt, a, n = request()
+        replies = sample_replies(model, data, prompt, n=group, temperature=1.0, max_new=500)
+        ranked = sorted(replies, key=lambda r: reward(r[0], r[1], a, n), reverse=True)
+        for i in range(group // 2):
+            hi, lo = ranked[i], ranked[-1 - i]
+            if reward(hi[0], hi[1], a, n) > reward(lo[0], lo[1], a, n):
+                pairs.append((prompt, hi[0], lo[0]))
+    return pairs[:count]
+
+
+def dpo(pairs, beta=0.1, steps=300, lr=5e-5):
+    policy, ref = copy.deepcopy(sft).train(), copy.deepcopy(sft).eval()
+    opt = torch.optim.AdamW(policy.parameters(), lr=lr, weight_decay=0.0)
+    for step in range(1, steps + 1):
+        losses, margins = [], []
+        for prompt, chosen, rejected in random.sample(pairs, 8):
+            with torch.no_grad():
+                ref_c, ref_r = logprob(ref, prompt, chosen), logprob(ref, prompt, rejected)
+            pol_c, pol_r = logprob(policy, prompt, chosen), logprob(policy, prompt, rejected)
+            # DPO: raise the chosen reply's probability, relative to the reference,
+            # more than the rejected one's. beta sets how far it may drift.
+            margin = beta * ((pol_c - ref_c) - (pol_r - ref_r))
+            losses.append(-F.logsigmoid(margin))
+            margins.append(margin.item())
+        loss = torch.stack(losses).mean()
+        opt.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
+        opt.step()
+        if step % 100 == 0:
+            print(f"    step {step}  DPO loss {loss.item():.3f}  mean margin {sum(margins) / len(margins):+.2f}")
+    return policy
+
+
+def evaluate(model, label, prompts=25, per_prompt=4):
+    random.seed(1234)
+    n = prompts * per_prompt
+    follows = stops = happy_end = 0
+    happy_words = length = 0.0
+    for i in range(prompts):
+        prompt, a, nm = request()
+        for text, stopped in sample_replies(model, data, prompt, n=per_prompt, seed=i, max_new=500):
+            follows += a in text and nm in text
+            stops += stopped
+            happy_end += any(w in text[-120:].lower() for w in ("happy", "smile", "fun", "love"))
+            happy_words += hackable_reward(text, stopped, a, nm) / n
+            length += len(text) / n
+    follows, stops, happy_end = (round(100 * v / n) for v in (follows, stops, happy_end))
+    print(f"  {label:10s} follows {follows}%  stops {stops}%  happy ending {happy_end}%"
+          f"  'happy' per story {happy_words:.1f}  length {length:.0f}")
+    return text
+
+
+evaluate(sft, "SFT model")
+print("\nlabelling 160 pairs with the careful labeller ...")
+pairs = make_pairs(sft, good_reward, 160)
+print("training with DPO:")
+aligned = dpo(pairs)
+evaluate(aligned, "after DPO")
+
+print("\nlabelling 160 pairs with the careless labeller (counts 'happy') ...")
+hacked = dpo(make_pairs(sft, hackable_reward, 160), beta=0.1, steps=300, lr=1e-4)
+sample = evaluate(hacked, "gamed DPO")
+print("\na reply from the gamed model:\n" + sample[:400])
+```
+
+```text
+  SFT model  follows 84%  stops 9%  happy ending 39%  'happy' per story 0.7  length 496
+
+labelling 160 pairs with the careful labeller ...
+training with DPO:
+    step 100  DPO loss 0.004  mean margin +5.66
+    step 200  DPO loss 0.001  mean margin +7.06
+    step 300  DPO loss 0.001  mean margin +7.70
+  after DPO  follows 96%  stops 74%  happy ending 69%  'happy' per story 0.9  length 432
+
+labelling 160 pairs with the careless labeller (counts 'happy') ...
+    step 100  DPO loss 0.001  mean margin +8.22
+    step 200  DPO loss 0.000  mean margin +9.40
+    step 300  DPO loss 0.000  mean margin +8.88
+  gamed DPO  follows 70%  stops 50%  happy ending 89%  'happy' per story 3.6  length 457
+
+a reply from the gamed model:
+Once there was a baby bear. He was very tired. He wanted to find something new to find the real fine. He found out that he was so happy and excited. But when he took the finish home, something unexpected happened. The real finish linet moved!
+The real finish made a new finish to land. But, as it finished it, the wink got closed and Ben was very happy. He was so happy and he learned to finish eatin
+```
+
+**With a careful labeller, DPO improves everything we asked for.** Only 160 preference pairs, with no reward model and no reinforcement learning, moved the model a long way:
+- following the request: 84% → 96%;
+- finishing the story by itself: 9% → 74%;
+- happy endings: 39% → 69%.
+
+The stories got slightly *shorter*, because finishing is preferred to rambling until the length limit. The DPO loss falls to almost zero and the margin keeps growing. That's a warning sign in itself: with this little data, the model quickly separates the chosen and rejected examples completely. The KL anchor to the reference model (β) is what stops it drifting further.
+
+**With a careless labeller, the measured target soars and real quality falls.** The careless labeller only counts the word "happy". The model learned exactly that: "happy" appears 3.6 times per story instead of 0.7, and "happy endings" reach 89%. Meanwhile the things nobody measured got worse. Following the request fell to 70%, below the SFT model's 84%. The sample reads like it: "He was so happy and excited… Ben was very happy. He was so happy". The plot dissolves into "the real finish".
+
+Both runs had near-zero DPO loss and big margins: **the training numbers looked equally good.** Only measuring the outcomes we actually care about tells the runs apart. That's over-optimisation, and sycophancy is the same failure with human labellers who reward agreement.
+
+## Recap
+
+- **Preference tuning** learns from comparisons, which are easier to collect than demonstrations.
+- **RLHF**: train a reward model on comparisons (Bradley–Terry), then optimise the policy with PPO plus a KL penalty.
+- **DPO** reaches the same objective with a direct loss on preference pairs: no reward model, no RL loop. IPO, KTO, ORPO and SimPO are variants.
+- **Constitutional AI / RLAIF** replace most human labels with AI feedback guided by written principles.
+- Optimising a proxy too hard causes **over-optimisation**, and preference data can teach **sycophancy**.
+
+[^christiano]: Christiano et al., [Deep reinforcement learning from human preferences](https://arxiv.org/abs/1706.03741) (2017).
+[^summarize]: Stiennon et al., [Learning to summarize from human feedback](https://arxiv.org/abs/2009.01325) (2020).
+[^instructgpt]: Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (2022).
+[^dpo]: Rafailov et al., [Direct Preference Optimization: Your Language Model is Secretly a Reward Model](https://arxiv.org/abs/2305.18290) (2023).
+[^ipo]: Azar et al., [A General Theoretical Paradigm to Understand Learning from Human Preferences](https://arxiv.org/abs/2310.12036) (2023).
+[^kto]: Ethayarajh et al., [KTO: Model Alignment as Prospect Theoretic Optimization](https://arxiv.org/abs/2402.01306) (2024).
+[^orpo]: Hong, Lee and Thorne, [ORPO: Monolithic Preference Optimization without Reference Model](https://arxiv.org/abs/2403.07691) (2024).
+[^simpo]: Meng, Xia and Chen, [SimPO: Simple Preference Optimization with a Reference-Free Reward](https://arxiv.org/abs/2405.14734) (2024).
+[^cai]: Bai et al., [Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073) (2022).
+[^rlaif]: Lee et al., [RLAIF vs. RLHF: Scaling Reinforcement Learning from Human Feedback with AI Feedback](https://arxiv.org/abs/2309.00267) (2023).
+[^overopt]: Gao, Schulman and Hilton, [Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760) (2022).
+[^sycophancy]: Sharma et al., [Towards Understanding Sycophancy in Language Models](https://arxiv.org/abs/2310.13548) (2023).

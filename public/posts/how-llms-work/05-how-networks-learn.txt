@@ -1,0 +1,135 @@
+# Lesson 5: How Networks Learn
+
+Lesson 4 ended with a network full of random weights producing garbage. This lesson is about the procedure that turns those random numbers into useful ones. It's the same procedure for a 13-parameter toy and a model with hundreds of billions of parameters, and it fits in one sentence: **measure how wrong you are, work out which way each weight should move to be less wrong, move it a little, repeat.**
+
+## Step 1: measure how wrong you are
+
+You need a single number that says how bad the current predictions are. That number is the **loss**. Training is the search for weights that make it small.
+
+For predicting numbers, a common loss is **mean squared error**: the average of (prediction − truth)². Square it so that being too high and too low both count, and so big mistakes count much more than small ones.
+
+$$L = \frac{1}{n}\sum_{i=1}^{n} (\hat{y}_i - y_i)^2$$
+
+Here $\hat{y}_i$ ("y-hat") is the prediction and $y_i$ the true answer. Language models use a different loss, **cross-entropy**, which suits probabilities (Lesson 6). The procedure is the same.
+
+## Step 2: find which way is downhill
+
+Imagine the loss as a landscape. Every possible setting of the weights is a location, and the loss is the height there. You want to walk downhill. In the fog, you can't see the valley, but you can feel the slope under your feet.
+
+That slope is the **derivative**: how much the loss changes when you nudge a weight a tiny bit. With many weights, the list of all their slopes is the **gradient**. The gradient points uphill; you go the opposite way.
+
+## Step 3: take a step
+
+The update rule, applied to every weight $w$ at once:
+
+$$w \leftarrow w - \eta \, \frac{\partial L}{\partial w}$$
+
+- $\frac{\partial L}{\partial w}$ is the slope of the loss with respect to that weight. The curly $\partial$ just means "this one weight, holding the others still".
+- $\eta$ (eta) is the **learning rate**: how big a step to take.
+- The minus sign means "go against the slope", downhill.
+
+That's **gradient descent**. Repeat it thousands or millions of times and the loss shrinks.
+
+## Try it
+
+Here's gradient descent on a single weight, so you can see the whole landscape. Change the learning rate and the starting point:
+
+<llm-experiment experiment="gradient-descent"></llm-experiment>
+
+Three things to try:
+1. **A tiny learning rate** (0.01): it gets there, painfully slowly.
+2. **A learning rate near 1.1 on the bowl:** each step overshoots by more than the last, and it **diverges**.
+3. **The bumpy curve:** start at different places. Gradient descent only feels the local slope, so it can settle in a dip that isn't the deepest one.
+
+In real networks with millions of dimensions, getting stuck in a bad dip turns out to be less of a problem than this 1D picture suggests. Choosing the learning rate, however, really is one of the most important decisions in training.
+
+## How do you get the slopes? Backpropagation
+
+For one weight you could find the slope by trying a nudge and seeing what happens. With billions of weights that's hopeless. **Backpropagation** gets every slope in one backward pass, using the **chain rule** from calculus.
+
+The chain rule says that if the loss depends on $h$, and $h$ depends on $w$, then:
+
+$$\frac{\partial L}{\partial w} = \frac{\partial L}{\partial h} \cdot \frac{\partial h}{\partial w}$$
+
+A network is a long chain of simple steps: multiply, add, ReLU, and so on. Each step knows its own little derivative. So you start at the loss and walk **backwards** through the network, multiplying as you go. That gives the gradient for every weight at about the cost of one extra pass.
+
+You won't do this by hand beyond a toy example. PyTorch's **autograd** records every operation in the forward pass and runs backpropagation for you when you call `loss.backward()`.
+
+## Practical details you'll see everywhere
+
+- **Batches.** Computing the loss over all the training data before every step is too slow. Each step uses a random **batch** of examples instead. That's *stochastic* gradient descent (SGD): noisier steps, but far more of them.
+- **Epoch.** One full pass through the training data.
+- **Optimizers.** Plain SGD works, but most models use **Adam** (or **AdamW**). It adapts the step size for each weight, based on that weight's recent gradients. It's still gradient descent at heart.
+
+## Build it
+
+Fit a straight line, $y = 2x + 1$, from 50 noisy points. First with the gradients worked out by hand using the chain rule, then letting PyTorch compute them:
+
+```python file=lesson05_learning/gradient_descent.py
+"""Lesson 5: learning = gradient descent. Fit y = 2x + 1 from noisy points,
+first with gradients worked out by hand, then letting PyTorch compute them."""
+import torch
+
+torch.manual_seed(0)
+x = torch.linspace(-1, 1, 50)
+y = 2 * x + 1 + 0.1 * torch.randn(50)   # the "true" rule plus noise
+
+# --- by hand -----------------------------------------------------------
+w, b, lr = 0.0, 0.0, 0.5
+for step in range(100):
+    pred = w * x + b
+    loss = ((pred - y) ** 2).mean()              # mean squared error
+    # derivatives of the loss with respect to w and b (chain rule)
+    dw = (2 * (pred - y) * x).mean()
+    db = (2 * (pred - y)).mean()
+    w, b = w - lr * dw, b - lr * db
+print(f"by hand : w={w:.3f} b={b:.3f} loss={loss:.4f}")
+
+# --- with autograd: PyTorch does the calculus ---------------------------
+w = torch.zeros(1, requires_grad=True)
+b = torch.zeros(1, requires_grad=True)
+opt = torch.optim.SGD([w, b], lr=0.5)
+for step in range(100):
+    loss = ((w * x + b - y) ** 2).mean()
+    opt.zero_grad()
+    loss.backward()     # backpropagation fills w.grad and b.grad
+    opt.step()          # w -= lr * w.grad, b -= lr * b.grad
+print(f"autograd: w={w.item():.3f} b={b.item():.3f} loss={loss.item():.4f}")
+```
+
+```text
+by hand : w=2.029 b=1.005 loss=0.0113
+autograd: w=2.029 b=1.005 loss=0.0113
+```
+
+Both find $w \approx 2$ and $b \approx 1$: the true line, slightly off because of the noise. They agree **exactly**, because autograd computes exactly the derivatives you wrote by hand. It just does it automatically, for any network, however large.
+
+That loop of predict, loss, backward, step is the heart of all training. Lesson 6 swaps the straight line for a language model.
+
+## Recap
+
+- The **loss** is one number measuring how wrong the predictions are.
+- The **gradient** gives the slope of the loss for every weight; you step against it.
+- Update rule: $w \leftarrow w - \eta \, \partial L / \partial w$. The **learning rate** $\eta$ sets the step size: too small is slow, too big diverges.
+- **Backpropagation** gets all gradients in one backward pass via the chain rule; **autograd** automates it.
+- Real training uses **batches** and usually the **Adam/AdamW** optimizer.
+
+## Self-check
+
+<details>
+<summary>1. The slope of the loss for a weight is +3 and the learning rate is 0.1. Which way does the weight move, and by how much?</summary>
+
+Down by 0.3: $w \leftarrow w - 0.1 \times 3$. A positive slope means increasing the weight raises the loss, so you decrease it.
+</details>
+
+<details>
+<summary>2. Your loss suddenly shoots up to huge numbers during training. What's the first thing to suspect?</summary>
+
+A learning rate that's too large, so steps overshoot and diverge, as in the lab.
+</details>
+
+<details>
+<summary>3. What does loss.backward() actually do?</summary>
+
+It runs backpropagation: it walks back through the recorded computation, applying the chain rule, and fills in the gradient of the loss for every parameter.
+</details>

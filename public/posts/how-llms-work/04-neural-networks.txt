@@ -1,0 +1,147 @@
+# Lesson 4: Neural Networks from Scratch
+
+"A model with 70 billion parameters." You've seen phrases like that everywhere. This lesson shows exactly what a parameter is, what a neural network does with it, and why stacking simple pieces gives something powerful. It's less mysterious than it sounds: multiplication, addition, and one small twist.
+
+## One neuron
+
+A **neuron** takes some numbers in and produces one number out. It does three things:
+
+1. Multiplies each input by its own **weight**.
+2. Adds everything up, plus one extra number called the **bias**.
+3. Passes the result through an **activation function**.
+
+With two inputs $x_1, x_2$, weights $w_1, w_2$ and bias $b$:
+
+$$z = w_1 x_1 + w_2 x_2 + b, \qquad \text{output} = f(z)$$
+
+Concretely, with inputs $x = [1, 2]$, weights $w = [0.5, -0.25]$ and bias $b = 0.1$:
+
+$$z = 0.5 \times 1 + (-0.25) \times 2 + 0.1 = 0.1$$
+
+The weights decide how much each input matters, and whether it pushes the output up or down. **The weights and biases are the parameters.** "70 billion parameters" means 70 billion of these adjustable numbers.
+
+## The twist: the activation function
+
+The most common activation is **ReLU**, which keeps positive numbers and turns negative ones into zero:
+
+$$\text{ReLU}(z) = \max(0, z)$$
+
+Why bother? Without an activation, every layer is just multiplying and adding. Multiplying and adding several times in a row is *still* just multiplying and adding: two linear steps collapse into one. However many layers you stacked, you'd have a fancy straight line. The activation adds a **bend**. With enough neurons and bends, a network can approximate almost any shape of function. That's the informal content of the *universal approximation theorem*. (Transformers mostly use smoother cousins of ReLU, like GELU or SwiGLU, but the role is the same.)
+
+## A layer is many neurons at once
+
+Put three neurons side by side, all reading the same inputs, and you have a **layer**. Writing each neuron's weights as a row gives a matrix $W$, and the whole layer becomes one **matrix multiplication**:
+
+$$h = \text{ReLU}(W x + b)$$
+
+With the numbers from the code below:
+
+$$W = \begin{bmatrix} 0.5 & -0.25 \\ 1 & 1 \\ -1 & 0.5 \end{bmatrix}, \quad x = \begin{bmatrix} 1 \\ 2 \end{bmatrix}, \quad b = \begin{bmatrix} 0.1 \\ 0 \\ -0.5 \end{bmatrix}$$
+
+Each output is one row of $W$ dotted with $x$, plus that row's bias:
+- **Row 1:** $0.5 - 0.5 + 0.1 = 0.1$.
+- **Row 2:** $1 + 2 + 0 = 3$.
+- **Row 3:** $-1 + 1 - 0.5 = -0.5$, which ReLU turns into $0$.
+
+So $h = [0.1, 3, 0]$.
+
+This is why GPUs matter so much for AI. A GPU is a machine for doing enormous numbers of these multiply-and-add operations in parallel. The 27 TFLOPS from Lesson 0 is 27 trillion of them per second.
+
+## Layers stacked: a network
+
+Feed one layer's outputs into the next and you have a **neural network**. Here's the smallest interesting one: 2 inputs, a hidden layer of 3 neurons, 1 output.
+
+```mermaid
+flowchart LR
+    x1(("x₁")) --> h1(("h₁"))
+    x1 --> h2(("h₂"))
+    x1 --> h3(("h₃"))
+    x2(("x₂")) --> h1
+    x2 --> h2
+    x2 --> h3
+    h1 --> y(("y"))
+    h2 --> y
+    h3 --> y
+```
+
+Count its parameters:
+- **First layer:** 2 inputs × 3 neurons = 6 weights, plus 3 biases.
+- **Second layer:** 3 inputs × 1 neuron = 3 weights, plus 1 bias.
+
+That's **13 parameters**. A large language model is this same idea, with layers thousands of numbers wide, stacked dozens of times, plus a few special parts that later lessons add, attention above all.
+
+## What the parameters mean
+
+A freshly created network has random weights, and its outputs are garbage. What makes a network useful is **choosing the weights well**, and nobody does that by hand. With billions of weights, you couldn't. The network learns them from examples, by a procedure Lesson 5 covers: nudge every weight a little in the direction that makes the output less wrong, millions of times.
+
+So when people say a model "knows" that Paris is the capital of France, what physically exists is a set of numbers. When the right inputs flow through them, they produce high probability for "Paris". There's no fact table inside, only weights.
+
+## Build it
+
+The same arithmetic, first by hand and then with PyTorch, to show it's identical:
+
+```python file=lesson04_neural_nets/neuron.py
+"""Lesson 4: a neuron, a layer and a tiny network, computed by hand and then
+with PyTorch, to show they are the same arithmetic."""
+import torch
+
+# One neuron: weighted sum of inputs, plus a bias, through an activation.
+x = torch.tensor([1.0, 2.0])         # two inputs
+w = torch.tensor([0.5, -0.25])       # one weight per input
+b = torch.tensor(0.1)                # bias
+z = (w * x).sum() + b                # 0.5*1 + (-0.25)*2 + 0.1 = 0.1
+print(f"weighted sum z = {z.item():.2f}, after ReLU = {torch.relu(z).item():.2f}")
+
+# A layer is many neurons at once: a matrix multiply.
+W = torch.tensor([[0.5, -0.25],      # neuron 1's weights
+                  [1.0, 1.0],        # neuron 2
+                  [-1.0, 0.5]])      # neuron 3
+bias = torch.tensor([0.1, 0.0, -0.5])
+h = torch.relu(W @ x + bias)         # 3 outputs
+print("layer outputs:", h.tolist())  # [0.1, 3.0, 0.0]
+
+# Two layers stacked: that's already a (tiny) neural network.
+net = torch.nn.Sequential(
+    torch.nn.Linear(2, 3),
+    torch.nn.ReLU(),
+    torch.nn.Linear(3, 1),
+)
+n_params = sum(p.numel() for p in net.parameters())
+print(f"network output: {net(x).item():.4f}  ({n_params} parameters: 2*3+3 + 3*1+1)")
+```
+
+```text
+weighted sum z = 0.10, after ReLU = 0.10
+layer outputs: [0.10000000149011612, 3.0, 0.0]
+network output: 0.1883  (13 parameters: 2*3+3 + 3*1+1)
+```
+
+The layer output matches the hand calculation: 0.1, 3, 0. The long decimal on 0.1 is floating point being honest: computers store 0.1 only approximately. The network's final output, 0.1883, is meaningless, because its weights are random. Making it mean something is the next lesson.
+
+## Recap
+
+- A **neuron** computes a weighted sum plus a bias, then an activation.
+- **Parameters** are the weights and biases: the adjustable numbers. Model sizes count them.
+- The **activation** adds a bend; without it, stacked layers collapse into one straight line.
+- A **layer** is a matrix multiplication; a **network** is layers stacked, which is why GPUs matter.
+- Knowledge lives in the **values of the weights**, which are learned, not written.
+
+## Self-check
+
+<details>
+<summary>1. A layer takes 768 inputs and has 3,072 neurons. How many parameters does it have?</summary>
+
+768 × 3,072 weights plus 3,072 biases = 2,362,368. (This is the shape of the feed-forward layer in GPT-2 small, which you'll meet again in Lesson 10.)
+</details>
+
+<details>
+<summary>2. Why can't you just stack linear layers without activations?</summary>
+
+A chain of linear operations is itself linear, so the whole stack would be equivalent to a single layer and could only model straight-line relationships.
+</details>
+
+<details>
+<summary>3. Where, physically, is a model's "knowledge" stored?</summary>
+
+In the numerical values of its weights. There's no separate database of facts, just numbers that produce the right outputs when inputs flow through them.
+</details>

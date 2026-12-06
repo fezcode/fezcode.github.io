@@ -3,32 +3,51 @@
 
 (tags)
   > (item)
+    (slug) ai
+    (label) AI
+    (count) 62
+    (posts) 58
+    (logs) 4
+    (description) Artificial intelligence: models, agents, and what they mean for the people using them.
+  > (item)
+    (slug) llm
+    (label) LLM
+    (count) 56
+    (posts) 54
+    (logs) 2
+  > (item)
     (slug) action
     (label) Action
+    (count) 52
+    (logs) 52
+  > (item)
+    (slug) education
+    (label) Education
     (count) 50
-    (logs) 50
+    (posts) 48
+    (projects) 2
   > (item)
     (slug) comedy
     (label) Comedy
-    (count) 35
-    (logs) 35
+    (count) 44
+    (logs) 44
+  > (item)
+    (slug) drama
+    (label) Drama
+    (count) 40
+    (logs) 40
   > (item)
     (slug) philosophy
     (label) Philosophy
-    (count) 33
+    (count) 34
     (posts) 23
-    (logs) 10
+    (logs) 11
     (description) Essays, thinkers and the books, shows and games that made me think.
   > (item)
     (slug) crime
     (label) Crime
-    (count) 31
+    (count) 32
     (posts) 1
-    (logs) 30
-  > (item)
-    (slug) drama
-    (label) Drama
-    (count) 31
     (logs) 31
   > (item)
     (slug) go
@@ -50,10 +69,21 @@
     (logs) 13
     (projects) 5
   > (item)
+    (slug) science-fiction
+    (label) Science fiction
+    (count) 22
+    (logs) 22
+  > (item)
     (slug) dev
     (label) Dev
     (count) 21
     (posts) 21
+  > (item)
+    (slug) math
+    (label) Math
+    (count) 21
+    (posts) 20
+    (logs) 1
   > (item)
     (slug) react
     (label) React
@@ -61,27 +91,20 @@
     (posts) 19
     (projects) 2
   > (item)
-    (slug) science-fiction
-    (label) Science fiction
-    (count) 20
-    (logs) 20
-  > (item)
     (slug) thriller
     (label) Thriller
-    (count) 20
-    (logs) 20
+    (count) 21
+    (logs) 21
+  > (item)
+    (slug) dark-comedy
+    (label) Dark comedy
+    (count) 19
+    (logs) 19
   > (item)
     (slug) desktop-app
     (label) Desktop app
     (count) 19
     (projects) 19
-  > (item)
-    (slug) ai
-    (label) AI
-    (count) 17
-    (posts) 13
-    (logs) 4
-    (description) Artificial intelligence: models, agents, and what they mean for the people using them.
   > (item)
     (slug) productivity
     (label) Productivity
@@ -106,12 +129,28 @@
     (count) 16
     (logs) 16
   > (item)
+    (slug) animation
+    (label) Animation
+    (count) 15
+    (posts) 1
+    (logs) 14
+  > (item)
     (slug) developer-tools
     (label) Developer tools
     (count) 15
     (posts) 1
     (logs) 4
     (projects) 10
+  > (item)
+    (slug) python
+    (label) Python
+    (count) 15
+    (posts) 15
+  > (item)
+    (slug) mystery
+    (label) Mystery
+    (count) 14
+    (logs) 14
   > (item)
     (slug) open-world
     (label) Open world
@@ -123,17 +162,17 @@
     (count) 14
     (posts) 14
   > (item)
+    (slug) superhero
+    (label) Superhero
+    (count) 14
+    (logs) 14
+  > (item)
     (slug) webdev
     (label) Web dev
     (count) 14
     (posts) 7
     (logs) 5
     (projects) 2
-  > (item)
-    (slug) dark-comedy
-    (label) Dark comedy
-    (count) 13
-    (logs) 13
   > (item)
     (slug) design
     (label) Design
@@ -142,19 +181,13 @@
     (logs) 6
     (projects) 4
   > (item)
-    (slug) indie
-    (label) Indie
+    (slug) fantasy
+    (label) Fantasy
     (count) 13
     (logs) 13
   > (item)
-    (slug) math
-    (label) Math
-    (count) 13
-    (posts) 12
-    (logs) 1
-  > (item)
-    (slug) mystery
-    (label) Mystery
+    (slug) indie
+    (label) Indie
     (count) 13
     (logs) 13
   > (item)
@@ -163,6 +196,12 @@
     (count) 13
     (logs) 4
     (projects) 9
+  > (item)
+    (slug) psychological
+    (label) Psychological
+    (count) 13
+    (posts) 1
+    (logs) 12
   > (item)
     (slug) psychology
     (label) Psychology
@@ -177,12 +216,6 @@
     (logs) 11
     (projects) 1
   > (item)
-    (slug) animation
-    (label) Animation
-    (count) 12
-    (posts) 1
-    (logs) 11
-  > (item)
     (slug) csharp
     (label) C#
     (count) 12
@@ -192,11 +225,6 @@
     (label) .NET
     (count) 12
     (projects) 12
-  > (item)
-    (slug) fantasy
-    (label) Fantasy
-    (count) 12
-    (logs) 12
   > (item)
     (slug) first-person-shooter
     (label) First-person shooter
@@ -215,19 +243,28 @@
     (count) 12
     (projects) 12
   > (item)
+    (slug) architecture
+    (label) Architecture
+    (count) 11
+    (posts) 11
+  > (item)
     (slug) avalonia-ui
     (label) Avalonia UI
     (count) 11
     (projects) 11
   > (item)
-    (slug) llm
-    (label) LLM
+    (slug) british
+    (label) British
     (count) 11
-    (posts) 9
-    (logs) 2
+    (logs) 11
   > (item)
-    (slug) psychological
-    (label) Psychological
+    (slug) dc-comics
+    (label) Dc comics
+    (count) 11
+    (logs) 11
+  > (item)
+    (slug) satire
+    (label) Satire
     (count) 11
     (posts) 1
     (logs) 10
@@ -238,21 +275,26 @@
     (logs) 10
     (projects) 1
   > (item)
-    (slug) superhero
-    (label) Superhero
-    (count) 11
-    (logs) 11
-  > (item)
-    (slug) architecture
-    (label) Architecture
+    (slug) hip-hop
+    (label) Hip-hop
     (count) 10
-    (posts) 10
+    (logs) 10
   > (item)
     (slug) javascript
     (label) JavaScript
     (count) 10
     (posts) 5
     (projects) 5
+  > (item)
+    (slug) space
+    (label) Space
+    (count) 10
+    (logs) 10
+  > (item)
+    (slug) survival
+    (label) Survival
+    (count) 10
+    (logs) 10
   > (item)
     (slug) tools
     (label) Tools
@@ -271,20 +313,10 @@
     (count) 9
     (projects) 9
   > (item)
-    (slug) dc-comics
-    (label) Dc comics
-    (count) 9
-    (logs) 9
-  > (item)
     (slug) fun
     (label) Fun
     (count) 9
     (posts) 9
-  > (item)
-    (slug) hip-hop
-    (label) Hip-hop
-    (count) 9
-    (logs) 9
   > (item)
     (slug) hitman
     (label) Hitman
@@ -297,21 +329,16 @@
     (posts) 1
     (logs) 8
   > (item)
+    (slug) post-apocalyptic
+    (label) Post apocalyptic
+    (count) 9
+    (logs) 9
+  > (item)
     (slug) soundtrack
     (label) Soundtrack
     (count) 9
     (posts) 1
     (logs) 8
-  > (item)
-    (slug) space
-    (label) Space
-    (count) 9
-    (logs) 9
-  > (item)
-    (slug) survival
-    (label) Survival
-    (count) 9
-    (logs) 9
   > (item)
     (slug) video-game-music
     (label) Video game music
@@ -341,6 +368,11 @@
     (posts) 1
     (logs) 4
     (projects) 3
+  > (item)
+    (slug) internet-culture
+    (label) Internet culture
+    (count) 8
+    (logs) 8
   > (item)
     (slug) language
     (label) Language
@@ -377,25 +409,14 @@
     (count) 8
     (logs) 8
   > (item)
-    (slug) satire
-    (label) Satire
-    (count) 8
-    (posts) 1
-    (logs) 7
-  > (item)
     (slug) adventure
     (label) Adventure
     (count) 7
     (posts) 1
     (logs) 6
   > (item)
-    (slug) internet-culture
-    (label) Internet culture
-    (count) 7
-    (logs) 7
-  > (item)
-    (slug) post-apocalyptic
-    (label) Post apocalyptic
+    (slug) literature
+    (label) Literature
     (count) 7
     (logs) 7
   > (item)
@@ -403,6 +424,12 @@
     (label) Real-time strategy
     (count) 7
     (logs) 7
+  > (item)
+    (slug) security
+    (label) Security
+    (count) 7
+    (posts) 6
+    (projects) 1
   > (item)
     (slug) stealth
     (label) Stealth
@@ -414,11 +441,6 @@
     (count) 7
     (posts) 1
     (projects) 6
-  > (item)
-    (slug) british
-    (label) British
-    (count) 6
-    (logs) 6
   > (item)
     (slug) cs
     (label) Cs
@@ -445,11 +467,6 @@
     (label) Graphs
     (count) 6
     (posts) 6
-  > (item)
-    (slug) literature
-    (label) Literature
-    (count) 6
-    (logs) 6
   > (item)
     (slug) markup
     (label) Markup
@@ -479,11 +496,15 @@
     (count) 6
     (posts) 6
   > (item)
-    (slug) security
-    (label) Security
+    (slug) retro
+    (label) Retro
     (count) 6
-    (posts) 5
-    (projects) 1
+    (logs) 6
+  > (item)
+    (slug) surreal
+    (label) Surreal
+    (count) 6
+    (logs) 6
   > (item)
     (slug) tailwind
     (label) Tailwind
@@ -512,12 +533,6 @@
     (count) 5
     (logs) 1
     (projects) 4
-  > (item)
-    (slug) education
-    (label) Education
-    (count) 5
-    (posts) 3
-    (projects) 2
   > (item)
     (slug) espionage
     (label) Espionage
@@ -562,11 +577,6 @@
     (count) 5
     (logs) 5
   > (item)
-    (slug) retro
-    (label) Retro
-    (count) 5
-    (logs) 5
-  > (item)
     (slug) rock
     (label) Rock
     (count) 5
@@ -601,6 +611,11 @@
     (count) 4
     (logs) 4
   > (item)
+    (slug) agents
+    (label) Agents
+    (count) 4
+    (posts) 4
+  > (item)
     (slug) batman
     (label) Batman
     (count) 4
@@ -627,8 +642,18 @@
     (posts) 3
     (projects) 1
   > (item)
+    (slug) grief
+    (label) Grief
+    (count) 4
+    (logs) 4
+  > (item)
     (slug) interactive
     (label) Interactive
+    (count) 4
+    (posts) 4
+  > (item)
+    (slug) interpretability
+    (label) Interpretability
     (count) 4
     (posts) 4
   > (item)
@@ -696,6 +721,11 @@
     (posts) 3
     (projects) 1
   > (item)
+    (slug) sitcom
+    (label) Sitcom
+    (count) 4
+    (logs) 4
+  > (item)
     (slug) sports
     (label) Sports
     (count) 4
@@ -724,6 +754,11 @@
     (posts) 3
     (projects) 1
   > (item)
+    (slug) alignment
+    (label) Alignment
+    (count) 3
+    (posts) 3
+  > (item)
     (slug) audio
     (label) Audio
     (count) 3
@@ -740,6 +775,11 @@
     (count) 3
     (projects) 3
   > (item)
+    (slug) coming-of-age
+    (label) Coming of age
+    (count) 3
+    (logs) 3
+  > (item)
     (slug) cpp
     (label) C++
     (count) 3
@@ -751,6 +791,11 @@
     (count) 3
     (posts) 1
     (logs) 2
+  > (item)
+    (slug) data-science
+    (label) Data science
+    (count) 3
+    (posts) 3
   > (item)
     (slug) devops
     (label) Devops
@@ -822,6 +867,11 @@
     (posts) 2
     (logs) 1
   > (item)
+    (slug) james-gunn
+    (label) James gunn
+    (count) 3
+    (logs) 3
+  > (item)
     (slug) kierkegaard
     (label) Kierkegaard
     (count) 3
@@ -890,6 +940,11 @@
     (count) 3
     (logs) 3
   > (item)
+    (slug) reasoning
+    (label) Reasoning
+    (count) 3
+    (posts) 3
+  > (item)
     (slug) recipe
     (label) Recipe
     (count) 3
@@ -949,6 +1004,12 @@
     (posts) 1
     (projects) 2
   > (item)
+    (slug) time-travel
+    (label) Time travel
+    (count) 3
+    (posts) 1
+    (logs) 2
+  > (item)
     (slug) tui
     (label) Tui
     (count) 3
@@ -980,11 +1041,6 @@
     (posts) 1
     (logs) 1
   > (item)
-    (slug) agents
-    (label) Agents
-    (count) 2
-    (posts) 2
-  > (item)
     (slug) ai-coding
     (label) Ai coding
     (count) 2
@@ -992,6 +1048,11 @@
   > (item)
     (slug) aliens
     (label) Aliens
+    (count) 2
+    (logs) 2
+  > (item)
+    (slug) australian
+    (label) Australian
     (count) 2
     (logs) 2
   > (item)
@@ -1044,11 +1105,6 @@
     (count) 2
     (logs) 2
   > (item)
-    (slug) coming-of-age
-    (label) Coming of age
-    (count) 2
-    (logs) 2
-  > (item)
     (slug) conpty
     (label) Conpty
     (count) 2
@@ -1072,11 +1128,6 @@
   > (item)
     (slug) critical-thinking
     (label) Critical thinking
-    (count) 2
-    (posts) 2
-  > (item)
-    (slug) data-science
-    (label) Data science
     (count) 2
     (posts) 2
   > (item)
@@ -1130,6 +1181,11 @@
     (count) 2
     (posts) 2
   > (item)
+    (slug) evaluation
+    (label) Evaluation
+    (count) 2
+    (posts) 2
+  > (item)
     (slug) explanation
     (label) Explanation
     (count) 2
@@ -1170,10 +1226,10 @@
     (count) 2
     (posts) 2
   > (item)
-    (slug) grief
-    (label) Grief
+    (slug) gpu
+    (label) Gpu
     (count) 2
-    (logs) 2
+    (posts) 2
   > (item)
     (slug) heist
     (label) Heist
@@ -1190,10 +1246,10 @@
     (count) 2
     (logs) 2
   > (item)
-    (slug) james-gunn
-    (label) James gunn
+    (slug) inference
+    (label) Inference
     (count) 2
-    (logs) 2
+    (posts) 2
   > (item)
     (slug) japanese-literature
     (label) Japanese literature
@@ -1303,8 +1359,13 @@
     (count) 2
     (posts) 2
   > (item)
-    (slug) python
-    (label) Python
+    (slug) quantization
+    (label) Quantization
+    (count) 2
+    (posts) 2
+  > (item)
+    (slug) rag
+    (label) Rag
     (count) 2
     (posts) 2
   > (item)
@@ -1312,11 +1373,6 @@
     (label) React 19
     (count) 2
     (projects) 2
-  > (item)
-    (slug) reasoning
-    (label) Reasoning
-    (count) 2
-    (posts) 2
   > (item)
     (slug) refactor
     (label) Refactor
@@ -1344,8 +1400,8 @@
     (count) 2
     (logs) 2
   > (item)
-    (slug) sitcom
-    (label) Sitcom
+    (slug) sketch-comedy
+    (label) Sketch comedy
     (count) 2
     (logs) 2
   > (item)
@@ -1353,11 +1409,6 @@
     (label) Software engineering
     (count) 2
     (posts) 2
-  > (item)
-    (slug) surreal
-    (label) Surreal
-    (count) 2
-    (logs) 2
   > (item)
     (slug) tailwind-css-4
     (label) Tailwind css 4
@@ -1370,11 +1421,10 @@
     (posts) 1
     (logs) 1
   > (item)
-    (slug) time-travel
-    (label) Time travel
+    (slug) theatre
+    (label) Theatre
     (count) 2
-    (posts) 1
-    (logs) 1
+    (logs) 2
   > (item)
     (slug) toast
     (label) Toast
@@ -1404,6 +1454,11 @@
   > (item)
     (slug) vampires
     (label) Vampires
+    (count) 2
+    (logs) 2
+  > (item)
+    (slug) video-game-adaptation
+    (label) Video game adaptation
     (count) 2
     (logs) 2
   > (item)
@@ -2022,11 +2077,6 @@
     (count) 1
     (logs) 1
   > (item)
-    (slug) evaluation
-    (label) Evaluation
-    (count) 1
-    (posts) 1
-  > (item)
     (slug) event-sourcing
     (label) Event sourcing
     (count) 1
@@ -2627,6 +2677,11 @@
     (count) 1
     (logs) 1
   > (item)
+    (slug) multimodal
+    (label) Multimodal
+    (count) 1
+    (posts) 1
+  > (item)
     (slug) music-player
     (label) Music player
     (count) 1
@@ -2917,11 +2972,6 @@
     (count) 1
     (posts) 1
   > (item)
-    (slug) rag
-    (label) Rag
-    (count) 1
-    (posts) 1
-  > (item)
     (slug) rapier-physics
     (label) Rapier physics
     (count) 1
@@ -2939,6 +2989,11 @@
   > (item)
     (slug) reference
     (label) Reference
+    (count) 1
+    (posts) 1
+  > (item)
+    (slug) reinforcement-learning
+    (label) Reinforcement learning
     (count) 1
     (posts) 1
   > (item)
@@ -3262,11 +3317,6 @@
     (count) 1
     (logs) 1
   > (item)
-    (slug) theatre
-    (label) Theatre
-    (count) 1
-    (logs) 1
-  > (item)
     (slug) themes
     (label) Themes
     (count) 1
@@ -3411,11 +3461,6 @@
     (label) Video
     (count) 1
     (projects) 1
-  > (item)
-    (slug) video-game-adaptation
-    (label) Video game adaptation
-    (count) 1
-    (logs) 1
   > (item)
     (slug) video-player
     (label) Video player
@@ -3645,6 +3690,635 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) post/how-llms-work/agents-in-the-wild
+    (type) post
+    (title) Lesson 33: Agents in the Wild: Failures and Security
+    (path) /blog/series/how-llms-work/agents-in-the-wild
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) How agents fail, prompt injection measured against a local email assistant, and the design rules (Rule of Two, CaMeL, least privilege) that contain it.
+    (tags)
+      > ai
+      > llm
+      > education
+      > security
+  > (item)
+    (id) post/how-llms-work/alignment
+    (type) post
+    (title) Lesson 41: Alignment and Open Questions
+    (path) /blog/series/how-llms-work/alignment
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Reward hacking measured, sycophancy, hallucination, alignment faking and scheming evaluations, scalable oversight, and the open problems.
+    (tags)
+      > ai
+      > llm
+      > education
+      > alignment
+  > (item)
+    (id) post/how-llms-work/attention
+    (type) post
+    (title) Lesson 7: Attention
+    (path) /blog/series/how-llms-work/attention
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Queries, keys and values: how each token looks back at earlier tokens. The attention formula worked by hand, as a PyTorch layer, and timed to show its quadratic cost.
+    (tags)
+      > ai
+      > llm
+      > education
+      > math
+  > (item)
+    (id) post/how-llms-work/base-to-assistant
+    (type) post
+    (title) Lesson 18: From Base Model to Assistant
+    (path) /blog/series/how-llms-work/base-to-assistant
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Supervised fine-tuning, loss masking, chat templates and special tokens: instruction-tuning our own model took request-following from 24% to 95%.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/beyond-quadratic-attention
+    (type) post
+    (title) Lesson 24: Beyond Quadratic Attention
+    (path) /blog/series/how-llms-work/beyond-quadratic-attention
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) MHA, GQA, MQA, MLA, sliding windows, sparse and linear attention, state-space models and hybrids, six of them trained and compared.
+    (tags)
+      > ai
+      > llm
+      > education
+      > architecture
+  > (item)
+    (id) post/how-llms-work/capstone-make-it-yours
+    (type) post
+    (title) Capstone 2: Make It Yours
+    (path) /blog/series/how-llms-work/capstone-make-it-yours
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Quantize, steer, LoRA-tune and merge the model you trained, and ideas for going further.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/capstone-train
+    (type) post
+    (title) Capstone 1: Train Your Own Tiny GPT
+    (path) /blog/series/how-llms-work/capstone-train
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Tokenizer, pretraining, evaluation, instruction tuning, GRPO and a chat program: build and train an assistant from scratch on your own GPU.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/cheap-fine-tuning
+    (type) post
+    (title) Lesson 28: Cheap Fine-Tuning
+    (path) /blog/series/how-llms-work/cheap-fine-tuning
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) LoRA built from scratch and compared with full fine-tuning, merging adapters into weights, and QLoRA.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/data
+    (type) post
+    (title) Lesson 14: Data
+    (path) /blog/series/how-llms-work/data
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Where pretraining text comes from and how it is cleaned: a real slice of Common Crawl through language filtering, Gopher rules, boilerplate removal and MinHash deduplication, then…
+    (tags)
+      > ai
+      > llm
+      > education
+      > data-science
+  > (item)
+    (id) post/how-llms-work/decoding
+    (type) post
+    (title) Lesson 22: Decoding
+    (path) /blog/series/how-llms-work/decoding
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Greedy, temperature, top-k, top-p, min-p, beam search and repetition penalties measured on one model, and constrained decoding for structured output.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/embeddings
+    (type) post
+    (title) Lesson 3: Embeddings
+    (path) /blog/series/how-llms-work/embeddings
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Turning token IDs into vectors. The embedding table, dot products and cosine similarity worked by hand, and how meaning becomes direction.
+    (tags)
+      > ai
+      > llm
+      > education
+      > math
+  > (item)
+    (id) post/how-llms-work/evaluation
+    (type) post
+    (title) Lesson 17: Evaluation
+    (path) /blog/series/how-llms-work/evaluation
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Perplexity and bits per byte, benchmarks scored by log-likelihood, contamination demonstrated by leaking a benchmark, pass@k versus pass^k, LLM judges and arenas.
+    (tags)
+      > ai
+      > llm
+      > education
+      > evaluation
+  > (item)
+    (id) post/how-llms-work/glossary
+    (type) post
+    (title) Glossary
+    (path) /blog/series/how-llms-work/glossary
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Every technical term in the course, defined in a sentence or two and linked to the lesson that teaches it.
+    (tags)
+      > ai
+      > llm
+      > education
+  > (item)
+    (id) post/how-llms-work/how-networks-learn
+    (type) post
+    (title) Lesson 5: How Networks Learn
+    (path) /blog/series/how-llms-work/how-networks-learn
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Loss, gradients, gradient descent and backpropagation. Fitting a line by hand and with autograd, and why the learning rate matters so much.
+    (tags)
+      > ai
+      > llm
+      > education
+      > math
+  > (item)
+    (id) post/how-llms-work/interpretability-features
+    (type) post
+    (title) Lesson 36: Interpretability II: Features and Causes
+    (path) /blog/series/how-llms-work/interpretability-features
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Superposition, sparse autoencoders trained on our model, transcoders and attribution graphs, activation patching, and the SAE debate.
+    (tags)
+      > ai
+      > llm
+      > education
+      > interpretability
+  > (item)
+    (id) post/how-llms-work/interpretability-looking
+    (type) post
+    (title) Lesson 35: Interpretability I: Looking Inside
+    (path) /blog/series/how-llms-work/interpretability-looking
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) The logit lens, attention heads and induction heads, and linear probes on our own model, plus an in-browser visualizer of a real tiny GPT.
+    (tags)
+      > ai
+      > llm
+      > education
+      > interpretability
+  > (item)
+    (id) post/how-llms-work/lobotomy-ablation-steering
+    (type) post
+    (title) Lesson 37: LLM Lobotomy I: Ablation and Steering
+    (path) /blog/series/how-llms-work/lobotomy-ablation-steering
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Switching off heads and layers, steering vectors, persona vectors, and the refusal-direction research explained, with every experiment on our own toy model.
+    (tags)
+      > ai
+      > llm
+      > education
+      > interpretability
+  > (item)
+    (id) post/how-llms-work/lobotomy-editing-unlearning
+    (type) post
+    (title) Lesson 38: LLM Lobotomy II: Editing and Unlearning
+    (path) /blog/series/how-llms-work/lobotomy-editing-unlearning
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Rank-one fact editing in the style of ROME and MEMIT, what happens after many edits, and why unlearning is mostly suppression.
+    (tags)
+      > ai
+      > llm
+      > education
+      > interpretability
+  > (item)
+    (id) post/how-llms-work/memory-and-context
+    (type) post
+    (title) Lesson 23: Memory and Context
+    (path) /blog/series/how-llms-work/memory-and-context
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) The KV cache measured, cache sizes for real models, and how FlashAttention computes exact attention without storing the score table.
+    (tags)
+      > ai
+      > llm
+      > education
+      > gpu
+  > (item)
+    (id) post/how-llms-work/mixture-of-experts
+    (type) post
+    (title) Lesson 11: Mixture of Experts
+    (path) /blog/series/how-llms-work/mixture-of-experts
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) How a 30B model uses only 3B parameters per token: routers, top-k experts, load balancing and shared experts, with an honest experiment on what MoE buys and costs.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/model-card
+    (type) post
+    (title) Lesson 12: Reading a Model Card
+    (path) /blog/series/how-llms-work/model-card
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Count any model's parameters exactly from config.json, estimate training compute (6ND), generation cost and memory, and read what a model card is really telling you.
+    (tags)
+      > ai
+      > llm
+      > education
+      > math
+  > (item)
+    (id) post/how-llms-work/more-than-one-token
+    (type) post
+    (title) Lesson 26: More Than One Token per Step
+    (path) /blog/series/how-llms-work/more-than-one-token
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Speculative decoding built and measured, Medusa and EAGLE, multi-token prediction, and diffusion language models.
+    (tags)
+      > ai
+      > llm
+      > education
+      > inference
+  > (item)
+    (id) post/how-llms-work/multi-head-attention
+    (type) post
+    (title) Lesson 8: Multi-Head Attention and the Causal Mask
+    (path) /blog/series/how-llms-work/multi-head-attention
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) The mask that stops a model peeking at the future, several heads in parallel, and a first attention model trained on Shakespeare that shows why order matters.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/multimodal
+    (type) post
+    (title) Lesson 34: Multimodal Models
+    (path) /blog/series/how-llms-work/multimodal
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Vision Transformers, CLIP and LLaVA-style projectors, discrete image tokens and native speech, with a tiny vision-language model trained from scratch.
+    (tags)
+      > ai
+      > llm
+      > education
+      > multimodal
+  > (item)
+    (id) post/how-llms-work/neural-networks
+    (type) post
+    (title) Lesson 4: Neural Networks from Scratch
+    (path) /blog/series/how-llms-work/neural-networks
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Neurons, weights, biases and activations; a layer as a matrix multiply; what a parameter is, computed by hand and with PyTorch.
+    (tags)
+      > ai
+      > llm
+      > education
+      > math
+  > (item)
+    (id) post/how-llms-work/next-token-prediction
+    (type) post
+    (title) Lesson 1: What an LLM Is
+    (path) /blog/series/how-llms-work/next-token-prediction
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) A language model predicts the next token, one at a time. Why that simple job requires grammar, facts and reasoning, and why counting can never scale.
+    (tags)
+      > ai
+      > llm
+      > education
+  > (item)
+    (id) post/how-llms-work/open-models
+    (type) post
+    (title) Lesson 29: Open Models in the Wild
+    (path) /blog/series/how-llms-work/open-models
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Reading Hugging Face: what a model repo contains, safetensors vs GGUF, how Q4_K_M and other quant types work, how to decode names like 30B-A3B-Instruct-2507, and whether a model f…
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+      > quantization
+  > (item)
+    (id) post/how-llms-work/orchestration
+    (type) post
+    (title) Lesson 32: Orchestration
+    (path) /blog/series/how-llms-work/orchestration
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Chaining, routing, parallel workers and evaluator-optimizer loops measured on a local model, multi-agent systems, and context engineering.
+    (tags)
+      > ai
+      > llm
+      > education
+      > agents
+  > (item)
+    (id) post/how-llms-work/position
+    (type) post
+    (title) Lesson 9: Position
+    (path) /blog/series/how-llms-work/position
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Why attention is blind to order, sinusoidal and learned positions, RoPE worked through, context extension (interpolation, NTK, YaRN) tested on a real model, and attention sinks.
+    (tags)
+      > ai
+      > llm
+      > education
+      > math
+  > (item)
+    (id) post/how-llms-work/preference-tuning
+    (type) post
+    (title) Lesson 19: Preference Tuning
+    (path) /blog/series/how-llms-work/preference-tuning
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) RLHF with reward models and PPO, DPO from scratch, Constitutional AI, and reward over-optimisation shown by training against a careless labeller.
+    (tags)
+      > ai
+      > llm
+      > education
+      > alignment
+  > (item)
+    (id) post/how-llms-work/pretraining-run
+    (type) post
+    (title) Lesson 15: The Pretraining Run
+    (path) /blog/series/how-llms-work/pretraining-run
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) AdamW, warm-up and decay, cosine versus WSD schedules, the Muon optimizer, loss spikes and QK-norm, tested on a model trained on TinyStories, plus annealing and midtraining.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/probabilities-out
+    (type) post
+    (title) Lesson 6: Probabilities Out
+    (path) /blog/series/how-llms-work/probabilities-out
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Logits, softmax, temperature and cross-entropy, then training your first neural language model on Tiny Shakespeare.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/reasoning-models
+    (type) post
+    (title) Lesson 21: Reasoning Models and Test-Time Compute
+    (path) /blog/series/how-llms-work/reasoning-models
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Chain of thought versus direct answers on the same model, majority voting, thinking budgets, reasoning distillation and whether visible reasoning is faithful.
+    (tags)
+      > ai
+      > llm
+      > education
+      > reasoning
+  > (item)
+    (id) post/how-llms-work/retrieval
+    (type) post
+    (title) Lesson 30: Retrieval and Memory
+    (path) /blog/series/how-llms-work/retrieval
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) RAG measured: BM25, dense embeddings and hybrid search over Python's own documentation, contextual retrieval, reranking, GraphRAG, long context and memory.
+    (tags)
+      > ai
+      > llm
+      > education
+      > rag
+  > (item)
+    (id) post/how-llms-work/rl-verifiable-rewards
+    (type) post
+    (title) Lesson 20: Reinforcement Learning with Verifiable Rewards
+    (path) /blog/series/how-llms-work/rl-verifiable-rewards
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) The policy gradient and GRPO built from scratch, run on 4-digit addition with only a checker, plus DAPO, Dr. GRPO, GSPO and reward hacking.
+    (tags)
+      > ai
+      > llm
+      > education
+      > reinforcement-learning
+  > (item)
+    (id) post/how-llms-work/scaling-laws
+    (type) post
+    (title) Lesson 16: Scaling Laws
+    (path) /blog/series/how-llms-work/scaling-laws
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Kaplan, Chinchilla and beyond: measure a scaling law on your own GPU with the IsoFLOP method, fit L(N, D), and see why labs over-train small models.
+    (tags)
+      > ai
+      > llm
+      > education
+      > math
+  > (item)
+    (id) post/how-llms-work/self-improving
+    (type) post
+    (title) Lesson 40: Self-Improving Models
+    (path) /blog/series/how-llms-work/self-improving
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Self-training with a verifier, model collapse demonstrated, AlphaEvolve and the Darwin Gödel Machine, and what the evidence says about recursive self-improvement.
+    (tags)
+      > ai
+      > llm
+      > education
+      > alignment
+  > (item)
+    (id) post/how-llms-work/serving
+    (type) post
+    (title) Lesson 27: Serving
+    (path) /blog/series/how-llms-work/serving
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Batching, prefix caching, continuous batching, PagedAttention, prefill versus decode, and the economics of tokens.
+    (tags)
+      > ai
+      > llm
+      > education
+      > inference
+  > (item)
+    (id) post/how-llms-work/smaller
+    (type) post
+    (title) Lesson 25: Smaller Models
+    (path) /blog/series/how-llms-work/smaller
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Quantization at 8, 4, 3 and 2 bits, pruning weights and layers, and distillation into a student four times smaller, all measured on one model.
+    (tags)
+      > ai
+      > llm
+      > education
+      > quantization
+  > (item)
+    (id) post/how-llms-work/start-here
+    (type) post
+    (title) Start Here: The Course and Your Workbench
+    (path) /blog/series/how-llms-work/start-here
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) What the course covers, how each lesson works, and setting up Python and PyTorch to train models on your own computer.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/the-machine
+    (type) post
+    (title) Lesson 13: The Machine
+    (path) /blog/series/how-llms-work/the-machine
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) GPUs, number formats from FP32 to FP4, memory bandwidth and the roofline, why generating text leaves a GPU idle, mixed precision, and the parallelisms behind 16,000-GPU training r…
+    (tags)
+      > ai
+      > llm
+      > education
+      > gpu
+  > (item)
+    (id) post/how-llms-work/tokens
+    (type) post
+    (title) Lesson 2: Tokens
+    (path) /blog/series/how-llms-work/tokens
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) How text becomes numbers. Byte-pair encoding step by step, why a token is about four characters, and why tokens explain the strawberry problem.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/tools-and-agents
+    (type) post
+    (title) Lesson 31: Tools and Agents
+    (path) /blog/series/how-llms-work/tools-and-agents
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Function calling and the agent loop built without a framework on a local model, safe tools, MCP and what agents do in 2026.
+    (tags)
+      > ai
+      > llm
+      > education
+      > agents
+  > (item)
+    (id) post/how-llms-work/transformer-block
+    (type) post
+    (title) Lesson 10: The Transformer Block
+    (path) /blog/series/how-llms-work/transformer-block
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) The residual stream, LayerNorm vs RMSNorm, GELU vs SwiGLU, QK-norm: the 2017 block and the modern one, trained side by side, plus what happens without residual connections.
+    (tags)
+      > ai
+      > llm
+      > education
+      > python
+  > (item)
+    (id) post/how-llms-work/weight-space
+    (type) post
+    (title) Lesson 39: Weight-Space Programming
+    (path) /blog/series/how-llms-work/weight-space
+    (date) 2026-12-07
+    (category) ai
+    (series) How LLMs Work, A to Z
+    (description) Task vectors, model soups, TIES merging, negation and linear mode connectivity, tested on our own fine-tunes, plus programs compiled into weights.
+    (tags)
+      > ai
+      > llm
+      > education
+      > math
   > (item)
     (id) post/force-vs-power
     (type) post
@@ -4644,6 +5318,20 @@
       > five-monkeys
       > essay
   > (item)
+    (id) log/series/toast-of-tinseltown-tv-series
+    (type) log
+    (title) Toast of Tinseltown (TV Series)
+    (path) /logs/series/toast-of-tinseltown-tv-series
+    (date) 2026-10-12
+    (category) series
+    (description) Arthur Mathews and Matt Berry's six-episode BBC Two follow-up to Toast of London, dropping Steven Toast into Los Angeles to chase Hollywood stardom alongside Fred Armisen, Rashida…
+    (tags)
+      > comedy
+      > sitcom
+      > surreal
+      > satire
+      > british
+  > (item)
     (id) log/movie/one-battle-after-another-2025
     (type) log
     (title) One Battle After Another (2025)
@@ -4668,6 +5356,20 @@
       > comedy
       > turkish
       > philosophy
+  > (item)
+    (id) log/series/toast-of-london-tv-series
+    (type) log
+    (title) Toast of London (TV Series)
+    (path) /logs/series/toast-of-london-tv-series
+    (date) 2026-09-28
+    (category) series
+    (description) Arthur Mathews and Matt Berry's surreal Channel 4 sitcom following pompous Soho actor Steven Toast across a pilot and three series of disastrous auditions, voiceover-booth meltdow…
+    (tags)
+      > comedy
+      > sitcom
+      > surreal
+      > theatre
+      > british
   > (item)
     (id) log/quote/not-going-fast-enough
     (type) log
@@ -4787,6 +5489,19 @@
       > sifir-bir
       > rant
   > (item)
+    (id) log/series/fleishman-is-in-trouble-tv-series
+    (type) log
+    (title) Fleishman Is in Trouble (Miniseries)
+    (path) /logs/series/fleishman-is-in-trouble-tv-series
+    (date) 2026-09-19
+    (category) series
+    (description) Taffy Brodesser-Akner's eight-part FX on Hulu adaptation of her novel, starring Jesse Eisenberg as a divorced Manhattan doctor whose ex-wife (Claire Danes) disappears with Lizzy C…
+    (tags)
+      > drama
+      > comedy
+      > psychological
+      > literature
+  > (item)
     (id) log/series/happy-tv-series
     (type) log
     (title) Happy! (TV Series)
@@ -4871,6 +5586,20 @@
       > existentialism
       > kierkegaard
   > (item)
+    (id) log/series/arcane-tv-series
+    (type) log
+    (title) Arcane (TV Series)
+    (path) /logs/series/arcane-tv-series
+    (date) 2026-09-16
+    (category) series
+    (description) Christian Linke and Alex Yee's two-season animated masterpiece for Netflix, animated by Fortiche out of Riot Games' League of Legends universe. Following sisters Vi and Jinx along…
+    (tags)
+      > animation
+      > fantasy
+      > action
+      > drama
+      > video-game-adaptation
+  > (item)
     (id) log/series/the-night-of-tv-series
     (type) log
     (title) The Night Of (Miniseries)
@@ -4898,6 +5627,20 @@
       > authority
       > rant
       > interactive
+  > (item)
+    (id) log/series/creature-commandos-tv-series
+    (type) log
+    (title) Creature Commandos (TV Series)
+    (path) /logs/series/creature-commandos-tv-series
+    (date) 2026-09-13
+    (category) series
+    (description) James Gunn's seven-episode animated launchpad for the rebooted DCU on HBO Max, sending Rick Flag Sr. and a squad of monsters into Pokolistan for Amanda Waller. G.I. Robot and Indi…
+    (tags)
+      > animation
+      > superhero
+      > dark-comedy
+      > dc-comics
+      > james-gunn
   > (item)
     (id) post/the-pirate-game
     (type) post
@@ -5091,6 +5834,20 @@
       > kierkegaard
       > misattribution
   > (item)
+    (id) log/series/class-of-07-tv-series
+    (type) log
+    (title) Class of '07 (TV Series)
+    (path) /logs/series/class-of-07-tv-series
+    (date) 2026-09-04
+    (category) series
+    (description) Kacie Anning's eight-episode Australian survival comedy for Prime Video, stranding the ten-year reunion of an all-girls Catholic high school on a flooded hilltop campus after an a…
+    (tags)
+      > comedy
+      > post-apocalyptic
+      > survival
+      > dark-comedy
+      > australian
+  > (item)
     (id) project/atelier
     (type) project
     (title) Atelier
@@ -5254,6 +6011,20 @@
       > culture
       > sociology
   > (item)
+    (id) log/series/after-life-tv-series
+    (type) log
+    (title) After Life (TV Series)
+    (path) /logs/series/after-life-tv-series
+    (date) 2026-08-12
+    (category) series
+    (description) Ricky Gervais's three-season British dark comedy-drama for Netflix, following widower Tony Johnson as he treats total bluntness like a superpower while the misfits of his small-to…
+    (tags)
+      > dark-comedy
+      > drama
+      > grief
+      > philosophy
+      > british
+  > (item)
     (id) log/movie/the-jason-bourne-series
     (type) log
     (title) The Jason Bourne Series (2002–2007)
@@ -5385,6 +6156,20 @@
       > music
       > daily
       > puzzle
+  > (item)
+    (id) log/series/the-boys-tv-series
+    (type) log
+    (title) The Boys (TV Series)
+    (path) /logs/series/the-boys-tv-series
+    (date) 2026-06-14
+    (category) series
+    (description) Eric Kripke's five-season superhero satire for Prime Video, adapted from Garth Ennis and Darick Robertson's comic book. Karl Urban's Billy Butcher and Antony Starr's terrifying Ho…
+    (tags)
+      > superhero
+      > satire
+      > dark-comedy
+      > action
+      > drama
   > (item)
     (id) log/game/resident-evil-requiem
     (type) log
@@ -6087,6 +6872,20 @@
       > react
       > threejs
       > game-dev
+  > (item)
+    (id) log/series/doom-patrol-tv-series
+    (type) log
+    (title) Doom Patrol (TV Series)
+    (path) /logs/series/doom-patrol-tv-series
+    (date) 2026-03-01
+    (category) series
+    (description) Jeremy Carver's four-season superhero oddity for DC Universe and HBO Max, pulling directly from Grant Morrison's surreal comics run. Brendan Fraser's foul-mouthed Robotman, Diane…
+    (tags)
+      > superhero
+      > dark-comedy
+      > surreal
+      > dc-comics
+      > drama
   > (item)
     (id) log/websites/soundjay
     (type) log
@@ -7664,6 +8463,20 @@
       > eli5
       > update
   > (item)
+    (id) log/series/final-space-tv-series
+    (type) log
+    (title) Final Space (TV Series)
+    (path) /logs/series/final-space-tv-series
+    (date) 2025-12-18
+    (category) series
+    (description) Olan Rogers's three-season animated space opera for TBS and Adult Swim, following deep-space prisoner Gary Goodspeed, planet-destroying green alien Mooncake, and a found crew caug…
+    (tags)
+      > animation
+      > science-fiction
+      > space
+      > comedy
+      > drama
+  > (item)
     (id) log/music/kingdom-two-crowns-norse-lands-soundtrack-extended
     (type) log
     (title) Kingdom Two Crowns: Norse Lands Soundtrack (Extended)
@@ -8156,6 +8969,19 @@
       > soundtrack
       > video-game-music
       > gaming
+  > (item)
+    (id) log/series/freaks-and-geeks-tv-series
+    (type) log
+    (title) Freaks and Geeks (TV Series)
+    (path) /logs/series/freaks-and-geeks-tv-series
+    (date) 2025-11-18
+    (category) series
+    (description) Paul Feig's single eighteen-episode season for NBC, executive-produced by Judd Apatow, following Lindsay and Sam Weir through the 1980–81 school year outside Detroit. Famous for l…
+    (tags)
+      > comedy
+      > drama
+      > coming-of-age
+      > retro
   > (item)
     (id) post/chaos-theory-philosophical-rant
     (type) post
@@ -8819,6 +9645,20 @@
       > hip-hop
       > de-la-soul
   > (item)
+    (id) log/series/adolescence-tv-series
+    (type) log
+    (title) Adolescence (Miniseries)
+    (path) /logs/series/adolescence-tv-series
+    (date) 2025-09-22
+    (category) series
+    (description) Jack Thorne and Stephen Graham's four-part British psychological crime drama for Netflix, with every episode directed by Philip Barantini in a single continuous take following the…
+    (tags)
+      > crime
+      > drama
+      > psychological
+      > internet-culture
+      > british
+  > (item)
     (id) log/game/openfront-io
     (type) log
     (title) OpenFront.io
@@ -9160,6 +10000,19 @@
       > korean
       > park-chan-wook
   > (item)
+    (id) log/series/aunty-donnas-big-ol-house-of-fun-tv-series
+    (type) log
+    (title) Aunty Donna's Big Ol' House of Fun (TV Series)
+    (path) /logs/series/aunty-donnas-big-ol-house-of-fun-tv-series
+    (date) 2023-08-22
+    (category) series
+    (description) Six episodes of manic, absurdist sketch comedy on Netflix from Melbourne trio Mark Samual Bonanno, Broden Kelly and Zachary Ruane, with bizarre cameos from Ed Helms, "Weird Al" Ya…
+    (tags)
+      > comedy
+      > sketch-comedy
+      > surreal
+      > australian
+  > (item)
     (id) log/game/fallout-4
     (type) log
     (title) Fallout 4
@@ -9227,6 +10080,20 @@
       > fantasy
       > action
       > open-world
+  > (item)
+    (id) log/series/fleabag-tv-series
+    (type) log
+    (title) Fleabag (TV Series)
+    (path) /logs/series/fleabag-tv-series
+    (date) 2022-05-18
+    (category) series
+    (description) Phoebe Waller-Bridge's two-season, twelve-episode British tragicomedy adapted from her Edinburgh Fringe one-woman show, starring herself alongside Sian Clifford, Olivia Colman, an…
+    (tags)
+      > comedy
+      > dark-comedy
+      > drama
+      > grief
+      > british
   > (item)
     (id) log/game/resident-evil-3-remake
     (type) log
@@ -9363,6 +10230,20 @@
       > martial-arts
       > john-wick
   > (item)
+    (id) log/series/12-monkeys-tv-series
+    (type) log
+    (title) 12 Monkeys (TV Series)
+    (path) /logs/series/12-monkeys-tv-series
+    (date) 2019-07-12
+    (category) series
+    (description) Syfy's four-season adaptation of Terry Gilliam's film, developed by Terry Matalas and Travis Fickett. Aaron Stanford plays James Cole, sent back from a plague-ruined 2043 to work…
+    (tags)
+      > science-fiction
+      > time-travel
+      > post-apocalyptic
+      > mystery
+      > thriller
+  > (item)
     (id) log/movie/john-wick-chapter-1-movie
     (type) log
     (title) John Wick: Chapter 1 (2014)
@@ -9439,6 +10320,19 @@
       > indie
       > psychological
       > top-down
+  > (item)
+    (id) log/series/chappelles-show-tv-series
+    (type) log
+    (title) Chappelle's Show (TV Series)
+    (path) /logs/series/chappelles-show-tv-series
+    (date) 2016-06-15
+    (category) series
+    (description) Dave Chappelle and Neal Brennan's landmark Comedy Central sketch show — two full seasons and three "lost episodes" that rewired American television comedy. Between Charlie Murphy'…
+    (tags)
+      > comedy
+      > satire
+      > sketch-comedy
+      > hip-hop
   > (item)
     (id) log/movie/28-days-later-movie
     (type) log

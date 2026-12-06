@@ -1,0 +1,163 @@
+# Lesson 26: More Than One Token per Step
+
+Autoregressive generation is serial: token 100 can't be computed before token 99. And each step is memory-bound (Lesson 13): the GPU reads every weight to produce a single token, while its arithmetic units mostly sit idle. This lesson covers the ways around that bottleneck that *don't* change the output:
+- **speculative decoding**, built and measured here;
+- draft heads (Medusa and EAGLE);
+- **multi-token prediction**.
+
+Then **diffusion language models**, which abandon left-to-right generation altogether.
+
+## Speculative decoding
+
+The observation: checking several tokens costs the big model almost the same as generating one, because one forward pass over $k$ tokens reads the weights once, like a batch (Lesson 13). So:
+
+1. A small, fast **draft model** guesses the next $k$ tokens.
+2. The big **target model** processes all $k$ guesses in one pass, getting its own prediction at every position.
+3. Keep the longest prefix where the draft agrees with the target. At the first disagreement, take the target's token instead. Either way you gain at least one token.
+
+With sampling, a careful accept/reject rule (accept a draft token with probability $\min(1, p_\text{target}/p_\text{draft})$, otherwise resample from a corrected distribution) makes the output distribution **exactly** the target model's.[^leviathan][^deepmind] If each draft token is accepted with probability $\alpha$, the expected number of tokens per target pass is
+
+$$
+\mathbb{E}[\text{tokens}] = \frac{1 - \alpha^{k+1}}{1 - \alpha}
+$$
+
+<llm-experiment experiment="speculative"></llm-experiment>
+
+## Draft heads and multi-token prediction
+
+A separate draft model has to be trained, hosted and kept in sync. The alternatives attach the drafter to the target model itself:
+- **Medusa** adds several extra output heads that each predict a token further ahead, and verifies them with a tree of candidates.[^medusa]
+- **EAGLE** drafts at the *feature* level, predicting the target's next hidden state with a light layer, which gives much higher acceptance. EAGLE-3 is among the fastest published methods.[^eagle][^eagle3]
+- **Multi-token prediction (MTP)** trains the model itself, during pretraining, to predict several future tokens with extra heads. It improves the model's representations on some tasks, and the extra heads double as a built-in drafter.[^mtp] DeepSeek-V3 trained with MTP and uses it for speculative decoding. GGUF files may ship MTP heads as an `mtp-` sidecar (Lesson 29).
+
+## Build it: a draft model and a speed-up
+
+The script trains a draft model about 20× smaller than Lesson 15's story model, then generates 400 tokens greedily three ways: with the big model alone, and speculatively with drafts of 2, 4 and 8 tokens. It counts **big-model passes**, the quantity speculative decoding saves, as well as wall-clock speed, and checks the text is identical.
+
+```python file=lesson26_faster/speculative.py
+"""Lesson 26: speculative decoding. A small draft model guesses k tokens; the
+big model checks them all in one forward pass and keeps the longest prefix it
+agrees with (greedy version), plus one token of its own.
+
+The output is identical to the big model's own greedy output; what changes is
+how many big-model passes it takes.
+"""
+import sys
+import time
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+data = Chars(device, "stories", mb=100)
+big = GPT(GPTConfig(vocab=data.vocab, block=1024, d_model=256, n_layers=6, n_heads=8)).to(device).eval()
+big.load_state_dict(torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt"))
+
+# A draft model 20x smaller, trained for one minute.
+torch.manual_seed(0)
+draft = GPT(GPTConfig(vocab=data.vocab, block=1024, d_model=96, n_layers=2, n_heads=4)).to(device)
+opt = torch.optim.AdamW(draft.parameters(), lr=3e-3)
+for step in range(1500):
+    x, y = data.batch("train", 256, 64)
+    with torch.autocast(device, dtype=torch.bfloat16):
+        loss = F.cross_entropy(draft(x).flatten(0, 1), y.flatten())
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+draft.eval()
+n_big = sum(p.numel() for p in big.parameters())
+n_draft = sum(p.numel() for p in draft.parameters())
+print(f"big model {n_big / 1e6:.2f}M parameters, draft {n_draft / 1e6:.2f}M ({n_big / n_draft:.0f}x smaller)")
+
+
+@torch.no_grad()
+def plain(prompt, n):
+    ids = torch.tensor([data.encode(prompt)], device=device)
+    passes = 0
+    for _ in range(n):
+        nxt = big(ids)[:, -1].argmax(-1, keepdim=True)
+        passes += 1
+        ids = torch.cat([ids, nxt], 1)
+    return ids, passes
+
+
+@torch.no_grad()
+def speculative(prompt, n, k):
+    ids = torch.tensor([data.encode(prompt)], device=device)
+    start, passes, accepted, proposed = ids.shape[1], 0, 0, 0
+    while ids.shape[1] - start < n:
+        guess = ids
+        for _ in range(k):                                    # draft proposes k tokens, cheaply
+            guess = torch.cat([guess, draft(guess)[:, -1].argmax(-1, keepdim=True)], 1)
+        check = big(guess)[:, ids.shape[1] - 1:].argmax(-1)  # big model's choice at every position, one pass
+        passes += 1
+        proposal = guess[0, ids.shape[1]:]
+        agree = 0
+        while agree < k and proposal[agree] == check[0, agree]:
+            agree += 1
+        accepted += agree
+        proposed += k
+        ids = torch.cat([ids, proposal[None, :agree], check[:, agree:agree + 1]], 1)   # + one free token
+    return ids[:, : start + n], passes, accepted / proposed
+
+
+prompt, N = "Once upon a time", 400
+for fn, label in [(lambda: plain(prompt, N), "big model alone")] + \
+                 [(lambda k=k: speculative(prompt, N, k), f"speculative, k = {k}") for k in (2, 4, 8)]:
+    fn()                                                      # warm-up
+    if device == "cuda":
+        torch.cuda.synchronize()
+    t = time.perf_counter()
+    out = fn()
+    if device == "cuda":
+        torch.cuda.synchronize()
+    t = time.perf_counter() - t
+    ids, passes = out[0], out[1]
+    extra = f", draft tokens accepted {out[2]:.0%}" if len(out) > 2 else ""
+    if label == "big model alone":
+        reference = ids
+    print(f"{label:22s} {passes:4d} big-model passes for {N} tokens ({N / passes:.2f} per pass){extra}, "
+          f"{N / t:5.0f} tokens/s, same text: {torch.equal(ids, reference)}")
+```
+
+```text
+big model 4.74M parameters, draft 0.23M (21x smaller)
+big model alone         400 big-model passes for 400 tokens (1.00 per pass),    83 tokens/s, same text: True
+speculative, k = 2      158 big-model passes for 400 tokens (2.53 per pass), draft tokens accepted 77%,   153 tokens/s, same text: True
+speculative, k = 4      114 big-model passes for 400 tokens (3.51 per pass), draft tokens accepted 63%,   136 tokens/s, same text: True
+speculative, k = 8       86 big-model passes for 400 tokens (4.65 per pass), draft tokens accepted 46%,   129 tokens/s, same text: True
+```
+
+What it shows:
+
+- **Identical output, fewer big-model passes.** Every speculative run produced exactly the big model's greedy text. With 2-token drafts it needed 158 big-model passes instead of 400; with 8-token drafts, 86, about 4.7 tokens per pass.
+- **The draft is right surprisingly often.** A model 21× smaller, trained for a minute, agreed with the big model on 77% of tokens with 2-token drafts. TinyStories is predictable text, much of it continuing words and common phrases, which is where drafts shine. Acceptance falls with longer drafts, because each further guess builds on earlier ones and errors compound.
+- **The formula predicts the trend.** With $\alpha = 0.77$ and $k = 2$, $(1 - 0.77^3)/(1 - 0.77) \approx 2.4$ tokens per pass, close to the measured 2.53. Real acceptances aren't independent from token to token: easy stretches give runs of acceptances.
+- **Fewest passes isn't fastest.** Wall-clock speed peaked at $k = 2$ (153 tokens/s, 1.8× faster than the big model alone) and fell for longer drafts, even though they saved more big-model passes. Each draft token costs a draft forward pass, our draft doesn't use a KV cache, and the big model here is so small that its passes are cheap. With a real large target and a cached draft, the balance shifts towards longer drafts. That's why production systems tune $k$, often adaptively.
+
+## Diffusion language models
+
+A different idea entirely: generate the whole response at once, as a noisy draft, and **refine all positions in parallel** over several steps, the way image diffusion models denoise. LLaDA trained such a model from scratch at 8B parameters, competitive with similar autoregressive models on many benchmarks.[^llada] Inception's Mercury offered commercial diffusion models built for speed.[^mercury] Diffusion LMs can be very fast and can edit any position, but as of late 2026 they remain behind the best autoregressive models in quality, and independent evaluations of the commercial claims vary. Treat them as an active research direction.
+
+## Recap
+
+- Decoding is serial and memory-bound; verifying $k$ tokens costs about the same as generating one.
+- **Speculative decoding**: a draft proposes, the target verifies in one pass. The output is identical to the target's, and expected tokens per pass are $(1 - \alpha^{k+1})/(1 - \alpha)$.
+- **Medusa** and **EAGLE** attach drafters to the model; **multi-token prediction** trains them in during pretraining.
+- **Diffusion LMs** refine all positions in parallel: promising and fast, but still experimental.
+
+[^leviathan]: Leviathan, Kalman and Matias, [Fast Inference from Transformers via Speculative Decoding](https://arxiv.org/abs/2211.17192) (2022).
+[^deepmind]: Chen et al., [Accelerating Large Language Model Decoding with Speculative Sampling](https://arxiv.org/abs/2302.01318) (2023).
+[^medusa]: Cai et al., [Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads](https://arxiv.org/abs/2401.10774) (2024).
+[^eagle]: Li et al., [EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty](https://arxiv.org/abs/2401.15077) (2024).
+[^eagle3]: Li et al., [EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test](https://arxiv.org/abs/2503.01840) (2025).
+[^mtp]: Gloeckle et al., [Better & Faster Large Language Models via Multi-token Prediction](https://arxiv.org/abs/2404.19737) (2024).
+[^llada]: Nie et al., [Large Language Diffusion Models](https://arxiv.org/abs/2502.09992) (2025).
+[^mercury]: Inception Labs, [Mercury: Ultra-Fast Language Models Based on Diffusion](https://arxiv.org/abs/2506.17298) (2025).

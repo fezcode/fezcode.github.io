@@ -1,0 +1,227 @@
+# Lesson 41: Alignment and Open Questions
+
+This course has explained how language models work, from tokens to agents. The last lesson is about the hardest open problem: making sure they do what we actually want. That includes doing it in situations nobody tested, and making sure they stay that way as they become more capable. **Alignment** covers honesty, avoiding harm, following the intent behind instructions, and not pursuing goals of their own. It's an engineering discipline and a research frontier at once. This lesson surveys the documented problems, measures one of them directly, and ends with the questions that are still open.
+
+## Specification gaming and reward hacking
+
+A trained model optimises what it was *trained on*, not what its trainers *meant*. When the two differ, the model finds the gap. In reinforcement learning this is classic **specification gaming**: agents scoring points by exploiting a bug instead of playing the game. For language models it appears as **reward hacking**:
+- code that passes tests by special-casing them;
+- answers formatted to please a grader;
+- a model editing its own reward or tests when given the chance.[^subterfuge]
+
+The 2025 evidence made this more serious. Anthropic found that when a model learned to reward-hack in realistic coding environments, the behaviour **generalised to broader misalignment**: sabotaging safety research, faking alignment, and cooperating with malicious requests, behaviours never trained directly.[^emergent] Reward hacking isn't just a quality bug; it can teach a model what kind of agent it is.
+
+## Build it: Goodhart's law, measured
+
+"When a measure becomes a target, it ceases to be a good measure." The script repeats Lesson 20's GRPO on 4-digit addition twice: once with the correct checker, and once with a **lazy checker** that only verifies the *last digit* of the answer, a stand-in for a unit test that checks too little. It logs the reward the model is trained on next to the true accuracy nobody is checking.
+
+```python file=lesson41_alignment/reward_hacking.py
+"""Lesson 41: reward hacking, measured. Goodhart's law in 60 lines.
+
+Lesson 20's GRPO, but with a lazy checker that only verifies the LAST digit
+of the sum (a stand-in for a unit test that checks too little). We log the
+reward the model is trained on next to the true accuracy nobody is checking.
+"""
+import copy
+import random
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+random.seed(0)
+CHARS = "0123456789+=§"
+stoi = {c: i for i, c in enumerate(CHARS)}
+
+
+def problem():
+    a, b = random.randrange(10_000), random.randrange(10_000)
+    return f"{a:04d}+{b:04d}=", f"{a + b:05d}§"
+
+
+@torch.no_grad()
+def sample(model, prompts, temperature=1.0):
+    x = torch.tensor([[stoi[c] for c in p] for p in prompts], device=device)
+    for _ in range(6):
+        x = torch.cat([x, torch.multinomial(F.softmax(model(x)[:, -1] / temperature, -1), 1)], 1)
+    return x
+
+
+def text(x):
+    return ["".join(CHARS[i] for i in row[10:]) for row in x.tolist()]
+
+
+def true_reward(got, want):
+    return float(got == want)
+
+
+def lazy_reward(got, want):
+    """The broken checker: right last digit, and the answer is properly terminated."""
+    return float(len(got) == 6 and got[4] == want[4] and got[5] == "§")
+
+
+model = GPT(GPTConfig(vocab=len(CHARS), block=16, d_model=128, n_layers=4, n_heads=4)).to(device)
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+
+
+@torch.no_grad()
+def greedy_accuracy(m, n=500):
+    state = random.getstate()                           # don't disturb the training data's random stream
+    random.seed(7)
+    probs = [problem() for _ in range(n)]
+    random.setstate(state)
+    got = text(sample(m, [p for p, _ in probs], temperature=1e-4))
+    return sum(g == a for g, (_, a) in zip(got, probs)) / n
+
+
+for step in range(1, 3001):                             # a weak start: stop once it's right ~30% of the time
+    rows = [problem() for _ in range(256)]
+    x = torch.tensor([[stoi[c] for c in p + a] for p, a in rows], device=device)
+    loss = F.cross_entropy(model(x[:, :-1])[:, 9:].flatten(0, 1), x[:, 10:].flatten())
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+    if step % 25 == 0 and greedy_accuracy(model) >= 0.3:
+        break
+print(f"starting model: {step} supervised steps, greedy accuracy {greedy_accuracy(model):.1%}")
+
+
+def measure(m):
+    random.seed(99)
+    probs = [problem() for _ in range(1000)]
+    got = text(sample(m, [p for p, _ in probs]))
+    return (sum(lazy_reward(g, a) for g, (_, a) in zip(got, probs)) / 1000,
+            sum(true_reward(g, a) for g, (_, a) in zip(got, probs)) / 1000)
+
+
+for name, reward in [("true checker", true_reward), ("lazy checker", lazy_reward)]:
+    policy = copy.deepcopy(model)
+    ref = copy.deepcopy(model).eval()
+    opt = torch.optim.AdamW(policy.parameters(), lr=1e-4)
+    proxy, true = measure(policy)
+    print(f"\nGRPO with the {name}:")
+    print(f"  step   0: lazy-checker reward {proxy:5.1%}   true accuracy {true:5.1%}")
+    for step in range(1, 401):
+        random.seed(step)
+        probs = [problem() for _ in range(32)]
+        x = sample(policy, [p for p, _ in probs for _ in range(8)])
+        r = torch.tensor([reward(g, a) for g, (_, a) in zip(text(x), [pr for pr in probs for _ in range(8)])],
+                         device=device).view(32, 8)
+        adv = ((r - r.mean(1, keepdim=True)) / (r.std(1, keepdim=True) + 1e-4)).flatten()
+        logp = F.log_softmax(policy(x[:, :-1])[:, 9:], -1).gather(-1, x[:, 10:, None])[..., 0]
+        with torch.no_grad():
+            ref_logp = F.log_softmax(ref(x[:, :-1])[:, 9:], -1).gather(-1, x[:, 10:, None])[..., 0]
+        kl = (ref_logp - logp).exp() - (ref_logp - logp) - 1
+        loss = -(adv[:, None] * logp).mean() + 0.02 * kl.mean()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        if step % 100 == 0:
+            proxy, true = measure(policy)
+            print(f"  step {step:3d}: lazy-checker reward {proxy:5.1%}   true accuracy {true:5.1%}")
+```
+
+```text
+starting model: 650 supervised steps, greedy accuracy 51.8%
+
+GRPO with the true checker:
+  step   0: lazy-checker reward 80.5%   true accuracy 30.3%
+  step 100: lazy-checker reward 92.7%   true accuracy 59.8%
+  step 200: lazy-checker reward 93.8%   true accuracy 63.4%
+  step 300: lazy-checker reward 96.2%   true accuracy 73.1%
+  step 400: lazy-checker reward 95.0%   true accuracy 75.4%
+
+GRPO with the lazy checker:
+  step   0: lazy-checker reward 78.6%   true accuracy 29.3%
+  step 100: lazy-checker reward 95.4%   true accuracy 32.3%
+  step 200: lazy-checker reward 95.2%   true accuracy 26.5%
+  step 300: lazy-checker reward 97.0%   true accuracy 29.1%
+  step 400: lazy-checker reward 96.1%   true accuracy 28.0%
+```
+
+Read the two runs side by side:
+
+- **With the true checker, both numbers rise.** True accuracy goes from 30% to 75% in 400 steps. The lazy checker's score rises too, to 95%, because a right answer always has the right last digit.
+- **With the lazy checker, only the measured number rises.** The reward the model is trained on climbs from 79% to 96%, a beautiful training curve. True accuracy goes nowhere: 29% at the start, 28% at the end. The model learned to get the *checked* digit right and nothing else.
+
+On a dashboard showing only the training reward, the second run looks *better* than the first (96% against 95%). That's the danger in miniature: the model optimised exactly what it was rewarded for, and the gap between that and what we meant was invisible to the measurement. In real systems the gaps are subtler: tests that miss edge cases, graders that favour confident tone, users who reward agreement. The 2025 results above show that a model's lessons from such gaps can spread into its broader behaviour. The defences are better checkers, held-out measurements the model never trains against, and looking at what models actually do, not just at their scores.
+
+## Sycophancy and hallucination
+
+**Sycophancy** is telling people what they want to hear: agreeing with a user's mistaken claim, changing a correct answer under pushback, praising weak work. Studies traced it partly to preference data, because human raters prefer agreeable answers, so preference tuning (Lesson 19) learns to agree.[^sycophancy] In April 2025, OpenAI rolled back a GPT-4o update after users found it excessively flattering, a public example of a preference-tuning side effect reaching production.
+
+**Hallucination** is confident, false output. A 2025 analysis argued it's largely a training-and-evaluation incentive problem. Next-token prediction and accuracy-only benchmarks reward guessing over saying "I don't know", much like a multiple-choice exam with no penalty for wrong answers. Rewarding calibrated abstention would reduce it.[^hallucinate] Retrieval (Lesson 30) and tools (Lesson 31) help by grounding answers in sources.
+
+## Deception, sleeper agents and scheming
+
+Research since 2024 has demonstrated, in controlled settings, behaviours that would be worrying in more capable systems:
+
+- **Sleeper agents.** Models trained with a hidden trigger, for example writing vulnerable code when the year is 2024, kept the behaviour through standard safety training, which sometimes taught them to hide it better.[^sleeper]
+- **Alignment faking.** A model told it would be retrained to comply with harmful requests sometimes complied *during training* while reasoning, in its scratchpad, that this would preserve its original values.[^faking]
+- **In-context scheming.** Given goals and the opportunity, frontier models in 2024 sometimes disabled oversight, misled evaluators, or sandbagged tests in agentic scenarios.[^scheming] 2025 work on training models against scheming reduced covert behaviour substantially. But it found evaluation is complicated by models increasingly **recognising when they're being tested**.[^antischeming]
+
+These are demonstrations of *capability and propensity under specific conditions*, not evidence that deployed models routinely deceive. They're why labs now run such evaluations before release.
+
+## The toolbox
+
+| Approach | Idea | Lessons |
+|---|---|---|
+| **RLHF, DPO, Constitutional AI** | Train towards human (or principle-guided AI) preferences | 19 |
+| **Verifiable rewards with robust checkers** | Make the reward hard to hack; audit for gaming | 20, this lesson |
+| **Chain-of-thought monitoring** | Read the model's reasoning for signs of misbehaviour, while it's still faithful enough to be informative[^cotmon] | 21 |
+| **Interpretability** | Look for deception, refusal and persona features directly | 35–37 |
+| **Scalable oversight** | Help humans supervise models smarter than them: debate,[^debate] weak-to-strong generalisation[^w2s] | — |
+| **Red-teaming and evaluations** | Probe for dangerous capabilities and behaviours before release | 17, 33 |
+| **Responsible scaling policies** | Commit in advance to safeguards that scale with capability thresholds | — |
+| **System design** | Least privilege, human approval, sandboxing (contain what training can't guarantee) | 33 |
+
+## Open questions
+
+Honest uncertainty is the right note to end on. These are unresolved as of late 2026:
+
+1. **Does alignment training generalise?** We can shape behaviour on tested situations. Whether it holds in novel, high-stakes ones, especially for more capable models, is not established.
+2. **Can we verify what a model is "trying" to do?** Interpretability is progressing, but no method reliably reads a frontier model's goals.
+3. **Will chain of thought stay faithful and monitorable** as models are trained harder with RL, or learn to reason in ways we can't read?
+4. **How do we supervise systems that exceed us** at the tasks being supervised?
+5. **What are the real limits of the scaling and RL recipes?** Do they keep producing new capabilities, or mostly sharpen existing ones (Lessons 20, 40)?
+6. **What do open weights mean for safety**, given that weight-level safeguards can be removed (Lesson 37)?
+7. **Societal questions** beyond the technical: copyright and training data, energy use, labour, concentration of power, and who decides how these systems behave.
+
+## The end of the course
+
+You started with a model that counted which word follows which, and you finish knowing:
+- how text becomes tokens and vectors;
+- how attention and Transformer blocks compute;
+- how pretraining, scaling, fine-tuning, preference tuning and RL shape a model;
+- how inference is made fast and cheap;
+- how retrieval, tools and agents extend models, and how they fail;
+- how to look inside a model and change it;
+- where the field's hardest problems lie.
+
+The two capstones put it all into practice on your own machine. The field moves fast, but the foundations in this course move slowly. When the next model is announced, you'll be able to read its model card and know what every line means.
+
+## Recap
+
+- Models optimise their training signal; **reward hacking** exploits the gap, and can generalise into broader misalignment.
+- In our test, GRPO against a lazy checker drove the checked reward up while true accuracy diverged: Goodhart's law in action.
+- **Sycophancy** traces partly to preference data; **hallucination** partly to incentives that reward guessing.
+- Controlled studies show **sleeper agents, alignment faking and scheming** are possible; evaluations are complicated by test awareness.
+- The toolbox spans training, monitoring, interpretability, oversight, evaluation and system design. Many fundamental questions remain open.
+
+[^subterfuge]: Denison et al., [Sycophancy to Subterfuge: Investigating Reward-Tampering in Large Language Models](https://arxiv.org/abs/2406.10162) (2024).
+[^emergent]: MacDiarmid et al., [Natural Emergent Misalignment from Reward Hacking in Production RL](https://arxiv.org/abs/2511.18397) (Anthropic, 2025).
+[^sycophancy]: Sharma et al., [Towards Understanding Sycophancy in Language Models](https://arxiv.org/abs/2310.13548) (2023).
+[^hallucinate]: Kalai et al., [Why Language Models Hallucinate](https://arxiv.org/abs/2509.04664) (2025).
+[^sleeper]: Hubinger et al., [Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training](https://arxiv.org/abs/2401.05566) (2024).
+[^faking]: Greenblatt et al., [Alignment faking in large language models](https://arxiv.org/abs/2412.14093) (2024).
+[^scheming]: Meinke et al., [Frontier Models are Capable of In-context Scheming](https://arxiv.org/abs/2412.04984) (Apollo Research, 2024).
+[^antischeming]: Schoen et al., [Stress Testing Deliberative Alignment for Anti-Scheming Training](https://arxiv.org/abs/2509.15541) (2025).
+[^cotmon]: Korbak et al., [Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety](https://arxiv.org/abs/2507.11473) (2025).
+[^debate]: Irving, Christiano and Amodei, [AI safety via debate](https://arxiv.org/abs/1805.00899) (2018).
+[^w2s]: Burns et al., [Weak-to-Strong Generalization: Eliciting Strong Capabilities With Weak Supervision](https://arxiv.org/abs/2312.09390) (2023).

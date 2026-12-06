@@ -1,0 +1,220 @@
+# Lesson 18: From Base Model to Assistant
+
+A pretrained model is a superb text continuer and a poor assistant. Ask a base model "Write a story about a dog named Max." and it may continue with more questions, a list of writing prompts, or a story about someone else entirely, because on the web a request is usually followed by more text, not by a helpful answer. Turning a base model into something that *answers* is the job of **post-training**. Its first and most important step is **supervised fine-tuning** (SFT), also called **instruction tuning**: more training on examples of requests and good responses.
+
+The effect can be dramatic. OpenAI's InstructGPT work found that people preferred the outputs of a 1.3B-parameter model tuned this way, followed by RLHF (Lesson 19), over those of the 175B-parameter base GPT-3.[^instructgpt] This lesson does SFT on our own model and measures the change.
+
+## What SFT changes, and what it doesn't
+
+The data is pairs of a **prompt** and a **response**, formatted with a **chat template**. The training objective is the same next-token cross-entropy as pretraining, with one change: **the loss is computed only on the response**. The model reads the prompt but isn't trained to produce it. Otherwise it would spend capacity learning to imitate users.
+
+SFT is cheap compared with pretraining: thousands to millions of examples, a tiny fraction of the pretraining compute. The prevailing view, supported by results like LIMA's, is that it mostly teaches *format and behaviour*, not knowledge. LIMA fine-tuned a 65B model on just "1,000 carefully curated prompts and responses" and got a strong assistant.[^lima] The knowledge was already there from pretraining; SFT teaches the model which of its possible continuations is wanted.
+
+## Chat templates and special tokens
+
+A conversation must become one sequence of tokens. Each model family defines a **chat template** that marks who is speaking, using **special tokens**: vocabulary entries that never appear in ordinary text. Qwen uses ChatML (`<|im_start|>user ... <|im_end|>`), Llama 3 uses `<|start_header_id|>user<|end_header_id|>` and `<|eot_id|>`, and Gemma uses `<start_of_turn>user ... <end_of_turn>`. The template is stored with the tokenizer (Lesson 29). A model fed the wrong template behaves noticeably worse, because it was fine-tuned on exactly one format.
+
+The end-of-turn token matters more than it looks: it's how a chat model *stops*. A base model has never learned to end its reply, which is one reason base models ramble.
+
+<llm-experiment experiment="chat-template"></llm-experiment>
+
+## Build it: instruction-tune our story model
+
+Our model needs a task. TinyStories contains thousands of stories that begin "Once upon a time, there was a little boy named Ben". So the script builds requests from the stories themselves: for every story containing "a *character* named *Name*", it writes a request for exactly that story ("Write a story about a boy named Ben."), in one of four phrasings. That gives 18,250 training pairs. The chat template adds two special tokens to our 81-character vocabulary: `<|user|>` and `<|assistant|>`. The story-ending `§` doubles as `<|end|>`. New vocabulary rows start as the average of the existing embeddings, a standard trick.
+
+```python file=lesson18_sft/instruction_tuning.py
+"""Lesson 18: from base model to assistant with supervised fine-tuning (SFT).
+
+1. Build an instruction dataset from TinyStories: for each story that has
+   "a <character> named <Name>" (a boy, a girl, a dog ...), write a request
+   for exactly that story.
+2. Fine-tune Lesson 15's base model on the chat template, with the loss
+   computed only on the assistant's reply.
+3. Compare base and fine-tuned models on 100 requests they never saw.
+"""
+import json
+import random
+import re
+import sys
+import warnings
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.chars import Chars  # noqa: E402
+from common.chat import ASSISTANT, SPECIALS, chat, grow_vocab, reply, show  # noqa: E402
+from common.data import END  # noqa: E402
+from common.gpt import GPT, GPTConfig  # noqa: E402
+
+warnings.filterwarnings("ignore", message="Mismatch dtype")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+random.seed(0)
+torch.manual_seed(0)
+
+base_data = Chars(device, "stories", mb=100)                 # the base model's vocabulary
+data = Chars(device, "stories", mb=100, extra=SPECIALS)       # plus <|user|> and <|assistant|>
+print(f"vocabulary: {base_data.vocab} characters + 2 special tokens = {data.vocab}")
+
+# 1. Instruction data. Templates vary so the model learns the task, not one phrasing.
+TEMPLATES = ["Write a story about a {a} named {n}.", "Tell me a story about {n} the {a}.",
+             "Can you write a short story with a {a} called {n}?", "I want a story about a {a}. Name it {n}."]
+PATTERN = re.compile(r"\b(?:a|an) (?:[a-z]+ )?([a-z]+) named ([A-Z][a-z]+)")   # "a (little) dog named Max"
+
+
+def make_examples(text, limit):
+    out = []
+    for story in text.split(END):
+        m = PATTERN.search(story[:200])
+        if m and 150 < len(story) < 900:
+            animal, name = m.groups()
+            out.append((random.choice(TEMPLATES).format(a=animal, n=name), story.strip(), animal, name))
+            if len(out) == limit:
+                break
+    return out
+
+
+train = make_examples(base_data.decode(base_data.splits["train"][:30_000_000].tolist()), 20_000)
+held_out = make_examples(base_data.decode(base_data.splits["val"][:3_000_000].tolist()), 100)
+print(f"{len(train):,} training examples, {len(held_out)} held-out requests")
+print("example:", show(chat(*train[0][:2]))[:160], "...")
+
+# 2. Load the base model into the bigger vocabulary.
+cfg = GPTConfig(vocab=data.vocab, block=1024, d_model=256, n_layers=6, n_heads=8)
+state = torch.load(Path(__file__).resolve().parent.parent / "lesson15_pretraining" / "stories_gpt.pt")
+base = GPT(cfg).to(device)
+base.load_state_dict(grow_vocab(state, base_data.chars, data.chars))
+
+
+def evaluate(model, label):
+    follows = ends = 0
+    for i, (prompt, _, animal, name) in enumerate(held_out):
+        text, ended = reply(model, data, prompt, seed=i, max_new=900)
+        follows += name in text and animal in text
+        ends += ended
+    print(f"  {label:22s} mentions the requested character and name: {follows}%, stops by itself: {ends}%")
+
+
+print("\nbefore fine-tuning:")
+evaluate(base, "base model")
+
+# 3. SFT: next-token loss on the reply only. Labels of -100 are ignored.
+model = GPT(cfg).to(device)
+model.load_state_dict(base.state_dict())
+opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.0)
+
+
+def batch(examples, size=32):
+    rows, labels = [], []
+    for prompt, story, _, _ in random.sample(examples, size):
+        ids = data.encode(chat(prompt, story))
+        start = ids.index(data.stoi[ASSISTANT]) + 1             # first token of the reply
+        lab = [-100] * start + ids[start:]
+        rows.append(ids + [0] * (1024 - len(ids)))
+        labels.append(lab + [-100] * (1024 - len(lab)))
+    x = torch.tensor(rows, device=device)
+    y = torch.tensor(labels, device=device)
+    return x[:, :-1], y[:, 1:]
+
+
+model.train()
+for step in range(1, 801):
+    x, y = batch(train)
+    with torch.autocast(device, dtype=torch.bfloat16):
+        loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten(), ignore_index=-100)
+    opt.zero_grad(set_to_none=True)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+    if step % 200 == 0:
+        print(f"  step {step}  loss on replies {loss.item():.3f}")
+
+print("\nafter fine-tuning:")
+evaluate(model, "SFT model")
+
+prompt = held_out[0][0]
+print(f"\nrequest: {prompt}")
+print("base:", show(reply(base, data, prompt, seed=1, max_new=250)[0]))
+print("SFT: ", show(reply(model, data, prompt, seed=1, max_new=900)[0]))
+
+here = Path(__file__).resolve().parent
+torch.save(model.state_dict(), here / "sft_gpt.pt")
+(here / "vocab.json").write_text(json.dumps(data.chars))
+```
+
+```text
+vocabulary: 81 characters + 2 special tokens = 83
+18,250 training examples, 100 held-out requests
+example: <|user|>I want a story about a boy. Name it Ben.<|assistant|>Once upon a time there was a little boy named Ben. Ben loved to explore the world around him. He sa ...
+
+before fine-tuning:
+  base model             mentions the requested character and name: 24%, stops by itself: 61%
+  step 200  loss on replies 0.445
+  step 400  loss on replies 0.432
+  step 600  loss on replies 0.428
+  step 800  loss on replies 0.412
+
+after fine-tuning:
+  SFT model              mentions the requested character and name: 95%, stops by itself: 97%
+
+request: Write a story about a girl named Lily.
+base:  Her name was Squeaky and her mom. Ben liked to look at the bottle and watch the grass go fast. Ben saw how tasty it was and clean. He wanted to eat it, but his mom said, "No, I am sorry. I can't eat it."
+SFT:  Once upon a time, there was a little girl named Lily. She had a pretty dress that she loved very much. Every day, she would bake a pretty dress for her mommy and daddy.
+One day, Lily's mommy asked her to help her with the pretty dress. Lily was very happy and said, "Mommy, can I help you with this jeep?" Her mommy was proud of her. She said, "Yes, Lily, you can help me with the jeep."
+Lily went to the kitchen for a snack. She put the pretty dress in her hair and went to work. When the jeep was done, she put the dress back down. Lily gave it a big hug and took it home. She was so happy. She hugged her mommy and said, "Thank you, mommy!"
+From that day on, Lily and her mommy became good friends. They always helped each other when they needed it. And they lived happily ever after.
+```
+
+What changed:
+
+- **Following the request jumped from 24% to 95%.** On 100 requests it never saw, the fine-tuned model wrote about the requested character with the requested name 95 times out of 100. The base model, given the same template it had never seen, did so 24 times, mostly by luck.
+- **It learned to stop.** 97% of replies ended with the end token, against 61% for the base model. Knowing when to stop is a behaviour, and SFT teaches it.
+- **It didn't learn to write better.** The SFT story is fluent and on topic, but Lily still "bakes a pretty dress" and helps with a jeep. Quality of content comes from pretraining (scale, data); SFT shapes behaviour. To make it write *better* stories you'd need a better base model, or preference tuning that rewards good stories (Lesson 19).
+- **800 steps took minutes.** Compared with pretraining, post-training is cheap. That's why so many fine-tuned variants of every open model exist (Lesson 29).
+
+## Where instruction data comes from
+
+| Source | Example |
+|---|---|
+| **Human-written** | InstructGPT's labellers wrote demonstrations; expensive but high quality[^instructgpt] |
+| **Converted datasets** | FLAN turned hundreds of existing NLP datasets into instruction form[^flan][^flan2] |
+| **Synthetic, from a strong model** | Self-Instruct had a model write its own instructions and responses, bootstrapped from a small seed set;[^selfinstruct] most open instruction data in 2025–26 is generated or rewritten by strong models |
+| **Distilled behaviour** | Responses (including long reasoning traces, Lesson 21) generated by a stronger model, so a smaller one imitates it |
+
+Modern post-training recipes, such as Tülu 3's fully open one, mix many sources and carefully decontaminate them against benchmarks (Lesson 17).[^tulu3] Quality and diversity beat sheer quantity.
+
+## Recap
+
+- **SFT** continues training on prompt–response pairs, with the **loss only on the response**.
+- It teaches **format and behaviour**: following requests, answering instead of continuing, stopping. Knowledge comes from pretraining.
+- **Chat templates** with **special tokens** mark speakers and turn ends; each model has its own.
+- Our model went from 24% to 95% on following requests, and from 61% to 97% on stopping, in 800 steps.
+- Instruction data is human-written, converted, or (most often today) synthetic.
+
+## Self-check
+
+<details>
+<summary>1. Why is the loss masked on the prompt?</summary>
+
+The goal is to learn to produce good responses, not to imitate users' requests. Training on the prompt would spend capacity predicting user text and could make the model drift into writing user-like messages itself.
+</details>
+
+<details>
+<summary>2. Our SFT model follows requests but still writes odd sentences. What would fix that?</summary>
+
+Better content comes from a stronger base model: more parameters, more and better pretraining data. Preference tuning (Lesson 19) can also push towards the outputs judged better, but it can only choose among things the model can already write.
+</details>
+
+<details>
+<summary>3. Why do new special tokens start as the average embedding rather than random vectors?</summary>
+
+A random vector can sit far from everything the model has seen and produce erratic outputs at the start of fine-tuning. The average is a neutral point in familiar territory, so training starts from sensible behaviour.
+</details>
+
+[^instructgpt]: Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (2022): "outputs from the 1.3B parameter InstructGPT model are preferred to outputs from the 175B GPT-3".
+[^lima]: Zhou et al., [LIMA: Less Is More for Alignment](https://arxiv.org/abs/2305.11206) (2023).
+[^flan]: Wei et al., [Finetuned Language Models Are Zero-Shot Learners](https://arxiv.org/abs/2109.01652) (2021).
+[^flan2]: Chung et al., [Scaling Instruction-Finetuned Language Models](https://arxiv.org/abs/2210.11416) (2022).
+[^selfinstruct]: Wang et al., [Self-Instruct: Aligning Language Models with Self-Generated Instructions](https://arxiv.org/abs/2212.10560) (2022).
+[^tulu3]: Lambert et al., [Tülu 3: Pushing Frontiers in Open Language Model Post-Training](https://arxiv.org/abs/2411.15124) (2024).

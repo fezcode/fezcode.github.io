@@ -1,0 +1,227 @@
+# Lesson 34: Multimodal Models
+
+Language models read tokens. To read an image, a sound or a video, the trick is the same every time: **turn it into tokens**, vectors the Transformer can attend to alongside text. This lesson explains the main ways of doing that: Vision Transformers, CLIP's shared embedding space, LLaVA-style projectors, discrete image tokens, and speech. Then it trains a tiny vision-language model from scratch that describes pictures, and tests whether it can describe combinations it never saw.
+
+## Images as tokens: the Vision Transformer
+
+The **Vision Transformer** (ViT, 2020) cuts an image into a grid of patches, 16×16 pixels in the original ("An Image is Worth 16x16 Words"). It flattens each patch, maps it to a vector with one linear layer, adds a learned position embedding, and runs an ordinary Transformer over the sequence of patch vectors.[^vit] A 224×224 image becomes 196 patch tokens. There are no convolutions: given enough data, attention learns the spatial structure itself.
+
+Two differences from a text Transformer:
+- **No causal mask.** An image has no left-to-right order to protect, so every patch attends to every other patch.
+- **2-D positions.** Each patch's position says where it is in the grid, not where it is in a sequence.
+
+## Connecting vision and language
+
+**CLIP** (2021) trained an image encoder and a text encoder together, on 400 million image–caption pairs from the web.[^clip] The objective is **contrastive**: in each batch, pull each image's embedding towards its own caption's embedding, and push it away from all the other captions. The result is a shared space where "a photo of a dog" lands near pictures of dogs. That gives zero-shot classification: embed the class names, pick the nearest. SigLIP replaced the softmax over the batch with a simple per-pair sigmoid loss and became a standard vision encoder for open models.[^siglip]
+
+**LLaVA** (2023) showed the simplest way to give an LLM eyes:[^llava]
+1. Take a pretrained vision encoder (CLIP).
+2. Take a pretrained LLM.
+3. Train a small **projector** (first a linear layer, later a two-layer MLP) to map image patch vectors into the LLM's embedding space.
+4. Feed those projected vectors to the LLM as if they were tokens, followed by the text.
+
+Training happens in two stages: first only the projector, on image–caption pairs; then projector and LLM together, on visual instruction data. Most open vision-language models in 2026 (Qwen-VL, Gemma 3, Llama's vision variants) follow this **encoder + projector + LLM** pattern. In GGUF form, the encoder and projector ship as the separate `mmproj` file you met in Lesson 29.
+
+```mermaid
+flowchart LR
+    I["Image"] --> P["Cut into patches"]
+    P --> V["Vision Transformer<br/>(patches attend to<br/>each other)"]
+    V --> J["Projector<br/>(small MLP)"]
+    J --> X["image tokens"]
+    T["Text prompt"] --> E["Token embeddings"]
+    X --> L["Language model<br/>(causal)"]
+    E --> L
+    L --> O["Text answer"]
+```
+
+**Other designs:**
+- **Cross-attention** (Flamingo): the LLM attends to image features through extra attention layers instead of reading them as tokens.[^flamingo]
+- **Early fusion with discrete tokens** (Chameleon): images are quantized into tokens from a learned codebook, so one Transformer reads *and generates* interleaved text and images.[^chameleon] Many 2025–26 "unified" models generate images this way, autoregressively over discrete tokens; others pair the LLM with a diffusion decoder.
+
+## Sound
+
+Speech follows the same playbook. Whisper (2022) turns audio into a spectrogram, encodes it with a Transformer, and decodes text, trained on 680,000 hours of weakly labelled audio.[^whisper] Voice assistants either **chain** components (speech-to-text → LLM → text-to-speech), which is simple but slow and loses tone, or use **native audio** models that consume and produce audio tokens directly, which allows interruptions, emotion and much lower latency.
+
+## Build it: a tiny vision-language model
+
+The script generates its own data: 32×32 pictures of one coloured shape, with a caption like *"a red circle at the top left"*. There are four colours, four shapes and five places. **Four colour–shape pairs never appear in training**: green triangle, red cross, blue circle and yellow square. The model:
+- a 2-layer Vision Transformer over 64 patches of 4×4 pixels;
+- a two-layer MLP projector;
+- a 3-layer causal text decoder that reads the 64 image tokens, then writes the caption character by character.
+
+```python file=lesson34_multimodal/tiny_vlm.py
+"""Lesson 34: a tiny vision-language model, LLaVA-style, trained from scratch.
+
+Images: 32x32 pictures of one coloured shape somewhere on a dark background.
+Captions: "a red circle at the top left".
+Model: a small Vision Transformer cuts the image into 4x4 patches (64 "image
+tokens"), a projector maps them into the text model's embedding space, and a
+decoder writes the caption after them, one character at a time.
+Four colour+shape combinations never appear in training: can it describe them?
+"""
+import random
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common.gpt import Block, GPTConfig  # noqa: E402
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+random.seed(0)
+COLOURS = {"red": (220, 40, 40), "green": (40, 190, 60), "blue": (50, 90, 230), "yellow": (230, 210, 40)}
+SHAPES = ["circle", "square", "triangle", "cross"]
+PLACES = {"top left": (8, 8), "top right": (8, 24), "bottom left": (24, 8), "bottom right": (24, 24), "middle": (16, 16)}
+HELD_OUT = {("green", "triangle"), ("red", "cross"), ("blue", "circle"), ("yellow", "square")}
+
+
+def draw(colour, shape, place):
+    img = np.full((32, 32, 3), 20, dtype=np.float32)
+    cy, cx = PLACES[place]
+    cy, cx = cy + random.randint(-2, 2), cx + random.randint(-2, 2)   # a little jitter
+    yy, xx = np.mgrid[0:32, 0:32]
+    dy, dx = yy - cy, xx - cx
+    r = 5
+    mask = {"circle": dy ** 2 + dx ** 2 <= r * r,
+            "square": (abs(dy) <= r - 1) & (abs(dx) <= r - 1),
+            "triangle": (dy <= r) & (dy >= -r) & (abs(dx) <= (dy + r) / 2),
+            "cross": ((abs(dy) <= 1) & (abs(dx) <= r)) | ((abs(dx) <= 1) & (abs(dy) <= r))}[shape]
+    img[mask] = COLOURS[colour]
+    return img / 255.0
+
+
+def sample(held_out_only=False):
+    while True:
+        c, s, p = random.choice(list(COLOURS)), random.choice(SHAPES), random.choice(list(PLACES))
+        if ((c, s) in HELD_OUT) == held_out_only:
+            return draw(c, s, p), f"a {c} {s} at the {p}" if p != "middle" else f"a {c} {s} in the middle"
+
+
+CHARS = sorted(set("".join(f"a {c} {s} at the {p} in the middle" for c in COLOURS for s in SHAPES for p in PLACES)) | {"."})
+stoi = {ch: i for i, ch in enumerate(CHARS)}
+END = stoi["."]
+
+
+class TinyVLM(nn.Module):
+    def __init__(self, d=128):
+        super().__init__()
+        self.patch = nn.Linear(4 * 4 * 3, d)                      # each 4x4 patch -> a vector
+        self.pos = nn.Parameter(torch.randn(64, d) * 0.02)       # where each patch is
+        vit = GPTConfig(d_model=d, n_heads=4, position="learned", qk_norm=False, n_layers=2)
+        self.vision = nn.ModuleList(Block(vit) for _ in range(2))
+        for b in self.vision:                                     # vision tokens see each other in both directions
+            b.attn.forward = self._bidirectional(b.attn)
+        self.project = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, d))   # the "projector"
+        self.embed = nn.Embedding(len(CHARS), d)
+        text = GPTConfig(d_model=d, n_heads=4, position="rope", n_layers=3)
+        self.decoder = nn.ModuleList(Block(text) for _ in range(3))
+        self.norm = nn.RMSNorm(d)
+        self.head = nn.Linear(d, len(CHARS), bias=False)
+
+    @staticmethod
+    def _bidirectional(attn):
+        def forward(x, cache=None):
+            B, T, C = x.shape
+            q = attn.q(x).view(B, T, attn.n_heads, attn.hd).transpose(1, 2)
+            k, v = attn.kv(x).view(B, T, 2, attn.n_kv, attn.hd).unbind(2)
+            y = F.scaled_dot_product_attention(q, k.transpose(1, 2), v.transpose(1, 2))
+            return attn.out(y.transpose(1, 2).reshape(B, T, C))
+        return forward
+
+    def forward(self, images, text_ids):
+        B = images.shape[0]
+        patches = images.view(B, 8, 4, 8, 4, 3).permute(0, 1, 3, 2, 4, 5).reshape(B, 64, 48)
+        v = self.patch(patches) + self.pos
+        for b in self.vision:
+            v = b(v)
+        x = torch.cat([self.project(v), self.embed(text_ids)], 1)   # image tokens, then text tokens
+        for b in self.decoder:
+            x = b(x)
+        return self.head(self.norm(x[:, 64:]))                    # predictions for the text positions
+
+
+def batch(n=128, held_out_only=False):
+    imgs, caps = zip(*(sample(held_out_only) for _ in range(n)))
+    ids = [[stoi[c] for c in cap] + [END] for cap in caps]
+    width = max(map(len, ids))
+    ids = [i + [END] * (width - len(i)) for i in ids]
+    return torch.tensor(np.stack(imgs), device=device), torch.tensor(ids, device=device), caps
+
+
+@torch.no_grad()
+def caption(model, images):
+    out = torch.zeros(images.shape[0], 1, dtype=torch.long, device=device) + stoi["a"]
+    for _ in range(32):
+        nxt = model(images, out)[:, -1].argmax(-1, keepdim=True)
+        out = torch.cat([out, nxt], 1)
+    return ["".join(CHARS[i] for i in row).split(".")[0] for row in out.tolist()]
+
+
+model = TinyVLM().to(device)
+print(f"tiny VLM: {sum(p.numel() for p in model.parameters()):,} parameters; "
+      f"{len(COLOURS) * len(SHAPES) - len(HELD_OUT)} colour+shape pairs in training, {len(HELD_OUT)} held out")
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+for step in range(1, 2001):
+    imgs, ids, _ = batch()
+    logits = model(imgs, ids[:, :-1])                 # predict each next character of the caption
+    loss = F.cross_entropy(logits.flatten(0, 1), ids[:, 1:].flatten())
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+    if step % 500 == 0:
+        print(f"  step {step}  loss {loss.item():.3f}")
+
+model.eval()
+for label, held in [("seen combinations", False), ("never-seen combinations", True)]:
+    random.seed(42 + held)
+    imgs, _, truth = batch(300, held_out_only=held)
+    pred = caption(model, imgs)
+    exact = sum(p == t for p, t in zip(pred, truth)) / len(truth)
+    parts = {k: sum(w in p for p, t in zip(pred, truth) for w in [t.split()[i]]) / len(truth) for k, i in
+             [("colour", 1), ("shape", 2)]}
+    print(f"{label:24s} exact caption {exact:5.1%}   colour right {parts['colour']:5.1%}   shape right {parts['shape']:5.1%}")
+    for p, t in list(zip(pred, truth))[:3]:
+        print(f"    truth: {t:32s} model: {p}")
+```
+
+```text
+tiny VLM: 1,037,376 parameters; 12 colour+shape pairs in training, 4 held out
+  step 500  loss 0.018
+  step 1000  loss 0.000
+  step 1500  loss 0.000
+  step 2000  loss 0.000
+seen combinations        exact caption 82.3%   colour right 100.0%   shape right 100.0%
+    truth: a red circle at the bottom left  model: a red circle at the bottom left
+    truth: a green circle in the middle     model: a green circle in the middle
+    truth: a yellow circle at the top left  model: a yellow circle at the top left
+never-seen combinations  exact caption  3.3%   colour right 100.0%   shape right  3.3%
+    truth: a red cross in the middle        model: a red cross in the middle
+    truth: a yellow square at the top left  model: a yellow circle at the top left
+    truth: a yellow square at the bottom right model: a yellow circle at the bottom rig
+```
+
+Two results, one encouraging and one instructive:
+
+- **It learned to see.** From pixels alone, a 1-million-parameter model learned to name colour, shape and position. On the combinations it trained on, colour and shape are always right, and 82% of captions are exactly right; the misses are mostly positions near the boundary between "middle" and a corner, where the random jitter blurs the line. The training loss reached zero by step 1,000, so the training set is fully learned.
+- **It didn't learn the concepts separately.** On the four never-seen pairs, colour is still 100% right, but the shape is right only 3.3% of the time. Shown a yellow square, it says "yellow circle": the shape it saw yellow paired with in training. The model learned *colour–shape combinations* as units, not "yellowness" and "squareness" as independent concepts. This failure of **compositional generalisation** is a known weakness of neural networks trained on narrow data. It's one reason real vision-language models need enormous, varied datasets in which concepts appear in many combinations, and why evaluations deliberately test unusual combinations ("a blue banana"). A useful experiment: train on more varied combinations, or with more jitter, and see how quickly composition emerges.
+
+## Recap
+
+- Every modality becomes **tokens**: image patches (ViT), audio frames, or discrete codes from a learned codebook.
+- **CLIP** aligns images and text in one embedding space with a contrastive loss.
+- **LLaVA-style** models connect a vision encoder to an LLM with a small **projector**; it's the dominant open design. GGUF ships the encoder as `mmproj`.
+- Alternatives: cross-attention (Flamingo), early fusion with discrete tokens (Chameleon), native audio models.
+- Our tiny VLM learned to caption from scratch, but on never-seen colour–shape pairs it got the colour right and the shape wrong 97% of the time: it learned combinations, not separate concepts.
+
+[^vit]: Dosovitskiy et al., [An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale](https://arxiv.org/abs/2010.11929) (2020).
+[^clip]: Radford et al., [Learning Transferable Visual Models From Natural Language Supervision](https://arxiv.org/abs/2103.00020) (2021).
+[^siglip]: Zhai et al., [Sigmoid Loss for Language Image Pre-Training](https://arxiv.org/abs/2303.15343) (2023).
+[^llava]: Liu et al., [Visual Instruction Tuning](https://arxiv.org/abs/2304.08485) (2023).
+[^flamingo]: Alayrac et al., [Flamingo: a Visual Language Model for Few-Shot Learning](https://arxiv.org/abs/2204.14198) (2022).
+[^chameleon]: Chameleon Team, [Chameleon: Mixed-Modal Early-Fusion Foundation Models](https://arxiv.org/abs/2405.09818) (2024).
+[^whisper]: Radford et al., [Robust Speech Recognition via Large-Scale Weak Supervision](https://arxiv.org/abs/2212.04356) (2022).
