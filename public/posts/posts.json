@@ -1,5 +1,23 @@
 [
   {
+    "slug": "force-vs-power",
+    "title": "Force vs Power, and the Turkish Force",
+    "date": "2026-12-06",
+    "updated": "2026-12-06",
+    "description": "Force is a push, power is how fast it does work. Star Wars' Force is neither, and Turkish calls it Güç (power), not Kuvvet (force). What gets lost, and why Kudret would have been the best word of all.",
+    "tags": [
+      "language",
+      "turkish",
+      "physics",
+      "star-wars"
+    ],
+    "category": "essay",
+    "filename": "force-vs-power.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "multi-armed-bandit-caveman",
     "title": "Multi-Armed Bandit: A Caveman Story",
     "date": "2026-12-02",

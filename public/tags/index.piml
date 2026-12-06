@@ -260,6 +260,12 @@
     (posts) 2
     (projects) 8
   > (item)
+    (slug) turkish
+    (label) Turkish
+    (count) 10
+    (posts) 4
+    (logs) 6
+  > (item)
     (slug) cli
     (label) Cli
     (count) 9
@@ -307,12 +313,6 @@
     (count) 9
     (logs) 9
   > (item)
-    (slug) turkish
-    (label) Turkish
-    (count) 9
-    (posts) 3
-    (logs) 6
-  > (item)
     (slug) video-game-music
     (label) Video game music
     (count) 9
@@ -341,6 +341,12 @@
     (posts) 1
     (logs) 4
     (projects) 3
+  > (item)
+    (slug) language
+    (label) Language
+    (count) 8
+    (posts) 6
+    (logs) 2
   > (item)
     (slug) linux
     (label) Linux
@@ -387,12 +393,6 @@
     (label) Internet culture
     (count) 7
     (logs) 7
-  > (item)
-    (slug) language
-    (label) Language
-    (count) 7
-    (posts) 5
-    (logs) 2
   > (item)
     (slug) post-apocalyptic
     (label) Post apocalyptic
@@ -880,6 +880,11 @@
     (count) 3
     (logs) 3
   > (item)
+    (slug) physics
+    (label) Physics
+    (count) 3
+    (posts) 3
+  > (item)
     (slug) puzzle
     (label) Puzzle
     (count) 3
@@ -921,6 +926,12 @@
     (label) SSG
     (count) 3
     (posts) 3
+  > (item)
+    (slug) star-wars
+    (label) Star wars
+    (count) 3
+    (posts) 1
+    (logs) 2
   > (item)
     (slug) theory
     (label) Theory
@@ -1261,11 +1272,6 @@
     (logs) 1
     (projects) 1
   > (item)
-    (slug) physics
-    (label) Physics
-    (count) 2
-    (posts) 2
-  > (item)
     (slug) pop
     (label) Pop
     (count) 2
@@ -1347,11 +1353,6 @@
     (label) Software engineering
     (count) 2
     (posts) 2
-  > (item)
-    (slug) star-wars
-    (label) Star wars
-    (count) 2
-    (logs) 2
   > (item)
     (slug) surreal
     (label) Surreal
@@ -3644,6 +3645,19 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) post/force-vs-power
+    (type) post
+    (title) Force vs Power, and the Turkish Force
+    (path) /blog/force-vs-power
+    (date) 2026-12-06
+    (category) essay
+    (description) Force is a push, power is how fast it does work. Star Wars' Force is neither, and Turkish calls it Güç (power), not Kuvvet (force). What gets lost, and why Kudret would have been…
+    (tags)
+      > language
+      > turkish
+      > physics
+      > star-wars
   > (item)
     (id) post/dropping-monet
     (type) post

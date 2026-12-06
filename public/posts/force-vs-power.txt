@@ -1,0 +1,66 @@
+# Force vs Power, and the Turkish Force
+
+In English, Star Wars says *"May the Force be with you."* In Turkish it's *"Güç seninle olsun."* But **güç** is the Turkish word for *power*, not *force*. So what's the difference, and did the translators get it wrong?
+
+## In physics
+
+| | Force | Power |
+|---|---|---|
+| **Turkish** | Kuvvet | Güç |
+| **What it is** | A push or a pull | How fast work gets done |
+| **Formula** | F = m · a | P = work / time |
+| **Unit** | newton (N) | watt (W) |
+
+- **Force** is the shove. Push a crate with 100 newtons and it wants to move.
+- **Power** is the shove *over time*. Push that crate 10 metres in 5 seconds and you've done 1,000 joules of work at 200 watts. Do the same in 1 second and it's 1,000 watts: same force, same distance, five times the power.
+
+A strong person and a car engine can apply the same force. The engine keeps doing it fast, all day, which is power.
+
+## In Star Wars
+
+The Force isn't either one. Obi-Wan calls it *"an energy field created by all living things."* It's closer to a field, or a life energy, than a push. Lucas picked "Force" for its everyday senses: *life force*, *force of nature*, *force of will*.
+
+So no translation is exact, and each language chose what sounded right:
+
+- **French:** *la Force*. **Spanish:** *la Fuerza*. **Italian:** *la Forza*. All mean force.
+- **German:** *die Macht*, which means power or might, not *Kraft* (force). Same choice as Turkish.
+- **Turkish:** *Güç*.
+
+## Why not "Kuvvet"?
+
+*Kuvvet seninle olsun* is grammatically fine, but it sounds wrong:
+
+- It sounds like **a physics class**: *kuvvet* is the word in every Turkish textbook.
+- It sounds like **the army**: *Silahlı Kuvvetler* is the Armed Forces.
+- *Güç* is short, one syllable, and sounds like something you'd have inside you.
+
+## What gets lost
+
+English can play the two words against each other. Vader says that destroying a planet is *"insignificant next to the power of the Force,"* and Palpatine shouts *"Unlimited power!"* while using it.
+
+In Turkish both words collapse into one. Translated word for word, "the power of the Force" becomes *"Gücün gücü"*, the power of the power. Translators have to rephrase around it.
+
+Not everyone thinks *güç* was right, either. A [2021 Beykoz Kundura article](https://beykozkundura.com/guc-mu-yoksa-kuvvet-mi-bizimle-olmali/) argues that *force* really means *kuvvet*, and that "Güç seninle olsun" was never quite accurate. It just stuck.
+
+## The fix: Kudret
+
+There's a third word: **kudret**. It means might, or the power to do anything, and it carries something extra. In Turkish it's the word for *divine* power: *Allah'ın kudreti*, *kudret helvası* (manna, food from heaven), *kudretten* (by nature, by God's hand).
+
+That fits the Force better than either rival:
+
+- **It isn't physics.** No newtons, no watts, no textbook.
+- **It isn't the army.** No *Silahlı Kuvvetler*.
+- **It's mystical.** An energy that binds all living things is closer to *kudret* than to a push or a wattage.
+- **It solves the collision.** "The power of the Force" becomes *"Kudret'in gücü"*. Palpatine's "Unlimited power!" stays *"Sınırsız güç!"*, a different word for a lesser thing, just like in English.
+- **It sounds right.** *Kudret seninle olsun.*
+
+According to [users on Ekşi Sözlük](https://eksisozluk.com/entry/48814123), TRT used *kudret* in the films' first Turkish broadcast. I couldn't confirm that, but if it's true, Turkish already had the best answer and let it go.
+
+## In short
+
+- **Force (kuvvet):** a push.
+- **Power (güç):** how fast that push does work.
+- **The Force (Güç):** neither, really. A word chosen for how it feels, not what it measures.
+- **What it should have been:** *Kudret*.
+
+Kudret seninle olsun.
