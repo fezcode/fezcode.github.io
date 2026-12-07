@@ -59,6 +59,10 @@ export const vocabulary = {
     title: 'Search Engine Crawler',
     loader: () => import('./vocab/crawler'),
   },
+  crescendo: {
+    title: 'Crescendo (Music)',
+    loader: () => import('./vocab/crescendo'),
+  },
   csr: {
     title: 'Client-Side Rendering (CSR)',
     loader: () => import('./vocab/csr'),
