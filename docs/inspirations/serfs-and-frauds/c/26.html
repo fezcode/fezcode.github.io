@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fingerprints</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Familjen+Grotesk:wght@500;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{overflow-x:clip;font-family:'Familjen Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--deep);background:var(--paper);
+  --main:#1f5eff;--acc:#00b3c7;--deep:#0b1f6b;--paper:#eef3ff;transition:background .9s,color .9s;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+#hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:0 14px 16px;position:relative;overflow:hidden}
+#hero::before{content:"";position:absolute;left:50%;top:0;width:150vmax;height:150vmax;transform:translate(-50%,-58%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,#fff 0,rgba(255,255,255,.75) 34%,rgba(255,255,255,0) 70%)}
+#bar{position:relative;width:100%;max-width:880px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px 4px;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#bar span{min-width:0}#bar span:last-child{white-space:nowrap;opacity:.7}
+#stage{position:relative;flex:none;width:min(100vw - 20px,52svh,600px);aspect-ratio:1;margin-top:2px;touch-action:pan-y;cursor:grab}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage::after{content:"";position:absolute;inset:3.5%;border-radius:50%;box-shadow:0 30px 80px -30px var(--main);opacity:.5;pointer-events:none;transition:box-shadow .9s}
+#info{position:relative;width:100%;max-width:600px;text-align:center;display:flex;flex-direction:column;align-items:center;flex:1}
+#kick{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--main);transition:color .9s}
+#title{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(36px,10.6vw,68px);line-height:.94;letter-spacing:-.015em;margin:6px 0 10px;text-wrap:balance}
+#title span{display:inline-block;animation:up .7s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i)*60ms)}
+@keyframes up{from{opacity:0;transform:translateY(.5em) rotate(3deg)}}
+#how{font-size:15px;line-height:1.38;font-weight:500;max-width:30em;text-wrap:balance}
+#how b{font-weight:700;color:var(--main);font-variant-numeric:tabular-nums;transition:color .9s}
+#act{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:auto;padding-top:14px;width:100%}
+.round{flex:none;width:52px;height:52px;border-radius:50%;font-size:20px;background:#fff;box-shadow:0 6px 20px -8px var(--deep),inset 0 0 0 1.5px rgba(0,0,0,.06)}
+.round:active,#read:active{transform:scale(.94)}
+#read{flex:1;max-width:260px;min-height:52px;padding:0 22px;border-radius:99px;background:var(--main);color:#fff;font-size:18px;font-weight:700;box-shadow:0 12px 26px -12px var(--main);transition:background .9s,box-shadow .9s,transform .15s}
+#more{margin-top:10px;min-height:44px;padding:0 16px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+#more i{display:inline-block;font-style:normal;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+
+#all{background:#fff;color:#16141c;border-radius:30px 30px 0 0;padding:28px 14px 60px;position:relative}
+#all>header{max-width:1000px;margin:0 auto 6px}
+#all h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(40px,11vw,76px);line-height:.92;letter-spacing:-.02em}
+#all h2 em{color:#e1193a}
+#all>header p{margin-top:12px;font-size:17px;line-height:1.45;max-width:36em}
+.vol{max-width:1000px;margin:34px auto 0}
+.vol h3{display:flex;align-items:baseline;gap:12px;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:32px;line-height:1;padding-bottom:10px;border-bottom:2px solid var(--m)}
+.vol h3 i{font-style:italic;color:var(--m);flex:none}.vol h3 span{min-width:0}
+.vol h3 small{margin-left:auto;flex:none;font-family:'Familjen Grotesk',system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--m);white-space:nowrap}
+.vol>p{font-family:'Literata',Georgia,serif;font-style:italic;font-size:16px;line-height:1.45;margin:10px 0 14px;opacity:.8;max-width:38em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.fp{min-width:0;display:flex;flex-direction:column;text-align:left;border-radius:18px;background:var(--p);padding:8px 8px 12px;transition:transform .25s cubic-bezier(.2,.9,.2,1),box-shadow .25s}
+.fp:active{transform:scale(.96)}
+@media(hover:hover){.fp:hover{transform:translateY(-4px);box-shadow:0 16px 30px -18px var(--m)}}
+.fp[aria-current=true]{box-shadow:inset 0 0 0 2.5px var(--m)}
+.fp canvas{width:100%;aspect-ratio:1;display:block}
+.fp strong{font-size:16.5px;line-height:1.15;font-weight:700;margin-top:4px;padding:0 4px}
+.fp small{font-size:15px;font-weight:500;color:var(--m);padding:2px 4px 0}
+
+#reader{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(20,18,30,.3);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#reader.on{opacity:1;visibility:visible}
+#reader .sheet{width:100%;max-width:720px;margin:0 auto;max-height:95%;overflow-y:auto;overscroll-behavior:contain;border-radius:26px 26px 0 0;background:#fffdf8;color:#1b1820;transform:translateY(48px);transition:transform .5s cubic-bezier(.2,.9,.2,1)}
+#reader.on .sheet{transform:none}
+#reader .rb{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(255,253,248,.95);border-bottom:1px solid rgba(0,0,0,.07)}
+#rClose{flex:none;height:46px;padding:0 18px;border-radius:99px;background:#1b1820;color:#fff;font-weight:700;font-size:16px}
+#rVol{min-width:0;font-size:15px;font-weight:700;color:var(--main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reader .in{padding:14px 24px 70px}
+#rHead{display:flex;align-items:center;gap:14px}
+#rHead canvas{flex:none;width:92px;height:92px}
+#rT{min-width:0;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(32px,9vw,54px);line-height:.95;text-wrap:balance}
+#rBy{margin:12px 0 22px;font-size:15px;font-weight:500;opacity:.75;padding-bottom:16px;border-bottom:1.5px solid var(--main)}
+#rX p{font-family:'Literata',Georgia,serif;font-size:19px;line-height:1.66;margin-bottom:1.05em;hyphens:auto}
+#rX .note{margin-top:20px;font-size:15px;font-weight:500;opacity:.65}
+#rNext{margin-top:24px;width:100%;min-height:56px;padding:10px 18px;border-radius:18px;background:var(--main);color:#fff;font-weight:700;font-size:17px;text-align:left}
+@media(prefers-reduced-motion:reduce){#title span{animation-duration:.01s;animation-delay:0s}#more i{animation:none}}
+</style>
+</head>
+<body>
+<section id="hero">
+  <div id="bar"><span>From Serfs and Frauds</span><span id="count">34 stories · 7 volumes</span></div>
+  <div id="stage" role="img" aria-label="Generative drawing of the selected story"><canvas id="art"></canvas></div>
+  <div id="info">
+    <p id="kick"></p>
+    <h1 id="title"></h1>
+    <p id="how"></p>
+    <div id="act"><button class="round" id="prev" type="button" aria-label="Previous story">&larr;</button><button id="read" type="button">Read this story</button><button class="round" id="next" type="button" aria-label="Next story">&rarr;</button></div>
+    <button id="more" type="button">All 34 fingerprints <i>&darr;</i></button>
+  </div>
+</section>
+<section id="all">
+  <header><h2>Thirty-four stories,<br><em>thirty-four</em> prints.</h2><p>Nothing here is drawn by hand. Each figure is computed from the story it stands for: its title, its length, the day it was published and the rhythm of its opening sentences. Tap one to watch it draw.</p></header>
+  <div id="vols"></div>
+</section>
+<div id="reader" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rT">
+  <div class="rb"><button id="rClose" type="button">&larr; Back</button><span id="rVol"></span></div>
+  <article class="in"><div id="rHead"><canvas id="rArt" aria-hidden="true"></canvas><h2 id="rT"></h2></div><p id="rBy"></p><div id="rX"></div><button id="rNext" type="button"></button></article>
+</div></div>
+<script src="../data.js"></script>
+<script>
+{
+const S = window.SNF || {books:[]}, B = S.books || [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = t => String(t||'').replace(/\r/g,'').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p.replace(/\n/g,' '))
+  .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[\s(>"“])_(.+?)_(?=[\s.,;:!?)<"”]|$)/g,'$1<em>$2</em>') + '</p>').join('');
+const sentences = x => { const out = []; let buf = ''; String(x||'').replace(/…$/,'').split(/(?<=[.!?]["”']?)\s+(?=["“']?[A-Z])/).forEach(s => { buf += (buf ? ' ' : '') + s; if(!/\b(St|Mr|Mrs|Dr|Ms)\.$/.test(buf)){ out.push(buf); buf = ''; } }); if(buf) out.push(buf); return out; };
+const R = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* main line, second line, deep tone, paper tint */
+const PAL = [['#1f5eff','#00b3c7','#0b1f6b','#eaf0ff'],['#e1193a','#ff7a1a','#5c0a1c','#ffeee6'],['#6a2bd9','#ff3d81','#23115e','#f1ebff'],['#d98f00','#e8442a','#5a3600','#fff5d6'],
+             ['#0d7a70','#6bb536','#06302c','#e4f6ee'],['#9a1740','#d98a1f','#3d0718','#fbe9ea'],['#3f7fb5','#8f7fd6','#1c3350','#e9f2fa']];
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const ALL = []; B.forEach((b,i) => b.eps.forEach((e,j) => ALL.push({b, e, i, j, n:ALL.length})));
+const rgb = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+const mix = (a, b, t, al) => 'rgba(' + Math.round(a[0]+(b[0]-a[0])*t) + ',' + Math.round(a[1]+(b[1]-a[1])*t) + ',' + Math.round(a[2]+(b[2]-a[2])*t) + ',' + al + ')';
+
+/* ---------- the recipe: story data -> a figure. No random numbers anywhere. ---------- */
+function recipe(e){
+  const L = (String(e.t).toLowerCase().match(/[a-z0-9]/g) || ['a']).map(c => c >= 'a' ? c.charCodeAt(0) - 96 : 27 + (+c));
+  const words = String(e.t).trim().split(/\s+/).length, sym = words >= 2 ? words : Math.max(3, L.length);   /* fold of symmetry = words in the title */
+  const H = Math.min(L.length, 7), amp = [], ph = []; let norm = 0;
+  for(let i = 0; i < H; i++){ const a = (L[i] / 26) / (1 + i*.55); amp.push(a); ph.push(6.2832 * L[(i + H) % L.length] / 26); norm += a; }
+  const sen = sentences(e.x).map(s => s.split(/\s+/).length).filter(n => n > 0); if(!sen.length) sen.push(1);
+  const tot = sen.reduce((a,b) => a + b, 0), smax = Math.max.apply(null, sen), cum = []; let c = 0; sen.forEach(n => { c += n / tot; cum.push(c); });
+  const K = Math.max(16, Math.min(150, Math.round((e.w || 300) / 14)));          /* one ring for every 14 words */
+  const d = new Date(String(e.d) + 'T00:00:00Z'), ok = !isNaN(d), doy = ok ? Math.round((d - Date.UTC(d.getUTCFullYear(),0,0)) / 864e5) : 1;
+  const deg = ok ? (d.getUTCMonth() + 1) * 30 + d.getUTCDate() * 8 : 90, twist = deg / 360 * 6.2832;   /* the publication date turns the figure: 30° a month, 8° a day */
+  const freq = {}; L.forEach(v => { freq[v] = (freq[v] || 0) + 1; });
+  return {L, sym, H, amp, ph, norm, sen, smax, cum, K, doy, twist, freq, q:2 + L[L.length - 1] % 3, date:ok ? d.getUTCDate() + ' ' + MON[d.getUTCMonth()] : String(e.d), deg};
+}
+function wave(rc, th){ let f = 0; for(let i = 0; i < rc.H; i++) f += rc.amp[i] * Math.sin((i + 1) * rc.sym * th + rc.ph[i]); return f / rc.norm; }
+/* rings (closed curves) and chords, in a unit square centred on 0 */
+function geometry(rc, seg, kStep, twistAdd){
+  const rings = [], r0 = .15, r1 = .735, tw = rc.twist + (twistAdd || 0), wv = new Float32Array(seg + 1);
+  for(let k = 0; k < rc.K; k += kStep){
+    const t = rc.K > 1 ? k / (rc.K - 1) : 0; let j = 0; while(j < rc.cum.length - 1 && t > rc.cum[j]) j++;
+    const lo = j ? rc.cum[j-1] : 0, u = (t - lo) / Math.max(1e-6, rc.cum[j] - lo);
+    const a = .025 + .19 * Math.sin(Math.PI * u) * (.45 + .55 * rc.sen[j] / rc.smax), rho = r0 + (r1 - r0) * t, rot = tw * t * (j % 2 ? -1 : 1) + j * .4;
+    const P = new Float32Array((seg + 1) * 2);
+    for(let s = 0; s <= seg; s++){ const th = s / seg * 6.2832, r = rho * (1 + a * wave(rc, th + rot)); P[s*2] = r * Math.cos(th - 1.5708); P[s*2+1] = r * Math.sin(th - 1.5708); }
+    rings.push({P, t, j});
+  }
+  const n = Math.min(260, rc.L.length * 10), C = new Float32Array(n * 4), R = .9;
+  for(let i = 0; i < n; i++){ const a = i / n * 6.2832 + tw * .25, b = a * rc.q + tw; C[i*4] = R*Math.cos(a); C[i*4+1] = R*Math.sin(a); C[i*4+2] = R*Math.cos(b); C[i*4+3] = R*Math.sin(b); }
+  return {rings, C, n};
+}
+function setup(cv, css){ const px = Math.max(16, Math.round(css * DPR)); if(cv.width !== px){ cv.width = px; cv.height = px; } const c = cv.getContext('2d'); return c; }
+function chordStyle(c, pal, s, fine){ c.strokeStyle = mix(rgb(pal[1]), rgb(pal[0]), .3, fine ? .2 : .27); c.lineWidth = Math.max(.5, s * .0011); }
+function drawChords(c, g, s, from, to){ const h = s / 2; c.beginPath(); for(let i = from; i < to; i++){ c.moveTo(h + g.C[i*4]*h, h + g.C[i*4+1]*h); c.lineTo(h + g.C[i*4+2]*h, h + g.C[i*4+3]*h); } c.stroke(); }
+function ringStyle(c, pal, ring, s, thick){ c.strokeStyle = mix(rgb(pal[0]), rgb(ring.j % 2 ? pal[2] : pal[1]), ring.j % 2 ? .25 + .5*ring.t : ring.t, .72); c.lineWidth = Math.max(.6, s * thick); }
+function drawRing(c, ring, s, from, to){ const h = s / 2, P = ring.P; c.beginPath(); c.moveTo(h + P[from*2]*h, h + P[from*2+1]*h); for(let i = from + 1; i <= to; i++) c.lineTo(h + P[i*2]*h, h + P[i*2+1]*h); c.stroke(); }
+/* the title's letters sit on the rim at their place in the alphabet: A at the top, N at the bottom */
+function drawRim(c, rc, pal, s, letters){
+  const h = s / 2; c.fillStyle = pal[2]; c.strokeStyle = mix(rgb(pal[2]), rgb(pal[2]), 0, .25); c.lineWidth = Math.max(.5, s * .001);
+  c.beginPath(); c.arc(h, h, h * .925, 0, 6.2832); c.stroke();
+  Object.keys(rc.freq).forEach(k => { const a = (k - 1) / 26 * 6.2832 - 1.5708, n = rc.freq[k], x = h + Math.cos(a)*h*.925, y = h + Math.sin(a)*h*.925;
+    c.beginPath(); c.arc(x, y, s * (.006 + .0035 * n), 0, 6.2832); c.fill();
+    if(letters && k <= 26){ c.font = '700 ' + Math.max(9, s * .028).toFixed(1) + "px 'Familjen Grotesk',system-ui,sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String.fromCharCode(64 + (+k)), h + Math.cos(a)*h*.972, h + Math.sin(a)*h*.972); } });
+}
+function paint(cv, css, rc, pal, o){
+  const c = setup(cv, css), s = cv.width, g = geometry(rc, o.seg, o.kStep, o.twist); c.clearRect(0, 0, s, s); c.lineJoin = 'round';
+  c.globalCompositeOperation = 'multiply'; chordStyle(c, pal, s, o.fine); drawChords(c, g, s, 0, g.n);
+  g.rings.forEach(r => { ringStyle(c, pal, r, s, o.thick); drawRing(c, r, s, 0, o.seg); });
+  c.globalCompositeOperation = 'source-over'; drawRim(c, rc, pal, s, o.letters);
+}
+
+/* ---------- hero ---------- */
+let cur = 0, anim = 0, twist = 0, RC = null;
+const art = $('art'), stage = $('stage');
+const side = () => Math.max(120, stage.clientWidth || Math.min((window.innerWidth || 390) - 20, 600));
+function heroStatic(low){ const a = ALL[cur]; paint(art, side(), RC, PAL[a.i % PAL.length], {seg:low ? 120 : 360, kStep:low && RC.K > 70 ? 2 : 1, twist, thick:.0016, letters:true}); }
+function heroDraw(){
+  cancelAnimationFrame(anim); const a = ALL[cur], pal = PAL[a.i % PAL.length];
+  if(reduce){ heroStatic(false); return; }
+  const SEG = 360, c = setup(art, side()), s = art.width, g = geometry(RC, SEG, 1, twist); c.clearRect(0, 0, s, s); c.lineJoin = 'round';
+  const total = g.n * 3 + g.rings.length * SEG, t0 = performance.now(), DUR = 2600 + Math.min(3400, RC.K * 34); let done = 0;
+  function frame(now){
+    const e = Math.min(1, (now - t0) / DUR), want = Math.floor(total * (1 - Math.pow(1 - e, 2.2)));
+    c.globalCompositeOperation = 'multiply';
+    while(done < want){
+      if(done < g.n * 3){ const from = Math.floor(done / 3), to = Math.min(g.n, Math.ceil(want / 3)); chordStyle(c, pal, s, false); drawChords(c, g, s, from, to); done = to * 3; continue; }
+      const q = done - g.n * 3, k = Math.floor(q / SEG), from = q % SEG, to = Math.min(SEG, from + (want - done)); if(k >= g.rings.length){ done = total; break; }
+      ringStyle(c, pal, g.rings[k], s, .0016); drawRing(c, g.rings[k], s, from, to); done += to - from;
+    }
+    if(e < 1) anim = requestAnimationFrame(frame); else { c.globalCompositeOperation = 'source-over'; drawRim(c, RC, pal, s, true); }
+  }
+  anim = requestAnimationFrame(frame);
+}
+function show(n, scroll){
+  cur = ((n % ALL.length) + ALL.length) % ALL.length; const a = ALL[cur], pal = PAL[a.i % PAL.length], st = document.body.style; twist = 0; RC = recipe(a.e);
+  st.setProperty('--main', pal[0]); st.setProperty('--acc', pal[1]); st.setProperty('--deep', pal[2]); st.setProperty('--paper', pal[3]);
+  $('kick').textContent = 'Volume ' + R[a.i] + ' · ' + a.b.name + ' · ' + (a.j + 1) + ' of ' + a.b.eps.length;
+  $('title').innerHTML = String(a.e.t).split(' ').map((w,i) => '<span style="--i:'+i+'">' + esc(w) + '</span>').join(' ');
+  $('how').innerHTML = 'Drawn from its own data: <b>' + RC.L.length + '</b> title letters bend the line and dot the rim, <b>' + (a.e.w||0).toLocaleString('en') + '</b> words make <b>' + RC.K + '</b> rings, <b>' + RC.sen.length +
+    '</b> opening sentences set the bands, and <b>' + esc(RC.date) + '</b> turns it <b>' + RC.deg + '°</b>.';
+  $('read').textContent = 'Read “' + (a.e.t.length > 22 ? 'this story' : a.e.t) + '”';
+  document.querySelectorAll('.fp').forEach(f => f.setAttribute('aria-current', +f.dataset.n === cur ? 'true' : 'false'));
+  if(scroll) window.scrollTo({top:0, behavior:reduce ? 'auto' : 'smooth'});
+  heroDraw();
+}
+/* drag sideways to turn the rings against each other; tap to draw it again */
+let pd = null, raf = 0;
+stage.addEventListener('pointerdown', e => { pd = {x:e.clientX, y:e.clientY, t:twist, moved:false, id:e.pointerId}; });
+window.addEventListener('pointermove', e => { if(!pd || e.pointerId !== pd.id) return; const dx = e.clientX - pd.x; if(!pd.moved && Math.abs(dx) < 8) return;
+  if(!pd.moved){ pd.moved = true; cancelAnimationFrame(anim); } twist = pd.t + dx * .012; if(!raf) raf = requestAnimationFrame(() => { raf = 0; try{ heroStatic(true); }catch(err){} }); });
+const pu = e => { if(!pd || e.pointerId !== pd.id) return; const m = pd.moved; pd = null; if(m){ cancelAnimationFrame(raf); raf = 0; heroStatic(false); } else if(e.type === 'pointerup') heroDraw(); };
+window.addEventListener('pointerup', pu); window.addEventListener('pointercancel', pu);
+$('prev').addEventListener('click', () => show(cur - 1)); $('next').addEventListener('click', () => show(cur + 1));
+$('more').addEventListener('click', () => { const y = $('all').getBoundingClientRect().top + (window.pageYOffset || 0); window.scrollTo({top:y, behavior:reduce ? 'auto' : 'smooth'}); });
+$('read').addEventListener('click', () => openR(cur));
+window.addEventListener('keydown', e => { if($('reader').classList.contains('on')){ if(e.key === 'Escape') closeR(); return; } if(e.key === 'ArrowRight') show(cur + 1); if(e.key === 'ArrowLeft') show(cur - 1); });
+let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { try{ cancelAnimationFrame(anim); heroStatic(false); }catch(err){} }, 200); });
+
+/* ---------- the wall of 34 ---------- */
+function buildGrid(){
+  $('count').textContent = ALL.length + ' stories · ' + B.length + ' volumes';
+  $('more').firstChild.nodeValue = 'All ' + ALL.length + ' fingerprints ';
+  $('vols').innerHTML = B.map((b,i) => { const pal = PAL[i % PAL.length], first = sentences(b.eps[0] && b.eps[0].x)[0] || '';
+    return '<section class="vol" style="--m:'+pal[0]+';--p:'+pal[3]+'"><h3><i>'+R[i]+'</i><span>'+esc(b.name)+'</span><small>'+b.eps.length+' stories</small></h3><p>“'+esc(first)+'”</p><div class="grid">' +
+      b.eps.map((e,j) => { const n = ALL.findIndex(a => a.e === e); return '<button class="fp" type="button" data-n="'+n+'" aria-current="false"><canvas width="16" height="16" aria-hidden="true"></canvas><strong>'+esc(e.t)+'</strong><small>'+(e.w||0).toLocaleString('en')+' words</small></button>'; }).join('') + '</div></section>'; }).join('');
+  $('vols').addEventListener('click', e => { const f = e.target.closest('.fp'); if(f) show(+f.dataset.n, true); });
+  const todo = [...document.querySelectorAll('.fp')];
+  (function next(){ const f = todo.shift(); if(!f) return; try{ const a = ALL[+f.dataset.n], cv = f.querySelector('canvas'); paint(cv, Math.max(140, cv.clientWidth || 170), recipe(a.e), PAL[a.i % PAL.length], {seg:120, kStep:1, twist:0, thick:.0028, fine:true, letters:false}); }catch(err){ if(window.console) console.warn(err); }
+    requestAnimationFrame(next); })();
+}
+
+/* ---------- reader ---------- */
+let rN = 0;
+function openR(n){
+  const a = ALL[n]; if(!a) return; rN = n; const pal = PAL[a.i % PAL.length], r = $('reader'); r.style.setProperty('--main', pal[0]);
+  $('rVol').textContent = 'Volume ' + R[a.i] + ' · ' + a.b.name; $('rT').textContent = a.e.t;
+  $('rBy').textContent = 'by ' + a.e.a + ' · ' + a.e.d + ' · ' + (a.e.w||0).toLocaleString('en') + ' words';
+  $('rX').innerHTML = (a.i === 0 && a.j === 0 && S.text11) ? md(S.text11) : '<p>' + esc(a.e.x) + '</p><div class="note">Excerpt only in this prototype: the opening lines of the story.</div>';
+  $('rNext').textContent = 'Next · ' + ALL[(n + 1) % ALL.length].e.t + ' →';
+  try{ paint($('rArt'), 92, recipe(a.e), pal, {seg:120, kStep:1, twist:0, thick:.004, fine:true, letters:false}); }catch(err){}
+  r.querySelector('.sheet').scrollTop = 0; r.classList.add('on'); r.setAttribute('aria-hidden','false');
+}
+function closeR(){ $('reader').classList.remove('on'); $('reader').setAttribute('aria-hidden','true'); }
+$('rClose').addEventListener('click', closeR);
+$('rNext').addEventListener('click', () => { const n = (rN + 1) % ALL.length; show(n); openR(n); });
+$('reader').addEventListener('click', e => { if(e.target === $('reader')) closeR(); });
+
+try{ buildGrid(); }catch(err){ if(window.console) console.warn(err); }
+try{ if(ALL.length) show(0); }catch(err){ if(window.console) console.warn(err); }
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try{ if(reduce) heroStatic(false); }catch(err){} }, () => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{overflow:hidden;overflow-x:clip;font-family:'Outfit',system-ui,sans-serif;color:#1b2340;
+  background:linear-gradient(#8fd0ff,#ffe7d2 70%,#cdeccf);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.lb{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;
+  min-width:46px;height:46px;padding:0 4px;border-radius:23px;background:#fff;
+  box-shadow:0 6px 18px rgba(27,35,64,.22),inset 0 0 0 3px var(--c);
+  font-weight:900;font-size:16px;letter-spacing:.02em;will-change:transform,opacity;transition:opacity .35s}
+.lb b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;font-size:15px}
+.lb span{display:none;padding-right:14px;white-space:nowrap;font-weight:700}
+.lb::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:16px;margin-left:-1.5px;background:var(--c);border-radius:0 0 3px 3px}
+@media(min-width:820px){.lb span{display:block}}
+body.focus .lb{opacity:0!important;pointer-events:none}
+header{position:fixed;left:0;right:0;top:0;z-index:3;padding:18px 20px 0;pointer-events:none;transition:opacity .4s,transform .4s}
+header small{display:inline-block;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  background:#1b2340;color:#fff;padding:5px 12px;border-radius:99px}
+header h1{margin-top:10px;font-weight:900;font-size:clamp(34px,10.5vw,64px);line-height:.92;letter-spacing:-.03em;
+  text-shadow:0 2px 0 rgba(255,255,255,.6)}
+header h1 i{font-style:normal;color:#ff4d6d}
+header p{margin-top:8px;max-width:22em;font-size:16px;font-weight:500;line-height:1.35;opacity:.8}
+body.focus header{opacity:0;transform:translateY(-20px)}
+#hint{position:fixed;left:50%;bottom:22px;z-index:3;transform:translateX(-50%);white-space:nowrap;
+  background:rgba(255,255,255,.9);padding:12px 18px;border-radius:99px;font-size:15px;font-weight:700;
+  box-shadow:0 8px 24px rgba(27,35,64,.18);pointer-events:none;transition:opacity .5s;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-6px)}}
+body.focus #hint,body.touched #hint{opacity:0}
+#back{position:fixed;left:14px;top:14px;z-index:6;height:46px;padding:0 18px;border-radius:99px;background:#fff;
+  font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(27,35,64,.2);opacity:0;pointer-events:none;
+  transform:translateY(-12px);transition:.35s}
+body.focus #back{opacity:1;pointer-events:auto;transform:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;max-height:54%;display:flex;flex-direction:column;
+  background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  border-radius:28px 28px 0 0;box-shadow:0 -14px 50px rgba(27,35,64,.22);
+  transform:translateY(106%);transition:transform .6s cubic-bezier(.2,.9,.2,1)}
+body.focus #sheet{transform:none}
+#sheet .top{flex:none;display:flex;align-items:center;gap:12px;padding:16px 16px 12px 20px;border-bottom:2px solid rgba(27,35,64,.08)}
+#sheet .num{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--c,#1e90ff);
+  color:#fff;font-weight:900;font-size:22px;box-shadow:0 6px 0 rgba(27,35,64,.15)}
+#sheet .tt{flex:1;min-width:0}
+#sheet .tt small{display:block;font-size:15px;font-weight:700;opacity:.6}
+#sheet .tt h2{font-size:23px;font-weight:900;line-height:1.05;letter-spacing:-.01em}
+#sheet .nav{flex:none;width:46px;height:46px;border-radius:50%;background:#1b2340;color:#fff;font-size:20px;font-weight:700}
+#list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px calc(14px + env(safe-area-inset-bottom))}
+.st{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:8px 10px;border-radius:16px;text-align:left;
+  opacity:0;transform:translateY(14px);animation:rise .5s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*55ms + 180ms)}
+.st:active{background:rgba(27,35,64,.07)}
+@keyframes rise{to{opacity:1;transform:none}}
+.st em{flex:none;width:34px;font-style:normal;font-weight:900;font-size:20px;color:var(--c)}
+.st div{flex:1;min-width:0}
+.st strong{display:block;font-size:18px;font-weight:700;line-height:1.15}
+.st small{font-size:15px;opacity:.62}
+.st u{flex:none;text-decoration:none;font-size:20px;opacity:.4}
+@media(min-width:820px){#sheet{left:auto;right:18px;bottom:18px;width:400px;max-height:76%;border-radius:28px;transform:translateX(120%)}
+  #hint{bottom:30px}}
+#reader{position:fixed;inset:0;z-index:20;background:#fffaf2;overflow-y:auto;overscroll-behavior:contain;
+  transform:translateY(102%);transition:transform .55s cubic-bezier(.2,.9,.2,1);visibility:hidden}
+#reader.on{transform:none;visibility:visible}
+#reader .bar{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,250,242,.94);z-index:1}
+#reader .x{flex:none;height:46px;padding:0 18px;border-radius:99px;background:#1b2340;color:#fff;font-weight:700;font-size:16px}
+#reader .bar span{font-size:15px;font-weight:700;opacity:.6;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reader .in{max-width:640px;margin:0 auto;padding:18px 24px 80px}
+#reader h3{font-size:clamp(32px,9vw,52px);font-weight:900;line-height:.98;letter-spacing:-.02em}
+#reader .by{margin:14px 0 22px;padding-bottom:16px;border-bottom:4px solid var(--c);font-size:16px;font-weight:500}
+#reader .tx p{font-family:'Lora',Georgia,serif;font-size:18.5px;line-height:1.7;margin-bottom:1.1em}
+#reader .note{font-size:15px;font-weight:500;opacity:.65;margin-top:22px}
+#fallback{display:none;position:fixed;inset:0;z-index:4;overflow-y:auto;padding:240px 16px 40px}
+body.nogl #fallback{display:block}body.nogl #gl,body.nogl #hint,body.nogl #labels{display:none}
+#fallback button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin-bottom:10px;padding:10px 14px;border-radius:20px;
+  background:#fff;font-size:19px;font-weight:700;text-align:left;box-shadow:0 6px 18px rgba(27,35,64,.12)}
+#fallback b{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--c);color:#fff}
+@media(prefers-reduced-motion:reduce){#hint{animation:none}.st{animation-duration:.01s}#sheet,#reader{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A sunlit sculpture park with seven monuments, one for each volume"></canvas>
+<div id="labels"></div>
+<header>
+  <small>Thornus Sculpture Park</small>
+  <h1>From Serfs<br><i>&amp;</i> Frauds</h1>
+  <p>Seven monuments. Thirty-four stories. Walk around them.</p>
+</header>
+<div id="hint">Drag to orbit &middot; tap a monument</div>
+<button id="back" type="button">&larr; Whole park</button>
+<div id="fallback"></div>
+<section id="sheet" aria-live="polite">
+  <div class="top">
+    <div class="num" id="sNum">I</div>
+    <div class="tt"><small id="sMeta"></small><h2 id="sName"></h2></div>
+    <button class="nav" id="prev" type="button" aria-label="Previous volume">&lsaquo;</button>
+    <button class="nav" id="next" type="button" aria-label="Next volume">&rsaquo;</button>
+  </div>
+  <div id="list"></div>
+</section>
+<article id="reader" aria-hidden="true">
+  <div class="bar"><button class="x" type="button" id="rClose">&larr; Back</button><span id="rVol"></span></div>
+  <div class="in"><h3 id="rT"></h3><div class="by" id="rBy"></div><div class="tx" id="rX"></div></div>
+</article>
+<script src="../data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const S = window.SNF || {books:[]};
+const B = S.books || [];
+const R = ['I','II','III','IV','V','VI','VII'];
+const PAL = ['#1e90ff','#ff3b5c','#7a5cff','#ffb400','#12b8a6','#e0399a','#5b8fd8'];
+const PAL2 = ['#8fd0ff','#ffb199','#ff8ad8','#ff7a1a','#b6f04a','#ffa24a','#cdb8ff'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = t => esc(t).split(/\n\s*\n/).map(p => '<p>' + p.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/_(.+?)_/g,'<em>$1</em>').replace(/\n/g,' ') + '</p>').join('');
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let focused = -1, flyTo = () => {}, flyHome = () => {};
+
+/* ---------- UI (works with or without WebGL) ---------- */
+function showVolume(i){
+  const b = B[i]; if(!b) return;
+  focused = i;
+  const sheet = $('sheet');
+  sheet.style.setProperty('--c', PAL[i]);
+  $('sNum').textContent = R[i];
+  $('sName').textContent = b.name;
+  const words = b.eps.reduce((a,e)=>a+(e.w||0),0);
+  $('sMeta').textContent = 'Volume ' + R[i] + ' · ' + b.eps.length + ' stories · ' + words.toLocaleString('en') + ' words';
+  $('list').innerHTML = b.eps.map((e,j)=>'<button class="st" type="button" data-j="'+j+'" style="--i:'+j+'"><em>'+(j+1)+'</em><div><strong>'+esc(e.t)+'</strong><small>'+esc(e.a)+' · '+(e.w||0).toLocaleString('en')+' words</small></div><u>&rarr;</u></button>').join('');
+  $('list').scrollTop = 0;
+  document.body.classList.add('focus','touched');
+  flyTo(i);
+}
+function home(){ focused = -1; document.body.classList.remove('focus'); flyHome(); }
+function openStory(i,j){
+  const b = B[i], e = b && b.eps[j]; if(!e) return;
+  const r = $('reader');
+  r.style.setProperty('--c', PAL[i]);
+  $('rVol').textContent = 'Volume ' + R[i] + ' · ' + b.name;
+  $('rT').textContent = e.t;
+  $('rBy').textContent = 'by ' + e.a + ' · ' + e.d + ' · ' + (e.w||0).toLocaleString('en') + ' words';
+  const full = (i === 0 && j === 0 && S.text11);
+  $('rX').innerHTML = full ? md(S.text11) : '<p>' + esc(e.x) + '</p><div class="note">This is the opening of the story — the mockup shows excerpts for all but the first tale.</div>';
+  r.scrollTop = 0; r.classList.add('on'); r.setAttribute('aria-hidden','false');
+}
+$('list').addEventListener('click', ev => { const b = ev.target.closest('.st'); if(b) openStory(focused, +b.dataset.j); });
+$('rClose').addEventListener('click', () => { $('reader').classList.remove('on'); $('reader').setAttribute('aria-hidden','true'); });
+$('back').addEventListener('click', home);
+$('prev').addEventListener('click', () => showVolume((focused + B.length - 1) % B.length));
+$('next').addEventListener('click', () => showVolume((focused + 1) % B.length));
+$('fallback').innerHTML = B.map((b,i)=>'<button type="button" data-i="'+i+'" style="--c:'+PAL[i]+'"><b>'+R[i]+'</b>'+esc(b.name)+'</button>').join('');
+$('fallback').addEventListener('click', ev => { const b = ev.target.closest('button'); if(b) showVolume(+b.dataset.i); });
+
+/* ---------- 3D park ---------- */
+function initGL(){
+  const T = window.THREE; if(!T) throw new Error('three missing');
+  const canvas = $('gl');
+  const renderer = new T.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const scene = new T.Scene();
+  const HORIZON = 0xffe7d2;
+  scene.fog = new T.Fog(HORIZON, 38, 120);
+  const camera = new T.PerspectiveCamera(50, 1, 0.5, 700);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  /* sky dome */
+  const skyGeo = new T.SphereGeometry(300, 32, 20);
+  { const pos = skyGeo.attributes.position, col = new Float32Array(pos.count*3);
+    const h = new T.Color(HORIZON), z = new T.Color(0x6dbfff), c = new T.Color();
+    for(let i=0;i<pos.count;i++){ let k = Math.max(0, pos.getY(i)/300); k = Math.min(1, k/0.6); k = k*k*(3-2*k); c.copy(h).lerp(z,k); col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
+    skyGeo.setAttribute('color', new T.BufferAttribute(col,3)); }
+  const skyMat = new T.MeshBasicMaterial({vertexColors:true, side:T.BackSide, fog:false});
+  scene.add(new T.Mesh(skyGeo, skyMat));
+  try{ const pm = new T.PMREMGenerator(renderer), es = new T.Scene(); es.add(new T.Mesh(skyGeo, skyMat));
+       scene.environment = pm.fromScene(es, 0.04, 0.1, 1000).texture; pm.dispose(); }catch(e){}
+
+  /* light */
+  scene.add(new T.HemisphereLight(0xdff1ff, 0xf3c9a6, 0.42));
+  const sun = new T.DirectionalLight(0xfff2dc, 0.78);
+  sun.position.set(14, 24, 9); sun.castShadow = true;
+  const sm = Math.min(window.innerWidth, window.innerHeight) < 600 ? 1024 : 2048;
+  sun.shadow.mapSize.set(sm, sm); sun.shadow.radius = 5; sun.shadow.bias = -0.0005;
+  Object.assign(sun.shadow.camera, {left:-22,right:22,top:22,bottom:-22,near:1,far:70});
+  scene.add(sun);
+
+  const M = (c,o) => new T.MeshStandardMaterial(Object.assign({color:c, roughness:.36, metalness:.04, envMapIntensity:.32}, o||{}));
+  const mesh = (g,m,x,y,z) => { const o = new T.Mesh(g,m); o.position.set(x||0,y||0,z||0); o.castShadow = true; o.receiveShadow = true; return o; };
+
+  /* ground: lawn + painted plaza */
+  const lawn = new T.Mesh(new T.CircleGeometry(160, 64), new T.MeshStandardMaterial({color:0xb9e6bd, roughness:1, envMapIntensity:.1}));
+  lawn.rotation.x = -Math.PI/2; lawn.receiveShadow = true; scene.add(lawn);
+  const RING = 8.2, PLAZA = 14;
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const g = cv.getContext('2d'), c = 512, k = 512/PLAZA;
+    const gr = g.createRadialGradient(c,c,0,c,c,512); gr.addColorStop(0,'#fff6e6'); gr.addColorStop(.75,'#f6e3c8'); gr.addColorStop(1,'#eed3b0');
+    g.fillStyle = gr; g.beginPath(); g.arc(c,c,512,0,7); g.fill();
+    g.globalAlpha = .5; for(let i=0;i<2600;i++){ g.fillStyle = ['#fff','#e7c9a2','#f9d9c8','#d9c0a0'][i%4]; const a = rnd()*7, r = Math.sqrt(rnd())*505; g.fillRect(c+Math.cos(a)*r, c+Math.sin(a)*r, 2+rnd()*3, 2+rnd()*3); }
+    g.globalAlpha = 1; g.lineCap = 'round';
+    g.strokeStyle = '#ffffff'; g.lineWidth = 2.1*k; g.beginPath(); g.arc(c,c,RING*k,0,7); g.stroke();
+    g.strokeStyle = '#f3b9a0'; g.lineWidth = .14*k; g.setLineDash([.5*k,.5*k]); g.beginPath(); g.arc(c,c,RING*k,0,7); g.stroke(); g.setLineDash([]);
+    for(let i=0;i<7;i++){ const a = i/7*Math.PI*2; g.strokeStyle = PAL[i]; g.globalAlpha = .55; g.lineWidth = .32*k;
+      g.beginPath(); g.moveTo(c+Math.sin(a)*2.6*k, c+Math.cos(a)*2.6*k); g.lineTo(c+Math.sin(a)*(RING-2)*k, c+Math.cos(a)*(RING-2)*k); g.stroke(); }
+    g.globalAlpha = 1;
+    for(let i=0;i<7;i++){ const a = i/7*Math.PI*2; g.fillStyle = PAL[i]; g.globalAlpha = .28; g.beginPath(); g.arc(c+Math.sin(a)*RING*k, c+Math.cos(a)*RING*k, 2.5*k, 0, 7); g.fill(); }
+    g.globalAlpha = 1; g.strokeStyle = '#e7c39c'; g.lineWidth = .3*k; g.beginPath(); g.arc(c,c,505,0,7); g.stroke();
+    const tex = new T.CanvasTexture(cv); tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const plaza = new T.Mesh(new T.CircleGeometry(PLAZA, 72), new T.MeshStandardMaterial({map:tex, roughness:.95, envMapIntensity:.12}));
+    plaza.rotation.x = -Math.PI/2; plaza.rotation.z = Math.PI/2; plaza.position.y = .02; plaza.receiveShadow = true; scene.add(plaza); }
+
+  /* centre piece: sundial fountain */
+  { const g = new T.Group();
+    g.add(mesh(new T.CylinderGeometry(2.1,2.3,.35,48), M(0xffffff,{roughness:.6}),0,.18,0));
+    g.add(mesh(new T.CylinderGeometry(1.75,1.75,.12,48), M(0x9fe3ff,{roughness:.08,metalness:.3,envMapIntensity:1}),0,.36,0));
+    g.add(mesh(new T.SphereGeometry(.55,32,24), M(0xffd84a,{roughness:.18,metalness:.6,envMapIntensity:1}),0,1.05,0));
+    g.add(mesh(new T.CylinderGeometry(.12,.2,.6,16), M(0xffffff),0,.6,0));
+    scene.add(g); }
+
+  /* the seven monuments */
+  const mons = [];
+  const builders = [
+    (g,c,c2) => { /* I twisted tower of streets */
+      let y = 0; for(let i=0;i<7;i++){ const s = 1.5 - i*.14, h = .62; const b = mesh(new T.BoxGeometry(s,h,s), M(i%2?c2:c), 0, y+h/2, 0); b.rotation.y = i*.42; g.add(b); y += h; }
+      const top = mesh(new T.OctahedronGeometry(.42), M(0xffd84a,{metalness:.6,roughness:.2,envMapIntensity:1}),0,y+.55,0); g.add(top); g.userData.spin = [[top,'y',1.2]]; return y+1; },
+    (g,c,c2) => { /* II knot of sin */
+      const k = mesh(new T.TorusKnotGeometry(1.0,.3,180,24,2,3), M(c,{roughness:.16,metalness:.25,envMapIntensity:.9}),0,2.35,0);
+      g.add(k); g.add(mesh(new T.CylinderGeometry(.14,.3,1.1,16), M(c2),0,.55,0)); g.userData.spin = [[k,'y',.5]]; return 4.1; },
+    (g,c,c2) => { /* III RedLink core with rings */
+      const core = mesh(new T.IcosahedronGeometry(1.05,0), M(c,{flatShading:true,roughness:.22,metalness:.2,envMapIntensity:.8}),0,2.5,0);
+      const r1 = mesh(new T.TorusGeometry(1.7,.07,12,80), M(c2,{metalness:.5,roughness:.2}),0,2.5,0); r1.rotation.x = 1.1;
+      const r2 = mesh(new T.TorusGeometry(1.42,.05,12,80), M(0xffffff,{metalness:.5,roughness:.2}),0,2.5,0); r2.rotation.x = -.7; r2.rotation.y = .6;
+      const moon = mesh(new T.SphereGeometry(.2,20,16), M(0xff3b5c,{emissive:0xff3b5c,emissiveIntensity:.5}),1.7,0,0); r1.add(moon);
+      g.add(core,r1,r2); g.add(mesh(new T.ConeGeometry(.5,1.3,5), M(c2),0,.65,0));
+      g.userData.spin = [[core,'y',.6],[r1,'z',.9],[r2,'z',-.6]]; return 4.4; },
+    (g,c,c2) => { /* IV totem of the resistance */
+      const rs = [1.15,.62,1.0,.5,.86,.4]; let y = 0;
+      rs.forEach((r,i) => { const h = i%2 ? .42 : .66; g.add(mesh(new T.CylinderGeometry(r*.92,r,h,i%2?32:6), M(i%2?c2:c,{metalness:.35,roughness:.25,envMapIntensity:.9}),0,y+h/2,0)); y += h; });
+      const star = mesh(new T.OctahedronGeometry(.6), M(0xfff07a,{metalness:.7,roughness:.15,envMapIntensity:1}),0,y+.8,0); star.scale.y = 1.5; g.add(star);
+      g.userData.spin = [[star,'y',1.4]]; g.userData.bob = [[star,y+.8,.14]]; return y+1.8; },
+    (g,c,c2) => { /* V arch of the black ragnarok */
+      const arch = mesh(new T.TorusGeometry(1.45,.42,24,72,Math.PI), M(c,{roughness:.28}),0,0,0); g.add(arch);
+      const orb = mesh(new T.SphereGeometry(.62,36,28), M(0x18212b,{roughness:.06,metalness:.85,envMapIntensity:1.4}),0,1.0,0); g.add(orb);
+      g.add(mesh(new T.TorusGeometry(.95,.05,10,60), M(c2,{metalness:.4}),0,1.0,0));
+      g.userData.bob = [[orb,1.0,.2]]; g.userData.spin = [[g.children[2],'y',.8]]; return 2.4; },
+    (g,c,c2) => { /* VI five pillars of the fifth death */
+      for(let i=0;i<5;i++){ const a = (i-2)*.62, h = 1.1 + i*.62, x = Math.sin(a)*1.15, z = Math.cos(a)*1.15 - .6;
+        const m = M(new T.Color(c).lerp(new T.Color(c2), i/4));
+        g.add(mesh(new T.CylinderGeometry(.3,.3,h,24), m, x, h/2, z)); g.add(mesh(new T.SphereGeometry(.3,24,16), m, x, h, z)); }
+      const skull = mesh(new T.DodecahedronGeometry(.34), M(0xffffff,{flatShading:true}),0,.34,.25); g.add(skull); g.userData.spin = [[skull,'y',.7]]; return 4.1; },
+    (g,c,c2) => { /* VII the elegy: a slender vessel with a halo */
+      const pts = []; for(let i=0;i<=40;i++){ const t = i/40; pts.push(new T.Vector2(.18 + .78*Math.pow(Math.sin(t*Math.PI),1.6)*(1-t*.45) + .12*Math.sin(t*9), t*3.5)); }
+      const v = mesh(new T.LatheGeometry(pts, 48), M(c,{roughness:.2,metalness:.15,envMapIntensity:.9,side:T.DoubleSide}),0,0,0); g.add(v);
+      const halo = mesh(new T.TorusGeometry(.75,.06,12,64), M(c2,{metalness:.6,roughness:.15,envMapIntensity:1}),0,4.15,0); halo.rotation.x = 1.25; g.add(halo);
+      g.userData.spin = [[halo,'z',.8]]; g.userData.bob = [[halo,4.15,.12]]; return 4.6; }
+  ];
+  B.forEach((b,i) => {
+    const a = i/7*Math.PI*2, g = new T.Group(), inner = new T.Group();
+    g.position.set(Math.sin(a)*RING, 0, Math.cos(a)*RING); g.rotation.y = a;
+    g.add(mesh(new T.CylinderGeometry(1.75,1.9,.5,48), M(0xffffff,{roughness:.55}),0,.25,0));
+    g.add(mesh(new T.CylinderGeometry(1.93,1.93,.12,48), M(PAL[i]),0,.1,0));
+    inner.position.y = .5; g.add(inner);
+    const h = (builders[i] || builders[0])(inner, PAL[i], PAL2[i]) + .5;
+    inner.userData.h = h;
+    const hit = new T.Mesh(new T.CylinderGeometry(2.1,2.1,h+.6,10), new T.MeshBasicMaterial()); hit.position.y = (h+.6)/2; hit.visible = false; g.add(hit);
+    g.traverse(o => { o.userData.idx = i; });
+    scene.add(g); mons.push({g, inner, h, a, pop:0, top:new T.Vector3(g.position.x, h+1.1, g.position.z)});
+  });
+
+  /* trees, bushes, clouds */
+  { const trunk = M(0xc79a6b,{roughness:.9}), greens = [0x7ed6a0,0x9be7b0,0xffb3c7,0x6fcf97,0xffd27a,0xa5e0ff];
+    for(let i=0;i<64;i++){ const a = rnd()*Math.PI*2, r = PLAZA + 1.5 + rnd()*30, s = .7 + rnd()*1.1, x = Math.sin(a)*r, z = Math.cos(a)*r, m = M(greens[i%greens.length],{roughness:.8});
+      if(i%3){ scene.add(mesh(new T.CylinderGeometry(.12*s,.16*s,1.1*s,8), trunk, x, .55*s, z)); scene.add(mesh(new T.ConeGeometry(.85*s,2.3*s,9), m, x, 2.0*s, z)); scene.add(mesh(new T.ConeGeometry(.6*s,1.6*s,9), m, x, 3.0*s, z)); }
+      else { scene.add(mesh(new T.CylinderGeometry(.12*s,.16*s,1.4*s,8), trunk, x, .7*s, z)); scene.add(mesh(new T.SphereGeometry(1.0*s,18,14), m, x, 2.0*s, z)); } }
+    for(let i=0;i<26;i++){ const a = rnd()*Math.PI*2, r = 11.2 + rnd()*2.4; const b = mesh(new T.SphereGeometry(.35+rnd()*.35,14,10), M(greens[i%3],{roughness:.9}), Math.sin(a)*r, .2, Math.cos(a)*r); b.scale.y = .7; scene.add(b); } }
+  const clouds = new T.Group(); scene.add(clouds);
+  { const cm = new T.MeshStandardMaterial({color:0xffffff, roughness:1, envMapIntensity:.5, fog:false});
+    for(let i=0;i<9;i++){ const c = new T.Group(), a = i/9*Math.PI*2 + rnd(), r = 34 + rnd()*40; c.position.set(Math.sin(a)*r, 15 + rnd()*12, Math.cos(a)*r);
+      for(let j=0;j<5;j++){ const s = new T.Mesh(new T.SphereGeometry(2+rnd()*2.4,16,12), cm); s.position.set((j-2)*2.6, rnd()*1.2, rnd()*2-1); s.scale.y = .62; c.add(s); }
+      clouds.add(c); } }
+
+  /* labels */
+  const labels = B.map((b,i) => { const el = document.createElement('button'); el.type = 'button'; el.className = 'lb'; el.style.setProperty('--c', PAL[i]);
+    el.innerHTML = '<b>'+R[i]+'</b><span>'+esc(b.name)+'</span>'; el.setAttribute('aria-label','Volume '+R[i]+': '+b.name);
+    el.addEventListener('click', () => showVolume(i)); $('labels').appendChild(el); return el; });
+
+  /* camera rig */
+  let W = 1, H = 1, portrait = true;
+  const homeR = () => portrait ? 31 : 25;
+  const want = {th:.6, ph:1.02, r:60, x:0, y:1.4, z:0, off:0}, cur = Object.assign({}, want); cur.r = 70; cur.ph = .5; cur.th = -1.2;
+  want.r = 0; let idle = 0;
+  function resize(){ W = canvas.clientWidth || window.innerWidth; H = canvas.clientHeight || window.innerHeight; portrait = W < H*.95;
+    renderer.setSize(W, H, false); camera.aspect = W/H; camera.fov = portrait ? 56 : 46; if(focused < 0) want.r = homeR(); else flyTo(focused); }
+  flyHome = () => { want.x = 0; want.y = 1.4; want.z = 0; want.r = homeR(); want.ph = 1.02; want.off = 0; };
+  flyTo = i => { const m = mons[i]; if(!m) return; const p = m.g.position; want.x = p.x; want.y = m.h*.5; want.z = p.z;
+    want.r = (portrait ? 12.5 : 11) + m.h*.35; want.ph = 1.26; want.off = portrait ? .2 : 0;
+    let d = (m.a + .55 - cur.th) % (Math.PI*2); if(d > Math.PI) d -= Math.PI*2; if(d < -Math.PI) d += Math.PI*2; want.th = cur.th + d; m.pop = 1; idle = -3; };
+  resize(); window.addEventListener('resize', resize);
+  if(window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+
+  /* pointer: orbit, pinch, tap */
+  const pts = new Map(); let moved = 0, downT = 0, pinch = 0;
+  const ray = new T.Raycaster(), v2 = new T.Vector2();
+  canvas.addEventListener('pointerdown', e => { try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if(pts.size === 1){ moved = 0; downT = performance.now(); } pinch = 0; idle = 0; });
+  canvas.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if(!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; idle = 0;
+    if(pts.size === 1){ moved += Math.abs(dx) + Math.abs(dy); want.th -= dx*.0065; want.ph = Math.max(.3, Math.min(1.45, want.ph - dy*.005)); if(moved > 12) document.body.classList.add('touched'); }
+    else if(pts.size === 2){ const a = [...pts.values()], d = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); if(pinch) want.r = Math.max(6, Math.min(55, want.r * pinch/d)); pinch = d; moved = 99; } });
+  const up = e => { if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); pinch = 0;
+    if(e.type === 'pointerup' && pts.size === 0 && moved < 10 && performance.now() - downT < 500){
+      const r = canvas.getBoundingClientRect(); v2.set((e.clientX - r.left)/r.width*2 - 1, -((e.clientY - r.top)/r.height*2 - 1)); ray.setFromCamera(v2, camera);
+      const hit = ray.intersectObjects(mons.map(m => m.g), true)[0]; if(hit && hit.object.userData.idx != null) showVolume(hit.object.userData.idx); } };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); want.r = Math.max(6, Math.min(55, want.r * (1 + Math.sign(e.deltaY)*.08))); idle = 0; }, {passive:false});
+
+  /* loop */
+  const v = new T.Vector3(); let last = performance.now(), t = 0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last)/1000); last = now; t += dt; idle += dt;
+    if(document.hidden) return;
+    if(!reduce && idle > 1.6 && !pts.size && !$('reader').classList.contains('on')) want.th += dt * (focused < 0 ? .07 : .11);
+    const k = 1 - Math.exp(-dt*3.4); for(const key in cur) cur[key] += (want[key] - cur[key]) * k;
+    const sp = Math.sin(cur.ph), tx = cur.x, ty = cur.y, tz = cur.z;
+    camera.position.set(tx + cur.r*sp*Math.sin(cur.th), ty + cur.r*Math.cos(cur.ph), tz + cur.r*sp*Math.cos(cur.th));
+    camera.lookAt(tx, ty, tz);
+    if(cur.off > .002) camera.setViewOffset(W, H, 0, cur.off*H, W, H); else { camera.clearViewOffset(); }
+    camera.updateProjectionMatrix();
+    mons.forEach((m,i) => {
+      if(!reduce){ (m.inner.userData.spin||[]).forEach(s => { s[0].rotation[s[1]] += dt*s[2]; }); (m.inner.userData.bob||[]).forEach(b => { b[0].position.y = b[1] + Math.sin(t*1.3 + i)*b[2]; }); }
+      m.pop *= Math.exp(-dt*2.6); const sel = i === focused ? 1.06 : 1, s = sel + .16*m.pop*Math.sin(m.pop*13);
+      m.inner.scale.set(s, sel + .22*m.pop*Math.sin(m.pop*13 + 1), s);
+      v.copy(m.top).project(camera); const el = labels[i];
+      if(v.z > 1 || v.z < -1){ el.style.opacity = 0; } else { const x = (v.x*.5+.5)*W, y = (-v.y*.5+.5)*H; el.style.opacity = 1;
+        el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%) translateY(-16px)'; el.style.zIndex = Math.round((1 - v.z)*100000); }
+    });
+    if(!reduce) clouds.rotation.y = t*.012;
+    renderer.render(scene, camera);
+  }
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); document.body.classList.add('nogl'); });
+  want.r = homeR(); requestAnimationFrame(frame);
+}
+try{ initGL(); }catch(err){ document.body.classList.add('nogl'); if(window.console) console.warn('3D unavailable:', err); }
+}
+</script>
+</body>
+</html>

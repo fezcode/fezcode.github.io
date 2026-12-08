@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poster Wall</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.5 "Instrument Sans","Helvetica Neue",Arial,sans-serif;background:#F3EDDF;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+#wall{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;--x:.6;--y:.4;--ax:.2;--ay:-.2;font-family:"Anybody","Arial Black",Impact,sans-serif}
+.poster{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;--p:.94;--b:5%;color:var(--ink);background:var(--ink)}
+.front{position:absolute;inset:0;background:var(--bg);color:var(--ink);overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;
+  clip-path:polygon(0 0,calc(var(--p)*200%) 0,0 calc(var(--p)*200%));will-change:clip-path}
+.peeled .front{pointer-events:none}
+.curl{position:absolute;inset:0;pointer-events:none;z-index:9;background:linear-gradient(to bottom right,transparent calc(var(--p)*100% - var(--b) - 5%),rgba(0,0,0,.22) calc(var(--p)*100% - var(--b)),var(--ink) calc(var(--p)*100% - var(--b)),rgba(255,255,255,.55) calc(var(--p)*100% - var(--b)*.5),var(--ink) calc(var(--p)*100%))}
+.curl::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent calc(var(--p)*100% - var(--b)),var(--ink) calc(var(--p)*100% - var(--b)),var(--ink) calc(var(--p)*100%));opacity:.72}
+.back{position:absolute;inset:0;background:var(--ink);color:var(--bg);padding:18px 16px 16px;display:flex;flex-direction:column;overflow-y:auto}
+.back::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom right,transparent calc(var(--p)*100%),rgba(0,0,0,.34) calc(var(--p)*100%),transparent calc(var(--p)*100% + 8%));opacity:calc(var(--p)*5)}
+
+/* responsive type engine: --x/--y are the smoothed touch position (0..1) */
+.v{display:inline-block;white-space:nowrap;text-transform:uppercase;
+  font-weight:calc(var(--wmin,100) + (var(--wmax,900) - var(--wmin,100))*var(--t,var(--x)));
+  font-stretch:calc(var(--smin,50)*1% + (var(--smax,150) - var(--smin,50))*var(--u,var(--y))*1%)}
+.cap{position:absolute;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;font:600 15px/1.15 "Anybody",Arial,sans-serif;font-stretch:110%;letter-spacing:.06em;text-transform:uppercase;z-index:5;pointer-events:none}
+.ct{top:14px}.cb{bottom:14px;right:24%}
+.cap span:last-child{text-align:right}
+.cb i{font-style:normal;display:inline-block;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translate(5px,5px)}}
+
+/* 1 — numeral */
+.p1{--bg:#1B3CF2;--ink:#F4EEDD;--dark:#1B3CF2}
+.p1 .rain{position:absolute;inset:-20% -40%;background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(244,238,221,.2) 26px 28px);transform:skewX(calc(-12deg + var(--ax)*-22deg))}
+.p1 .num{position:absolute;right:-1%;top:8%;line-height:.76;--smin:60}
+.p1 .ttl{position:absolute;left:14px;bottom:11%;display:grid;line-height:.9;gap:.04em}
+.p1 .ttl .v{--t:calc(1 - var(--x));--smax:85;justify-self:start}
+/* 2 — repetition */
+.p2{--bg:#E8281F;--ink:#FFD6DC;--dark:#C2170F}
+.p2 .pre{position:absolute;left:14px;top:9.5%;font-weight:300;font-stretch:150%;font-size:min(6.4vw,34px);text-transform:uppercase;letter-spacing:.3em}
+.p2 .rows{position:absolute;left:8px;right:0;top:15.5%;display:grid;justify-items:start}
+.p2 .row{line-height:.81;--u:var(--x);--t:calc(1 - min(1,2.4*max(var(--y) - var(--k),var(--k) - var(--y))))}
+.p2 .row:nth-child(even){color:transparent;-webkit-text-stroke:2px var(--ink)}
+/* 3 — rotation + layers */
+.p3{--bg:#F1FF3A;--ink:#4A1FE0;--dark:#4A1FE0}
+.p3 .arc{position:absolute;right:-48%;top:20%;width:112%;aspect-ratio:1;border-radius:50%;border:min(5.5vw,34px) solid var(--ink);border-right-color:transparent;border-bottom-color:transparent;transform:rotate(calc(-80deg + var(--ax)*70deg))}
+.p3 .arc.in{right:-26%;top:33%;width:68%;border-width:2px;transform:rotate(calc(60deg + var(--ax)*-110deg))}
+.p3 .rot{position:absolute;left:8px;top:8.5%;line-height:.8;transform-origin:0 0;transform:translateX(calc(.8em + var(--ax)*var(--n)*20px)) rotate(90deg);--smin:50;--smax:105;--u:var(--x);--t:calc(1 - var(--y))}
+.p3 .rot.o{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.p3 .arcw{position:absolute;right:5%;bottom:10.5%;line-height:.8;--t:var(--y)}
+.p3 .note{position:absolute;right:14px;top:9.5%;max-width:9em;text-align:right;font:600 15px/1.2 "Anybody",Arial,sans-serif;font-stretch:90%;text-transform:uppercase;letter-spacing:.05em}
+/* 4 — grid */
+.p4{--bg:#FFC21A;--ink:#121212;--dark:#121212}
+.p4 .grid{position:absolute;left:0;right:0;top:8.5%;bottom:10.5%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.p4 .cell{min-width:0;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);display:grid;place-items:center;overflow:hidden;--d:min(1,1.5*(max(var(--x) - var(--kx),var(--kx) - var(--x)) + max(var(--y) - var(--ky),var(--ky) - var(--y))))}
+.p4 .cell:nth-child(3n){border-right:0}
+.p4 .cell .v{font-size:min(25vw,15.5vh);line-height:.8;--t:calc(1 - var(--d));--u:calc(1 - var(--d));--smax:140}
+.p4 .info{font:700 15px/1.2 "Anybody",Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:6px}
+.p4 .inv{background:var(--ink);color:var(--bg);font-size:min(16vw,10vh);font-weight:900}
+/* 5 — layered offset */
+.p5{--bg:#FF5B1F;--ink:#0C2A2C;--dark:#0C2A2C}
+.p5 .lay{position:absolute;left:50%;top:56%;font-size:min(118vw,74vh);line-height:.8;font-weight:900;font-stretch:125%;color:transparent;-webkit-text-stroke:2px var(--ink);transform:translate(calc(-50% + var(--ax)*var(--n)*16px),calc(-50% + var(--ay)*var(--n)*16px))}
+.p5 .lay.solid{color:var(--ink)}
+.p5 .rag{position:absolute;left:14px;right:14px;top:9%;display:grid;justify-items:start;line-height:.92;z-index:3;mix-blend-mode:multiply}
+.p5 .rag .v{--t:var(--y);--u:var(--x);--smin:50;--smax:100}
+/* 6 — strike list */
+.p6{--bg:#FF4A93;--ink:#3A0417;--dark:#3A0417}
+.p6 .deaths{position:absolute;left:14px;right:0;top:11%;display:grid;justify-items:start;gap:.5vh;transform-origin:0 50%;transform:skewY(calc(var(--ax)*-7deg))}
+.p6 .dz{line-height:1;--wmax:520;--smax:110;text-decoration:line-through;text-decoration-thickness:.11em;opacity:.9;--t:calc(1 - min(1,2.6*max(var(--y) - var(--k),var(--k) - var(--y))))}
+.p6 .big{line-height:.8;--wmin:300;--smin:50;--smax:88;margin-top:.06em}
+.p6 .big+.big{color:transparent;-webkit-text-stroke:2.5px var(--ink)}
+/* 7 — diagonal, air */
+.p7{--bg:#A8DCFF;--ink:#0B1E6E;--dark:#0B1E6E}
+.p7 .el{position:absolute;left:14px;right:14px;top:10%;bottom:13%;display:grid;grid-template-rows:repeat(5,minmax(0,1fr))}
+.p7 .el .v{font-size:min(30vw,16.5vh);line-height:.8;align-self:center;justify-self:start;margin-left:calc(var(--i)*17.5%);transform:translateX(calc(var(--ax)*(var(--i) - 2)*-14px));--wmax:800;--smin:60;--t:calc(1 - min(1,2.8*max(var(--y) - var(--k),var(--k) - var(--y))));--u:var(--x)}
+.p7 .rule{position:absolute;left:14px;top:10%;bottom:13%;width:2px;background:var(--ink);transform-origin:0 0;transform:rotate(calc(-21deg + var(--ax)*-6deg)) scaleY(1.3)}
+.p7 .coda{position:absolute;right:14px;bottom:15%;max-width:8.5em;text-align:right;font:300 17px/1.25 "Anybody",Arial,sans-serif;font-stretch:120%;text-transform:uppercase;letter-spacing:.14em}
+
+/* verso */
+.bk{font:600 15px/1.2 "Anybody",Arial,sans-serif;font-stretch:110%;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.back h3{font:900 clamp(34px,11vw,64px)/.9 "Anybody","Arial Black",sans-serif;font-stretch:70%;text-transform:uppercase;margin:12px 0 12px;max-width:92%}
+.back ol{list-style:none;flex:1}
+.st{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:52px;border-top:2px solid currentColor;padding:5px 0;transition:padding .18s,background .18s}
+.st:active{padding-left:10px}
+@media(hover:hover){.st:hover{padding-left:10px}}
+.st b{font:900 34px/1 "Anybody",sans-serif;font-stretch:50%}
+.st span{font:700 18px/1.1 "Anybody",sans-serif;font-stretch:85%;min-width:0}
+.st small{font:600 15px/1 "Anybody",sans-serif;font-stretch:75%;white-space:nowrap}
+.flip{align-self:flex-start;min-height:48px;margin-top:10px;padding:0 18px;border:2px solid currentColor;border-radius:99px;font:700 16px/1 "Anybody",sans-serif;text-transform:uppercase;letter-spacing:.06em;transition:transform .12s}
+.flip:active{transform:scale(.94)}
+
+/* chrome */
+.dots{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;display:grid;mix-blend-mode:difference}
+.dots button{width:44px;height:44px;display:grid;place-items:center}
+.dots i{width:8px;height:8px;border-radius:50%;border:2px solid #fff;transition:transform .25s,background .25s}
+.dots [aria-current=true] i{background:#fff;transform:scale(1.7)}
+.hint{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);z-index:21;background:#111;color:#fff;border-radius:99px;padding:11px 18px;font:600 15px/1.2 "Anybody",Arial,sans-serif;letter-spacing:.04em;white-space:nowrap;pointer-events:none;transition:opacity .5s,transform .5s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.hint.off{opacity:0;transform:translate(-50%,20px)}
+
+/* reader */
+.veil{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet{position:fixed;z-index:41;left:0;right:0;top:22px;bottom:0;max-width:720px;margin:0 auto;background:#FBF7EC;color:#161616;border-radius:16px 16px 0 0;transform:translateY(104%);transition:transform .45s cubic-bezier(.2,.9,.2,1);display:flex;flex-direction:column;overflow:hidden;border-top:12px solid var(--rb,#111)}
+.rd .veil{opacity:1;pointer-events:auto}.rd .sheet{transform:none}
+.sh{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-bottom:2px solid #161616}
+.sh p{flex:1;min-width:0;font:700 15px/1.2 "Anybody",sans-serif;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh button{width:44px;height:44px;border:2px solid #161616;border-radius:50%;text-align:center;font:700 18px/1 "Anybody",sans-serif;flex:none}
+.sbd{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px 70px}
+.sbd>div{max-width:34em;margin:0 auto}
+.sbd h3{font:900 clamp(40px,12.5vw,76px)/.88 "Anybody","Arial Black",sans-serif;font-stretch:62%;text-transform:uppercase;color:var(--rd,#111);margin-bottom:10px}
+.sbd .m{font:600 15px/1.3 "Anybody",sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:20px}
+.sbd p{font-size:18px;line-height:1.62;margin-bottom:1em}
+.sbd .n{font-style:italic;font-size:16px;opacity:.75;border-top:2px solid #161616;padding-top:10px}
+@media(prefers-reduced-motion:reduce){.cb i{animation:none}}
+</style>
+</head>
+<body>
+<main id="wall" aria-label="Seven posters, one per volume"></main>
+<nav class="dots" id="dots" aria-label="Posters"></nav>
+<div class="hint" id="hint">Drag across the type · tap to peel</div>
+<div id="ov"><div class="veil" id="veil"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Story"><div class="sh"><p id="shp"></p><button id="close" aria-label="Close">✕</button></div><div class="sbd" id="sbd"></div></div></div>
+
+<script src="../data.js"></script>
+<script>
+{
+try{
+const S=window.SNF,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,' ')+'</p>').join('');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ROM=['I','II','III','IV','V','VI','VII'],pad=n=>String(n).padStart(2,'0');
+const F=(txt,fit,cap,cls,sty,extra)=>'<span class="v fit '+(cls||'')+'" data-fit="'+fit+'" data-cap="'+cap+'"'+(extra||'')+(sty?' style="'+sty+'"':'')+'>'+txt+'</span>';
+
+/* seven typographic systems */
+const ART=[
+ ()=>'<div class="rain"></div>'+F('1',.8,66,'num')+'<h2 class="ttl">'+F('The Streets',.82,9.5)+F('of Thornus',.82,9.5)+'</h2>',
+ ()=>'<p class="pre">The cost of</p><h2 class="rows">'+[0,1,2,3,4].map(i=>F('Sin Sin Sin',2.3,16.5,'row','--k:'+(.155+.67*(i+.5)/5).toFixed(3))).join('')+'</h2>',
+ ()=>'<div class="arc"></div><div class="arc in"></div><h2>'+[3,2,1].map(n=>F('RedLink',.78,46,'rot o','--n:'+n,' data-axis="h" aria-hidden="true"')).join('')+F('RedLink',.78,46,'rot','--n:0',' data-axis="h"')+F('Arc',.62,15,'arcw')+'</h2><p class="note">A plague, a protocol and a mountain that thinks</p>',
+ ()=>'<h2 class="grid" aria-label="Resistance">'+'RESISTANCE'.split('').map((c,i)=>'<span class="cell" style="--kx:'+((i%3+.5)/3).toFixed(3)+';--ky:'+(.085+.8*(Math.floor(i/3)+.5)/4).toFixed(3)+'"><span class="v">'+c+'</span></span>').join('')+'<span class="cell info">The<br>Resistance<br>Vol. IV</span><span class="cell info inv">↘</span></h2>',
+ ()=>[4,3,2,1].map(n=>'<span class="lay" style="--n:'+n+'" aria-hidden="true">V</span>').join('')+'<span class="lay solid" style="--n:0" aria-hidden="true">V</span><h2 class="rag">'+F('The Black',.7,7)+F('Ragnarok',.92,10)+'</h2>',
+ ()=>'<h2 class="deaths">'+['First','Second','Third','Fourth'].map((w,i)=>F(w+' death',.46+i*.1,5.6+i*.5,'dz','--k:'+(.14+i*.075).toFixed(3))).join('')+F('Fifth',.93,19,'big')+F('Death',.93,19,'big')+'</h2>',
+ ()=>'<div class="rule"></div><h2 class="el" aria-label="The Elegy">'+'ELEGY'.split('').map((c,i)=>'<span class="v" style="--i:'+i+';--k:'+(.1+.77*(i+.5)/5).toFixed(3)+'">'+c+'</span>').join('')+'</h2><p class="coda">The last words. Two stories.</p>'];
+
+const wall=$('#wall');
+wall.innerHTML=S.books.map((b,i)=>{const w=b.eps.reduce((a,e)=>a+e.w,0);
+  return '<section class="poster p'+(i+1)+'" data-i="'+i+'">'+
+   '<div class="back"><p class="bk"><span>Verso · Vol. '+ROM[i]+'</span><span>'+b.eps.length+' stories</span></p><h3>'+esc(b.name)+'</h3><ol>'+
+     b.eps.map((e,j)=>'<li><button class="st" data-s="'+i+','+j+'"><b>'+pad(j+1)+'</b><span>'+esc(e.t)+'</span><small>'+e.w.toLocaleString('en-US')+' w</small></button></li>').join('')+
+   '</ol><button class="flip" data-flip="'+i+'">↩ Back to the poster</button></div>'+
+   '<div class="front" data-peel="'+i+'" role="button" tabindex="0" aria-label="Poster for volume '+ROM[i]+', '+esc(b.name)+'. Activate to see the stories.">'+
+     '<p class="cap ct"><span>From Serfs<br>and Frauds</span><span>Vol. '+ROM[i]+' / VII<br>Thornus</span></p>'+ART[i]()+
+     '<p class="cap cb"><span>'+b.eps.length+' stories<br>'+w.toLocaleString('en-US')+' words</span><span>Tap to<br>peel <i>↘</i></span></p><div class="curl"></div></div></section>'}).join('');
+const posters=[...wall.querySelectorAll('.poster')];
+
+/* fit every headline to its poster at its widest/heaviest setting, so nothing depends on pixel luck */
+const fit=()=>{const W=wall.clientWidth,H=wall.clientHeight;if(!W||!H)return;
+  wall.querySelectorAll('[data-fit]').forEach(el=>{const cs=getComputedStyle(el),sm=parseFloat(cs.getPropertyValue('--smax'))||150,wm=parseFloat(cs.getPropertyValue('--wmax'))||900,ax=el.dataset.axis==='h';
+    el.style.fontSize='100px';el.style.fontStretch=sm+'%';el.style.fontWeight=wm;
+    const w=el.offsetWidth||60;let fs=100*(ax?H:W)*parseFloat(el.dataset.fit)/w;fs=Math.min(fs,parseFloat(el.dataset.cap)/100*(ax?W:H));
+    el.style.fontSize=fs.toFixed(1)+'px';el.style.fontStretch='';el.style.fontWeight=''})};
+fit();addEventListener('resize',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+setTimeout(fit,1200);
+
+/* pointer drives the type */
+let tx=.6,ty=.4,x=.6,y=.4,last=0,touched=false,cur=0;
+const setT=(cx,cy)=>{tx=Math.min(1,Math.max(0,cx/wall.clientWidth));ty=Math.min(1,Math.max(0,cy/wall.clientHeight));last=performance.now();if(!touched){touched=true;setTimeout(()=>$('#hint').classList.add('off'),1800)}};
+wall.addEventListener('pointermove',e=>setT(e.clientX,e.clientY),{passive:true});
+wall.addEventListener('pointerdown',e=>setT(e.clientX,e.clientY),{passive:true});
+wall.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)setT(t.clientX,t.clientY)},{passive:true});
+setTimeout(()=>$('#hint').classList.add('off'),7000);
+
+/* peel */
+const REST=.94,st=posters.map(()=>({p:REST,t:REST}));
+const applyPeel=(el,p)=>{el.style.setProperty('--p',p.toFixed(4));el.style.setProperty('--b',Math.max(0,(1-p)*(p+.08)*80).toFixed(2)+'%')};
+const peel=(i,open)=>{st[i].t=open?0:REST;posters[i].classList.toggle('peeled',open);if(reduce){st[i].p=st[i].t;applyPeel(posters[i],st[i].p)}};
+posters.forEach((el,i)=>applyPeel(el,REST));
+
+const frame=now=>{
+  if(!reduce&&now-last>2200){const t=now/1000;tx=.5+.44*Math.sin(t*.7);ty=.5+.44*Math.cos(t*.47)}
+  const k=reduce?1:.1;x+=(tx-x)*k;y+=(ty-y)*k;
+  for(let i=Math.max(0,cur-1);i<=Math.min(posters.length-1,cur+1);i++){const ps=posters[i].style;
+    ps.setProperty('--x',x.toFixed(4));ps.setProperty('--y',y.toFixed(4));ps.setProperty('--ax',(x*2-1).toFixed(4));ps.setProperty('--ay',(y*2-1).toFixed(4))}
+  st.forEach((s,i)=>{if(s.p!==s.t){s.p+=(s.t-s.p)*.11;if(Math.abs(s.t-s.p)<.002)s.p=s.t;applyPeel(posters[i],s.p)}});
+  requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+
+/* dots */
+const dots=$('#dots');dots.innerHTML=S.books.map((b,i)=>'<button data-go="'+i+'" aria-label="Volume '+ROM[i]+': '+esc(b.name)+'"><i></i></button>').join('');
+const mark=()=>{const i=Math.round(wall.scrollTop/(wall.clientHeight||1));if(i!==cur||!mark.done){mark.done=1;cur=i;[...dots.children].forEach((d,j)=>d.setAttribute('aria-current',j===i))}};
+wall.addEventListener('scroll',mark,{passive:true});mark();
+dots.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)posters[+b.dataset.go].scrollIntoView({behavior:reduce?'auto':'smooth'})});
+
+/* reader */
+const ov=$('#ov');
+const openStory=(i,j)=>{const b=S.books[i],e=b.eps[j],full=i===0&&j===0&&S.text11,cs=getComputedStyle(posters[i]);
+  ov.style.setProperty('--rb',cs.getPropertyValue('--bg'));ov.style.setProperty('--rd',cs.getPropertyValue('--dark'));
+  $('#shp').textContent='Vol. '+ROM[i]+' · '+b.name;
+  $('#sbd').innerHTML='<div><h3>'+esc(e.t)+'</h3><p class="m">'+pad(j+1)+' / '+pad(b.eps.length)+' · '+esc(e.a)+' · '+e.w.toLocaleString('en-US')+' words</p>'+(full?md(S.text11):'<p>'+esc(e.x)+'</p><p class="n">The opening of the story. The whole piece runs '+e.w.toLocaleString('en-US')+' words on the finished site.</p>')+'</div>';
+  $('#sbd').scrollTop=0;ov.classList.add('rd')};
+const closeR=()=>ov.classList.remove('rd');
+$('#close').addEventListener('click',closeR);$('#veil').addEventListener('click',closeR);
+wall.addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){const a=s.dataset.s.split(',');openStory(+a[0],+a[1]);return}
+  const f=e.target.closest('[data-flip]');if(f){peel(+f.dataset.flip,false);return}
+  const p=e.target.closest('[data-peel]');if(p){peel(+p.dataset.peel,true);$('#hint').classList.add('off')}});
+wall.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-peel]')){e.preventDefault();peel(+e.target.dataset.peel,true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeR()});
+}catch(err){console.error(err)}
+}
+</script>
+</body>
+</html>

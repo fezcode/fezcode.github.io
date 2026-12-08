@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First Lines</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Instrument+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--serif:"Fraunces","Iowan Old Style",Palatino,Georgia,serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--rail:46px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:500 16px/1.4 var(--sans);background:#F6F1E4;color:#141414;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+.lab{font:700 15px/1.25 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+
+/* intro */
+.intro{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:22px calc(var(--rail) + 6px) 26px 18px;animation:fields 16s linear infinite;background:#FFC730;color:#1C1400;position:relative;overflow:hidden}
+@keyframes fields{0%,18%{background:#FFC730;color:#1C1400}25%,43%{background:#FF5A36;color:#1A0E0A}50%,68%{background:#9EF0C5;color:#05301F}75%,93%{background:#D9B8FF;color:#2B0A52}100%{background:#FFC730;color:#1C1400}}
+.intro h1{font:340 clamp(84px,27vw,230px)/.8 var(--serif);letter-spacing:-.045em;margin:6vh 0 0 -.04em}
+.intro h1 em{font-style:italic;font-weight:300;display:block;padding-left:.34em}
+.strap{font:400 clamp(25px,7.2vw,46px)/1.12 var(--serif);letter-spacing:-.015em;max-width:15em}
+.strap span{display:inline-block;opacity:0;transform:translateY(.35em);animation:wd .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.35s + var(--i)*.085s)}
+@keyframes wd{to{opacity:1;transform:none}}
+.strap i{font-style:italic}
+.down{display:flex;align-items:center;gap:12px;margin-top:18px}
+.down b{display:grid;place-items:center;width:46px;height:46px;border:2px solid currentColor;border-radius:50%;font:400 22px/1 var(--serif);animation:bob 1.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(7px)}}
+
+/* shots */
+.shot{position:relative;background:var(--bg);color:var(--fg);--r:0;--e:0;--p:0}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;padding:20px calc(var(--rail) + 4px) 18px 18px;overflow:hidden}
+.ghost{position:absolute;right:-.06em;bottom:-.16em;font:italic 300 min(74vw,60vh)/.8 var(--serif);letter-spacing:-.06em;opacity:.1;pointer-events:none;transform:translateY(calc((.5 - var(--p))*26%))}
+.meta{display:flex;justify-content:space-between;gap:12px;position:relative}
+.meta span:last-child{white-space:nowrap}
+.mid{flex:1;min-height:0;display:flex;align-items:center;position:relative;margin:10px 0}
+.line{font:380 40px/1.06 var(--serif);letter-spacing:-.022em;width:100%;overflow-wrap:break-word;text-wrap:pretty}
+.line>span>span{display:inline-block;opacity:max(.13,min(1,calc(var(--r) - var(--i))));transform:translateY(calc((1 - min(1,max(0,calc(var(--r) - var(--i)))))*.3em))}
+.end{position:relative;min-height:176px;opacity:var(--e);transform:translateY(calc((1 - var(--e))*34px));pointer-events:none}
+.done .end{pointer-events:auto}
+.end .lab{opacity:.75}
+.end h2{font:italic 560 clamp(30px,8.6vw,54px)/1 var(--serif);letter-spacing:-.02em;margin:6px 0 6px;color:var(--ac)}
+.end .who{font:500 16px/1.3 var(--sans);margin-bottom:12px}
+.keep{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:99px;background:var(--fg);color:var(--bg);font:700 17px/1 var(--sans);transition:transform .15s,gap .2s}
+.keep:hover{gap:16px}.keep:active{transform:scale(.95)}
+.keep::after{content:"→";font-size:20px}
+
+/* outro */
+.outro{background:#F6F1E4;padding:70px calc(var(--rail) + 4px) 110px 18px}
+.outro h2{font:340 clamp(48px,14vw,120px)/.9 var(--serif);letter-spacing:-.04em;margin-bottom:10px}
+.outro h2 em{font-weight:300}
+.vg{margin-top:34px;max-width:760px}
+.vg h3{display:flex;gap:12px;align-items:baseline;border-bottom:2px solid #141414;padding-bottom:6px}
+.vg h3 b{font:italic 400 34px/1 var(--serif)}
+.tt{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;min-height:50px;border-bottom:1px solid rgba(20,20,20,.25);font:400 21px/1.15 var(--serif);padding:6px 2px;transition:padding .18s,background .18s}
+.tt:active{padding-left:12px;background:#FFC730}
+@media(hover:hover){.tt:hover{padding-left:12px;background:#FFC730}}
+.tt small{font:500 15px/1 var(--sans);white-space:nowrap;opacity:.7}
+
+/* rail */
+.rail{position:fixed;right:0;top:54px;bottom:74px;width:var(--rail);z-index:30;display:flex;flex-direction:column;align-items:flex-end;padding-right:9px;touch-action:none;cursor:pointer;mix-blend-mode:difference}
+.rail i{flex:1;min-height:0;width:12px;border-top:2px solid #fff;opacity:.55;transition:width .2s,opacity .2s;transform-origin:100% 50%}
+.rail i.g{margin-top:9px}
+.rail i.on{width:28px;opacity:1;border-top-width:4px}
+.rail i.near{width:20px;opacity:.9}
+.bub{position:fixed;right:calc(var(--rail) + 6px);z-index:31;background:#141414;color:#fff;padding:9px 13px;border-radius:10px;font:700 15px/1.2 var(--sans);max-width:62vw;transform:translateY(-50%);pointer-events:none;opacity:0;transition:opacity .15s}
+.bub.on{opacity:1}
+.bub small{display:block;font:500 15px/1.2 var(--sans);opacity:.7}
+.bar{position:fixed;left:0;top:0;height:4px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:#fff;mix-blend-mode:difference;z-index:32}
+.play{position:fixed;left:14px;bottom:16px;z-index:33;min-height:48px;padding:0 18px 0 14px;border-radius:99px;background:#141414;color:#fff;font:700 16px/1 var(--sans);display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .15s}
+.play:active{transform:scale(.94)}
+.play b{width:24px;height:24px;border-radius:50%;background:#fff;color:#141414;display:grid;place-items:center;font-size:15px;line-height:1}
+
+/* reader */
+.veil{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet{position:fixed;z-index:51;inset:18px 0 0 0;max-width:740px;margin:0 auto;background:var(--bg,#F6F1E4);color:var(--fg,#141414);border-radius:20px 20px 0 0;transform:translateY(104%);transition:transform .5s cubic-bezier(.2,.9,.2,1);display:flex;flex-direction:column;overflow:hidden}
+.rd .veil{opacity:1;pointer-events:auto}.rd .sheet{transform:none}
+.sh{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px}
+.sh p{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh button{width:46px;height:46px;border-radius:50%;border:2px solid currentColor;text-align:center;font-size:18px;flex:none}
+.sbd{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 80px}
+.sbd>div{max-width:33em;margin:0 auto}
+.sbd h3{font:italic 560 clamp(38px,11vw,68px)/.98 var(--serif);letter-spacing:-.025em;color:var(--ac);margin-bottom:8px}
+.sbd .who{margin-bottom:22px;opacity:.85}
+.sbd .ld{font:400 clamp(26px,7vw,36px)/1.14 var(--serif);letter-spacing:-.015em;margin-bottom:.8em}
+.sbd p{font:400 19px/1.6 var(--serif);margin-bottom:1em}
+.sbd .n{font:500 16px/1.4 var(--sans);opacity:.8;border-top:2px solid currentColor;padding-top:12px}
+.sbd .keep{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.intro{animation:none}.strap span{animation:none;opacity:1;transform:none}.down b{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<header class="intro">
+  <p class="lab">From Serfs and Frauds — a trailer made of text</p>
+  <h1>First <em>Lines</em></h1>
+  <div>
+    <p class="strap" id="strap"></p>
+    <div class="down lab"><b>↓</b><span>Scroll slowly, or press play</span></div>
+  </div>
+</header>
+<main id="reel"></main>
+<section class="outro" id="outro"></section>
+<nav class="rail" id="rail" role="slider" tabindex="0" aria-label="Jump between the 34 stories" aria-valuemin="1" aria-valuemax="34" aria-valuenow="1"></nav>
+<div class="bub" id="bub"></div>
+<button class="play" id="play"><b>▶</b><span>Play trailer</span></button>
+<div id="ov"><div class="veil" id="veil"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Story"><div class="sh"><p class="lab" id="shp"></p><button id="close" aria-label="Close">✕</button></div><div class="sbd" id="sbd"></div></div></div>
+
+<script src="../data.js"></script>
+<script>
+{
+try{
+const S=window.SNF,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,' ')+'</p>').join('');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ROM=['I','II','III','IV','V','VI','VII'],pad=n=>String(n).padStart(2,'0');
+const FIELDS=[['#FF5A36','#1A0E0A','#FFF3D6'],['#2440FF','#FFFFFF','#FFE14A'],['#FFC730','#1C1400','#B3200F'],['#9EF0C5','#05301F','#0B6B46'],['#D9B8FF','#2B0A52','#6A1FD0'],['#FFF1D0','#8E1212','#141414'],['#8FD6FF','#07214F','#0B49C2'],['#FF5FA2','#2A0318','#FFFFFF'],['#0E8F5B','#F4FFE9','#FFE14A'],['#F6F2E8','#141414','#E5360C']];
+const FIX={'2-4':'It fits in the palm of a hand, a heavy sphere of tarnished brass roughly the size of a large plum.','3-3':'On the opposite wall, the oil painting of me receiving the "Key to Craninal" seemed to nod in agreement.','3-4':'The lead-lined canisters arrived from the Proxan Mountain excavation site under heavy military escort.'};
+const first=(x,key)=>{if(FIX[key])return FIX[key];const t=x.replace(/\s+/g,' ').trim(),re=/[.!?…]["”’)]?(?=\s+["“‘(\[]?[A-Z]|$)/g;let m;
+  while((m=re.exec(t))){const s=t.slice(0,m.index+m[0].length),last=s.split(' ').pop();if(/^(Dr|St|Mr|Mrs)\.$/.test(last)||s.split(' ').length<4)continue;return s}return t};
+const words=(t,o)=>t.split(' ').map((w,i)=>'<span style="--i:'+(i+(o||0))+'">'+esc(w)+'</span>').join(' ');
+
+/* flatten the 34 stories */
+const L=[];S.books.forEach((b,bi)=>b.eps.forEach((e,ei)=>{const line=first(e.x,b.id+'-'+e.id);L.push({b,bi,e,ei,line,n:line.split(' ').length,g:ei===0&&bi>0})}));
+const N=L.length;
+
+$('#strap').innerHTML=words('Thirty-four stories from the city of Thornus. Every one begins with a single sentence. Here they are, a word at a time.');
+
+$('#reel').innerHTML=L.map((s,i)=>{const f=FIELDS[i%FIELDS.length];
+  return '<section class="shot" data-i="'+i+'" style="--bg:'+f[0]+';--fg:'+f[1]+';--ac:'+f[2]+';height:'+(170+s.n*4)+'vh"><div class="pin"><span class="ghost" aria-hidden="true">'+pad(i+1)+'</span>'+
+  '<p class="meta lab"><span>Vol. '+ROM[s.bi]+' — '+esc(s.b.name)+'</span><span>'+pad(i+1)+' / '+N+'</span></p>'+
+  '<div class="mid"><p class="line" aria-label="'+esc(s.line)+'"><span aria-hidden="true" style="display:contents">'+words(s.line)+'</span></p></div>'+
+  '<div class="end"><p class="lab">— the first line of</p><h2>'+esc(s.e.t)+'</h2><p class="who">'+esc(s.e.a)+' · '+s.e.w.toLocaleString('en-US')+' words · story '+(s.ei+1)+' of '+s.b.eps.length+'</p><button class="keep" data-s="'+i+'" tabindex="-1">Keep reading</button></div></div></section>'}).join('');
+const shots=[...document.querySelectorAll('.shot')];
+
+$('#outro').innerHTML='<p class="lab">End of trailer</p><h2>Now pick one <em>and keep going.</em></h2>'+S.books.map((b,bi)=>'<div class="vg"><h3><b>'+ROM[bi]+'</b><span class="lab">'+esc(b.name)+'</span></h3>'+L.map((s,i)=>s.bi===bi?'<button class="tt" data-s="'+i+'"><span>'+esc(s.e.t)+'</span><small>'+s.e.w.toLocaleString('en-US')+' w</small></button>':'').join('')+'</div>').join('');
+
+/* fit each sentence to the space it has, by measuring */
+const fitAll=()=>shots.forEach((sh,i)=>{const box=sh.querySelector('.mid'),ln=box.firstElementChild,H=box.clientHeight,W=box.clientWidth;
+  if(!H||!W){ln.style.fontSize=Math.max(30,Math.min(84,Math.sqrt(120000/L[i].line.length)))+'px';return}
+  let lo=24,hi=Math.min(W*.3,H*.42,190);for(let k=0;k<8;k++){const m=(lo+hi)/2;ln.style.fontSize=m+'px';if(ln.offsetHeight<=H&&ln.scrollWidth<=W+1)lo=m;else hi=m}ln.style.fontSize=lo.toFixed(1)+'px'});
+
+/* geometry + scrub */
+let tops=[],spans=[],vh=innerHeight,cur=-1;
+const measure=()=>{vh=innerHeight;tops=shots.map(s=>s.offsetTop);spans=shots.map(s=>Math.max(1,s.offsetHeight-s.firstElementChild.offsetHeight))};
+const rail=$('#rail'),bar=$('#bar');
+rail.innerHTML=L.map((s,i)=>'<i class="'+(s.g?'g':'')+'"></i>').join('');const ticks=[...rail.children];
+const paint=i=>{if(i<0||i>=N)return;const sc=scrollY-tops[i],sp=spans[i],hold=Math.min(sp*.4,vh*.55),lead=vh*.04,rev=Math.max(1,sp-hold-lead);
+  const p=Math.min(1,Math.max(0,sc/sp)),r=Math.max(0,(sc-lead)/rev)*(L[i].n+1),e=Math.min(1,Math.max(0,(sc-(sp-hold)+vh*.02)/(vh*.16)));
+  const st=shots[i].style;st.setProperty('--r',(reduce&&sc>-vh*.5?99:r).toFixed(3));st.setProperty('--e',e.toFixed(3));st.setProperty('--p',p.toFixed(3));
+  const d=e>.6;if(shots[i].classList.contains('done')!==d){shots[i].classList.toggle('done',d);shots[i].querySelector('.keep').tabIndex=d?0:-1}};
+const update=()=>{ticking=false;const y=scrollY;let i=-1;for(let k=0;k<N;k++){if(y>=tops[k]-vh*.5)i=k;else break}
+  paint(i-1);paint(i);paint(i+1);
+  const m=document.documentElement.scrollHeight-vh;bar.style.transform='scaleX('+(m>0?Math.min(1,y/m):0)+')';
+  if(i!==cur){cur=i;ticks.forEach((t,k)=>{t.classList.toggle('on',k===i);t.classList.toggle('near',Math.abs(k-i)===1)});rail.setAttribute('aria-valuenow',Math.max(1,i+1));if(i>=0)rail.setAttribute('aria-valuetext',L[i].e.t)}};
+let ticking=false;const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}};
+addEventListener('scroll',req,{passive:true});
+const relayout=()=>{fitAll();measure();update()};
+addEventListener('resize',relayout);relayout();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
+addEventListener('load',relayout);
+
+/* play: auto-scroll at reading pace */
+const playB=$('#play');let playing=false,pos=0,lt=0;
+const setPlay=on=>{playing=on;playB.innerHTML=on?'<b>❚❚</b><span>Pause</span>':'<b>▶</b><span>Play trailer</span>';if(on){pos=scrollY;lt=performance.now();requestAnimationFrame(step)}};
+const step=now=>{if(!playing)return;const dt=Math.min(.05,(now-lt)/1000);lt=now;let v=vh*.9;
+  if(cur>=0&&cur<N){const sc=pos-tops[cur],sp=spans[cur],hold=Math.min(sp*.4,vh*.55);v=sc<0?vh*1.1:sc<sp-hold?vh*.15:sc<sp?vh*.2:vh*1.5}
+  pos+=v*dt;const max=document.documentElement.scrollHeight-vh;if(pos>=max||(cur===N-1&&pos>tops[N-1]+spans[N-1]+vh*.9)){setPlay(false);return}
+  scrollTo(0,pos);requestAnimationFrame(step)};
+playB.addEventListener('click',()=>setPlay(!playing));
+['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,e=>{if(playing&&!(e.target.closest&&e.target.closest('#play')))setPlay(false)},{passive:true}));
+
+/* rail scrubbing */
+const bub=$('#bub');let drag=false,pick=-1;
+const at=y=>{let best=0,bd=1e9;ticks.forEach((t,k)=>{const r=t.getBoundingClientRect(),d=Math.abs(y-(r.top+r.height/2));if(d<bd){bd=d;best=k}});return best};
+const show=y=>{pick=at(y);const s=L[pick];bub.innerHTML=esc(pad(pick+1)+' · '+s.e.t)+'<small>Vol. '+ROM[s.bi]+' — '+esc(s.b.name)+'</small>';bub.style.top=Math.min(innerHeight-60,Math.max(40,y))+'px';bub.classList.add('on');
+  ticks.forEach((t,k)=>t.classList.toggle('near',k===pick))};
+const jump=i=>{setPlay(false);scrollTo({top:tops[i]+2,behavior:'auto'});req()};
+rail.addEventListener('pointerdown',e=>{drag=true;try{rail.setPointerCapture(e.pointerId)}catch(_){ }show(e.clientY);e.preventDefault()});
+rail.addEventListener('pointermove',e=>{if(drag)show(e.clientY)});
+const endDrag=()=>{if(!drag)return;drag=false;bub.classList.remove('on');if(pick>=0)jump(pick);cur=-2;req()};
+rail.addEventListener('pointerup',endDrag);rail.addEventListener('pointercancel',()=>{drag=false;bub.classList.remove('on')});
+rail.addEventListener('keydown',e=>{const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();jump(Math.min(N-1,Math.max(0,cur+d)))}});
+
+/* reader */
+const ov=$('#ov');
+const openStory=i=>{setPlay(false);const s=L[i],f=FIELDS[i%FIELDS.length],full=s.bi===0&&s.ei===0&&S.text11;
+  ['--bg','--fg','--ac'].forEach((k,j)=>ov.style.setProperty(k,f[j]));
+  $('#shp').textContent='Vol. '+ROM[s.bi]+' — '+s.b.name;
+  const x=s.e.x.replace(/\s+/g,' ').trim(),at0=x.indexOf(s.line),rest=at0>-1?x.slice(at0+s.line.length).trim():x,pre=at0>0?x.slice(0,at0).trim():'';
+  $('#sbd').innerHTML='<div><h3>'+esc(s.e.t)+'</h3><p class="who lab">'+esc(s.e.a)+' · '+esc(s.e.d)+' · '+s.e.w.toLocaleString('en-US')+' words</p>'+
+   (full?md(S.text11):(pre?'<p>'+esc(pre)+'</p>':'')+'<p class="ld">'+esc(s.line)+'</p>'+(rest?'<p>'+esc(rest)+'</p>':'')+'<p class="n">That is where the excerpt stops. The whole story, all '+s.e.w.toLocaleString('en-US')+' words of it, is on the finished site.</p>')+
+   (i+1<N?'<button class="keep" data-next="'+(i+1)+'">Next first line</button>':'')+'</div>';
+  $('#sbd').scrollTop=0;ov.classList.add('rd')};
+const closeR=()=>ov.classList.remove('rd');
+$('#close').addEventListener('click',closeR);$('#veil').addEventListener('click',closeR);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeR()});
+document.addEventListener('click',e=>{const n=e.target.closest('[data-next]');if(n){closeR();jump(+n.dataset.next);return}
+  const b=e.target.closest('[data-s]');if(b)openStory(+b.dataset.s)});
+}catch(err){console.error(err)}
+}
+</script>
+</body>
+</html>

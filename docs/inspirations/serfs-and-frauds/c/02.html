@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swarm</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{overflow:hidden;overflow-x:clip;font-family:'Space Grotesk',system-ui,sans-serif;color:#16131f;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(120% 80% at 50% 0%,#ffffff 0%,#fbf6ee 55%,#f3e9dc 100%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(22,19,31,.09) 1px,transparent 1.4px);background-size:22px 22px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;left:0;right:0;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;pointer-events:none;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#top span:last-child{opacity:.55;white-space:nowrap}
+#tag{position:fixed;left:0;right:0;bottom:92px;z-index:3;text-align:center;padding:0 22px;pointer-events:none;transition:opacity .4s,transform .4s}
+#tag p{font-size:17px;line-height:1.4;font-weight:500;max-width:24em;margin:0 auto}
+#tag b{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:99px;background:#16131f;color:#fff;font-size:15px;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(5px)}}
+body.vol #tag{opacity:0;transform:translateY(20px)}
+#chips{position:fixed;left:0;right:0;bottom:0;z-index:6;height:76px;display:flex;align-items:center;gap:8px;padding:0 12px calc(env(safe-area-inset-bottom));
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:linear-gradient(transparent,rgba(251,246,238,.96) 38%)}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-width:50px;height:50px;padding:0 16px;border-radius:25px;background:#fff;font-family:'Anton',Impact,sans-serif;font-size:19px;letter-spacing:.04em;
+  box-shadow:inset 0 0 0 2.5px var(--c),0 4px 0 var(--c);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .25s,color .25s}
+.chip.on{background:var(--c);color:#fff;transform:translateY(-6px) scale(1.08)}
+.chip:first-child{margin-left:auto}.chip:last-child{margin-right:auto}
+#sheet{position:fixed;left:8px;right:8px;bottom:78px;z-index:5;height:43%;display:flex;flex-direction:column;border-radius:26px;background:#fff;
+  box-shadow:0 20px 60px rgba(22,19,31,.18),inset 0 0 0 2.5px var(--c,#16131f);transform:translateY(calc(100% + 110px));transition:transform .65s cubic-bezier(.2,.9,.2,1);overflow:hidden}
+body.vol #sheet{transform:none}
+#sheet h2{flex:none;display:flex;align-items:baseline;gap:10px;padding:14px 18px 10px;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-bottom:2.5px solid var(--c)}
+#sheet h2 span{margin-left:auto;opacity:.55;white-space:nowrap}
+#list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 10px}
+.st{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px;text-align:left;border-radius:14px;
+  opacity:0;transform:translateX(-18px);animation:in .45s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*50ms + 250ms)}
+@keyframes in{to{opacity:1;transform:none}}
+.st:active{background:#f4eee4}
+.st i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.st div{flex:1;min-width:0}
+.st strong{display:block;font-size:18px;line-height:1.15;font-weight:700}
+.st small{font-size:15px;opacity:.6}
+.st u{flex:none;text-decoration:none;font-family:'Anton',Impact,sans-serif;font-size:18px;color:var(--c)}
+@media(min-width:860px){#sheet{left:auto;right:24px;top:70px;bottom:96px;width:380px;height:auto;transform:translateX(130%)}#tag{bottom:110px}}
+#reader{position:fixed;inset:0;z-index:20;background:#fbf6ee;overflow-y:auto;overscroll-behavior:contain;transform:translateY(102%);transition:transform .55s cubic-bezier(.2,.9,.2,1);visibility:hidden}
+#reader.on{transform:none;visibility:visible}
+#reader .bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(251,246,238,.95)}
+#reader .x{flex:none;height:46px;padding:0 18px;border-radius:99px;background:var(--c);color:#fff;font-weight:700;font-size:16px}
+#reader .bar span{min-width:0;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reader .in{max-width:640px;margin:0 auto;padding:16px 24px 90px}
+#reader h3{font-family:'Anton',Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(40px,12vw,72px);line-height:1;color:var(--c)}
+#reader .by{margin:14px 0 24px;font-size:16px;font-weight:500}
+#reader .tx p{font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.68;margin-bottom:1.1em}
+#reader .note{margin-top:20px;font-size:15px;opacity:.65}
+@media(prefers-reduced-motion:reduce){#tag b{animation:none}.st{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Thousands of particles forming the words From Serfs and Frauds"></canvas>
+<div id="top"><span>Thornus anthology</span><span id="count">34 stories</span></div>
+<div id="tag"><p>Thirty-four stories of crime, rain and magic. Drag a finger through the words.</p><b>Pick a volume &darr;</b></div>
+<section id="sheet"><h2><b id="sTitle"></b><span id="sMeta"></span></h2><div id="list"></div></section>
+<nav id="chips" aria-label="Volumes"></nav>
+<article id="reader" aria-hidden="true">
+  <div class="bar"><button class="x" type="button" id="rClose">&larr; Back</button><span id="rVol"></span></div>
+  <div class="in"><h3 id="rT"></h3><div class="by" id="rBy"></div><div class="tx" id="rX"></div></div>
+</article>
+<script src="../data.js"></script>
+<script>
+{
+const S = window.SNF || {books:[]}, B = S.books || [];
+const R = ['I','II','III','IV','V','VI','VII'];
+const PALS = [['#1e90ff','#00c2d1','#0b4fd6'],['#ff2e4d','#ff8a3c','#b3123a'],['#6a4dff','#ff4fc3','#2b1a9e'],['#ffb400','#ff6a00','#e08a00'],
+              ['#0fae9c','#7bd424','#0b6d7a'],['#d81e6a','#8a3ffc','#7a0f3a'],['#4b8fd9','#9b84ff','#2c5a94']];
+const TITLE_PAL = ['#ff2e4d','#ffb400','#1e90ff','#6a4dff','#0fae9c','#16131f'];
+const INK = '#16131f';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = t => esc(t).split(/\n\s*\n/).map(p => '<p>' + p.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/_(.+?)_/g,'<em>$1</em>').replace(/\n/g,' ') + '</p>').join('');
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = -1;
+
+/* ---------- UI ---------- */
+$('chips').innerHTML = '<button class="chip on" type="button" data-i="-1" style="--c:'+INK+'" aria-label="Title">&#10022;</button>' +
+  B.map((b,i)=>'<button class="chip" type="button" data-i="'+i+'" style="--c:'+PALS[i][0]+'" aria-label="Volume '+R[i]+': '+esc(b.name)+'">'+R[i]+'</button>').join('');
+function select(i){
+  cur = i;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.i === i));
+  document.body.classList.toggle('vol', i >= 0);
+  if(i >= 0){ const b = B[i], c = PALS[i][0];
+    $('sheet').style.setProperty('--c', c);
+    $('sTitle').textContent = 'Volume ' + R[i];
+    $('sMeta').textContent = b.eps.length + ' stories';
+    $('count').textContent = b.name;
+    $('list').innerHTML = b.eps.map((e,j)=>'<button class="st" type="button" data-j="'+j+'" style="--i:'+j+'"><i></i><div><strong>'+esc(e.t)+'</strong><small>'+esc(e.a)+' · '+(e.w||0).toLocaleString('en')+' words</small></div><u>READ</u></button>').join('');
+    $('list').scrollTop = 0;
+  } else $('count').textContent = '34 stories';
+  morph();
+}
+$('chips').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if(c){ select(+c.dataset.i); try{ c.scrollIntoView({inline:'center',block:'nearest',behavior:reduce?'auto':'smooth'}); }catch(e){} } });
+$('list').addEventListener('click', ev => { const b = ev.target.closest('.st'); if(!b || cur < 0) return; const e = B[cur].eps[+b.dataset.j], r = $('reader');
+  r.style.setProperty('--c', PALS[cur][0]); $('rVol').textContent = 'Volume ' + R[cur] + ' · ' + B[cur].name; $('rT').textContent = e.t;
+  $('rBy').textContent = 'by ' + e.a + ' · ' + e.d + ' · ' + (e.w||0).toLocaleString('en') + ' words';
+  $('rX').innerHTML = (cur === 0 && +b.dataset.j === 0 && S.text11) ? md(S.text11) : '<p>' + esc(e.x) + '</p><div class="note">Excerpt — the opening lines of the story.</div>';
+  r.scrollTop = 0; r.classList.add('on'); r.setAttribute('aria-hidden','false'); });
+$('rClose').addEventListener('click', () => { $('reader').classList.remove('on'); $('reader').setAttribute('aria-hidden','true'); });
+
+/* ---------- particles ---------- */
+let morph = () => {};
+function initSwarm(){
+  const cv = $('cv'), ctx = cv.getContext('2d'); if(!ctx) throw new Error('no canvas');
+  let W = 0, H = 0, dpr = 1, N = 0;
+  let x, y, vx, vy, tx, ty, nx, ny, sz, bucket, nbucket, sw, pend, ph, kk;
+  const NS = 6;                         /* shades per palette */
+  const pal = [TITLE_PAL.slice(), TITLE_PAL.slice()]; let slot = 0;
+  const FONT = "'Anton', Impact, 'Arial Narrow', sans-serif";
+  const off = document.createElement('canvas'), octx = off.getContext('2d', {willReadFrequently:true});
+
+  function alloc(n){ N = n; const F = () => new Float32Array(n);
+    x = F(); y = F(); vx = F(); vy = F(); tx = F(); ty = F(); nx = F(); ny = F(); sz = F(); sw = F(); ph = F(); kk = F();
+    bucket = new Uint8Array(n); nbucket = new Uint8Array(n); pend = new Uint8Array(n);
+    for(let i=0;i<n;i++){ const a = Math.random()*6.283, r = Math.max(W,H)*(.7 + Math.random()*.6);
+      x[i] = W/2 + Math.cos(a)*r; y[i] = H/2 + Math.sin(a)*r; tx[i] = x[i]; ty[i] = y[i];
+      sz[i] = 1.05 + Math.pow(Math.random(),2.2)*1.9; ph[i] = Math.random()*6.283; kk[i] = .03 + Math.random()*.045; bucket[i] = Math.floor(Math.random()*NS); } }
+
+  /* lay out lines of text inside a box, return sample points */
+  function balance(name){ const w = name.toUpperCase().split(' '); if(name.length <= 10 || w.length < 2) return [w.join(' ')];
+    let best = 1, bl = 1e9; for(let k=1;k<w.length;k++){ const m = Math.max(w.slice(0,k).join(' ').length, w.slice(k).join(' ').length); if(m < bl){ bl = m; best = k; } }
+    return [w.slice(0,best).join(' '), w.slice(best).join(' ')]; }
+  function points(lines, box){
+    off.width = Math.max(2, Math.round(W)); off.height = Math.max(2, Math.round(H));
+    octx.clearRect(0,0,off.width,off.height); octx.fillStyle = '#000'; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
+    lines.forEach(l => { octx.font = '100px ' + FONT; const w100 = Math.max(1, octx.measureText(l.t).width); l.fs = Math.min(l.max, 100 * box.w * l.k / w100); });
+    const GAP = .16, CAP = .86; let total = lines.reduce((a,l)=>a + l.fs*(CAP+GAP), 0) - lines[lines.length-1].fs*GAP;
+    if(total > box.h){ const s = box.h/total; lines.forEach(l => l.fs *= s); total = box.h; }
+    let yy = box.y + (box.h - total)/2;
+    lines.forEach(l => { octx.font = l.fs.toFixed(1) + 'px ' + FONT; yy += l.fs*CAP; octx.fillText(l.t, box.x + box.w/2, yy); yy += l.fs*GAP; });
+    const d = octx.getImageData(0,0,off.width,off.height).data; let cnt = 0;
+    for(let j=0;j<off.height;j+=2) for(let i=0;i<off.width;i+=2) if(d[(j*off.width+i)*4+3] > 128) cnt++;
+    const step = Math.max(1.6, Math.sqrt(cnt*4/Math.max(1,N))), out = [];
+    for(let j=step/2;j<off.height;j+=step) for(let i=step/2;i<off.width;i+=step){ if(d[((j|0)*off.width+(i|0))*4+3] > 128) out.push(i + (Math.random()-.5)*step*.5, j + (Math.random()-.5)*step*.5); }
+    return out;
+  }
+  function targets(){
+    const wide = W >= 860, pad = Math.max(14, W*.045);
+    if(cur < 0){
+      const box = {x:pad, y:60, w:(W - pad*2), h:H - 60 - (wide ? 220 : 200)};
+      const lines = W > H*1.15 ? [{t:'FROM SERFS',k:1,max:H*.3},{t:'AND FRAUDS',k:1,max:H*.3}]
+        : [{t:'FROM',k:.36,max:H*.1},{t:'SERFS',k:.94,max:H*.3},{t:'AND',k:.26,max:H*.08},{t:'FRAUDS',k:1,max:H*.3}];
+      return points(lines, box);
+    }
+    const sh = $('sheet'), sheetTop = wide ? H - 96 : H - 78 - (sh.offsetHeight || H*.43);
+    const box = {x:pad, y:54, w:(wide ? W - 440 : W) - pad*2, h:Math.max(140, sheetTop - 54 - 14)};
+    const nm = balance(B[cur].name), lines = [{t:R[cur], k:.8, max:box.h*(nm.length > 1 ? .5 : .58)}];
+    nm.forEach(t => lines.push({t, k:1, max:box.h*.17}));
+    return points(lines, box);
+  }
+  morph = function(instant){
+    if(!N) return;
+    for(let i=0;i<N;i++) if(pend[i]){ tx[i] = nx[i]; ty[i] = ny[i]; bucket[i] = nbucket[i]; pend[i] = 0; }
+    const p = targets(), n = p.length/2; if(!n) return;
+    slot = 1 - slot;
+    pal[slot] = cur < 0 ? TITLE_PAL.slice() : [PALS[cur][0],PALS[cur][0],PALS[cur][0],PALS[cur][1],PALS[cur][2],INK];
+    const now = performance.now();
+    for(let i=0;i<N;i++){ const q = (n >= N ? Math.floor(i*n/N) : i % n)*2, extra = i >= n ? 2.2 : 0;
+      nx[i] = p[q] + (Math.random()-.5)*extra; ny[i] = p[q+1] + (Math.random()-.5)*extra;
+      nbucket[i] = slot*NS + (bucket[i] % NS); pend[i] = 1;
+      sw[i] = (instant || reduce) ? 0 : now + (x[i]/Math.max(1,W))*420 + Math.random()*260; }
+  };
+
+  /* pointer */
+  let px = -9999, py = -9999, pr = 80, downT = 0, dX = 0, dY = 0;
+  const pos = e => { const r = cv.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; pr = e.pointerType === 'mouse' ? 78 : 96; };
+  cv.addEventListener('pointerdown', e => { pos(e); downT = performance.now(); dX = px; dY = py; });
+  cv.addEventListener('pointermove', pos);
+  const lift = e => { if(e.type === 'pointerup' && performance.now() - downT < 280 && Math.hypot(px-dX, py-dY) < 12) burst(px, py);
+    if(e.pointerType !== 'mouse'){ px = py = -9999; } };
+  cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+  cv.addEventListener('pointerleave', () => { px = py = -9999; });
+  function burst(bx, by){ for(let i=0;i<N;i++){ const dx = x[i]-bx, dy = y[i]-by, d = Math.hypot(dx,dy) + .01; if(d < 260){ const f = (1 - d/260)*26; vx[i] += dx/d*f + (Math.random()-.5)*4; vy[i] += dy/d*f + (Math.random()-.5)*4; } } }
+
+  function resize(){
+    const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
+    if(Math.abs(w - W) < 1 && Math.abs(h - H) < 1) return;
+    W = w; H = h; dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    const want = Math.round(Math.max(2600, Math.min(6500, W*H/95)));
+    if(!N) alloc(want);
+    morph(N && performance.now() > 2500);
+  }
+
+  let t = 0, last = performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    if(document.hidden) return;
+    const dt = Math.min(2.2, (now - last)/16.67); last = now; t += dt*.016;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    const r2 = pr*pr, damp = Math.pow(.86, dt), wob = reduce ? 0 : 1.1;
+    for(let i=0;i<N;i++){
+      if(pend[i] && now >= sw[i]){ tx[i] = nx[i]; ty[i] = ny[i]; bucket[i] = nbucket[i]; pend[i] = 0; vx[i] += (Math.random()-.5)*9; vy[i] += (Math.random()-.5)*9 - 2; }
+      const gx = tx[i] + Math.sin(t*1.3 + ph[i])*wob, gy = ty[i] + Math.cos(t*1.1 + ph[i]*1.7)*wob;
+      vx[i] += (gx - x[i])*kk[i]*dt; vy[i] += (gy - y[i])*kk[i]*dt;
+      const dx = x[i] - px, dy = y[i] - py, d2 = dx*dx + dy*dy;
+      if(d2 < r2){ const d = Math.sqrt(d2) + .01, f = (1 - d/pr); vx[i] += dx/d*f*f*9*dt; vy[i] += dy/d*f*f*9*dt; }
+      vx[i] *= damp; vy[i] *= damp; x[i] += vx[i]*dt; y[i] += vy[i]*dt;
+    }
+    for(let b=0;b<NS*2;b++){
+      let any = false; ctx.beginPath();
+      for(let i=0;i<N;i++) if(bucket[i] === b){ const s = sz[i]; ctx.moveTo(x[i]+s, y[i]); ctx.arc(x[i], y[i], s, 0, 6.2832); any = true; }
+      if(any){ ctx.fillStyle = pal[(b/NS)|0][b%NS]; ctx.fill(); }
+    }
+    if(px > -999){ ctx.beginPath(); ctx.arc(px, py, pr*.55, 0, 6.2832); ctx.strokeStyle = 'rgba(22,19,31,.12)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  }
+  resize(); window.addEventListener('resize', resize);
+  if(window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+  requestAnimationFrame(frame);
+  /* re-sample once the display font is ready so the letters are the right shape */
+  if(document.fonts && document.fonts.load){ document.fonts.load("100px 'Anton'").then(() => morph(false), () => {}); }
+}
+try{ initSwarm(); }catch(err){ if(window.console) console.warn(err); document.body.classList.add('vol'); if(B.length) select(0); }
+}
+</script>
+</body>
+</html>

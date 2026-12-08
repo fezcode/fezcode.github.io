@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Contours</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%}
+body{font:400 16px/1.4 "Spectral",Georgia,serif;background:#ECE7DA;color:#2B2A26;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.cart{position:fixed;left:14px;top:10px;z-index:3;pointer-events:none;max-width:calc(100% - 90px)}
+.cart h1{font:italic 700 27px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.005em}
+.cart p{font-size:15px;line-height:1.25;letter-spacing:.09em;text-transform:uppercase;margin-top:5px;padding-top:5px;border-top:1px solid #2B2A26;display:inline-block}
+#rose{position:fixed;right:10px;top:8px;z-index:3;width:54px;height:54px;border-radius:50%;background:rgba(251,248,240,.86);border:1px solid rgba(43,42,38,.45);display:grid;place-items:center}
+#rose svg{width:44px;height:44px;will-change:transform}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:0 10px 10px;display:grid;gap:8px;pointer-events:none}
+#dock>*{pointer-events:auto;min-width:0;max-width:620px;width:100%;margin-inline:auto}
+#hint{font:italic 400 16px/1.3 "Spectral",Georgia,serif;text-align:center;pointer-events:none;text-shadow:0 0 6px #ECE7DA,0 0 6px #ECE7DA}
+#vols{display:flex;gap:5px}
+#vols button{flex:1;min-width:0;height:48px;border-radius:10px;background:rgba(251,248,240,.92);border:1px solid rgba(43,42,38,.4);display:grid;place-items:center;font:700 19px/1 "Cormorant Garamond",Georgia,serif;position:relative;overflow:hidden;transition:background .3s,color .3s}
+#vols button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--c)}
+#vols button[aria-pressed=true]{background:var(--c);color:#fff}
+.pan{background:rgba(251,248,240,.96);border:1px solid rgba(43,42,38,.45);border-radius:14px;box-shadow:0 10px 30px rgba(60,50,30,.2);padding:13px 15px 14px;--c:#568CD6;position:relative}
+.pan[hidden]{display:none}
+.pan::before{content:"";position:absolute;inset:4px;border:1px solid rgba(43,42,38,.22);border-radius:10px;pointer-events:none}
+.pan>*{position:relative}
+.kick{font-size:15px;letter-spacing:.09em;text-transform:uppercase;color:var(--d);font-weight:600;padding-right:46px}
+.pan h2{font:700 clamp(27px,7.6vw,36px)/1.02 "Cormorant Garamond",Georgia,serif;margin-top:3px;text-wrap:balance;padding-right:40px}
+.pan .q{font:italic 400 17px/1.4 "Spectral",Georgia,serif;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pan .x{position:absolute;right:4px;top:2px;width:46px;height:46px;font-size:26px;line-height:1;display:grid;place-items:center;z-index:2}
+.row{display:flex;gap:8px;margin-top:11px}
+.row button{height:48px;border-radius:99px;border:1px solid #2B2A26;min-width:48px;display:grid;place-items:center;font-size:17px;padding:0 6px}
+.row .go{flex:1;background:var(--d);border-color:var(--d);color:#fff;font-weight:600}
+#gaz ol{list-style:none;margin-top:8px;max-height:min(34vh,250px);overflow-y:auto;overscroll-behavior:contain;border-top:1px solid rgba(43,42,38,.3)}
+#gaz li button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:46px;padding:9px 2px;border-bottom:1px dotted rgba(43,42,38,.45);font-size:17px}
+#gaz li button>*{min-width:0}
+#gaz li i{font-style:normal;color:var(--d);flex:none}
+#gaz li b{font-weight:400;flex:1}
+#gaz li span{flex:none;font-style:italic;font-size:15px;opacity:.8}
+#rd{position:fixed;inset:0;z-index:10;background:#FBF8F0;overflow-y:auto;overscroll-behavior:contain;transform:translateY(103%);visibility:hidden;transition:transform .5s cubic-bezier(.2,.9,.2,1),visibility .5s;--c:#568CD6;--d:#33609E}
+#rd.on{transform:none;visibility:visible}
+#rd .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(251,248,240,.96);border-bottom:1px solid rgba(43,42,38,.25)}
+#rd .bar span{flex:1;min-width:0;font-size:15px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rd .bar button{flex:none;height:46px;padding:0 18px;border-radius:99px;border:1px solid #2B2A26}
+#rd .in{max-width:640px;margin:0 auto;padding:26px 22px 90px}
+#rd svg{display:block;width:100%;height:74px;margin-bottom:14px}
+#rd h3{font:700 clamp(38px,10.5vw,62px)/.98 "Cormorant Garamond",Georgia,serif;text-wrap:balance}
+#rd .by{margin:12px 0 24px;font-size:15px;letter-spacing:.07em;text-transform:uppercase;padding-bottom:12px;border-bottom:3px double rgba(43,42,38,.5)}
+#rd .tx p{font:400 19px/1.7 "Spectral",Georgia,serif;margin-bottom:1.05em}
+#rd .tx .n{font-style:italic;font-size:16px;opacity:.75;border-top:1px solid rgba(43,42,38,.3);padding-top:12px;margin-top:24px}
+@media (prefers-reduced-motion:reduce){#rd{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="A contour map: seven massifs, one per volume, whose summits are the stories. Height is word count. Drag to tilt, tap a summit to plant a flag."></canvas>
+<div class="cart"><h1>From Serfs and Frauds</h1><p id="sub">A survey in 7 massifs &amp; 34 summits</p></div>
+<button id="rose" aria-label="Reset the view to the whole map"><svg viewBox="-24 -24 48 48"><circle r="21" fill="none" stroke="#2B2A26" stroke-width=".8"/><circle r="17.5" fill="none" stroke="#2B2A26" stroke-width=".5" stroke-dasharray="1 2.05"/><path d="M0-20 4 0 0 20-4 0z" fill="#FBF8F0" stroke="#2B2A26" stroke-width=".8"/><path d="M0-20 4 0-4 0z" fill="#B2413A"/><path d="M-13 0 0-2.6 13 0 0 2.6z" fill="#2B2A26" opacity=".55"/><circle r="1.6" fill="#FBF8F0" stroke="#2B2A26" stroke-width=".7"/></svg></button>
+<div id="dock">
+  <section class="pan" id="gaz" hidden><button class="x" data-x aria-label="Back to the whole map">×</button><p class="kick" id="gk"></p><h2 id="gh"></h2><p class="q" id="gq"></p><ol id="gl"></ol></section>
+  <section class="pan" id="card" hidden aria-live="polite"><button class="x" data-x aria-label="Back to the massif">×</button><p class="kick" id="ck"></p><h2 id="ch"></h2><p class="q" id="cq"></p>
+    <div class="row"><button id="pv" aria-label="Previous summit">‹</button><button class="go" id="go">Read this story</button><button id="nx" aria-label="Next summit">›</button></div></section>
+  <p id="hint">Height is word count. Drag to tilt · tap a summit to plant a flag.</p>
+  <nav id="vols" aria-label="Massifs"></nav>
+</div>
+<article id="rd" aria-hidden="true"><div class="bar"><span id="rdc"></span><button id="rdx">Close</button></div><div class="in" id="rdb"></div></article>
+<script src="../data.js"></script>
+<script>
+{
+try{
+const S=window.SNF;if(!S||!S.books)throw new Error('data.js missing');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,' ')+'</p>').join('');
+const ROM=['I','II','III','IV','V','VI','VII'],num=n=>n.toLocaleString('en-US'),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B=S.books,NV=B.length;
+const MOOD=['Acid rain, a broke detective and whatever lives under the grates.','Heirlooms, ghosts and old debts. Everything in Thornus is paid for twice.','A stolen star, a drop of poison, and a machine that thinks in ruby.','Medals, seeds and listeners in the dark. The city starts to push back.','A cold message, a long road north, and a lighthouse made of ash.','Eleven hours, five deaths, and a man who was never Corrigan.','The eleventh hour, and what it costs in blood.'];
+const HUE=[[70,128,210],[218,88,76],[132,104,204],[222,168,44],[58,150,128],[178,62,98],[104,150,190]],PAPER=[251,248,240];
+const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)],rgb=(c,a)=>'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(a==null?1:a)+')';
+const DARK=HUE.map(h=>mix(h,[30,26,20],.42));
+const firstLine=x=>{const m=String(x).match(/^[\s\S]{30,}?[.!?…](?=\s|$)/);return m?m[0]:String(x)};
+
+/* the survey: 7 massifs; each story is a summit whose height comes from its word count */
+const WX=100,WY=200,nx=64,ny=126,gx=WX/(nx-1),gy=WY/(ny-1),ZS=24;
+const CEN=[[28,24],[72,50],[28,78],[73,104],[28,132],[70,158],[29,184]],MID=WY/2;
+const maxW=Math.max(...B.flatMap(b=>b.eps.map(e=>e.w)));
+const peaks=[];
+B.forEach((b,v)=>{const ord=b.eps.map((e,j)=>j).sort((p,q)=>b.eps[q].w-b.eps[p].w);
+  ord.forEach((j,k)=>{const e=b.eps[j],a=v*1.3+k*2.39996,r=k?5.1*Math.sqrt(k+.25):0,hn=Math.pow(e.w/maxW,.6);
+    peaks.push({v,j,e,x:CEN[v][0]+Math.cos(a)*r,y:CEN[v][1]+Math.sin(a)*r*1.05,hn,sg:3+1.7*hn,z:0,sx:0,sy:0,flag:0,planted:false})})});
+peaks.sort((a,b)=>a.v-b.v||a.j-b.j);
+const baseAt=(x,y)=>{let h=0;for(let v=0;v<NV;v++){const dx=x-CEN[v][0],dy=y-CEN[v][1];h+=.085*Math.exp(-(dx*dx+dy*dy)/420)}
+  for(const p of peaks){const dx=x-p.x,dy=y-p.y,d=dx*dx+dy*dy,s2=2*p.sg*p.sg;if(d<s2*9)h+=p.hn*.9*Math.exp(-d/s2)}return h};
+const base=new Float32Array(nx*ny),F=new Float32Array(nx*ny);
+for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)base[j*nx+i]=baseAt(i*gx,j*gy);
+peaks.forEach(p=>p.z=baseAt(p.x,p.y));
+const NL=16,LV=[];for(let n=0;n<NL;n++)LV.push(.05+n*.064);
+const TINT=HUE.map(h=>LV.map((l,n)=>rgb(mix(mix(PAPER,[236,232,214],.5),h,.1+.74*Math.pow(n/(NL-1),.85))))),DIM=HUE.map(h=>LV.map((l,n)=>rgb(mix(PAPER,mix(h,[150,146,136],.75),.12+.3*n/(NL-1)))));
+const LINE=HUE.map(h=>rgb(mix(h,[40,34,26],.45),.62)),LDIM=rgb([120,114,100],.3),LOW='#E9EDDB';
+
+/* marching squares with edge chaining, so every contour is a closed loop that can be tinted */
+const NE=2*nx*ny,nb=new Int32Array(NE*2),stamp=new Int32Array(NE),vis=new Int32Array(NE),used=new Int32Array(NE),lx=new Float32Array(4000),ly=new Float32Array(4000);
+let sid=0,nu=0;
+const link1=(a,b)=>{if(stamp[a]!==sid){stamp[a]=sid;nb[2*a]=b;nb[2*a+1]=-1;used[nu++]=a}else nb[2*a+1]=b},link=(a,b)=>{link1(a,b);link1(b,a)};
+
+const cv=$('#cv'),ctx=cv.getContext('2d');if(!ctx)throw new Error('no canvas');
+let W=0,H=0,dpr=1,s0=3.6,ox=0,oy=0,oyT=0;
+const cam={x:50,y:MID,z:1,xT:50,yT:MID,zT:1,yaw:-.22,tilt:.9,vyaw:0,vtilt:0};
+let focus=-1,sel=-1,ptr=null,touched=false,src=[],press=null,lastSrc=0,pinch=null;
+const pts=new Map();
+function resize(){W=cv.clientWidth||innerWidth||390;H=cv.clientHeight||innerHeight||700;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);place(true)}
+function place(snap){const dh=($('#dock').offsetHeight||110),avail=Math.max(240,H-58-dh);s0=Math.min(W/104,(H-58-112)/(WY*Math.cos(.9)+30));ox=W/2;oyT=58+avail/2+(focus<0?16:26);if(snap||!oy)oy=oyT}
+
+let cs=1,sn=0,cph=1,sph=0,sc=1;
+const P=(x,y,z)=>{const dx=x-cam.x,dy=y-cam.y;return[ox+(dx*cs-dy*sn)*sc,oy+((dx*sn+dy*cs)*cph-z*sph)*sc]};
+const ground=(sx,sy)=>{const X=(sx-ox)/sc,Y=(sy-oy)/(sc*cph);return[cam.x+X*cs+Y*sn,cam.y-X*sn+Y*cs]};
+
+let last=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.034,(now-last)/1000||.016);last=now;const T=now/1000;
+  /* camera */
+  if(!ptr){cam.yaw+=cam.vyaw*dt;cam.tilt+=cam.vtilt*dt;cam.vyaw*=Math.pow(.02,dt);cam.vtilt*=Math.pow(.02,dt)}
+  if(!touched&&!reduce)cam.yaw=-.22+Math.sin(T*.35)*.16;
+  cam.yaw=clamp(cam.yaw,-1.05,1.05);cam.tilt=clamp(cam.tilt,.22,1.18);
+  const k=reduce?1:1-Math.pow(.004,dt);cam.x+=(cam.xT-cam.x)*k;cam.y+=(cam.yT-cam.y)*k;cam.z+=(cam.zT-cam.z)*k;oy+=(oyT-oy)*k;
+  cs=Math.cos(cam.yaw);sn=Math.sin(cam.yaw);cph=Math.cos(cam.tilt);sph=Math.sin(cam.tilt);sc=s0*cam.z;
+  $('#rose').firstElementChild.style.transform='rotate('+(cam.yaw*57.3).toFixed(1)+'deg) scaleY('+(.55+.45*cph).toFixed(3)+')';
+  /* field = survey + slow breathing + ripples from the finger */
+  src=src.filter(s=>T-s.t<2.4);const ns=src.length;for(const s of src){s.age=T-s.t;s.R=s.age*24;s.a=s.amp*Math.exp(-s.age*1.5)}
+  for(let j=1;j<ny-1;j++){const wy=j*gy;for(let i=1;i<nx-1;i++){const q=j*nx+i,b=base[q],wx=i*gx;let v=b;
+      if(!reduce)v+=.014*Math.sin(i*.31+T*.9)*Math.sin(j*.26-T*.62)*Math.min(1,b*7);
+      for(let m=0;m<ns;m++){const s=src[m],dx=wx-s.x,dy=wy-s.y,d2=dx*dx+dy*dy,lo=s.R-9,hi=s.R+9;if(d2<hi*hi&&(lo<0||d2>lo*lo)){const dd=Math.sqrt(d2)-s.R;v+=s.a*Math.cos(dd*.75)*Math.exp(-dd*dd/16)*Math.min(1,b*9+.25)}}
+      if(press){const dx=wx-press[0],dy=wy-press[1],d2=dx*dx+dy*dy;if(d2<260)v+=press[2]*Math.exp(-d2/46)*Math.min(1,b*10+.1)}
+      F[q]=v}}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#ECE7DA';ctx.fillRect(0,0,W,H);
+  /* the sheet: shadow, paper, graticule, neatline */
+  const quad=(m,z)=>{const a=P(-m,-m,z),b=P(WX+m,-m,z),c=P(WX+m,WY+m,z),d=P(-m,WY+m,z);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath()};
+  quad(7,-1.4);ctx.fillStyle='rgba(70,60,40,.16)';ctx.fill();quad(6,0);ctx.fillStyle='#FBF8F0';ctx.fill();ctx.strokeStyle='rgba(43,42,38,.6)';ctx.lineWidth=1.6;ctx.stroke();quad(3.6,0);ctx.lineWidth=.7;ctx.stroke();
+  ctx.strokeStyle='rgba(96,140,170,.34)';ctx.lineWidth=.7;ctx.beginPath();for(let x=0;x<=WX;x+=20){const a=P(x,-3.6,0),b=P(x,WY+3.6,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}for(let y=0;y<=WY;y+=20){const a=P(-3.6,y,0),b=P(WX+3.6,y,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke();
+  /* finger ripples drawn on the sheet itself */
+  ctx.strokeStyle='rgba(60,110,150,.5)';for(const s of src){ctx.globalAlpha=clamp(1-s.age/2.2,0,1)*.7;ctx.lineWidth=1.1;ctx.beginPath();for(let a=0;a<=6.3;a+=.2){const p=P(s.x+Math.cos(a)*s.R,s.y+Math.sin(a)*s.R,0);a?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.stroke()}ctx.globalAlpha=1;
+  /* contours, lowest first: each level is lifted by its height, so the map stacks into relief */
+  ctx.lineJoin='round';const A11=cs*sc*gx,A12=-sn*sc*gy,A21=sn*cph*sc*gx,A22=cs*cph*sc*gy,Bx=ox-(cam.x*cs-cam.y*sn)*sc,By0=oy-(cam.x*sn+cam.y*cs)*cph*sc,lwz=Math.min(1.6,.75+cam.z*.2);
+  for(let n=0;n<NL;n++){const L=LV[n],By=By0-L*ZS*sph*sc,idxL=n%4===3;sid++;nu=0;
+    for(let j=0;j<ny-1;j++){let q=j*nx;for(let i=0;i<nx-1;i++,q++){const c=(F[q]>L?8:0)|(F[q+1]>L?4:0)|(F[q+nx+1]>L?2:0)|(F[q+nx]>L?1:0);if(!c||c===15)continue;
+        const eT=2*q,eR=2*(q+1)+1,eB=2*(q+nx),eL=2*q+1;
+        switch(c){case 1:case 14:link(eL,eB);break;case 2:case 13:link(eB,eR);break;case 3:case 12:link(eL,eR);break;case 4:case 11:link(eT,eR);break;case 6:case 9:link(eT,eB);break;case 7:case 8:link(eT,eL);break;case 5:link(eT,eL);link(eB,eR);break;case 10:link(eT,eR);link(eL,eB);break}}}
+    for(let u=0;u<nu;u++){let e=used[u];if(vis[e]===sid)continue;let cnt=0,prev=-1,cur=e,mx=0,my=0;
+      while(cur>=0&&vis[cur]!==sid&&cnt<4000){vis[cur]=sid;const q=cur>>1,i=q%nx,j=(q-i)/nx,v0=F[q];let px,py;
+        if(cur&1){const t=(L-v0)/((F[q+nx]-v0)||1e-6);px=i;py=j+t}else{const t=(L-v0)/((F[q+1]-v0)||1e-6);px=i+t;py=j}
+        lx[cnt]=px;ly[cnt]=py;mx+=px;my+=py;cnt++;const a=nb[2*cur],b=nb[2*cur+1],nxt=a!==prev?a:b;prev=cur;cur=nxt}
+      if(cnt<3)continue;mx=mx/cnt*gx;my=my/cnt*gy;let bv=0,bd=1e9;for(let v=0;v<NV;v++){const dx=mx-CEN[v][0],dy=my-CEN[v][1],d=dx*dx+dy*dy;if(d<bd){bd=d;bv=v}}
+      const dim=focus>=0&&bv!==focus;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ctx.beginPath();
+      for(let m=0;m<cnt;m++){const x=Bx+lx[m]*A11+ly[m]*A12,y=By+lx[m]*A21+ly[m]*A22;m?ctx.lineTo(x,y):ctx.moveTo(x,y);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+      if(x1<-10||x0>W+10||y1<-10||y0>H+10)continue;ctx.closePath();
+      ctx.fillStyle=n?(dim?DIM:TINT)[bv][n]:LOW;ctx.fill();ctx.strokeStyle=dim||!n?LDIM:LINE[bv];ctx.lineWidth=idxL?lwz*1.7:lwz;ctx.stroke();
+      if(idxL&&!dim&&!reduce){ctx.setLineDash([2.5,11]);ctx.lineDashOffset=-T*13;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=lwz*1.1;ctx.stroke();ctx.setLineDash([])}}}
+  /* names, summits, flags */
+  ctx.textBaseline='middle';
+  for(let v=0;v<NV;v++){if(focus>=0&&focus!==v&&cam.z>1.3)continue;const p=P(CEN[v][0],CEN[v][1]+17,0),act=focus===v;ctx.font='italic 700 '+(act?19:17)+'px "Cormorant Garamond",Georgia,serif';ctx.textAlign='center';
+    const s=ROM[v]+' · '+B[v].name,hw=ctx.measureText(s).width/2+8,tx=hw*2>W?W/2:clamp(p[0],hw,W-hw);ctx.lineWidth=4.5;ctx.strokeStyle='rgba(251,248,240,.9)';ctx.strokeText(s,tx,p[1]);ctx.fillStyle=focus>=0&&!act?'rgba(43,42,38,.45)':rgb(DARK[v]);ctx.fillText(s,tx,p[1])}
+  for(let i=0;i<peaks.length;i++){const p=peaks[i],q=P(p.x,p.y,p.z*ZS);p.sx=q[0];p.sy=q[1];const act=focus<0||focus===p.v,r=act?4.2:3;
+    ctx.fillStyle=act?'#2B2A26':'rgba(43,42,38,.35)';ctx.beginPath();ctx.moveTo(q[0],q[1]-r*1.25);ctx.lineTo(q[0]+r,q[1]+r*.7);ctx.lineTo(q[0]-r,q[1]+r*.7);ctx.closePath();ctx.fill();
+    if(p.planted){p.flag+=((1-p.flag)*(reduce?1:Math.min(1,dt*7)));const big=i===sel,hh=(big?34:19)*p.flag,fw=big?22:12,wv=reduce?0:Math.sin(T*5+i)*2.2;
+      ctx.strokeStyle='#2B2A26';ctx.lineWidth=big?1.8:1.2;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0],q[1]-hh);ctx.stroke();
+      ctx.fillStyle=rgb(mix(HUE[p.v],[30,26,20],.12));ctx.beginPath();ctx.moveTo(q[0],q[1]-hh);ctx.quadraticCurveTo(q[0]+fw*.5,q[1]-hh+fw*.1+wv,q[0]+fw,q[1]-hh+fw*.3+wv*.6);ctx.quadraticCurveTo(q[0]+fw*.5,q[1]-hh+fw*.45-wv*.5,q[0],q[1]-hh+fw*.62);ctx.closePath();ctx.fill();ctx.stroke()}}
+  if(sel>=0){const p=peaks[sel],right=p.sx<W*.5,s=p.e.t,y=p.sy-34*p.flag-16;ctx.font='italic 700 18px "Cormorant Garamond",Georgia,serif';const tw=ctx.measureText(s).width,x=clamp(p.sx+(right?-6:6-tw),8,Math.max(8,W-tw-8));ctx.textAlign='left';
+    ctx.lineWidth=5;ctx.strokeStyle='rgba(251,248,240,.95)';ctx.strokeText(s,x,y);ctx.fillStyle='#2B2A26';ctx.fillText(s,x,y)}}
+
+/* pointer: drag tilts and turns the sheet, the finger presses and ripples the lines, a tap plants a flag */
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const ripple=(x,y,amp)=>{const g=ground(x,y);src.push({x:g[0],y:g[1],t:performance.now()/1000,amp});if(src.length>7)src.shift()};
+cv.addEventListener('pointerdown',e=>{const[x,y]=pos(e);touched=true;pts.set(e.pointerId,[x,y]);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(pts.size===2){const a=[...pts.values()];pinch={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,z:cam.zT};ptr=null;press=null;return}
+  ptr={x,y,x0:x,y0:y,m:0,t:e.timeStamp};const g=ground(x,y);press=[g[0],g[1],reduce?0:.07];cam.vyaw=cam.vtilt=0;$('#hint').style.opacity=.0});
+cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);if(pts.has(e.pointerId))pts.set(e.pointerId,[x,y]);
+  if(pinch&&pts.size>=2){const a=[...pts.values()];cam.zT=clamp(pinch.z*Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])/pinch.d,.8,3.2);return}
+  if(!ptr){if(e.pointerType==='mouse'&&!reduce&&e.timeStamp-lastSrc>260){lastSrc=e.timeStamp;ripple(x,y,.022)}return}
+  const dx=x-ptr.x,dy=y-ptr.y,dtm=Math.max(1,e.timeStamp-ptr.t)/1000;ptr.m+=Math.hypot(dx,dy);
+  if(ptr.m>8){cam.yaw-=dx*.0055;cam.tilt-=dy*.0045;cam.vyaw=lerp(cam.vyaw,-dx*.0055/dtm,.4);cam.vtilt=lerp(cam.vtilt,-dy*.0045/dtm,.4);if(!reduce&&e.timeStamp-lastSrc>130){lastSrc=e.timeStamp;ripple(x,y,.03)}}
+  const g=ground(x,y);if(press){press[0]=g[0];press[1]=g[1]}ptr.x=x;ptr.y=y;ptr.t=e.timeStamp});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!ptr)return;const q=ptr;ptr=null;press=null;
+  if(q.m>8)return;cam.vyaw=cam.vtilt=0;let b=-1,bd=38;peaks.forEach((p,i)=>{if(focus>=0&&p.v!==focus)return;const d=Math.hypot(p.sx-q.x,p.sy-q.y);if(d<bd){bd=d;b=i}});
+  if(b>=0){plant(b);return}
+  const g=ground(q.x,q.y);let v=-1,vd=18*18;CEN.forEach((c,i)=>{const d=(g[0]-c[0])**2+(g[1]-c[1])**2;if(d<vd){vd=d;v=i}});
+  if(!reduce)ripple(q.x,q.y,.05);if(v>=0&&v!==focus)setFocus(v);else if(v<0&&focus>=0&&sel<0)setFocus(-1)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();touched=true;cam.zT=clamp(cam.zT*Math.exp(-e.deltaY*.0015),.8,3.2)},{passive:false});
+
+/* dock: massif buttons, gazetteer, summit card */
+$('#vols').innerHTML=B.map((b,i)=>'<button data-v="'+i+'" aria-pressed="false" aria-label="Massif '+ROM[i]+': '+esc(b.name)+', '+b.eps.length+' summits" style="--c:'+rgb(mix(HUE[i],[30,26,20],.12))+'">'+ROM[i]+'</button>').join('');
+const vars=(el,v)=>{el.style.setProperty('--c',rgb(HUE[v]));el.style.setProperty('--d',rgb(DARK[v]))};
+function panels(){const g=$('#gaz'),c=$('#card');g.hidden=!(focus>=0&&sel<0);c.hidden=sel<0;$('#hint').hidden=focus>=0||sel>=0;
+  [...$('#vols').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===focus));place()}
+function setFocus(v){focus=v;sel=-1;touched=true;
+  if(v<0){cam.xT=50;cam.yT=MID;cam.zT=1}else{const b=B[v],w=b.eps.reduce((a,e)=>a+e.w,0);cam.xT=CEN[v][0];cam.yT=CEN[v][1]+2;cam.zT=Math.min(2.1,W/(46*s0));
+    vars($('#gaz'),v);$('#gk').textContent='Massif '+ROM[v]+' of VII · '+b.eps.length+' summits · '+num(w)+' words';$('#gh').textContent=b.name;$('#gq').textContent=MOOD[v];
+    $('#gl').innerHTML=peaks.map((p,i)=>p.v!==v?'':'<li><button data-p="'+i+'"><i>▲</i><b>'+esc(p.e.t)+'</b><span>'+num(p.e.w)+' w</span></button></li>').join('')}
+  panels()}
+function plant(i){const p=peaks[i];if(focus!==p.v)setFocus(p.v);sel=i;if(!p.planted){p.planted=true;p.flag=0}cam.xT=p.x;cam.yT=p.y+3;cam.zT=Math.max(cam.zT,Math.min(2.3,W/(42*s0)));
+  if(!reduce)src.push({x:p.x,y:p.y,t:performance.now()/1000,amp:.06});
+  const b=B[p.v];vars($('#card'),p.v);$('#ck').textContent='▲ '+num(p.e.w)+' words · Vol. '+ROM[p.v]+', summit '+(p.j+1)+' of '+b.eps.length;$('#ch').textContent=p.e.t;$('#cq').textContent='“'+firstLine(p.e.x)+'”';panels()}
+const step=d=>{if(sel<0)return;const v=peaks[sel].v,n=B[v].eps.length,j=(peaks[sel].j+d+n)%n;plant(peaks.findIndex(p=>p.v===v&&p.j===j))};
+$('#vols').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){const v=+b.dataset.v;setFocus(v===focus&&sel<0?-1:v)}});
+$('#gl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)plant(+b.dataset.p)});
+$('#pv').addEventListener('click',()=>step(-1));$('#nx').addEventListener('click',()=>step(1));
+$('#gaz [data-x]').addEventListener('click',()=>setFocus(-1));$('#card [data-x]').addEventListener('click',()=>{sel=-1;const v=focus;setFocus(v)});
+$('#rose').addEventListener('click',()=>{touched=true;cam.yaw=-.22;cam.tilt=.9;cam.vyaw=cam.vtilt=0;setFocus(-1)});
+const rd=$('#rd');
+$('#go').addEventListener('click',()=>{if(sel<0)return;const p=peaks[sel],b=B[p.v],e=p.e,full=p.v===0&&p.j===0&&S.text11;vars(rd,p.v);$('#rdc').textContent='Massif '+ROM[p.v]+' · '+b.name;
+  /* a little elevation profile of the massif, with this summit marked */
+  const n=b.eps.length,pr=b.eps.map((s,k)=>{const x=20+k*(260/Math.max(1,n-1)),h=8+54*Math.pow(s.w/maxW,.6);return[n===1?150:x,70-h]});
+  let d='M0 72';pr.forEach((q,k)=>{const px=k?pr[k-1][0]:0,mid=(px+q[0])/2;d+=' Q'+mid.toFixed(1)+' 72 '+(q[0]-9).toFixed(1)+' '+(q[1]+9).toFixed(1)+' Q'+q[0].toFixed(1)+' '+(q[1]-3).toFixed(1)+' '+(q[0]+9).toFixed(1)+' '+(q[1]+9).toFixed(1)});d+=' Q'+((pr[n-1][0]+300)/2).toFixed(1)+' 72 300 72';
+  const me=pr[p.j];
+  $('#rdb').innerHTML='<svg viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'Z" fill="var(--c)" opacity=".22"/><path d="'+d+'" fill="none" stroke="var(--d)" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M'+me[0].toFixed(1)+' '+(me[1]+2).toFixed(1)+'v-14" stroke="#2B2A26" stroke-width="1.4" vector-effect="non-scaling-stroke"/><path d="M'+me[0].toFixed(1)+' '+(me[1]-12).toFixed(1)+'l9 3-9 3z" fill="var(--d)"/></svg>'+
+    '<h3>'+esc(e.t)+'</h3><p class="by">'+esc(e.a)+' · '+esc(e.d)+' · elev. '+num(e.w)+' words</p><div class="tx">'+(full?md(S.text11):'<p>'+esc(e.x)+'</p><p class="n">Only the first stretch of this climb is surveyed in the prototype. The whole story runs '+num(e.w)+' words.</p>')+'</div>';
+  rd.scrollTop=0;rd.classList.add('on');rd.setAttribute('aria-hidden','false')});
+const closeR=()=>{rd.classList.remove('on');rd.setAttribute('aria-hidden','true')};
+$('#rdx').addEventListener('click',closeR);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(rd.classList.contains('on'))closeR();else if(sel>=0){sel=-1;setFocus(focus)}else setFocus(-1)}
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const d=e.key==='ArrowRight'?1:-1;if(sel>=0)step(d);else setFocus(clamp(focus+d,0,NV-1))}});
+$('#sub').innerHTML='A survey in '+NV+' massifs &amp; '+peaks.length+' summits';
+
+resize();addEventListener('resize',resize);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>place()).catch(()=>{});
+requestAnimationFrame(frame);
+}catch(err){console.error(err);const m=document.createElement('p');m.style.cssText='position:fixed;left:16px;right:16px;top:40%;font-size:17px;text-align:center;z-index:9';m.textContent='The map could not be drawn in this browser.';document.body.appendChild(m)}
+}
+</script>
+</body>
+</html>

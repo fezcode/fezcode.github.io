@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Almanac Dial</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--D:min(calc(100vw - 10px),58svh,620px);--ivory:#f6efdc;--brass:#b8902f;--brassD:#5b4212;--brassL:#f6e7ae;--ink:#2b2010;--e:#1d7f72}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:500 19px/1.42 'Cormorant Garamond',Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(circle at 50% 0,rgba(255,255,255,.9),transparent 60%),repeating-radial-gradient(circle at 50% calc(60px + var(--D)/2),rgba(29,127,114,.10) 0 1.5px,transparent 1.5px 9px),repeating-conic-gradient(from 0deg at 50% calc(60px + var(--D)/2),rgba(184,144,47,.10) 0 3deg,transparent 3deg 6deg),linear-gradient(#fbf6e6,#efe4c6);background-attachment:scroll;min-height:100svh}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.cz{font-family:'Cinzel','Trajan Pro',Georgia,serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 5px 30px}
+header{height:60px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 0}
+header h1{margin:0;font:700 clamp(17px,4.9vw,26px)/1.05 'Cinzel Decorative','Cinzel',serif;color:#6b4d12;text-shadow:0 1px 0 #fff}
+header h1 small{display:block;font:italic 500 16px 'Cormorant Garamond',serif;color:#1d7f72;letter-spacing:.02em}
+.snd{min-width:48px;height:44px;padding:0 10px;border-radius:22px;font:700 15px 'Cinzel',serif;color:#fff8e0;background:linear-gradient(#d2ac4a,#8a6520);border:1.5px solid var(--brassD);box-shadow:inset 0 1px 0 #fff3c4,0 2px 4px rgba(90,60,10,.3)}
+/* ---------------- the instrument ---------------- */
+.dial{position:relative;width:var(--D);height:var(--D);margin:0 auto;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none;
+  filter:drop-shadow(0 18px 18px rgba(90,60,10,.33)) drop-shadow(0 3px 2px rgba(60,40,5,.4))}
+.dial>*{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.bezel{background:conic-gradient(from 25deg,#7a5a1e,#f8e9b0 8%,#b98b2e 17%,#fff6d0 26%,#8a6520 36%,#e9cf7e 47%,#6e4f18 57%,#f6e3a1 67%,#b98b2e 77%,#fff6d0 87%,#7a5a1e)}
+.ring{will-change:transform}
+.hubface{inset:27.8%!important;width:44.4%!important;height:44.4%!important;background:repeating-conic-gradient(from 0deg,rgba(120,90,30,.13) 0 1.5deg,transparent 1.5deg 5deg),repeating-radial-gradient(circle,rgba(120,90,30,.12) 0 1px,transparent 1px 7px),radial-gradient(circle at 38% 28%,#fffef6,#f1e5c0 65%,#d6c08a);
+  box-shadow:inset 0 0 0 3px #fff3c4,inset 0 0 0 5px #8a6520,inset 0 8px 16px rgba(90,60,10,.35),0 0 0 2px #5b4212}
+.sheen{background:conic-gradient(from -50deg,rgba(255,255,255,.6),rgba(0,0,0,.22) 14%,rgba(255,255,255,.38) 30%,rgba(0,0,0,.28) 50%,rgba(255,255,255,.5) 64%,rgba(0,0,0,.2) 82%,rgba(255,255,255,.6));mix-blend-mode:soft-light}
+.gloss{background:radial-gradient(ellipse 70% 42% at 50% 6%,rgba(255,255,255,.42),transparent 70%)}
+.hub{inset:27.8%!important;width:44.4%!important;height:44.4%!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
+.hub .er{font:700 15px 'Cinzel',serif;letter-spacing:.14em;color:#fff;background:var(--e);padding:3px 9px 2px;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 2px rgba(0,0,0,.4);transition:background .3s}
+.hub .yr{font:900 calc(var(--D)*.185)/.95 'Cinzel',serif;color:#3d2b0a;text-shadow:0 1.5px 0 #fff8e0,0 -1px 0 rgba(0,0,0,.25);margin-top:2px;font-variant-numeric:lining-nums}
+.hub .yr.tk{animation:tk .14s ease-out}
+@keyframes tk{from{transform:translateY(-12%);opacity:.5}to{transform:none;opacity:1}}
+.hub .aw{font:700 15px 'Cinzel',serif;letter-spacing:.2em;color:#6b4d12}
+.hub .ct{font:italic 500 16px 'Cormorant Garamond',serif;color:#a3231b;margin-top:3px;min-height:16px}
+.idx{transform-origin:50% 50%}
+.idx.fl{animation:fl .16s ease-out}
+@keyframes fl{30%{transform:rotate(1.6deg)}70%{transform:rotate(-1deg)}}
+.hint{text-align:center;font:italic 500 17px 'Cormorant Garamond',serif;color:#6b4d12;margin:10px 0 2px}
+.hint b{font:700 15px 'Cinzel',serif;color:#1d7f72;font-style:normal}
+/* ---------------- windows ---------------- */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 4px 10px}
+.tab{min-height:46px;text-align:center;font:700 16px 'Cinzel',serif;letter-spacing:.08em;border-radius:8px;color:#6b4d12;background:linear-gradient(#fffdf2,#eadcb4);border:1.5px solid #a8842f;box-shadow:inset 0 0 0 2px #fff8e2}
+.tab[aria-selected=true]{color:#fff8e0;background:linear-gradient(#d2ac4a,#8a6520);box-shadow:inset 0 1px 0 #fff3c4,0 3px 6px rgba(90,60,10,.3)}
+.win{margin:0 4px;padding:14px 14px 16px;background:linear-gradient(#fffdf4,#f6ecd0);border:2px solid #a8842f;border-radius:10px;box-shadow:inset 0 0 0 4px #fff8e2,inset 0 0 0 5px #c9a64d,0 8px 18px rgba(90,60,10,.18);min-width:0}
+.win[hidden]{display:none}
+.band{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;color:#fff;background:var(--e);padding:8px 12px 6px;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 12px rgba(0,0,0,.18);transition:background .3s}
+.band h2{margin:0;font:700 20px/1.1 'Cinzel',serif}
+.band span{font:700 15px 'Cinzel',serif;letter-spacing:.1em;opacity:.92}
+.eradesc{font-style:italic;margin:8px 2px 4px;color:#5b4212}
+.entry{border-top:1px solid #c9a64d;margin-top:12px;padding-top:10px;animation:rise .28s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.entry .when{font:700 15px 'Cinzel',serif;letter-spacing:.14em;color:#a3231b}
+.entry h3{margin:1px 0 3px;font:700 21px/1.12 'Cinzel',serif}
+.entry p{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:5px 13px 4px 6px;border-radius:24px;font:700 15px 'Cinzel',serif;color:#fff;background:var(--v,#1f6fd6);border:1.5px solid rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -6px 10px rgba(0,0,0,.2),0 2px 3px rgba(60,40,5,.3)}
+.chip i{font-style:normal;display:grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:15px;background:radial-gradient(circle at 35% 30%,#fff6d0,#c9a64d 70%,#8a6520);color:#3d2b0a;border:1px solid #5b4212}
+.chip.gold{background:linear-gradient(#e2bf5c,#9a7424);color:#2b2010}
+.chip.yrc{padding-left:13px;background:linear-gradient(#fffdf2,#e6d6a8);color:#5b4212;border-color:#a8842f}
+.quiet{text-align:center;padding:14px 4px 4px}
+.quiet em{display:block;font-size:20px;margin-bottom:10px}
+.quiet .chips{justify-content:center}
+.story{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:54px;padding:7px 4px;border-top:1px solid #d9c48f}
+.story .n{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;font:700 16px 'Cinzel',serif;color:#fff;background:var(--v);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 2px #c9a64d}
+.story .t{font:700 17px/1.15 'Cinzel',serif}
+.story .w{font:italic 500 16px 'Cormorant Garamond',serif;color:#6b4d12;white-space:nowrap}
+.sub{font:700 15px 'Cinzel',serif;letter-spacing:.12em;color:#6b4d12;margin:14px 0 8px}
+/* ---------------- reader ---------------- */
+#rd{position:fixed;inset:0;z-index:40;background:rgba(246,239,220,.82);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;overflow-y:auto;overscroll-behavior:contain;padding:14px 8px 30px}
+#rd.show{display:block}
+.sheet{max-width:640px;margin:0 auto;padding:18px 18px 22px;background:linear-gradient(#fffef8,#f8efd6);border:2px solid #a8842f;border-radius:10px;box-shadow:inset 0 0 0 4px #fff8e2,inset 0 0 0 5px #c9a64d,0 20px 40px rgba(90,60,10,.35);animation:rise .3s ease-out both}
+.sheet .when{font:700 15px 'Cinzel',serif;letter-spacing:.14em;color:#a3231b}
+.sheet h2{margin:4px 0 10px;font:700 25px/1.1 'Cinzel',serif}
+.sheet p{font-size:20px;line-height:1.5;margin:.7em 0}
+.close{position:sticky;top:0;float:right;z-index:2;width:48px;height:48px;border-radius:50%;text-align:center;font:700 22px 'Cinzel',serif;color:#fff8e0;background:radial-gradient(circle at 35% 30%,#e2bf5c,#8a6520);border:1.5px solid #5b4212;box-shadow:0 3px 6px rgba(60,40,5,.4)}
+@media (min-width:900px){
+  :root{--D:min(48vw,84svh,700px)}
+  .cols{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:start}
+  .left{position:sticky;top:0}
+  .tabs{display:none}.win[hidden]{display:block}.win{margin-bottom:16px}
+}
+@media (prefers-reduced-motion:reduce){.entry,.sheet,.hub .yr.tk,.idx.fl{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Thornus Almanac<small>From Serfs and Frauds · years After the War</small></h1>
+    <button class="snd" id="snd" aria-pressed="true" aria-label="Toggle the clicking sound">Tick</button>
+  </header>
+  <div class="cols">
+    <div class="left">
+      <div class="dial" id="dial" role="group" aria-label="Almanac dial. Outer ring: year. Inner ring: volume.">
+        <div class="bezel"></div>
+        <svg class="ring" id="so" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+        <svg class="ring" id="si" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+        <div class="hubface"></div>
+        <svg id="sf" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+        <div class="sheen"></div><div class="gloss"></div>
+        <div class="hub" aria-live="polite"><span class="er" id="her">ERA I</span><span class="yr" id="hyr">0</span><span class="aw" id="haw">A.W.</span><span class="ct" id="hct"></span></div>
+      </div>
+      <p class="hint">Turn the <b>outer ring</b> for the year · the <b>inner ring</b> for the volume</p>
+    </div>
+    <div class="right">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="t0" aria-selected="true">The Year</button>
+        <button class="tab" role="tab" id="t1" aria-selected="false">The Volume</button>
+      </div>
+      <section class="win" id="wy"></section>
+      <section class="win" id="wv" hidden></section>
+    </div>
+  </div>
+</div>
+<div id="rd"><div class="sheet" id="sheet"></div></div>
+<script src="../data.js"></script>
+<script>
+{
+try{
+const SNF=window.SNF,B=SNF.books,$=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=t=>esc(t).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,' ')+'</p>').join('');
+const RN=['I','II','III','IV','V','VI','VII'];
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NY=62,SO=360/NY,SI=360/7;                       /* positions 0..60 = years, 61 = undated */
+const ERA_C=['#1d7f72','#d8432b','#2456c9','#c2247a','#6b1024'];
+const VOL_C=['#1f6fd6','#c8102e','#5a2ca0','#c98a00','#1d7f72','#8a1538','#3f7cac'];
+const eraOf=k=>k<=37?0:k===38?1:k<=55?2:k<=59?3:4;
+/* events by dial position */
+const EV=Array.from({length:NY},()=>[]);
+SNF.tl.forEach((t,ei)=>t.events.forEach(e=>{const m=/(\d+)/.exec(e.year);const k=m?Math.min(60,+m[1]):61;const vi=B.findIndex(b=>b.title===e.book);
+  let si=-1;if(vi>=0)si=B[vi].eps.findIndex(s=>s.t.toLowerCase()===e.title.toLowerCase());EV[k].push({e,ei,vi,si})}));
+const evYears=EV.map((a,k)=>a.length?k:-1).filter(k=>k>=0);
+const volYears=B.map((b,i)=>evYears.filter(k=>EV[k].some(x=>x.vi===i)));
+const label=k=>k===61?'Undated':k+' A.W.';
+
+/* ---------------- draw the instrument ---------------- */
+const P=(r,d)=>{const a=(d-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)};
+const seg=(r1,r2,d0,d1)=>{const L=(d1-d0)>180?1:0;return 'M'+P(r2,d0)+'A'+r2+' '+r2+' 0 '+L+' 1 '+P(r2,d1)+'L'+P(r1,d1)+'A'+r1+' '+r1+' 0 '+L+' 0 '+P(r1,d0)+'Z'};
+const DEFS='<defs><radialGradient id="gO" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="472"><stop offset=".788" stop-color="#7d5c1c"/><stop offset=".80" stop-color="#f3df9c"/><stop offset=".86" stop-color="#d8b85e"/><stop offset=".93" stop-color="#ecd58c"/><stop offset=".985" stop-color="#f8ebb8"/><stop offset="1" stop-color="#7a5a1e"/></radialGradient>'
+ +'<radialGradient id="gI" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="356"><stop offset=".655" stop-color="#7d5c1c"/><stop offset=".68" stop-color="#f3df9c"/><stop offset=".97" stop-color="#e3c670"/><stop offset="1" stop-color="#7a5a1e"/></radialGradient>'
+ +'<radialGradient id="ruby" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ff6b7d"/><stop offset=".7" stop-color="#c8102e"/><stop offset="1" stop-color="#5c0614"/></radialGradient>'
+ +'<linearGradient id="enam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>'
+ +'<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16264f"/><stop offset=".5" stop-color="#5f86d6"/><stop offset="1" stop-color="#0e1a3a"/></linearGradient>'
+ +'<radialGradient id="lens" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#9fd8ff" stop-opacity=".22"/></radialGradient></defs>';
+{ /* outer ring: years */
+  let s=DEFS+'<circle r="422" fill="none" stroke="url(#gO)" stroke-width="100"/>';
+  const ranges=[[0,37],[38,38],[39,55],[56,59],[60,60]];
+  ranges.forEach((r,i)=>{s+='<path d="'+seg(379,405,(r[0]-.5)*SO,(r[1]+.5)*SO)+'" fill="'+ERA_C[i]+'" stroke="#4a340c" stroke-width="1.6"/>'});
+  s+='<path d="'+seg(379,405,60.5*SO,61.5*SO)+'" fill="#f6efdc" stroke="#4a340c" stroke-width="1.6"/>';
+  s+='<circle r="399" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/><circle r="382" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="5"/>';
+  s+='<circle r="471" fill="none" stroke="#4a340c" stroke-width="2"/><circle r="373" fill="none" stroke="#4a340c" stroke-width="2"/><circle r="409" fill="none" stroke="#fff6d0" stroke-opacity=".7" stroke-width="1.2"/>';
+  for(let k=0;k<NY;k++){const big=k%5===0,a=(k*SO).toFixed(3);
+    s+='<g transform="rotate('+a+')"><line x1="1.4" y1="-468" x2="1.4" y2="'+(big?-446:-456)+'" stroke="#fff6d0" stroke-width="'+(big?3:1.6)+'"/><line y1="-468" y2="'+(big?-446:-456)+'" stroke="#3d2b0a" stroke-width="'+(big?3.4:1.8)+'"/>';
+    if(big){const t=k===61?'∞':k;s+='<text y="-411" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="'+(k===61?46:36)+'" fill="#fff6d0" dx="1.5" dy="1.5">'+t+'</text><text y="-411" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="'+(k===61?46:36)+'" fill="#3d2b0a">'+t+'</text>'}
+    else if(k===61)s+='<path d="M0 -440L9 -426L0 -412L-9 -426Z" fill="#3d2b0a" stroke="#fff6d0" stroke-width="1.2"/>';else if(EV[k].length)s+='<circle cy="-428" r="4" fill="#3d2b0a"/>';
+    if(EV[k].length)s+='<circle cy="-392" r="'+Math.min(12.5,7+EV[k].length*1.4)+'" fill="url(#ruby)" stroke="#f8ebb8" stroke-width="2.4"/>';
+    s+='</g>'}
+  $('so').innerHTML=s;
+}
+{ /* inner ring: volumes */
+  let s='<circle r="297" fill="none" stroke="url(#gI)" stroke-width="118"/>';
+  B.forEach((b,i)=>{const a=i*SI;
+    s+='<path d="'+seg(246,348,a-SI/2+1.6,a+SI/2-1.6)+'" fill="'+VOL_C[i]+'" stroke="#4a340c" stroke-width="2"/><path d="'+seg(246,348,a-SI/2+1.6,a+SI/2-1.6)+'" fill="url(#enam)" opacity=".55"/>';
+    s+='<path d="'+seg(254,340,a-SI/2+3.4,a+SI/2-3.4)+'" fill="none" stroke="#f8ebb8" stroke-opacity=".75" stroke-width="1.6"/>';
+    s+='<g transform="rotate('+a.toFixed(3)+')"><text y="-286" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="900" font-size="'+(RN[i].length>2?52:60)+'" fill="#000" fill-opacity=".35" dx="2" dy="2.5">'+RN[i]+'</text><text y="-286" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="900" font-size="'+(RN[i].length>2?52:60)+'" fill="#fff6d6">'+RN[i]+'</text></g>';
+    b.eps.forEach((_,j)=>{s+='<circle transform="rotate('+(a+(j-(b.eps.length-1)/2)*4.3).toFixed(2)+')" cy="-264" r="5.2" fill="#f8ebb8" stroke="#4a340c" stroke-width="1.2"/>'})});
+  s+='<circle r="355" fill="none" stroke="#4a340c" stroke-width="2"/><circle r="239" fill="none" stroke="#4a340c" stroke-width="2"/>';
+  $('si').innerHTML=s;
+}
+{ /* fixed parts: knurled bezel, grooves, index, lens, screws */
+  let s='<circle r="486" fill="none" stroke="#3d2b0a" stroke-opacity=".55" stroke-width="24" stroke-dasharray="3.2 3.9"/><circle r="499" fill="none" stroke="#4a340c" stroke-width="2"/><circle r="473.500" fill="none" stroke="#2b1e06" stroke-width="3"/>';
+  s+='<circle r="364" fill="none" stroke="#2b1e06" stroke-width="15"/><circle r="364" fill="none" stroke="#c9a64d" stroke-width="2" stroke-dasharray="2 9"/><circle r="231" fill="none" stroke="#2b1e06" stroke-width="13"/>';
+  [45,135,225,315].forEach(a=>{s+='<g transform="rotate('+a+') translate(0 -486)"><circle r="11" fill="url(#steel)" stroke="#0e1a3a" stroke-width="1.5"/><line x1="-8" x2="8" stroke="#0e1a3a" stroke-width="3" transform="rotate('+(a*1.7)+')"/></g>'});
+  s+='<path d="'+seg(243,351,-SI/2+.6,SI/2-.6)+'" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".95"/><path d="'+seg(243,351,-SI/2+.6,SI/2-.6)+'" fill="none" stroke="#3d2b0a" stroke-width="1.5"/>';
+  s+='<g class="idx" id="idx"><path d="M-22 -503H22L5 -470H-5Z" fill="url(#steel)" stroke="#0e1a3a" stroke-width="2"/><circle cy="-424" r="41" fill="url(#lens)" stroke="#4a340c" stroke-width="2"/><circle cy="-424" r="45" fill="none" stroke="url(#gO)" stroke-width="7"/><circle cy="-424" r="49" fill="none" stroke="#4a340c" stroke-width="1.6"/>'
+    +'<path d="M-9 -372H9L0 -357Z" fill="url(#steel)" stroke="#0e1a3a" stroke-width="1.5"/></g>';
+  $('sf').innerHTML=DEFS.replace(/id="/g,'id="f_')+s.replace(/url\(#/g,'url(#f_');
+}
+
+/* ---------------- sound & haptics ---------------- */
+let ac=null,snd=true;
+const wake=()=>{if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){ac=null}};
+const click=(f,v)=>{if(!ac||!snd||ac.state!=='running')return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+.018);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.022);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.03)}catch(_){}};
+$('snd').addEventListener('click',e=>{snd=!snd;e.currentTarget.textContent=snd?'Tick':'Mute';e.currentTarget.setAttribute('aria-pressed',snd);if(snd){wake();setTimeout(()=>click(2100,.06),60)}});
+
+/* ---------------- windows ---------------- */
+let tab=0;
+function setTab(n){tab=n;$('t0').setAttribute('aria-selected',n===0);$('t1').setAttribute('aria-selected',n===1);
+  if(!(window.matchMedia&&matchMedia('(min-width:900px)').matches)){$('wy').hidden=n!==0;$('wv').hidden=n!==1}}
+$('t0').addEventListener('click',()=>setTab(0));$('t1').addEventListener('click',()=>setTab(1));
+const volChip=i=>'<button class="chip" data-vol="'+i+'" style="--v:'+VOL_C[i]+'"><i>'+RN[i]+'</i>'+esc(B[i].name)+'</button>';
+function renderYear(k){const era=SNF.tl[eraOf(k)],ei=eraOf(k),ev=EV[k];
+  document.documentElement.style.setProperty('--e',ERA_C[ei]);
+  $('her').textContent='ERA '+RN[ei];$('hyr').textContent=k===61?'∞':k;$('haw').textContent=k===61?'UNDATED':'A.W.';
+  $('hct').textContent=ev.length?(ev.length===1?'one entry':ev.length+' entries'):'';
+  const y=$('hyr');y.classList.remove('tk');void y.offsetWidth;y.classList.add('tk');
+  let h='<div class="band"><h2>'+esc(era.eraTitle)+'</h2><span>Era '+RN[ei]+' · '+esc(era.eraSpan)+'</span></div>';
+  if(ev.length){h+=ev.map((x,n)=>'<article class="entry" style="animation-delay:'+n*60+'ms"><div class="when">'+esc(x.e.year)+'</div><h3>'+esc(x.e.title)+'</h3><p>'+esc(x.e.description)+'</p><div class="chips">'
+      +(x.vi>=0?volChip(x.vi):'')+(x.si>=0?'<button class="chip gold" data-read="'+x.vi+'.'+x.si+'">Read the story</button>':'')+'</div></article>').join('')}
+  else{let p=-1,n=-1;for(const e of evYears){if(e<k)p=e;if(e>k&&n<0)n=e}
+    h+='<div class="quiet"><em>'+esc(label(k))+' — the almanac is silent. Only rain.</em><div class="chips">'
+      +(p>=0?'<button class="chip yrc" data-k="'+p+'">◀ '+esc(label(p))+' · '+esc(EV[p][0].e.title)+'</button>':'')
+      +(n>=0?'<button class="chip yrc" data-k="'+n+'">'+esc(label(n))+' · '+esc(EV[n][0].e.title)+' ▶</button>':'')+'</div></div>'}
+  h+='<p class="eradesc">'+esc(era.eraDescription)+'</p>';
+  $('wy').innerHTML=h}
+function renderVol(i){const b=B[i],w=b.eps.reduce((a,e)=>a+e.w,0);
+  $('wv').innerHTML='<div class="band" style="background:'+VOL_C[i]+'"><h2>'+esc(b.name)+'</h2><span>Volume '+RN[i]+' · '+b.eps.length+' stories · '+w.toLocaleString('en')+' words</span></div>'
+   +'<div style="margin-top:8px">'+b.eps.map((e,k)=>'<button class="story" data-read="'+i+'.'+k+'" style="--v:'+VOL_C[i]+'"><span class="n">'+(k+1)+'</span><span class="t">'+esc(e.t)+'</span><span class="w">'+e.w+' w.</span></button>').join('')+'</div>'
+   +(volYears[i].length?'<div class="sub">In the almanac</div><div class="chips">'+volYears[i].map(k=>'<button class="chip yrc" data-k="'+k+'">'+esc(label(k))+'</button>').join('')+'</div>':'')}
+
+/* ---------------- ring physics ---------------- */
+const R={o:{el:$('so'),a:0,v:0,t:null,step:SO,n:NY,k:-1,tau:120},i:{el:$('si'),a:0,v:0,t:null,step:SI,n:7,k:-1,tau:120}};
+const idxOf=r=>((Math.round(-r.a/r.step)%r.n)+r.n)%r.n;
+let raf=0,last=0,drag=null;
+function draw(r,quiet){const d=reduce?r.a:r.a-.62*r.step/(2*Math.PI)*Math.sin(2*Math.PI*r.a/r.step);   /* magnetic detents */
+  r.el.style.transform='rotate('+d.toFixed(3)+'deg)';
+  const k=idxOf(r);if(k!==r.k){r.k=k;
+    if(r===R.o){renderYear(k);if(!quiet){click(EV[k].length?1500:2300,EV[k].length?.09:.045);if(EV[k].length)try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}}
+    else{renderVol(k);if(!quiet){click(900,.09);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}}
+    if(!quiet&&!reduce){const ix=$('idx');ix.classList.remove('fl');void ix.getBoundingClientRect();ix.classList.add('fl')}}}
+function goTo(r,k,tau){const cur=-r.a/r.step;let d=((k-cur)%r.n+r.n)%r.n;if(d>r.n/2)d-=r.n;r.t=r.a-d*r.step;r.v=0;r.tau=tau||120;
+  if(reduce){r.a=r.t;r.t=null;draw(r);settled(r);return}kick()}
+function settled(r){if(r===R.o&&linkVol){const ev=EV[r.k];if(ev.length&&ev[0].vi>=0&&!ev.some(x=>x.vi===R.i.k))goTo(R.i,ev[0].vi,160)}}
+let linkVol=true;
+function frame(now){raf=0;const dt=Math.min(40,now-last||16);last=now;let busy=false;
+  for(const key in R){const r=R[key];if(drag&&drag.r===r)continue;
+    if(r.t!==null){r.a+=(r.t-r.a)*(1-Math.exp(-dt/r.tau));if(Math.abs(r.t-r.a)<.04){r.a=r.t;r.t=null;draw(r);settled(r)}else{busy=true;draw(r)}}
+    else if(r.v){r.a+=r.v*dt;r.v*=Math.exp(-dt/480);if(Math.abs(r.v)<.012){r.v=0;r.t=Math.round(r.a/r.step)*r.step;r.tau=90}busy=true;draw(r)}}
+  if(busy)kick()}
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+
+const dial=$('dial');
+const polar=e=>{const b=dial.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;return{rad:Math.hypot(x,y)/(b.width/2),ang:Math.atan2(y,x)*180/Math.PI}};
+dial.addEventListener('pointerdown',e=>{if(drag)return;const p=polar(e);const r=p.rad>.735&&p.rad<1.04?R.o:(p.rad>.45&&p.rad<=.735?R.i:null);if(!r)return;
+  try{dial.setPointerCapture(e.pointerId)}catch(_){}
+  drag={r,id:e.pointerId,ang:p.ang,moved:0,hist:[[performance.now(),r.a]],start:p.ang};r.t=null;r.v=0;dial.style.cursor='grabbing';e.preventDefault()});
+dial.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const p=polar(e);let d=p.ang-drag.ang;if(d>180)d-=360;if(d<-180)d+=360;
+  drag.ang=p.ang;drag.moved+=Math.abs(d);drag.r.a+=d;const h=drag.hist;h.push([performance.now(),drag.r.a]);if(h.length>6)h.shift();
+  if(drag.moved>2){linkVol=drag.r===R.o;setTab(drag.r===R.o?0:1)}draw(drag.r)});
+const release=e=>{if(!drag||e.pointerId!==drag.id)return;const r=drag.r,h=drag.hist,moved=drag.moved,start=drag.start;drag=null;dial.style.cursor='';wake();
+  if(moved<2.5){                       /* a tap: bring the tapped mark under the index */
+    const off=start+90;let o=((off%360)+540)%360-180;const steps=Math.round(o/r.step);
+    setTab(r===R.o?0:1);linkVol=r===R.o;
+    if(steps){goTo(r,((r.k+steps)%r.n+r.n)%r.n,150)}else{r.t=Math.round(r.a/r.step)*r.step;kick()}return}
+  const a=h[0],b=h[h.length-1],dt=b[0]-a[0];let v=dt>8?(b[1]-a[1])/dt:0;if(performance.now()-b[0]>90)v=0;v=Math.max(-1.6,Math.min(1.6,v));
+  if(Math.abs(v)<.03||reduce){r.t=Math.round(r.a/r.step)*r.step;r.tau=90;if(reduce){r.a=r.t;r.t=null;draw(r);settled(r)}}else r.v=v;kick()};
+dial.addEventListener('pointerup',release);dial.addEventListener('pointercancel',release);
+dial.addEventListener('wheel',e=>{e.preventDefault();const p=polar(e),r=p.rad<=.735?R.i:R.o;linkVol=r===R.o;setTab(r===R.o?0:1);goTo(r,((r.k+(e.deltaY>0?1:-1))%r.n+r.n)%r.n,70)},{passive:false});
+document.addEventListener('keydown',e=>{if($('rd').classList.contains('show')){if(e.key==='Escape')closeRd();return}
+  const m={ArrowRight:[R.o,1],ArrowLeft:[R.o,-1],ArrowUp:[R.i,-1],ArrowDown:[R.i,1]}[e.key];if(!m)return;e.preventDefault();linkVol=m[0]===R.o;setTab(m[0]===R.o?0:1);goTo(m[0],((m[0].k+m[1])%m[0].n+m[0].n)%m[0].n,70)});
+
+/* chips, stories, reader */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-k],[data-vol],[data-read],.close');if(!t)return;wake();
+  if(t.classList.contains('close')){closeRd();return}
+  if(t.dataset.k!==undefined){linkVol=true;setTab(0);goTo(R.o,+t.dataset.k,200);if(!matchMedia('(min-width:900px)').matches)window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});return}
+  if(t.dataset.vol!==undefined){goTo(R.i,+t.dataset.vol,160);renderVol(+t.dataset.vol);setTab(1);return}
+  if(t.dataset.read){const[i,k]=t.dataset.read.split('.').map(Number);openRd(i,k)}});
+function openRd(i,k){const b=B[i],e=b.eps[k],full=i===0&&k===0&&SNF.text11;
+  $('sheet').innerHTML='<button class="close" aria-label="Close">×</button><div class="when">Volume '+RN[i]+' · '+esc(b.name)+' · № '+(k+1)+'</div><h2 style="color:'+VOL_C[i]+'">'+esc(e.t)+'</h2><div class="when" style="color:#6b4d12">'+esc(e.a)+' · '+e.w+' words</div>'
+    +(full?md(SNF.text11):'<p>'+esc(e.x)+'</p>')+'<div class="chips" style="margin-top:14px">'+(k<b.eps.length-1?'<button class="chip gold" data-read="'+i+'.'+(k+1)+'">Next: '+esc(b.eps[k+1].t)+'</button>':'')+'</div>';
+  $('rd').scrollTop=0;$('rd').classList.add('show')}
+function closeRd(){$('rd').classList.remove('show')}
+$('rd').addEventListener('click',e=>{if(e.target===$('rd'))closeRd()});
+
+/* ---------------- first move: the ring spins itself to the year Glareach burned ---------------- */
+draw(R.o,true);draw(R.i,true);setTab(0);
+if(!reduce)setTimeout(()=>{if(!drag&&R.o.k===0)goTo(R.o,38,420)},500);else goTo(R.o,38);
+}catch(err){console.error(err);const w=document.getElementById('wy');if(w&&!w.innerHTML)w.innerHTML='<p>The mechanism has seized. Reload to wind it again.</p>'}
+}
+</script>
+</body>
+</html>

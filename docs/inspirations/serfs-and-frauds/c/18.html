@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pulp Comic</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,700&family=Bowlby+One&display=swap" rel="stylesheet">
+<style>
+:root{--y:#ffd91a;--r:#e6212b;--b:#1463d8;--c:#19b8f0;--k:#111;--paper:#fdf6e3;--a:#1e8fff;--ink:#0b1f6b;--pop:#ffd91a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:"Comic Neue","Comic Sans MS","Trebuchet MS",sans-serif;font-weight:700;color:var(--k);overflow-x:clip;background:#f4ead0;
+ background-image:radial-gradient(circle,rgba(0,0,0,.11) 1.2px,transparent 1.6px);background-size:9px 9px;padding-bottom:84px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-align:left}
+.bang{font-family:"Bangers","Impact","Arial Narrow",sans-serif;font-weight:400;letter-spacing:.03em}
+/* ------------ cover ------------ */
+.cover{position:relative;min-height:calc(100svh - 10px);margin:8px;border:6px solid var(--k);overflow:hidden;display:flex;flex-direction:column;
+ background:var(--y);isolation:isolate;cursor:crosshair}
+.cover:before{content:"";position:absolute;inset:-60px;z-index:-1;background:radial-gradient(circle,#ff9d00 2.6px,transparent 3.2px) 0 0/14px 14px;
+ -webkit-mask-image:linear-gradient(180deg,transparent 5%,#000 60%);mask-image:linear-gradient(180deg,transparent 5%,#000 60%);animation:drift 14s linear infinite}
+@keyframes drift{to{transform:translate(28px,28px)}}
+.c-top{display:flex;align-items:stretch;border-bottom:5px solid var(--k);background:#fff}
+.c-top div{padding:7px 10px;font:400 15px/1.05 "Bangers","Impact",sans-serif;letter-spacing:.05em;display:flex;flex-direction:column;justify-content:center}
+.c-top .pub{background:var(--r);color:#fff;border-right:5px solid var(--k)}
+.c-top .no{margin-left:auto;border-left:5px solid var(--k);background:var(--c);text-align:center}
+.c-top .no b{font:400 28px/.9 "Bowlby One","Impact",sans-serif}
+.logo{padding:14px 12px 0;transform:rotate(-4deg) skewX(-6deg);transform-origin:left top;margin-bottom:-6px;position:relative;z-index:3}
+.logo span{display:block;font-family:"Bangers","Impact",sans-serif;line-height:.86;-webkit-text-stroke:2px var(--k);paint-order:stroke fill}
+.logo .l1{font-size:clamp(26px,8vw,44px);color:#fff;text-shadow:3px 3px 0 var(--k)}
+.logo .l2{font-size:clamp(84px,27vw,170px);color:var(--r);-webkit-text-stroke:4px var(--k);text-shadow:4px 4px 0 var(--k),8px 8px 0 #fff,10px 10px 0 var(--k);letter-spacing:.02em}
+.logo .l3{font-size:clamp(52px,16.5vw,104px);color:var(--c);-webkit-text-stroke:3px var(--k);text-shadow:3px 3px 0 var(--k),6px 6px 0 #fff,8px 8px 0 var(--k);margin-top:8px}
+.logo span b{display:inline-block;font-weight:400;animation:slam .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*55ms + 150ms)}
+@keyframes slam{from{transform:scale(3.4) rotate(-14deg);opacity:0}}
+.c-art{position:relative;flex:1;min-height:250px;margin:22px 12px 0;border:5px solid var(--k);background:#fff;transform:rotate(1.4deg);box-shadow:8px 8px 0 var(--k);--ink:#3a0a60;--paper:#ff8a3c}
+.burst{position:absolute;right:-16px;top:-34px;width:136px;height:136px;z-index:5;display:grid;place-items:center;text-align:center;
+ font:400 19px/.95 "Bangers","Impact",sans-serif;color:var(--k);background:#fff;animation:throb 1.6s ease-in-out infinite;
+ clip-path:polygon(50% 0,61% 16%,79% 7%,80% 26%,98% 28%,88% 44%,100% 58%,83% 64%,86% 84%,68% 79%,58% 100%,46% 82%,29% 94%,27% 74%,7% 73%,17% 55%,0 40%,19% 33%,16% 12%,36% 18%)}
+.burst b{color:var(--r);font-size:30px;font-weight:400;display:block}
+@keyframes throb{50%{transform:scale(1.09) rotate(5deg)}}
+.c-cap{position:absolute;left:-10px;bottom:16px;z-index:5;max-width:78%;background:var(--y);border:4px solid var(--k);padding:8px 12px;font-size:16px;line-height:1.15;text-transform:uppercase;transform:rotate(-3deg);box-shadow:5px 5px 0 var(--k)}
+.c-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 14px 14px;position:relative;z-index:3}
+.c-foot p{font:400 19px/1 "Bangers","Impact",sans-serif;letter-spacing:.05em;min-width:0}
+.turn{min-height:52px;padding:0 18px;background:var(--r);color:#fff;border:4px solid var(--k);box-shadow:5px 5px 0 var(--k);font:400 22px/1 "Bangers","Impact",sans-serif;letter-spacing:.06em;white-space:nowrap;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.fx{position:fixed;z-index:60;pointer-events:none;font:400 54px/1 "Bangers","Impact",sans-serif;color:var(--y);-webkit-text-stroke:3px var(--k);paint-order:stroke fill;
+ text-shadow:4px 4px 0 var(--r);white-space:nowrap;transform:translate(-50%,-50%);animation:fxpop .75s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes fxpop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-25deg);opacity:0}30%{opacity:1}75%{opacity:1}100%{transform:translate(-50%,-90%) scale(1.25) rotate(var(--rot,8deg));opacity:0}}
+/* ------------ halftone art ------------ */
+.art{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:var(--paper)}
+.ht{position:absolute;inset:0;background:#fff;filter:contrast(18);overflow:hidden}
+.ht i{position:absolute;inset:-45%;background:radial-gradient(circle,#000 0%,#fff 72%) 0 0/6px 6px;transform:rotate(18deg)}
+.ht img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;filter:grayscale(1) contrast(1.3) brightness(1.2)}
+.art:before,.art:after{content:"";position:absolute;inset:0;pointer-events:none}
+.art:before{background:var(--ink);mix-blend-mode:screen;z-index:2}
+.art:after{background:var(--paper);mix-blend-mode:multiply;z-index:3}
+/* ------------ pages ------------ */
+.page{position:relative;margin:26px 8px 0;background:var(--paper);border:6px solid var(--k);padding:12px 10px 16px;max-width:1000px;scroll-margin-top:8px}
+@media(min-width:1016px){.page,.cover{margin-left:auto;margin-right:auto;max-width:1000px}}
+.ph{display:flex;align-items:center;gap:12px;margin:-12px -10px 14px;padding:10px 12px;background:var(--a);border-bottom:6px solid var(--k);position:relative;overflow:hidden}
+.ph:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.4) 2px,transparent 2.6px) 0 0/11px 11px;-webkit-mask-image:linear-gradient(90deg,transparent 20%,#000);mask-image:linear-gradient(90deg,transparent 20%,#000)}
+.ph .n{position:relative;flex:none;width:66px;height:66px;border-radius:50%;background:var(--pop);border:5px solid var(--k);display:grid;place-items:center;font:400 28px/1 "Bowlby One","Impact",sans-serif;box-shadow:4px 4px 0 var(--k);transform:rotate(-8deg)}
+.ph h2{position:relative;min-width:0;font:400 clamp(30px,9vw,54px)/.9 "Bangers","Impact",sans-serif;color:#fff;-webkit-text-stroke:2px var(--k);paint-order:stroke fill;text-shadow:3px 3px 0 var(--k);letter-spacing:.03em;transform:skewX(-6deg)}
+.ph h2 small{display:block;font:700 13px/1.2 "Comic Neue",sans-serif;-webkit-text-stroke:0;text-shadow:none;color:var(--k);background:#fff;border:3px solid var(--k);width:max-content;padding:2px 8px;margin-bottom:6px;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.pn{position:relative;display:flex;flex-direction:column;min-width:0;grid-column:span 6;background:var(--k);padding:5px;clip-path:var(--cp);filter:none;transition:transform .18s}
+.pn.h{grid-column:span 3}
+.pn:active{transform:scale(.97)}
+.pn .in{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;flex:1;width:100%;min-width:0;min-height:300px;padding:14px 12px 16px;clip-path:var(--cp);overflow:hidden;isolation:isolate}
+.pn.h .in{min-height:230px;padding:14px 9px 16px}
+.pn .in>*{position:relative;z-index:4}.pn .in>.art{position:absolute;z-index:0}
+.bg-rays{background:repeating-conic-gradient(from 0deg at 50% 55%,var(--a) 0 9deg,var(--pop) 9deg 18deg)}
+.bg-dots{background:var(--pop);background-image:radial-gradient(circle,var(--a) 5px,transparent 5.6px);background-size:18px 18px}
+.bg-stripe{background:repeating-linear-gradient(-55deg,var(--a) 0 16px,#fff 16px 32px)}
+.bg-split{background:linear-gradient(160deg,var(--pop) 0 50%,var(--a) 50.3% 100%)}
+.cap{align-self:flex-start;max-width:100%;background:var(--y);border:3px solid var(--k);padding:5px 9px 4px;font:400 22px/1 "Bangers","Impact",sans-serif;letter-spacing:.04em;box-shadow:3px 3px 0 var(--k);transform:rotate(-1.5deg);overflow-wrap:anywhere}
+.cap em{font-style:normal;color:var(--r);margin-right:5px}
+.mid{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 8px;min-width:0}
+.pn.h .mid{flex-direction:column;align-items:center}
+.sfx{font:400 clamp(34px,11vw,64px)/.9 "Bangers","Impact",sans-serif;color:var(--pop);-webkit-text-stroke:3px var(--k);paint-order:stroke fill;text-shadow:4px 4px 0 var(--k);transform:rotate(-9deg);letter-spacing:.04em;min-width:0}
+.pn.h .sfx{font-size:clamp(30px,9.4vw,52px);color:#fff;text-align:center}
+.bub{position:relative;flex:none;max-width:62%;margin-left:auto;margin-bottom:14px;background:#fff;border:3px solid var(--k);border-radius:50%/46%;padding:14px 16px;text-align:center;font-size:15px;line-height:1.12;text-transform:uppercase}
+.bub:before,.bub:after{content:"";position:absolute;left:24%;top:100%;border:12px solid transparent;border-top:20px solid var(--k);border-bottom:0;transform:skewX(26deg)}
+.bub:after{border-width:8px;border-top:15px solid #fff;border-bottom:0;margin:-4px 0 0 4px}
+.nar{align-self:flex-end;max-width:94%;background:#fff;border:3px solid var(--k);padding:7px 10px;font-size:15px;line-height:1.2;text-transform:uppercase;box-shadow:3px 3px 0 var(--k)}
+.pn.h .tag{align-self:center;background:var(--k);color:#fff;font-size:15px;line-height:1.1;padding:5px 9px;text-transform:uppercase;text-align:center}
+.js .pn.pre{opacity:0;transform:scale(.55) rotate(var(--tw,-6deg))}
+.js .pn.pop{animation:pop .55s cubic-bezier(.2,1.5,.35,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.55) rotate(var(--tw,-6deg))}}
+.next{margin:14px 0 0;text-align:right;font:400 18px/1 "Bangers","Impact",sans-serif;letter-spacing:.06em}
+.next span{display:inline-block;background:var(--k);color:#fff;padding:6px 12px}
+/* pin-ups */
+.pins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px;padding:6px 4px}
+.pin{background:#fff;border:4px solid var(--k);box-shadow:6px 6px 0 var(--k);padding:8px 8px 12px;transform:rotate(var(--tw,-1deg))}
+.pin img{display:block;width:100%;height:auto;aspect-ratio:1024/559;object-fit:cover;border:3px solid var(--k)}
+.pin h3{font:400 24px/1 "Bangers","Impact",sans-serif;letter-spacing:.04em;margin:9px 2px 4px;color:var(--r)}
+.pin p{font-size:15px;line-height:1.3;margin:0 2px;font-weight:400}
+/* thumb index */
+.idx{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:40;display:flex;gap:0;background:var(--k);padding:4px;border-radius:4px;box-shadow:5px 5px 0 rgba(0,0,0,.3);max-width:calc(100% - 12px)}
+.idx button{min-width:42px;height:46px;flex:1;text-align:center;font:400 17px/1 "Bowlby One","Impact",sans-serif;color:#fff;background:#333;border-right:2px solid var(--k)}
+.idx button:last-child{border:0}.idx button.on{background:var(--y);color:var(--k)}
+/* ------------ zoom reader ------------ */
+.zoom{position:fixed;inset:0;z-index:80;display:none;background:rgba(17,17,17,.55)}
+.zoom.on{display:block}
+.zp{position:absolute;inset:0;margin:auto;max-width:720px;background:var(--paper);border:6px solid var(--k);display:flex;flex-direction:column;overflow:hidden;will-change:transform}
+.zs{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:20px;
+ background-image:radial-gradient(circle,rgba(0,0,0,.09) 1.2px,transparent 1.6px);background-size:9px 9px}
+.zh{position:relative;min-height:210px;border-bottom:6px solid var(--k);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;overflow:hidden;isolation:isolate}
+.zh>*{position:relative;z-index:4}.zh>.art{position:absolute;z-index:0}
+.zh .vol{align-self:flex-start;background:var(--k);color:#fff;font-size:15px;padding:4px 9px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.zh h3{font:400 clamp(40px,12vw,68px)/.9 "Bangers","Impact",sans-serif;color:var(--y);-webkit-text-stroke:3px var(--k);paint-order:stroke fill;text-shadow:4px 4px 0 var(--k);transform:rotate(-2deg) skewX(-5deg);transform-origin:left bottom;letter-spacing:.03em}
+.zm{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 4px}
+.zm span{background:#fff;border:3px solid var(--k);padding:4px 9px;font-size:15px;text-transform:uppercase}
+.zm span:first-child{background:var(--pop)}
+.zb{padding:8px 14px 0;display:flex;flex-direction:column;gap:14px}
+.zb .bx{max-width:92%;background:#fff;border:3px solid var(--k);box-shadow:4px 4px 0 var(--k);padding:11px 13px;font-size:18px;line-height:1.36;font-weight:400}
+.zb .bx b{font-weight:700}
+.zb .bx:nth-child(odd){align-self:flex-start;transform:rotate(-.6deg)}
+.zb .bx:nth-child(even){align-self:flex-end;transform:rotate(.7deg);background:#fff8c9}
+.zb .bx:first-child{background:var(--y)}
+.zb .bx:first-child:first-letter{font:400 46px/.8 "Bangers","Impact",sans-serif;float:left;padding:4px 7px 0 0;color:var(--r)}
+.zb .sx{align-self:center;font:400 46px/1 "Bangers","Impact",sans-serif;color:var(--a);-webkit-text-stroke:2px var(--k);paint-order:stroke fill;text-shadow:3px 3px 0 var(--k);transform:rotate(-5deg)}
+.zb .tbc{align-self:flex-end;background:var(--k);color:#fff;font:400 20px/1.1 "Bangers","Impact",sans-serif;letter-spacing:.06em;padding:8px 12px}
+.zn{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:6px solid var(--k)}
+.zn button{min-height:54px;text-align:center;font:400 22px/1 "Bangers","Impact",sans-serif;letter-spacing:.06em;background:#fff;border-right:4px solid var(--k)}
+.zn button:nth-child(2){background:var(--r);color:#fff}.zn button:last-child{border:0}
+.zn button:active{background:var(--y);color:var(--k)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cover:before,.burst,.turn,.logo span b{animation:none}.js .pn.pre{opacity:1;transform:none}.js .pn.pop{animation:none}}
+</style>
+</head>
+<body>
+<section class="cover" id="cover">
+  <div class="c-top"><div class="pub">THORNUS<br>COMICS GROUP</div><div>APPROVED BY NOBODY<br>IN PREDYMESH</div><div class="no">No.<b>1</b></div></div>
+  <h1 class="logo" id="logo" aria-label="From Serfs and Frauds"></h1>
+  <div class="c-art">
+    <div class="art"><div class="ht"><i></i><img src="../img/photo2.webp" alt=""></div></div>
+    <div class="burst"><span><b id="cnt">34</b>STORIES!<br>7 VOLUMES!</span></div>
+    <div class="c-cap">Crime! Rain! Magic! A city that sold its soul&hellip; and kept the receipt!</div>
+  </div>
+  <div class="c-foot"><p>TAP THE COVER.<br>GO ON. HIT IT.</p><button class="turn" id="turn">TURN THE PAGE &#9660;</button></div>
+</section>
+<div id="pages"></div>
+<nav class="idx" id="idx" aria-label="Volumes"></nav>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Story"><div class="zp" id="zp">
+  <div class="zs" id="zs"></div>
+  <div class="zn"><button data-z="prev">&#9664; PREV</button><button data-z="close">CLOSE</button><button data-z="next">NEXT &#9654;</button></div>
+</div></div>
+<script src="../data.js"></script>
+<script>
+{
+try{
+const S=window.SNF||{books:[],ch:[],it:[]};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mdp=s=>esc(s).split(/\n\s*\n/).map(p=>p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(“"])_(.+?)_/g,'$1<i>$2</i>').replace(/\n/g,' '));
+const $=s=>document.querySelector(s);
+const reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const first=x=>{const m=/^[\s\S]{20,}?[.!?…](?=\s|$)/.exec(x);let r=m?m[0]:x;if(r.length>150)r=r.slice(0,140).replace(/\s+\S*$/,'')+'…';return r};
+const ROM=['I','II','III','IV','V','VI','VII'];
+const PAL=[['#1e8fff','#0b1f6b','#ffd91a'],['#e6212b','#5a0010','#ffd91a'],['#8a4bff','#2a0a6e','#ff9ad0'],['#ffb400','#5a2a00','#ff5a3c'],['#12b5a6','#053b3a','#ffd91a'],['#e0218a','#4a0530','#7df0ff'],['#4d8fd6','#10284f','#ffab3d']];
+const ART=[['valeth_notebook','photo6','photo3'],['beret_of_lorhud_krauper','the_chronometer','photo5'],['touch_of_rose','alilberry_extract','photo4'],['soul_of_viyu','photo3','photo6'],['photo1','photo6','photo2'],['photo2','photo5','photo4'],['photo5','photo3']];
+const SFX=[['DRIP… DRIP…','KRAK!','SPLOSH!','CLANG!','BOOM!'],['BLAM!','FLASH!','TICK… TICK…','WHIRRR!'],['GASP!','HISSS…','FLUTTER!','BZZZT!','SHHH!','CRACK!','HMMMM…','ZAP!'],['CLINK!','SMASH!','THUD!','HA! HA! HA!','PURRR…'],['WHOOSH…','SNAP!','KA-BOOM!','SKREEE!','SQUELCH!'],['SKITTER!','BANG!','TICK! TOCK!','SHING!','KRAKOOM!'],['DING! DING!','POW!']];
+const CP=['polygon(0 0,100% 2.5%,100% 100%,0 97.5%)','polygon(0 2.5%,100% 0,100% 97.5%,0 100%)','polygon(0 0,100% 0,97% 100%,0 97%)','polygon(3% 0,100% 2%,100% 100%,0 100%)'];
+const BG=['bg-rays','bg-dots','bg-stripe','bg-split'];
+const img=n=>'../img/'+n+'.webp';
+const art=n=>'<span class="art"><span class="ht"><i></i><img src="'+img(n)+'" alt="" loading="lazy" decoding="async"></span></span>';
+document.documentElement.classList.add('js');
+
+/* cover logo, letter by letter */
+let li=0;const letters=w=>w.split('').map(c=>c===' '?' ':'<b style="--i:'+(li++)+'">'+c+'</b>').join('');
+$('#logo').innerHTML='<span class="l1">'+letters('FROM')+'</span><span class="l2">'+letters('SERFS')+'</span><span class="l3">'+letters('AND FRAUDS')+'</span>';
+$('#cnt').textContent=S.books.reduce((n,b)=>n+b.eps.length,0);
+
+/* pages */
+const flat=[];let html='';
+S.books.forEach((b,bi)=>{const p=PAL[bi%PAL.length],cast=S.ch.filter(c=>c.b===b.title),n=b.eps.length;let wide=0,k=0;
+  html+='<section class="page" id="v'+bi+'" data-v="'+bi+'" style="--a:'+p[0]+';--ink:'+p[1]+';--pop:'+p[2]+';--paper:'+p[2]+'"><header class="ph"><div class="n">'+ROM[bi]+'</div><h2><small>VOLUME '+ROM[bi]+' &middot; '+n+' STORIES</small>'+esc(b.name)+'</h2></header><div class="grid">';
+  const pat=[1,0,0,1,0,0,1,1];
+  for(let i=0;i<n;i++){const e=b.eps[i];let w=pat[i%8];if(!w){const prevH=i>0&&flat.length&&flat[flat.length-1].half&&flat[flat.length-1].bi===bi&&flat[flat.length-1].pair===1;if(!prevH&&i===n-1)w=1}
+    const sfx=(SFX[bi]||['POW!'])[i%(SFX[bi]||[1]).length],who=cast.length?cast[i%cast.length]:null,cp=CP[(i+bi)%CP.length],tw=((i%2)?5:-6);
+    let pair=0;if(!w){const pv=flat[flat.length-1];pair=(pv&&pv.half&&pv.bi===bi&&pv.pair===1)?2:1}
+    const a=w?ART[bi][wide++%ART[bi].length]:null;flat.push({bi,ei:i,half:!w,pair,a,sfx});const fi=flat.length-1;
+    if(w){html+='<button class="pn w pre" data-i="'+fi+'" style="--cp:'+cp+';--tw:'+tw+'deg" aria-label="Read '+esc(e.t)+'"><span class="in">'+art(a)+
+      '<span class="cap"><em>#'+(i+1)+'</em>'+esc(e.t)+'</span><span class="mid"><span class="sfx">'+esc(sfx)+'</span>'+(who?'<span class="bub">'+esc(who.n)+'! '+esc(who.r.split('/')[0].trim())+'!</span>':'')+'</span>'+
+      '<span class="nar">'+esc(first(e.x))+'</span></span></button>'}
+    else{html+='<button class="pn h pre" data-i="'+fi+'" style="--cp:'+cp+';--tw:'+tw+'deg" aria-label="Read '+esc(e.t)+'"><span class="in '+BG[(k++ +bi)%BG.length]+'">'+
+      '<span class="cap"><em>#'+(i+1)+'</em>'+esc(e.t)+'</span><span class="mid"><span class="sfx">'+esc(sfx)+'</span></span>'+
+      '<span class="tag">'+(who?'Enter: '+esc(who.n):esc(e.w)+' words')+'</span></span></button>'}
+  }
+  html+='</div><p class="next"><span>'+(bi<S.books.length-1?'NEXT: '+esc(S.books[bi+1].name.toUpperCase())+'!':'NEXT: THE PIN-UPS!')+'</span></p></section>'});
+/* pin-up page from the six plates */
+const PLATES=[['valeth_notebook',"Valeth's Notebook"],['beret_of_lorhud_krauper','Dark Green Beret'],['the_chronometer','Chronometer of Ash'],['touch_of_rose','Touch of Rose'],['alilberry_extract','Alilberry Extract'],['soul_of_viyu','Soul of Viyu']];
+html+='<section class="page" id="v7" data-v="7" style="--a:#111;--pop:#ffd91a"><header class="ph"><div class="n">+</div><h2><small>BONUS &middot; CUT OUT AND KEEP</small>Thornus Pin-Ups</h2></header><div class="pins">'+
+  PLATES.map((p,i)=>{const it=(S.it||[]).find(x=>x.name===p[1])||{name:p[1],description:''};return '<figure class="pin" style="--tw:'+((i%2?1.2:-1.4))+'deg"><img src="'+img(p[0])+'" alt="'+esc(it.name)+'" loading="lazy" width="1024" height="559"><h3>'+esc(it.name)+'</h3><p>'+esc(it.description)+'</p></figure>'}).join('')+'</div></section>';
+$('#pages').innerHTML=html;
+
+/* thumb index */
+const idx=$('#idx');idx.innerHTML='<button data-go="cover" class="on" aria-label="Cover">&#9733;</button>'+S.books.map((b,i)=>'<button data-go="v'+i+'" aria-label="'+esc(b.title)+'">'+(i+1)+'</button>').join('');
+const go=id=>{const el=document.getElementById(id);if(el){try{el.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})}catch(_){el.scrollIntoView()}}};
+idx.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)});
+$('#turn').addEventListener('click',e=>{e.stopPropagation();go('v0')});
+
+/* pop-in + current page */
+const pns=[].slice.call(document.querySelectorAll('.pn'));
+if('IntersectionObserver' in window&&!reduced){
+  const io=new IntersectionObserver(es=>{let d=0;es.forEach(en=>{if(en.isIntersecting){const t=en.target;t.style.animationDelay=(d++*90)+'ms';t.classList.remove('pre');t.classList.add('pop');io.unobserve(t)}})},{threshold:.18});
+  pns.forEach(p=>io.observe(p));
+  setTimeout(()=>pns.forEach(p=>{const r=p.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)p.classList.remove('pre')}),2500);
+}else pns.forEach(p=>p.classList.remove('pre'));
+if('IntersectionObserver' in window){const marks=[$('#cover')].concat([].slice.call(document.querySelectorAll('.page')));
+  const io2=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const id=en.target.id;idx.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.go===id))}})},{rootMargin:'-45% 0px -50% 0px'});
+  marks.forEach(m=>io2.observe(m))}
+
+/* tap the cover for sound effects */
+const POW=['POW!','KRAK!','BAM!','WHAM!','ZAP!','THWIP!','BOOM!','SPLAT!','DRIP…','KA-POW!'];let pi=0;
+$('#cover').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const f=document.createElement('div');f.className='fx';f.textContent=POW[pi++%POW.length];
+  f.style.left=Math.max(70,Math.min(innerWidth-70,e.clientX))+'px';f.style.top=e.clientY+'px';f.style.setProperty('--rot',(Math.random()*30-15)+'deg');
+  const cs=['#ffd91a','#fff','#19b8f0','#ff5fa2'];f.style.color=cs[pi%cs.length];document.body.appendChild(f);setTimeout(()=>f.remove(),reduced?500:780)});
+
+/* zoom reader */
+const zoom=$('#zoom'),zp=$('#zp'),zs=$('#zs');let cur=-1;
+const sentences=x=>{const m=x.match(/[^.!?…]+[.!?…]+["”’)]*\s*|[^.!?…]+$/g)||[x];const out=[];for(let i=0;i<m.length;i+=2)out.push((m[i]+(m[i+1]||'')).trim());return out.filter(Boolean)};
+function fill(i){cur=(i+flat.length)%flat.length;const f=flat[cur],b=S.books[f.bi],e=b.eps[f.ei],p=PAL[f.bi%PAL.length];
+  zp.style.setProperty('--a',p[0]);zp.style.setProperty('--ink',p[1]);zp.style.setProperty('--pop',p[2]);
+  const a=f.a||ART[f.bi][f.ei%ART[f.bi].length],full=(b.id===1&&e.id===1&&S.text11);
+  const boxes=full?mdp(S.text11):sentences(e.x).map(esc);
+  let body='';boxes.forEach((t,k)=>{body+='<div class="bx">'+t+'</div>';if(k===0||(full&&k%5===4))body+='<div class="sx">'+esc((SFX[f.bi]||['POW!'])[(f.ei+k)%(SFX[f.bi]||[1]).length])+'</div>'});
+  zs.innerHTML='<div class="zh" style="--paper:'+p[2]+'">'+art(a)+'<span class="vol">Volume '+ROM[f.bi]+' &middot; '+esc(b.name)+' &middot; #'+(f.ei+1)+'</span><h3>'+esc(e.t)+'</h3></div>'+
+   '<div class="zm"><span>By '+esc(e.a)+'</span><span>'+esc(e.d)+'</span><span>'+esc(e.w)+' words</span></div><div class="zb">'+body+
+   '<div class="tbc">'+(full?'THE END… FOR NOW!':'TO BE CONTINUED… IN THE FULL STORY ON FEZCODE.COM!')+'</div></div>';zs.scrollTop=0}
+function openZ(i,src){fill(i);zoom.classList.add('on');document.documentElement.style.overflow='hidden';
+  if(src&&!reduced){const a=src.getBoundingClientRect(),b=zp.getBoundingClientRect();if(b.width&&b.height){zp.style.transition='none';zp.style.transformOrigin='0 0';
+    zp.style.transform='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+(a.width/b.width)+','+(a.height/b.height)+')';void zp.offsetWidth;
+    zp.style.transition='transform .42s cubic-bezier(.2,1.15,.3,1)';zp.style.transform='none'}}}
+function closeZ(){zoom.classList.remove('on');document.documentElement.style.overflow='';zp.style.transition='none';zp.style.transform='none'}
+$('#pages').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p)openZ(+p.dataset.i,p)});
+zoom.addEventListener('click',e=>{if(e.target===zoom)return closeZ();const b=e.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;
+  if(z==='close')closeZ();else{fill(cur+(z==='next'?1:-1));if(!reduced&&zs.animate)zs.animate([{transform:'translateX('+(z==='next'?40:-40)+'px)',opacity:.2},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,1.2,.3,1)'})}});
+document.addEventListener('keydown',e=>{if(!zoom.classList.contains('on'))return;if(e.key==='Escape')closeZ();if(e.key==='ArrowRight')fill(cur+1);if(e.key==='ArrowLeft')fill(cur-1)});
+}catch(err){console.error(err);document.documentElement.classList.remove('js')}
+}
+</script>
+</body>
+</html>

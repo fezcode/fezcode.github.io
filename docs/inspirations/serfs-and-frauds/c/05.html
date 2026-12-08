@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grand Prix</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,700;1,900&family=Barlow:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#C8FF1F;--paper:#F2EFE5;--ink:#0B0B0B;--hot:#FF4A1C;--disp:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--body:"Barlow","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+img{display:block;max-width:100%}
+.d{font-family:var(--disp);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:.84}
+.k{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:15px;line-height:1.2}
+
+/* top bar */
+.bar{position:fixed;inset:0 0 auto 0;z-index:40;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.logo{background:var(--ink);color:var(--lime);font:italic 900 24px/1 var(--disp);padding:9px 12px 8px;transform:skewX(-10deg);letter-spacing:.02em}
+.logo span{display:inline-block;transform:skewX(10deg)}
+.pill{min-height:44px;padding:0 18px;background:var(--paper);border:2.5px solid var(--ink);border-radius:99px;font:800 17px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s}
+@media(hover:hover){.pill:hover{background:var(--ink);color:var(--lime)}}
+.pill:active,.go:active,.tile:active,.chip:active,.row:active{transform:translate(3px,3px) scale(.98);box-shadow:0 0 0 var(--ink)}
+.prog{position:fixed;left:0;top:0;height:5px;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);z-index:41}
+
+/* hero */
+.hero{position:relative;min-height:100vh;min-height:100svh;background:var(--lime);display:flex;flex-direction:column;padding-top:60px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(11,11,11,.055) 46px 48px);pointer-events:none}
+.hl{position:relative;z-index:2;padding:6px 12px 0;font-size:min(28vw,21vh)}
+.hl .line{display:block;overflow:hidden;padding:.05em .12em 0 .02em;margin-top:-.05em;white-space:nowrap}
+.hl .in{display:inline-block;will-change:transform}
+.hl .o{color:transparent;-webkit-text-stroke:2.5px var(--ink)}
+.hl .sm{font-size:.42em;vertical-align:.62em;margin-left:.2em;letter-spacing:.02em;font-style:normal;font-weight:800}
+.hphoto{position:relative;flex:1;min-height:190px;margin:8px 0 0;z-index:1}
+.duo{background:var(--lime);overflow:hidden}
+.duo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.3) brightness(1.08);mix-blend-mode:multiply}
+.hphoto .duo{position:absolute;inset:0 -4% 0 14%;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);background:var(--paper)}
+.hphoto .duo img{transform:scale(1.15);will-change:transform}
+.htag{position:absolute;left:14px;bottom:18px;z-index:3;max-width:13.5em;background:var(--ink);color:var(--paper);padding:12px 14px;font-size:16px;line-height:1.35;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--hot)}
+.htag b{color:var(--lime)}
+.spin{position:absolute;right:10px;top:-22px;width:116px;height:116px;z-index:4;filter:drop-shadow(4px 4px 0 var(--ink))}
+.spin svg{width:100%;height:100%;animation:rot 14s linear infinite}
+.spin i{position:absolute;inset:0;display:grid;place-items:center;font:italic 900 40px/1 var(--disp);color:var(--ink)}
+@keyframes rot{to{transform:rotate(360deg)}}
+.mq{overflow:hidden;background:var(--ink);color:var(--lime);border-block:3px solid var(--ink);position:relative;z-index:3}
+.mq>div{display:flex;width:max-content;animation:mq 22s linear infinite}
+.mq.rev>div{animation-direction:reverse}
+.mq span{font:italic 900 30px/1 var(--disp);text-transform:uppercase;padding:11px 0 9px;white-space:nowrap}
+.mq span::after{content:"✦";margin:0 .6em;color:var(--paper);font-style:normal;font-size:.7em;vertical-align:.15em}
+.mq.lt{background:var(--paper);color:var(--ink)}.mq.lt span::after{color:var(--hot)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* numbers */
+.sec{padding:64px 14px;position:relative}
+.sec h2{font-size:clamp(64px,19vw,170px);margin:10px 0 22px}
+.sec h2 em{font-style:inherit;color:transparent;-webkit-text-stroke:2px var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:980px}
+@media(max-width:759px){.tile:nth-child(3),.tile:nth-child(6){grid-column:span 2}}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{min-width:0;text-align:left;border:3px solid var(--ink);background:#fff;padding:14px 12px 12px;box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .15s;position:relative;overflow:hidden}
+.tile:nth-child(3n+1){background:var(--lime)}
+@media(hover:hover){.tile:hover{background:var(--ink);color:var(--lime)}}
+.tile b{display:block;font:italic 900 clamp(56px,17vw,120px)/.85 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .k{display:block;margin-top:8px}
+.tile small{position:absolute;right:8px;top:6px;font:800 15px/1 var(--disp);letter-spacing:.1em;opacity:.55}
+
+/* scrub slogans */
+.slog{background:var(--lime);padding:34px 0;overflow:hidden;border-block:3px solid var(--ink)}
+.slog p{white-space:nowrap;font-size:clamp(84px,27vw,240px);will-change:transform}
+.slog p:nth-child(2){color:transparent;-webkit-text-stroke:2.5px var(--ink);margin-left:-40vw}
+.slog p:nth-child(3){margin-left:-10vw}
+.slog p i{font-style:inherit;color:var(--paper);-webkit-text-stroke:2.5px var(--ink)}
+
+/* season */
+#season{background:var(--paper);position:relative;overflow:hidden}
+.shead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:66px 14px 8px}
+.shead h2{font-size:clamp(48px,14vw,110px)}
+.rcount{font:italic 900 30px/1 var(--disp);white-space:nowrap}.rcount b{color:var(--hot)}
+.lap{height:10px;margin:0 14px 12px;border:2.5px solid var(--ink);border-radius:9px;position:relative;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 2px),var(--ink) 0 calc(100%/7))}
+.lap i{position:absolute;left:0;top:-2.5px;bottom:-2.5px;width:calc(100%/7);background:var(--hot);border:2.5px solid var(--ink);border-radius:9px;transform-origin:0 50%;will-change:transform}
+.track{display:flex;gap:16px;padding:6px 14px 30px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.pinned .track{overflow:visible;scroll-snap-type:none;width:max-content;will-change:transform}
+.pinned#season{height:100vh;height:100svh;display:flex;flex-direction:column}
+.pinned .track{flex:1;min-height:0}
+.round{scroll-snap-align:center;flex:0 0 min(84vw,430px);min-width:0;border:3px solid var(--ink);background:#fff;box-shadow:7px 7px 0 var(--ink);padding:12px;display:flex;flex-direction:column;position:relative}
+.round:nth-child(even){background:var(--lime)}
+.round:nth-child(even) .duo{background:var(--paper)}
+.rtop{display:flex;justify-content:space-between;align-items:flex-start}
+.rnum{font-size:clamp(90px,30vw,170px);line-height:.74;letter-spacing:-.04em;margin-left:-6px}
+.rnum sup{font-size:.2em;letter-spacing:.1em;vertical-align:top;margin-left:6px;font-style:normal;font-weight:800;position:relative;top:.5em}
+.stk{font:800 15px/1.05 var(--disp);letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--lime);padding:9px 10px;border-radius:50%;width:76px;height:76px;display:grid;place-items:center;text-align:center;transform:rotate(12deg);flex:none}
+.stk b{display:block;font:italic 900 30px/.8 var(--disp)}
+.round .duo{flex:1 1 150px;min-height:0;margin:6px 0 10px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);transition:clip-path .3s}
+@media(hover:hover){.round:hover .duo{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+.rname{font-size:clamp(38px,11.5vw,54px)}
+.rstat{display:flex;gap:14px;margin:10px 0 12px;border-top:2.5px solid var(--ink);padding-top:8px}
+.rstat div{min-width:0}.rstat b{display:block;font:italic 900 28px/1 var(--disp)}
+.rstat span{font:800 15px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase}
+.go{min-height:50px;width:100%;background:var(--ink);color:var(--lime);font:italic 900 24px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:4px 4px 0 var(--hot);transition:transform .12s,box-shadow .12s,background .12s,color .12s}
+.go:hover{background:var(--hot);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.go::after{content:"→";font-style:normal}
+.endc{flex:0 0 min(70vw,330px);display:grid;place-content:center;gap:12px;text-align:center;scroll-snap-align:center}
+.endc .d{font-size:64px}
+.chk{height:22px;background:conic-gradient(var(--ink) 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/22px 22px}
+
+/* paddock */
+.pad{background:#fff;padding:64px 0 54px}
+.pad h2,.pad .k{padding:0 14px}
+.chips{overflow:hidden;padding:6px 0}
+.chips>div{display:flex;gap:10px;width:max-content;animation:mq 60s linear infinite;padding:4px 0 8px}
+.chips.rev>div{animation-direction:reverse;animation-duration:74s}
+.chip{min-height:46px;padding:0 16px;border:2.5px solid var(--ink);border-radius:99px;font:800 20px/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s}
+.chip.on{background:var(--lime)}
+@media(hover:hover){.chip:hover{background:var(--lime)}}
+.card{margin:16px 14px 0;border:3px solid var(--ink);background:var(--lime);padding:16px;box-shadow:7px 7px 0 var(--ink);max-width:640px;transform:rotate(-1deg)}
+.card.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:rotate(4deg) scale(.86)}}
+.card .d{font-size:clamp(40px,12vw,64px);margin:6px 0 10px}
+.card em{display:inline-block;background:var(--ink);color:var(--paper);font:800 15px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;font-style:normal;padding:6px 8px;margin-top:10px}
+
+/* lights */
+.fin{background:var(--lime);padding:70px 14px 90px;text-align:center;position:relative;overflow:hidden}
+.fin h2{font-size:clamp(70px,22vw,200px)}
+.lights{display:flex;justify-content:center;gap:10px;margin:26px auto 24px;background:var(--ink);padding:14px 16px;border-radius:16px;width:max-content;max-width:100%}
+.lights i{width:clamp(40px,12vw,58px);aspect-ratio:1;border-radius:50%;background:#2a2a2a;box-shadow:inset 0 -6px 10px rgba(0,0,0,.6);transition:background .08s,box-shadow .08s}
+.lights i.on{background:#ff2a12;box-shadow:0 0 26px #ff2a12,inset 0 4px 8px rgba(255,255,255,.5)}
+.fin .go{max-width:420px;margin:0 auto;min-height:60px;font-size:28px}
+
+/* sheet */
+.veil{position:fixed;inset:0;z-index:60;background:rgba(11,11,11,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet{position:fixed;z-index:61;left:0;right:0;bottom:0;top:28px;max-width:720px;margin:0 auto;background:var(--paper);border:3px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.2,1);display:flex;flex-direction:column;overflow:hidden}
+.open .veil{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.sh{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--lime);border-bottom:3px solid var(--ink)}
+.sh .k{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:50%;background:var(--paper);font:800 20px/1 var(--disp);flex:none;transition:transform .12s,background .12s}
+.x:hover{background:var(--ink);color:var(--lime)}.x:active{transform:scale(.9) rotate(20deg)}
+.sb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 14px 60px}
+.sb h3{font-size:clamp(46px,14vw,84px);margin-bottom:14px}
+.row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;min-height:66px;border:2.5px solid var(--ink);background:#fff;margin-bottom:10px;padding:8px 12px 8px 0;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s;animation:rin .4s both cubic-bezier(.2,.9,.2,1)}
+@keyframes rin{from{opacity:0;transform:translateX(40px) skewX(-8deg)}}
+.row:hover{background:var(--lime)}
+.row .p{font:italic 900 34px/1 var(--disp);text-align:center;border-right:2.5px solid var(--ink);align-self:stretch;display:grid;place-items:center}
+.row .t{font:800 22px/1.05 var(--disp);text-transform:uppercase;min-width:0}
+.row .t small{display:block;font:400 15px/1.2 var(--body);text-transform:none;margin-top:3px;opacity:.7}
+.row .l{font:italic 900 22px/1 var(--disp);text-align:right;font-variant-numeric:tabular-nums}
+.row .l small{display:block;font:800 15px/1 var(--disp);font-style:normal;letter-spacing:.1em;opacity:.6;margin-bottom:2px}
+.read{max-width:34em;margin:0 auto}
+.read .meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.read .meta span{border:2.5px solid var(--ink);border-radius:99px;padding:5px 12px;font:800 15px/1.1 var(--disp);letter-spacing:.1em;text-transform:uppercase;background:#fff}
+.read .meta span:first-child{background:var(--ink);color:var(--lime)}
+.read p{font-size:18px;line-height:1.62;margin:0 0 1.05em}
+.read p:first-of-type::first-letter{font:italic 900 4.1em/.74 var(--disp);float:left;margin:.08em .1em 0 0}
+.read .note{font-size:16px;font-style:italic;opacity:.75;border-left:5px solid var(--lime);padding-left:12px}
+.read .go{margin-top:18px}
+@media(prefers-reduced-motion:reduce){.mq>div,.chips>div,.spin svg{animation:none}.row{animation:none}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<div class="bar"><div class="logo"><span>FS&amp;F</span></div><button class="pill" id="toSeason">The Season</button></div>
+
+<header class="hero" id="hero">
+  <h1 class="hl d" aria-label="From Serfs and Frauds">
+    <span class="line l1"><span class="in">From</span></span>
+    <span class="line l2"><span class="in">Serfs</span></span>
+    <span class="line l3"><span class="in o">And<span class="sm" style="-webkit-text-stroke:0;color:var(--ink)">60 A.W.</span></span></span>
+    <span class="line l4"><span class="in">Frauds</span></span>
+  </h1>
+  <div class="hphoto">
+    <div class="duo"><img id="himg" src="../img/photo3.webp" alt="Suits of armour on horseback"></div>
+    <div class="spin"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="#FF4A1C" stroke="#0B0B0B" stroke-width="3"/><path id="cp" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0" fill="none"/><text font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="14.5" letter-spacing="2.3" fill="#0B0B0B"><textPath href="#cp">34 STORIES ✦ 7 VOLUMES ✦ ONE CITY ✦</textPath></text></svg><i>34</i></div>
+    <p class="htag">An anthology from the city of <b>Thornus</b>. Crime, rain, magic and a machine called the <b>RedLink</b>. Scroll. Fast.</p>
+  </div>
+  <div class="mq"><div id="mq1"></div></div>
+</header>
+
+<section class="sec" id="nums">
+  <p class="k">Championship standings</p>
+  <h2 class="d">The <em>numbers</em></h2>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<div class="slog d" id="slog" aria-hidden="true">
+  <p>Crime <i>Rain</i> Magic Crime <i>Rain</i> Magic</p>
+  <p>The RedLink The RedLink The RedLink</p>
+  <p>Seven <i>volumes</i> One <i>city</i> Seven <i>volumes</i></p>
+</div>
+
+<section id="season">
+  <div class="shead"><div><p class="k">Calendar · swipe or scroll</p><h2 class="d">The Season</h2></div><div class="rcount">RD <b id="rdn">01</b>/07</div></div>
+  <div class="lap"><i id="lapi"></i></div>
+  <div class="track" id="track"></div>
+</section>
+<div class="chk"></div>
+
+<section class="pad">
+  <p class="k">43 on the entry list · tap a name</p>
+  <h2 class="d" style="font-size:clamp(64px,19vw,170px);margin:10px 0 18px">The Paddock</h2>
+  <div class="chips"><div id="ch1"></div></div>
+  <div class="chips rev"><div id="ch2"></div></div>
+  <div class="card" id="card" aria-live="polite"></div>
+</section>
+
+<div class="mq lt rev"><div id="mq2"></div></div>
+<section class="fin">
+  <p class="k">Round 01 · Story 01</p>
+  <h2 class="d">Lights out</h2>
+  <div class="lights" id="lights"><i></i><i></i><i></i><i></i><i></i></div>
+  <button class="go" id="start">Start the first story</button>
+</section>
+
+<div id="ov"><div class="veil" id="veil"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Stories">
+    <div class="sh"><button class="x" id="back" aria-label="Back to grid" hidden>←</button><span class="k" id="shk"></span><button class="x" id="close" aria-label="Close">✕</button></div>
+    <div class="sb" id="sb"></div>
+  </div>
+</div>
+
+<script src="../data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script>
+{
+try{
+const S=window.SNF,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,' ')+'</p>').join('');
+const pad=n=>String(n).padStart(2,'0');
+const lap=w=>{const s=Math.round(w/220*60);return Math.floor(s/60)+':'+pad(s%60)};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IMG=['photo6','the_chronometer','touch_of_rose','soul_of_viyu','photo1','photo2','photo4'];
+const ROM=['I','II','III','IV','V','VI','VII'];
+const total=S.books.reduce((a,b)=>a+b.eps.reduce((x,e)=>x+e.w,0),0);
+document.addEventListener('touchstart',()=>{},{passive:true});
+
+/* marquees */
+const places=S.pl.filter(p=>/City|Capital|Country|Landmark|Arena|Tavern|Asylum|Institution/i.test(p.type)).map(p=>p.name);
+const mqHtml=a=>{const h=a.map(t=>'<span>'+esc(t)+'</span>').join('');return h+h};
+$('#mq1').innerHTML=mqHtml(places);
+$('#mq2').innerHTML=mqHtml(S.books.map((b,i)=>'Vol '+ROM[i]+' '+b.name));
+
+/* number tiles */
+const stats=[[S.books.reduce((a,b)=>a+b.eps.length,0),'Stories','P1'],[S.books.length,'Volumes','P2'],[total,'Words on track','P3'],[S.ch.length,'Characters','P4'],[S.pl.length,'Places','P5'],[60,'Years after the war','P6']];
+$('#tiles').innerHTML=stats.map(s=>'<button class="tile" data-n="'+s[0]+'"><small>'+s[2]+'</small><b>0</b><span class="k">'+esc(s[1])+'</span></button>').join('');
+const count=el=>{const n=+el.dataset.n,b=el.querySelector('b'),t0=performance.now(),dur=reduce?1:1100;
+  const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4);b.textContent=Math.round(n*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const tiles=[...document.querySelectorAll('.tile')];
+tiles.forEach(t=>t.addEventListener('click',()=>count(t)));
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){count(e.target);io.unobserve(e.target)}}),{threshold:.5});tiles.forEach(t=>io.observe(t))}
+else tiles.forEach(t=>t.querySelector('b').textContent=(+t.dataset.n).toLocaleString('en-US'));
+
+/* season */
+$('#track').innerHTML=S.books.map((b,i)=>{const w=b.eps.reduce((x,e)=>x+e.w,0);
+  return '<article class="round"><div class="rtop"><div class="rnum d">'+pad(i+1)+'<sup>RD</sup></div><div class="stk"><span><b>'+b.eps.length+'</b>stories</span></div></div>'+
+  '<div class="duo"><img loading="lazy" src="../img/'+IMG[i]+'.webp" alt=""></div>'+
+  '<p class="k">Volume '+ROM[i]+'</p><h3 class="rname d">'+esc(b.name)+'</h3>'+
+  '<div class="rstat"><div><b>'+w.toLocaleString('en-US')+'</b><span>words</span></div><div><b>'+lap(w)+'</b><span>race time</span></div><div><b>'+esc(b.eps[0].d.slice(0,4))+'</b><span>season</span></div></div>'+
+  '<button class="go" data-grid="'+i+'">Starting grid</button></article>'}).join('')+
+  '<div class="endc"><p class="d">Chequered<br>flag</p><p class="k">That is the whole season.<br>Pick a round and read.</p></div>';
+const season=$('#season'),track=$('#track'),rdn=$('#rdn'),lapi=$('#lapi');
+const setRound=p=>{const r=Math.min(6,Math.max(0,Math.round(p*6.4)));rdn.textContent=pad(r+1);lapi.style.transform='translateX('+(Math.min(1,p*6.4/6)*600)+'%)'};
+track.addEventListener('scroll',()=>{const m=track.scrollWidth-track.clientWidth;if(m>0)setRound(track.scrollLeft/m)},{passive:true});
+
+/* paddock */
+const half=Math.ceil(S.ch.length/2);
+const chipHtml=(a,o)=>{const h=a.map((c,i)=>'<button class="chip" data-c="'+(i+o)+'">'+esc(c.n)+'</button>').join('');return h+h};
+$('#ch1').innerHTML=chipHtml(S.ch.slice(0,half),0);$('#ch2').innerHTML=chipHtml(S.ch.slice(half),half);
+const card=$('#card');
+const showChar=i=>{const c=S.ch[i];card.innerHTML='<p class="k">'+esc(c.r)+'</p><h3 class="d">'+esc(c.n)+'</h3><p>'+esc(c.d)+'</p><em>'+esc(c.b)+'</em> <em style="background:#FF4A1C;color:#0B0B0B">'+esc(c.s)+'</em>';
+  card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',+x.dataset.c===i))};
+showChar(0);
+
+/* sheet + reader */
+const ov=$('#ov'),sb=$('#sb'),shk=$('#shk'),back=$('#back');let cur=0;
+const openGrid=i=>{cur=i;const b=S.books[i];back.hidden=true;shk.textContent='Round '+pad(i+1)+' · Starting grid';
+  sb.innerHTML='<h3 class="d">'+esc(b.name)+'</h3>'+b.eps.map((e,j)=>'<button class="row" style="animation-delay:'+(j*55)+'ms" data-s="'+j+'"><span class="p">P'+(j+1)+'</span><span class="t">'+esc(e.t)+'<small>by '+esc(e.a)+' · '+e.w.toLocaleString('en-US')+' words</small></span><span class="l"><small>LAP</small>'+lap(e.w)+'</span></button>').join('');
+  sb.scrollTop=0;ov.classList.add('open')};
+const openStory=(i,j)=>{cur=i;const b=S.books[i],e=b.eps[j],full=i===0&&j===0&&S.text11;back.hidden=false;shk.textContent='Vol '+ROM[i]+' · '+b.name;
+  const nx=j+1<b.eps.length?[i,j+1]:(i+1<S.books.length?[i+1,0]:null);
+  sb.innerHTML='<div class="read"><h3 class="d">'+esc(e.t)+'</h3><div class="meta"><span>P'+(j+1)+' of '+b.eps.length+'</span><span>'+esc(e.a)+'</span><span>'+esc(e.d)+'</span><span>Lap '+lap(e.w)+'</span></div>'+
+  (full?md(S.text11):'<p>'+esc(e.x)+'</p><p class="note">This is the opening stretch. The full '+e.w.toLocaleString('en-US')+'-word story lives on the finished site.</p>')+
+  (nx?'<button class="go" data-next="'+nx[0]+','+nx[1]+'">Next: '+esc(S.books[nx[0]].eps[nx[1]].t)+'</button>':'')+'</div>';
+  sb.scrollTop=0;ov.classList.add('open')};
+const closeOv=()=>ov.classList.remove('open');
+$('#close').addEventListener('click',closeOv);$('#veil').addEventListener('click',closeOv);
+back.addEventListener('click',()=>openGrid(cur));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-grid],[data-s],[data-next],[data-c]');if(!t)return;
+  if(t.dataset.grid!=null)openGrid(+t.dataset.grid);
+  else if(t.dataset.s!=null)openStory(cur,+t.dataset.s);
+  else if(t.dataset.next){const a=t.dataset.next.split(',');openStory(+a[0],+a[1])}
+  else if(t.dataset.c!=null)showChar(+t.dataset.c)});
+$('#toSeason').addEventListener('click',()=>season.scrollIntoView({behavior:reduce?'auto':'smooth'}));
+
+/* start lights */
+const lights=[...document.querySelectorAll('#lights i')];let busy=false;
+$('#start').addEventListener('click',()=>{if(busy)return;busy=true;const step=reduce?40:330;
+  lights.forEach((l,i)=>setTimeout(()=>l.classList.add('on'),step*(i+1)));
+  setTimeout(()=>{lights.forEach(l=>l.classList.remove('on'));openStory(0,0);busy=false},step*6+(reduce?0:420))});
+
+/* scroll progress (no library needed) */
+const prog=$('#prog');let tick=false;
+const onS=()=>{tick=false;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(m>0?Math.min(1,scrollY/m):0)+')'};
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onS)}},{passive:true});
+
+/* GSAP: entrance, scrubbed type, pinned horizontal season */
+if(window.gsap&&window.ScrollTrigger&&!reduce){
+  try{
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.from('.hl .in',{yPercent:115,skewY:6,duration:.9,ease:'expo.out',stagger:.09,delay:.1});
+    gsap.from('.spin',{scale:0,rotation:-140,duration:.8,ease:'back.out(2)',delay:.7});
+    gsap.from('.htag',{x:-60,opacity:0,duration:.6,ease:'power3.out',delay:.85});
+    const hs={trigger:'#hero',start:'top top',end:'bottom top',scrub:true};
+    gsap.to('.hl .l1',{xPercent:-14,scrollTrigger:hs});gsap.to('.hl .l2',{xPercent:10,scrollTrigger:hs});
+    gsap.to('.hl .l3',{xPercent:-8,scrollTrigger:hs});gsap.to('.hl .l4',{xPercent:14,scrollTrigger:hs});
+    gsap.fromTo('#himg',{scale:1.15},{scale:1.5,yPercent:8,scrollTrigger:hs});
+    const ss={trigger:'#slog',start:'top bottom',end:'bottom top',scrub:.4};
+    gsap.to('#slog p:nth-child(1)',{xPercent:-32,scrollTrigger:ss});
+    gsap.fromTo('#slog p:nth-child(2)',{xPercent:-30},{xPercent:8,scrollTrigger:ss});
+    gsap.to('#slog p:nth-child(3)',{xPercent:-38,scrollTrigger:ss});
+    season.classList.add('pinned');
+    const dist=()=>Math.max(0,track.scrollWidth-innerWidth);
+    gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:season,pin:true,scrub:.5,start:'top top',end:()=>'+='+dist(),invalidateOnRefresh:true,anticipatePin:1,onUpdate:s=>setRound(s.progress)}});
+    document.querySelectorAll('.sec h2,.pad h2,.fin h2').forEach(h=>gsap.from(h,{xPercent:-18,skewX:-14,opacity:0,duration:.7,ease:'power4.out',scrollTrigger:{trigger:h,start:'top 88%'}}));
+    gsap.from('.tile',{y:50,opacity:0,rotation:-3,duration:.5,ease:'back.out(1.6)',stagger:.07,scrollTrigger:{trigger:'#tiles',start:'top 85%'}});
+    document.querySelectorAll('.round').forEach((r,i)=>{r.addEventListener('pointerenter',()=>gsap.to(r,{rotation:i%2?1.2:-1.2,y:-6,duration:.25,ease:'power2.out'}));r.addEventListener('pointerleave',()=>gsap.to(r,{rotation:0,y:0,duration:.35,ease:'back.out(2)'}))});
+    addEventListener('load',()=>ScrollTrigger.refresh());
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ScrollTrigger.refresh());
+  }catch(e){season.classList.remove('pinned');console.error(e)}
+}
+}catch(err){console.error(err)}
+}
+</script>
+</body>
+</html>

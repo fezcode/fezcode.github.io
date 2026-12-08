@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaleidoscope</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,700&family=Figtree:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%}
+body{font:400 16px/1.4 "Figtree","Helvetica Neue",Arial,sans-serif;color:#221C17;-webkit-tap-highlight-color:transparent;overflow-x:clip;
+  background:radial-gradient(120% 90% at 50% 30%,#F6EBD8,#E3C9B4 55%,#C9A9A0)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+canvas.k{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.1s}
+canvas.k.on{opacity:1}
+canvas.k[hidden]{display:none}
+.top{position:fixed;left:0;right:0;top:0;z-index:3;display:flex;justify-content:space-between;gap:10px;padding:10px 12px 0;pointer-events:none}
+.top span{background:rgba(250,245,236,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:99px;padding:6px 13px;font-size:15px;line-height:1.2;white-space:nowrap}
+.top span:first-child{font:italic 700 17px/1.15 "Bodoni Moda",Didot,Georgia,serif}
+#hint{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;font-size:15px;padding:6px 14px;border-radius:99px;background:rgba(34,28,23,.78);color:#FBF5EA;transition:opacity .7s}
+#hint.off{opacity:0}
+#pn{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:14px 18px 14px;border-radius:26px 26px 0 0;touch-action:pan-y;
+  background:linear-gradient(rgba(251,246,237,.8),rgba(251,246,237,.93));-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 -1px 0 rgba(255,255,255,.7) inset,0 -12px 40px rgba(60,30,20,.18)}
+#pn>*{min-width:0}
+.hd{display:flex;align-items:center;gap:8px}
+.hd small{flex:1;min-width:0;font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.hd button{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(34,28,23,.5);display:grid;place-items:center;font-size:19px}
+.hd button:disabled{opacity:.3}
+#dots{display:flex;gap:5px;margin:2px 0 8px}
+#dots i{flex:1;height:3px;border-radius:2px;background:rgba(34,28,23,.2);transition:background .4s}
+#dots i.on{background:#221C17}
+#nm{font:italic 700 clamp(33px,10vw,54px)/.98 "Bodoni Moda",Didot,Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+#mood{font:400 17px/1.36 "Literata",Georgia,serif;margin-top:7px;max-width:32em}
+.an{animation:an .7s cubic-bezier(.2,.9,.2,1) both}
+.an.r{--dx:-26px}
+@keyframes an{from{opacity:0;transform:translateX(var(--dx,26px))}to{opacity:1;transform:none}}
+.sl{display:flex;align-items:center;gap:12px;margin-top:8px}
+.sl label{flex:none;font-size:15px;font-weight:600;min-width:6.2em}
+.sl input{flex:1;min-width:0;height:44px;accent-color:#221C17;touch-action:pan-x}
+.bt{display:flex;gap:7px;margin-top:2px}
+.bt button{flex:1;min-width:0;height:48px;border-radius:99px;border:1px solid rgba(34,28,23,.55);padding:0 10px;text-align:center;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt #st{flex:1.25;background:#221C17;color:#FBF5EA;border-color:#221C17}
+#cap{font:italic 400 15px/1.3 "Literata",Georgia,serif;opacity:.8;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list{list-style:none;max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.2,.9,.2,1),margin .5s}
+#pn.open #list{max-height:min(44vh,330px);overflow-y:auto;overscroll-behavior:contain;margin-top:10px;border-top:1px solid rgba(34,28,23,.3)}
+#pn.open #mood,#pn.open .sl,#pn.open #cap{display:none}
+#list button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:50px;padding:10px 2px;border-bottom:1px solid rgba(34,28,23,.16);font:400 18px/1.25 "Literata",Georgia,serif}
+#list button>*{min-width:0}
+#list i{flex:none;font:italic 700 17px "Bodoni Moda",Georgia,serif;width:1.7em}
+#list b{flex:1;font-weight:400}
+#list span{flex:none;font:400 15px "Figtree",Arial,sans-serif;opacity:.65}
+#rd{position:fixed;inset:0;z-index:10;background:#FBF6EC;overflow-y:auto;overscroll-behavior:contain;transform:translateY(103%);visibility:hidden;transition:transform .55s cubic-bezier(.2,.9,.2,1),visibility .55s}
+#rd.on{transform:none;visibility:visible}
+#rd .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(251,246,236,.95);border-bottom:1px solid rgba(34,28,23,.14)}
+#rd .bar span{flex:1;min-width:0;font-size:15px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rd .bar button{flex:none;height:46px;padding:0 18px;border-radius:99px;border:1px solid #221C17;font-weight:600}
+#rd .in{max-width:640px;margin:0 auto;padding:26px 22px 90px;text-align:center}
+#lens{width:132px;height:132px;border-radius:50%;display:block;margin:0 auto 18px;box-shadow:0 0 0 1px rgba(34,28,23,.5),0 0 0 6px #FBF6EC,0 0 0 7px rgba(34,28,23,.3),0 14px 30px rgba(60,30,20,.25);background:#E3C9B4}
+#rd h3{font:italic 700 clamp(36px,10.5vw,60px)/1 "Bodoni Moda",Didot,Georgia,serif;text-wrap:balance}
+#rd .by{margin:14px 0 26px;font-size:15px;letter-spacing:.1em;text-transform:uppercase}
+#rd .tx{text-align:left}
+#rd .tx p{font:400 19px/1.7 "Literata",Georgia,serif;margin-bottom:1.05em}
+#rd .tx .n{font:400 15px/1.4 "Figtree",Arial,sans-serif;opacity:.7;border-top:1px solid rgba(34,28,23,.25);padding-top:12px;margin-top:26px}
+@media (max-height:620px){#mood{display:none}}
+@media (min-width:860px){#pn{left:28px;right:auto;bottom:28px;width:410px;border-radius:26px;padding:20px 24px}.top{padding:18px 28px 0}}
+@media (prefers-reduced-motion:reduce){.an{animation:none}#rd,#list,canvas.k{transition:none}}
+</style>
+</head>
+<body>
+<canvas class="k" id="gl" aria-label="A kaleidoscope folding painted plates and photographs from the world of the stories. Drag to turn it, pinch to change the number of mirrors."></canvas>
+<canvas class="k" id="c2" hidden></canvas>
+<div class="top"><span>From Serfs and Frauds</span><span id="cnt">34 stories · 7 volumes</span></div>
+<div id="hint">Drag to turn · pinch to fold</div>
+<section id="pn">
+  <div class="hd"><small id="vl">Volume I of VII</small><button id="prev" aria-label="Previous volume">←</button><button id="next" aria-label="Next volume">→</button></div>
+  <div id="dots" aria-hidden="true"></div>
+  <h1 id="nm"></h1>
+  <p id="mood"></p>
+  <p id="cap"></p>
+  <div class="sl"><label for="seg" id="segl">6 mirrors</label><input id="seg" type="range" min="3" max="16" step="1" value="6" aria-label="Number of mirrors"></div>
+  <div class="bt"><button id="plate" aria-label="Change the source picture">Plate ↻</button><button id="fold" aria-label="Change the symmetry">Fold ↻</button><button id="st" aria-expanded="false">Stories</button></div>
+  <ol id="list"></ol>
+</section>
+<article id="rd" aria-hidden="true"><div class="bar"><span id="rdc"></span><button id="rdx">Close</button></div><div class="in"><canvas id="lens" width="264" height="264" aria-hidden="true"></canvas><div id="rdb"></div></div></article>
+<script src="../data.js"></script>
+<script>
+{
+try{
+const S=window.SNF;if(!S||!S.books)throw new Error('data.js missing');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,' ')+'</p>').join('');
+const ROM=['I','II','III','IV','V','VI','VII'],num=n=>n.toLocaleString('en-US'),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B=S.books,NV=B.length,TOTAL=B.reduce((n,b)=>n+b.eps.length,0);
+const MOOD=['Acid rain, a broke detective and whatever lives under the grates.','Heirlooms, ghosts and old debts. Everything in Thornus is paid for twice.','A stolen star, a drop of poison, and a machine that thinks in ruby.','Medals, seeds and listeners in the dark. The city starts to push back.','A cold message, a long road north, and a lighthouse made of ash.','Eleven hours, five deaths, and a man who was never Corrigan.','The eleventh hour, and what it costs in blood.'];
+/* the twelve sources: file, caption, lift (how much to brighten a dark picture) */
+const PL=[['valeth_notebook.webp','Valeth’s notebook',.08],['beret_of_lorhud_krauper.webp','The beret of Lorhud Krauper',.08],['alilberry_extract.webp','Alilberry extract',.08],['photo6.webp','Hands over the map',.3],['photo2.webp','Dragon on the tower',.6],['soul_of_viyu.webp','Soul of Viyu',.08],['photo1.webp','The lake and the island church',.25],
+  ['the_chronometer.webp','The chronometer',.08],['touch_of_rose.webp','Touch of Rose',.08],['photo3.webp','Armour on horseback',.35],['photo4.webp','The glowing die',.8],['photo5.webp','The red spire',.8]];
+const FOLD=['rosette','rings','spiral','tiles'];
+/* each volume starts on its own plate, mirror count and symmetry */
+const cfg=[{p:0,n:6,m:0},{p:1,n:8,m:1},{p:2,n:12,m:2},{p:3,n:10,m:0},{p:4,n:7,m:2},{p:5,n:9,m:1},{p:6,n:4,m:3}];
+
+const glc=$('#gl'),c2=$('#c2'),lens=$('#lens');
+let W=0,H=0,dpr=1,cx=0,cy=0,cxT=0,cyT=0,gl=null,prog=null,U={},use2d=false,ctx2=null,cv=glc;
+const imgs=[],tex=[],state=[];/* state: 0 none, 1 loading, 2 ready, 3 failed */
+let A=null,Bc=null,mixv=0,vol=0,rot=0,src=.4,off=[.13,.07],vr=0,vs=0,vo=[0,0],zoom=.52,drawn=false;
+
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D uA,uB;
+uniform vec2 uRes,uCen,uOff;
+uniform vec4 uCA,uCB;
+uniform float uMix,uRot,uSrc,uZoom,uT;
+const float TAU=6.28318530718;
+vec2 mir(vec2 u){return abs(fract(u*.5)*2.-1.);}
+vec3 kal(sampler2D t,vec4 c,vec2 p){
+  float N=c.x;float mode=c.y;float r=0.;float a=0.;float seam=1.;
+  if(mode>2.5){
+    float cr=cos(uRot);float sr=sin(uRot);
+    vec2 q=mat2(cr,-sr,sr,cr)*p*(N*.16+.4);
+    q=abs(fract(q*.5+.5)*2.-1.);
+    if(q.y>q.x)q=q.yx;
+    seam=min(min(q.y,q.x-q.y),1.-q.x)*.6;
+    r=length(q)*.8;a=atan(q.y,q.x);
+  }else{
+    r=length(p);a=atan(p.y,p.x)+uRot;
+    if(mode>1.5)a+=(r-.4)*1.5*sin(uT*.13+1.)+r*.7;
+    float seg=TAU/N;
+    a=abs(mod(a,seg)-seg*.5);
+    seam=min(a,seg*.5-a)*r;
+    if(mode>.5&&mode<1.5)r=abs(fract(r*.7-uT*.012)*2.-1.)*.75+.06;
+  }
+  vec2 q2=r*vec2(cos(a),sin(a));
+  float cs=cos(uSrc);float sn=sin(uSrc);
+  vec2 uv=mat2(cs,-sn,sn,cs)*q2*uZoom+uOff;
+  uv.y*=c.z;
+  vec3 col=texture2D(t,mir(uv+.5)).rgb;
+  col=pow(col,vec3(1.-c.w*.5));
+  col=mix(col,vec3(.97,.94,.88),c.w*.16);
+  col+=.09*smoothstep(.012,0.,seam);
+  return col;
+}
+void main(){
+  vec2 p=(gl_FragCoord.xy-uCen)/min(uRes.x,uRes.y)*2.;
+  vec3 col=kal(uA,uCA,p);
+  if(uMix>.001)col=mix(col,kal(uB,uCB,p),uMix);
+  float d=length(p);
+  col*=1.-.2*smoothstep(.9,2.6,d);
+  col+=.05*smoothstep(.22,0.,d);
+  gl_FragColor=vec4(col,1.);
+}`;
+function to2d(){if(use2d)return;use2d=true;gl=null;glc.hidden=true;c2.hidden=false;cv=c2;ctx2=c2.getContext('2d');bind(c2);resize();if(drawn)c2.classList.add('on')}
+function initGL(){try{gl=glc.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'})||glc.getContext('experimental-webgl');if(!gl)return false;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o)||'shader');return o};
+    prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link');gl.useProgram(prog);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+    ['uA','uB','uRes','uCen','uOff','uCA','uCB','uMix','uRot','uSrc','uZoom','uT'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));gl.uniform1i(U.uA,0);gl.uniform1i(U.uB,1);
+    glc.addEventListener('webglcontextlost',e=>{e.preventDefault();to2d()});return true}catch(e){console.warn('WebGL unavailable, using canvas',e);gl=null;return false}}
+function load(i){if(state[i])return;state[i]=1;const im=new Image();imgs[i]=im;
+  im.onload=()=>{state[i]=2;if(gl&&!use2d){try{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);tex[i]=t}catch(e){/* a sandbox may refuse the pixels to WebGL: the 2D kaleidoscope does not need them */to2d()}}};
+  im.onerror=()=>{state[i]=3};im.src='../img/'+PL[i][0]}
+const ready=c=>c&&state[c.p]===2&&(use2d||!!tex[c.p]);
+function setCfg(c){if(Bc&&ready(Bc))A=Bc;Bc={p:c.p,n:c.n,m:c.m};mixv=0;load(c.p)}
+
+function resize(){W=cv.clientWidth||innerWidth||390;H=cv.clientHeight||innerHeight||700;dpr=use2d?1:Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(gl)gl.viewport(0,0,cv.width,cv.height);centre(true)}
+function centre(snap){const r=$('#pn').getBoundingClientRect(),ph=r&&r.height?r.height:300;if(W>=860){cxT=(W+(r&&r.right?r.right:440))/2;cyT=H/2}else{cxT=W/2;cyT=Math.max(150,(H-Math.min(ph,H*.55))/2+18)}if(snap||!cx){cx=cxT;cy=cyT}}
+
+/* canvas fallback: the same fold made of clipped, mirrored wedges */
+const tiles=[];
+function tile(i){if(tiles[i])return tiles[i];const im=imgs[i],tw=512,th=Math.max(8,Math.round(tw*(im.naturalHeight||559)/(im.naturalWidth||1024))),t=document.createElement('canvas');t.width=tw*2;t.height=th*2;const x=t.getContext('2d');if(!x)return null;
+  x.drawImage(im,0,0,tw,th);x.save();x.translate(tw*2,0);x.scale(-1,1);x.drawImage(im,0,0,tw,th);x.restore();x.save();x.translate(0,th*2);x.scale(1,-1);x.drawImage(im,0,0,tw,th);x.restore();x.save();x.translate(tw*2,th*2);x.scale(-1,-1);x.drawImage(im,0,0,tw,th);x.restore();
+  t._tw=tw;t._th=th;return tiles[i]=t}
+function kal2d(c,w,h,kx,ky,g,alpha){if(state[g.p]!==2)return;const t=tile(g.p);if(!t)return;c._pat=c._pat||[];let pat=c._pat[g.p];if(!pat){try{pat=c._pat[g.p]=c.createPattern(t,'repeat')}catch(e){return}}if(!pat)return;
+  const N=g.m===3?4:g.n,half=Math.PI/N,R=Math.hypot(Math.max(kx,w-kx),Math.max(ky,h-ky))+2,sc=Math.min(w,h)/2/zoom/t._tw,tx=t._tw*(.5+off[0]),ty=t._th*(.5+off[1]),Bq=R/sc*1.05;
+  c.globalAlpha=alpha;c.fillStyle=pat;for(let i=0;i<2*N;i++){c.save();c.translate(kx,ky);if(i%2){c.rotate(rot+(i+1)*half);c.scale(1,-1)}else c.rotate(rot+i*half);
+    c.beginPath();c.moveTo(0,0);c.arc(0,0,R,-.006,half+.006);c.closePath();c.clip();c.rotate(src+(g.m===2?.6:0));c.scale(sc,sc);c.translate(-tx,-ty);c.fillRect(tx-Bq,ty-Bq,Bq*2,Bq*2);c.restore()}c.globalAlpha=1}
+
+let last=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;const T=now/1000;
+  if(!A){if(ready(Bc)){A=Bc;Bc=null}else return}
+  if(Bc){if(ready(Bc)){mixv+=dt/(reduce?.01:.95);if(mixv>=1){A=Bc;Bc=null;mixv=0}}else if(state[Bc.p]===3)Bc=null}
+  if(!ptrs.size){rot+=vr*dt;src+=vs*dt;off[0]+=vo[0]*dt;off[1]+=vo[1]*dt;const f=Math.pow(.05,dt);vr*=f;vs*=f;vo[0]*=f;vo[1]*=f;
+    if(!reduce){rot+=dt*.018;src+=dt*.021;off[0]+=dt*.011*Math.cos(T*.07);off[1]+=dt*.008*Math.sin(T*.05+1)}}
+  cx+=(cxT-cx)*Math.min(1,dt*5);cy+=(cyT-cy)*Math.min(1,dt*5);
+  const m=Bc&&ready(Bc)?mixv*mixv*(3-2*mixv):0,pulse=reduce?0:Math.sin(Math.min(1,mixv)*Math.PI),G=Bc&&ready(Bc)?Bc:A;
+  if(!use2d&&gl){if(!tex[A.p]){return}gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[A.p]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[G.p]||tex[A.p]);
+    const im=imgs[A.p],ib=imgs[G.p],asp=i=>(i.naturalWidth||1024)/(i.naturalHeight||559);
+    gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uCen,cx*dpr,(H-cy)*dpr);gl.uniform2f(U.uOff,off[0],off[1]);
+    gl.uniform4f(U.uCA,A.n,A.m,asp(im),PL[A.p][2]);gl.uniform4f(U.uCB,G.n,G.m,asp(ib),PL[G.p][2]);
+    gl.uniform1f(U.uMix,m);gl.uniform1f(U.uRot,rot+pulse*.35);gl.uniform1f(U.uSrc,src);gl.uniform1f(U.uZoom,zoom*(1-pulse*.14));gl.uniform1f(U.uT,T);gl.drawArrays(gl.TRIANGLES,0,3)}
+  else if(ctx2){ctx2.setTransform(dpr,0,0,dpr,0,0);ctx2.fillStyle='#E9D8C4';ctx2.fillRect(0,0,W,H);kal2d(ctx2,W,H,cx,cy,A,1);if(m>0)kal2d(ctx2,W,H,cx,cy,G,m);
+    const g=ctx2.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.75);g.addColorStop(0,'rgba(255,250,240,.14)');g.addColorStop(.25,'rgba(255,250,240,0)');g.addColorStop(1,'rgba(40,20,10,.22)');ctx2.fillStyle=g;ctx2.fillRect(0,0,W,H)}
+  if(!drawn){drawn=true;cv.classList.add('on')}}
+
+/* pointer: dragging round the centre turns the fold, dragging in and out slides the source; two fingers change the mirror count */
+const ptrs=new Map();let pinch=null,moved=0;
+function bind(el){
+  el.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);try{el.setPointerCapture(e.pointerId)}catch(_){}vr=vs=0;vo=[0,0];moved=0;
+    if(ptrs.size===2){const a=[...ptrs.values()];pinch={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,n:cfg[vol].n}}});
+  el.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return;const x=e.clientX,y=e.clientY;
+    if(pinch&&ptrs.size>=2){ptrs.set(e.pointerId,[x,y]);const a=[...ptrs.values()],n=clamp(Math.round(pinch.n*Math.pow(Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])/pinch.d,1.3)),3,16);if(n!==cfg[vol].n)setN(n);return}
+    const a0=Math.atan2(q[1]-cy,q[0]-cx),a1=Math.atan2(y-cy,x-cx),r0=Math.hypot(q[0]-cx,q[1]-cy),r1=Math.hypot(x-cx,y-cy),md=Math.min(W,H);let da=a1-a0;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;
+    if(r0<24||r1<24)da=0;const dr=(r1-r0)/md,dx=(x-q[0])/md,dy=(y-q[1])/md;
+    rot+=da;src+=da*.6;off[0]+=dr*.7;off[1]+=(dx*Math.sin(a1)-dy*Math.cos(a1))*.25;vr=lerp(vr,da*60,.35);vs=vr*.6;vo[0]=lerp(vo[0],dr*42,.35);
+    moved+=Math.hypot(x-q[0],y-q[1]);if(moved>30)$('#hint').classList.add('off');ptrs.set(e.pointerId,[x,y])});
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.0012),.25,1.3)},{passive:false})}
+
+/* panel */
+const pn=$('#pn');
+$('#dots').innerHTML=B.map(()=>'<i></i>').join('');$('#cnt').textContent=TOTAL+' stories · '+NV+' volumes';
+function caption(){const c=cfg[vol];$('#cap').textContent='Folded from “'+PL[c.p][1]+'” · '+FOLD[c.m];$('#segl').textContent=c.m===3?'Tile size':c.n+' mirrors';$('#seg').value=c.n}
+function setN(n){cfg[vol].n=n;caption();setCfg(cfg[vol])}
+function setVol(i,dir){i=clamp(i,0,NV-1);if(i===vol&&A)return;vol=i;const b=B[i],w=b.eps.reduce((a,e)=>a+e.w,0);
+  $('#vl').textContent='Volume '+ROM[i]+' of '+ROM[NV-1];$('#nm').textContent=b.name;$('#mood').textContent=MOOD[i];
+  ['#nm','#mood'].forEach(s=>{const el=$(s);el.className='';void el.offsetWidth;el.className='an'+(dir<0?' r':'')});
+  [...$('#dots').children].forEach((d,j)=>d.classList.toggle('on',j===i));$('#prev').disabled=i===0;$('#next').disabled=i===NV-1;
+  $('#st').textContent=b.eps.length+' stories';
+  $('#list').innerHTML=b.eps.map((e,j)=>'<li><button data-j="'+j+'"><i>'+(j+1)+'</i><b>'+esc(e.t)+'</b><span>'+num(e.w)+' w</span></button></li>').join('');
+  caption();setCfg(cfg[i]);if(i+1<NV)setTimeout(()=>load(cfg[i+1].p),700);centre()}
+const openList=on=>{pn.classList.toggle('open',on);$('#st').setAttribute('aria-expanded',on);$('#st').textContent=on?'Hide stories':B[vol].eps.length+' stories';setTimeout(centre,30)};
+$('#prev').addEventListener('click',()=>setVol(vol-1,-1));$('#next').addEventListener('click',()=>setVol(vol+1,1));
+$('#seg').addEventListener('input',e=>setN(clamp(+e.target.value||6,3,16)));
+$('#plate').addEventListener('click',()=>{const c=cfg[vol];c.p=(c.p+1)%PL.length;caption();setCfg(c)});
+$('#fold').addEventListener('click',()=>{const c=cfg[vol];c.m=(c.m+1)%4;caption();setCfg(c)});
+$('#st').addEventListener('click',()=>openList(!pn.classList.contains('open')));
+/* swipe the panel sideways to change volume */
+let sw=null;
+pn.addEventListener('pointerdown',e=>{sw=e.target.closest('input')?null:{x:e.clientX,y:e.clientY}});
+pn.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.4){$('#hint').classList.add('off');setVol(vol+(dx<0?1:-1),dx<0?1:-1)}});
+pn.addEventListener('pointercancel',()=>{sw=null});
+
+/* reader */
+const rd=$('#rd');
+$('#list').addEventListener('click',ev=>{const bt=ev.target.closest('[data-j]');if(!bt)return;const j=+bt.dataset.j,b=B[vol],e=b.eps[j],full=vol===0&&j===0&&S.text11;
+  $('#rdc').textContent='Vol. '+ROM[vol]+' · '+b.name;
+  $('#rdb').innerHTML='<h3>'+esc(e.t)+'</h3><p class="by">'+(j+1)+' of '+b.eps.length+' · '+esc(e.a)+' · '+esc(e.d)+' · '+num(e.w)+' words</p><div class="tx">'+(full?md(S.text11):'<p>'+esc(e.x)+'</p><p class="n">Only the opening is in this prototype. The whole story runs '+num(e.w)+' words.</p>')+'</div>';
+  try{const lc=lens.getContext('2d');if(lc){lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,264,264);kal2d(lc,264,264,132,132,{p:cfg[vol].p,n:Math.max(5,cfg[vol].n),m:0},1)}}catch(_){}
+  rd.scrollTop=0;rd.classList.add('on');rd.setAttribute('aria-hidden','false')});
+const closeR=()=>{rd.classList.remove('on');rd.setAttribute('aria-hidden','true')};
+$('#rdx').addEventListener('click',closeR);
+document.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.key==='Escape'){rd.classList.contains('on')?closeR():openList(false)}else if(e.key==='ArrowRight')setVol(vol+1,1);else if(e.key==='ArrowLeft')setVol(vol-1,-1)});
+setTimeout(()=>$('#hint').classList.add('off'),8000);
+
+if(initGL())bind(glc);else to2d();
+resize();addEventListener('resize',resize);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>centre()).catch(()=>{});
+setVol(0,1);requestAnimationFrame(frame);
+}catch(err){console.error(err);const m=document.createElement('p');m.style.cssText='position:fixed;left:16px;right:16px;top:30%;font-size:17px;text-align:center;z-index:9';m.textContent='The kaleidoscope could not start in this browser.';document.body.appendChild(m)}
+}
+</script>
+</body>
+</html>

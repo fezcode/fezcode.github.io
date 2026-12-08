@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ink</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{overflow:hidden;overflow-x:clip;background:#fbf5e9;color:#1d1a24;font-family:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ink:#1552d8;--paper:#fbf5e9;--dark:#1d1a24;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#ink{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;background:var(--paper)}
+/* paper tooth: two layers of fractal noise multiplied over the ink */
+#grain{position:fixed;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .012' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .52 0 0 0 0 .4 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23n)'/%3E%3C/svg%3E")}
+#edge{position:fixed;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 90px rgba(120,90,50,.22)}
+
+#ui{position:fixed;inset:0;z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;touch-action:none;user-select:none;-webkit-user-select:none;
+  padding:0 max(14px,calc((100% - 760px)/2))}
+/* paper labels (not resisted) */
+.tag{display:inline-flex;align-items:center;min-height:34px;padding:6px 13px;border-radius:99px;background:var(--paper);color:var(--dark);font-size:15px;font-weight:800;letter-spacing:.01em;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 3px 12px rgba(40,25,10,.18)}
+#bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:12px}
+/* wax-resist text: the colour of bare paper, so it only truly appears once ink reaches it */
+.resist{color:var(--paper);text-shadow:0 0 1px rgba(29,26,36,.6),0 1px 2px rgba(29,26,36,.22)}
+#hero{min-height:0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:8px 2px 10px}
+#kick{font-size:15px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+#kick span{display:inline-block;animation:rise .6s both}
+#name{font-weight:800;font-size:clamp(46px,15.5vw,118px);line-height:.86;letter-spacing:-.045em;text-wrap:balance;font-variation-settings:'opsz' 96}
+body.dense #name{font-size:clamp(38px,12vw,96px)}
+#name span{display:inline-block;animation:rise .8s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+#mood{margin-top:12px;font-family:'Newsreader',Georgia,serif;font-style:italic;font-weight:600;font-size:18px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;animation:rise .8s .25s both;max-width:34em}
+body.dense #mood{-webkit-line-clamp:2}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+#list{min-height:0;min-width:0;max-height:58svh;overflow:hidden;border-top:2px solid var(--paper);filter:drop-shadow(0 0 .5px rgba(29,26,36,.5))}
+#list.scroll{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+.st{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:5px 2px;text-align:left;border-bottom:1.5px solid rgba(251,245,233,.75);animation:rise .6s both;animation-delay:calc(var(--i)*55ms + 180ms);transition:transform .2s,padding .2s}
+.st:active{transform:translateX(8px)}
+.st i{flex:none;width:30px;font-style:normal;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;opacity:.9}
+.st b{flex:1;min-width:0;font-size:20px;font-weight:800;line-height:1.08;letter-spacing:-.015em}
+body.dense .st b{font-size:18.5px}
+.st small{flex:none;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st em{flex:none;font-style:normal;font-size:20px;font-weight:800}
+#foot{padding:10px 0 calc(12px + env(safe-area-inset-bottom))}
+#hint{font-size:15px;font-weight:600;text-align:center;margin-bottom:8px;transition:opacity .8s;min-height:20px}
+#hint.off{opacity:0}
+#chips{display:flex;justify-content:space-between;gap:4px;max-width:440px;margin:0 auto}
+#chips button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--paper);color:var(--dark);font-family:'Newsreader',Georgia,serif;font-weight:600;font-size:17px;position:relative;
+  box-shadow:0 3px 12px rgba(40,25,10,.2),inset 0 0 0 2.5px var(--c);transition:transform .3s cubic-bezier(.2,.9,.2,1),background .3s,color .3s}
+#chips button[aria-pressed=true]{background:var(--c);color:var(--paper);transform:scale(1.14);box-shadow:0 4px 16px rgba(40,25,10,.3),inset 0 0 0 2.5px var(--paper)}
+#chips button:active{transform:scale(.92)}
+
+#reader{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(29,26,36,.28);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#reader.on{opacity:1;visibility:visible}
+#reader .sheet{width:100%;max-width:720px;margin:0 auto;max-height:95%;overflow-y:auto;overscroll-behavior:contain;border-radius:26px 26px 0 0;background:#fdf9f0;transform:translateY(48px);transition:transform .5s cubic-bezier(.2,.9,.2,1);box-shadow:0 -10px 50px rgba(29,26,36,.25)}
+#reader.on .sheet{transform:none}
+#reader .rb{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(253,249,240,.94);border-bottom:1px solid rgba(29,26,36,.08)}
+#rClose{flex:none;height:46px;padding:0 18px;border-radius:99px;background:var(--dark);color:#fff;font-weight:800;font-size:16px}
+#rVol{min-width:0;font-size:15px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reader .in{padding:18px 24px 70px}
+#rT{font-weight:800;font-size:clamp(36px,10.5vw,60px);line-height:.92;letter-spacing:-.04em;text-wrap:balance}
+#rBy{margin:16px 0 24px;font-size:15px;font-weight:600;opacity:.75}
+#rBy::before{content:"";display:block;width:84px;height:10px;margin-bottom:12px;border-radius:60% 40% 55% 45%/50%;background:var(--ink)}
+#rX p{font-family:'Newsreader',Georgia,serif;font-size:19.5px;line-height:1.62;margin-bottom:1.05em;hyphens:auto}
+#rX p:first-child::first-letter{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:3.3em;float:left;line-height:.82;padding:.06em .1em 0 0;color:var(--ink)}
+#rX .note{margin-top:20px;font-size:15px;font-weight:600;opacity:.6}
+#rNext{margin-top:26px;width:100%;min-height:56px;padding:10px 18px;border-radius:18px;background:var(--ink);color:#fff;font-weight:800;font-size:17px;text-align:left}
+@media(prefers-reduced-motion:reduce){#kick span,#name span,#mood,.st{animation-duration:.01s;animation-delay:0s}}
+</style>
+</head>
+<body>
+<canvas id="ink" width="8" height="8" aria-hidden="true"></canvas>
+<div id="grain"></div><div id="edge"></div>
+<main id="ui">
+  <div id="bar"><span class="tag">From Serfs and Frauds</span><span class="tag" id="count">7 volumes · 34 stories</span></div>
+  <section id="hero" aria-live="polite"><div id="kick" class="resist"></div><h1 id="name" class="resist"></h1><p id="mood" class="resist"></p></section>
+  <nav id="list" class="resist" aria-label="Stories in this volume"></nav>
+  <div id="foot"><p id="hint" class="resist">Drag to stir the ink · swipe to pour the next volume</p><div id="chips" role="group" aria-label="Volumes"></div></div>
+</main>
+<div id="reader" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rT">
+  <div class="rb"><button id="rClose" type="button">&larr; Back</button><span id="rVol"></span></div>
+  <article class="in"><h2 id="rT"></h2><p id="rBy"></p><div id="rX"></div><button id="rNext" type="button"></button></article>
+</div></div>
+<script src="../data.js"></script>
+<script>
+{
+const S = window.SNF || {books:[]}, B = S.books || [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = t => String(t||'').replace(/\r/g,'').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p.replace(/\n/g,' '))
+  .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[\s(>"“])_(.+?)_(?=[\s.,;:!?)<"”]|$)/g,'$1<em>$2</em>') + '</p>').join('');
+const firstSentence = x => { const m = String(x||'').match(/^.*?[.!?…]["”']?(?=\s+["“']?[A-Z])/); let s = m ? m[0] : String(x||'');
+  if(/\b(St|Mr|Mrs|Dr|Ms)\.$/.test(s)){ const r = String(x).slice(s.length), m2 = r.match(/^.*?[.!?…]["”']?(?=\s+["“']?[A-Z]|$)/); if(m2) s += m2[0]; } return s; };
+const R = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+/* seven pigments: deep enough that bare-paper lettering reads against them */
+const INK = ['#1552d8','#d3162f','#5b21c9','#c96a00','#0c6f66','#8c1040','#2f6fa6'];
+const PAPER = [251,245,233];
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const total = B.reduce((a,b) => a + b.eps.length, 0);
+let cur = 0, sim = null, dragged = false;
+
+/* pigment as light absorbance per channel, so layers mix like real ink rather than like light */
+const absorb = hex => [1,3,5].map((o,k) => { const c = Math.max(6, parseInt(hex.slice(o,o+2),16)); return Math.min(3.4, Math.max(.03, -Math.log(c / PAPER[k]))); });
+
+/* ---------- interface ---------- */
+function render(){
+  const b = B[cur]; if(!b) return;
+  document.body.style.setProperty('--ink', INK[cur % INK.length]);
+  document.body.classList.toggle('dense', b.eps.length > 5);
+  $('kick').innerHTML = '<span>Volume ' + R[cur] + ' of ' + B.length + ' · ' + b.eps.length + ' stories</span>';
+  $('name').innerHTML = String(b.name).split(' ').map((w,i) => '<span style="--i:'+i+'">' + esc(w) + '</span>').join(' ');
+  $('mood').textContent = '“' + firstSentence(b.eps[0] && b.eps[0].x) + '”';
+  const L = $('list');
+  L.innerHTML = b.eps.map((e,j) => '<button class="st" type="button" data-j="'+j+'" style="--i:'+j+'"><i>' + String(j+1).padStart(2,'0') + '</i><b>' + esc(e.t) + '</b><small>' + (e.w||0).toLocaleString('en') + ' w</small><em aria-hidden="true">&rarr;</em></button>').join('');
+  L.scrollTop = 0; L.classList.remove('scroll'); if(L.scrollHeight > L.clientHeight + 4) L.classList.add('scroll');
+  [...$('chips').children].forEach((c,i) => c.setAttribute('aria-pressed', i === cur ? 'true' : 'false'));
+}
+function go(i, dir){
+  const n = B.length; if(!n) return; const to = ((i % n) + n) % n; if(to === cur && sim && sim.wet) return;
+  const d = dir || (to > cur ? 1 : -1); cur = to; render();
+  if(sim) sim.flood(absorb(INK[cur % INK.length]), d);
+}
+$('count').textContent = B.length + ' volumes · ' + total + ' stories';
+$('chips').innerHTML = B.map((b,i) => '<button type="button" data-i="'+i+'" style="--c:'+INK[i % INK.length]+'" aria-pressed="false" aria-label="Volume '+R[i]+': '+esc(b.name)+'">'+R[i]+'</button>').join('');
+$('chips').addEventListener('click', e => { const c = e.target.closest('button'); if(c) go(+c.dataset.i); });
+window.addEventListener('keydown', e => { if($('reader').classList.contains('on')){ if(e.key === 'Escape') closeR(); return; } if(e.key === 'ArrowRight') go(cur+1, 1); if(e.key === 'ArrowLeft') go(cur-1, -1); });
+
+/* ---------- reader ---------- */
+let rI = 0, rJ = 0;
+function openR(i, j){
+  const b = B[i], e = b && b.eps[j]; if(!e) return; rI = i; rJ = j;
+  const r = $('reader'); r.style.setProperty('--ink', INK[i % INK.length]);
+  $('rVol').textContent = 'Volume ' + R[i] + ' · ' + b.name; $('rT').textContent = e.t;
+  $('rBy').textContent = 'by ' + e.a + ' · ' + e.d + ' · ' + (e.w||0).toLocaleString('en') + ' words';
+  $('rX').innerHTML = (i === 0 && j === 0 && S.text11) ? md(S.text11) : '<p>' + esc(e.x) + '</p><div class="note">Excerpt only in this prototype: the opening lines of the story.</div>';
+  const nx = next(i, j); $('rNext').textContent = 'Next · ' + B[nx[0]].eps[nx[1]].t + ' →';
+  r.querySelector('.sheet').scrollTop = 0; r.classList.add('on'); r.setAttribute('aria-hidden','false');
+}
+const next = (i, j) => j + 1 < B[i].eps.length ? [i, j+1] : [(i+1) % B.length, 0];
+function closeR(){ $('reader').classList.remove('on'); $('reader').setAttribute('aria-hidden','true'); }
+$('rClose').addEventListener('click', closeR);
+$('rNext').addEventListener('click', () => { const n = next(rI, rJ); if(n[0] !== cur) go(n[0], 1); openR(n[0], n[1]); });
+$('reader').addEventListener('click', e => { if(e.target === $('reader')) closeR(); });
+$('list').addEventListener('click', e => { if(dragged){ dragged = false; return; } const bt = e.target.closest('.st'); if(bt) openR(cur, +bt.dataset.j); });
+
+/* ---------- the water: a stable-fluids solver on a coarse grid, drawn as absorbed light ---------- */
+function makeSim(cv){
+  const ctx = cv.getContext('2d'); if(!ctx) throw new Error('no 2d canvas');
+  const asp = Math.max(.3, Math.min(3.4, (window.innerWidth || 390) / Math.max(1, window.innerHeight || 700)));
+  const CELLS = 16500, GW = Math.round(Math.sqrt(CELLS * asp)), GH = Math.round(CELLS / GW), W2 = GW + 2, N = W2 * (GH + 2);
+  cv.width = GW; cv.height = GH;
+  const F = () => new Float64Array(N);
+  let u = F(), v = F(), u0 = F(), v0 = F(), r = F(), g = F(), b = F(), r0 = F(), g0 = F(), b0 = F();
+  const p = F(), dv = F(), cw = F(), img = ctx.createImageData(GW, GH), px = img.data;
+  for(let i = 3; i < px.length; i += 4) px[i] = 255;
+  let tick = 0, energy = 0, fl = null;
+  const api = {GW, GH, asp, wet:false};
+
+  function advect(d, d0, uu, vv){
+    for(let j = 1; j <= GH; j++) for(let i = 1, k = j*W2 + 1; i <= GW; i++, k++){
+      let x = i - uu[k], y = j - vv[k];
+      if(x < .5) x = .5; else if(x > GW + .5) x = GW + .5; if(y < .5) y = .5; else if(y > GH + .5) y = GH + .5;
+      const i0 = x | 0, j0 = y | 0, s1 = x - i0, t1 = y - j0, q = i0 + j0*W2;
+      d[k] = (1-s1)*((1-t1)*d0[q] + t1*d0[q+W2]) + s1*((1-t1)*d0[q+1] + t1*d0[q+1+W2]);
+    }
+  }
+  function walls(){
+    for(let i = 0; i < W2; i++){ const t = i, bt = i + (GH+1)*W2; u[t] = u[t+W2]; v[t] = -v[t+W2]; u[bt] = u[bt-W2]; v[bt] = -v[bt-W2]; }
+    for(let j = 0; j <= GH+1; j++){ const l = j*W2, rr = l + GW + 1; u[l] = -u[l+1]; v[l] = v[l+1]; u[rr] = -u[rr-1]; v[rr] = v[rr-1]; }
+  }
+  function project(){
+    for(let j = 1; j <= GH; j++) for(let i = 1, k = j*W2 + 1; i <= GW; i++, k++){ dv[k] = -.5*(u[k+1] - u[k-1] + v[k+W2] - v[k-W2]); p[k] *= .85; }
+    for(let n = 0; n < 20; n++){   /* red-black relaxation, warm-started from the last frame */
+      for(let j = 1; j <= GH; j++) for(let i = 1 + ((j + n) & 1), k = j*W2 + i; i <= GW; i += 2, k += 2) p[k] = (dv[k] + p[k-1] + p[k+1] + p[k-W2] + p[k+W2]) * .25;
+      for(let i = 1; i <= GW; i++){ p[i] = p[i+W2]; p[i+(GH+1)*W2] = p[i+GH*W2]; }
+      for(let j = 1; j <= GH; j++){ p[j*W2] = p[j*W2+1]; p[j*W2+GW+1] = p[j*W2+GW]; }
+    }
+    for(let j = 1; j <= GH; j++) for(let i = 1, k = j*W2 + 1; i <= GW; i++, k++){ u[k] -= .5*(p[k+1] - p[k-1]); v[k] -= .5*(p[k+W2] - p[k-W2]); }
+    walls();
+  }
+  function curl(){
+    for(let j = 1; j <= GH; j++) for(let i = 1, k = j*W2 + 1; i <= GW; i++, k++) cw[k] = .5*((v[k+1] - v[k-1]) - (u[k+W2] - u[k-W2]));
+    const e = .32;
+    for(let j = 2; j < GH; j++) for(let i = 2, k = j*W2 + 2; i < GW; i++, k++){
+      let gx = .5*(Math.abs(cw[k+1]) - Math.abs(cw[k-1])), gy = .5*(Math.abs(cw[k+W2]) - Math.abs(cw[k-W2]));
+      const l = Math.sqrt(gx*gx + gy*gy) + 1e-5; gx /= l; gy /= l;
+      u[k] += e * gy * cw[k]; v[k] -= e * gx * cw[k];
+    }
+  }
+  /* pigment is laid by pulling the water toward a target tone, so a new colour displaces the old instead of muddying it */
+  api.splat = (x, y, dx, dy, col, rad, k, dens) => {
+    const R2 = rad*rad, i0 = Math.max(1, Math.floor(x - rad*2.4)), i1 = Math.min(GW, Math.ceil(x + rad*2.4)), j0 = Math.max(1, Math.floor(y - rad*2.4)), j1 = Math.min(GH, Math.ceil(y + rad*2.4));
+    for(let j = j0; j <= j1; j++) for(let i = i0; i <= i1; i++){
+      const q = i + j*W2, w = Math.exp(-((i-x)*(i-x) + (j-y)*(j-y)) / R2); u[q] += dx*w; v[q] += dy*w;
+      if(col){ const a = Math.min(1, k*w); r[q] += (col[0]*dens - r[q])*a; g[q] += (col[1]*dens - g[q])*a; b[q] += (col[2]*dens - b[q])*a; }
+    }
+    energy = 1;
+  };
+  api.flood = (col, dir) => { fl = {t:0, dur:reduce ? 26 : 110, col, dir:dir < 0 ? -1 : 1, a:Math.random()*7, b:Math.random()*7, c:Math.random()*7}; energy = 1; api.wet = true; };
+  function flooding(){
+    const f = fl, e = f.t / f.dur, span = GW + 64, xf = -22 + span * (1 - Math.pow(1 - e, 1.7)), amp = GW * .14;
+    for(let j = 1; j <= GH; j++){
+      const off = amp*Math.sin(j*.045 + f.a) + amp*.55*Math.sin(j*.13 + f.b + f.t*.02) + amp*.3*Math.sin(j*.31 + f.c - f.t*.035), front = xf + off;
+      const lim = Math.min(GW, Math.floor(front)); if(lim < 1) continue;
+      for(let s = 1; s <= lim; s++){
+        const i = f.dir > 0 ? s : GW + 1 - s, q = i + j*W2, band = front - s < 9;
+        const ed = Math.min(i, GW + 1 - i, j, GH + 1 - j) - 1.6 - 1.3*Math.sin(i*.9 + j*.7 + f.c) * Math.sin(i*.23 - j*.31);   /* a deckle of bare paper round the sheet */
+        const wash = (1 + .3*Math.sin(i*.085 + f.a)*Math.cos(j*.066 + f.b) + .16*Math.sin((i - j)*.19 + f.c)) * (ed <= 0 ? 0 : ed >= 2 ? 1 : ed*.5);
+        const a = band ? .34 : .05;
+        r[q] += (f.col[0]*wash - r[q])*a; g[q] += (f.col[1]*wash - g[q])*a; b[q] += (f.col[2]*wash - b[q])*a;
+        if(band){ u[q] += f.dir * .5 * (1 - e*.6); v[q] += .22*Math.sin(j*.21 + f.t*.09 + f.a); }
+      }
+    }
+    if(++f.t > f.dur) fl = null;
+  }
+  api.step = () => {
+    tick++;
+    if(fl) flooding();
+    if(!reduce){ /* a slow convection so the water never quite settles, and a stray drop now and then */
+      const t = tick*.006, k1 = 6.283/GH, k2 = 6.283/GW;
+      for(let j = 2; j < GH; j += 2) for(let i = 2, q = j*W2 + 2; i < GW; i += 2, q += 2){ u[q] += .006*Math.sin(j*k1*1.5 + t*1.3); v[q] += .006*Math.sin(i*k2*1.5 - t); }
+      if(api.wet && !fl && tick % 150 === 75){ const a = Math.random()*6.283; api.splat(4 + Math.random()*(GW-8), 4 + Math.random()*(GH-8), Math.cos(a)*1.6, Math.sin(a)*1.6, api.tone, 2.4, .8, 2.7); }
+    }
+    curl();
+    let t = u0; u0 = u; u = t; t = v0; v0 = v; v = t;
+    advect(u, u0, u0, v0); advect(v, v0, u0, v0);
+    for(let k = 0; k < N; k++){ const a = u[k]*.988, c = v[k]*.988; u[k] = a > 1e-5 || a < -1e-5 ? a : 0; v[k] = c > 1e-5 || c < -1e-5 ? c : 0; }   /* damp, and flush denormals */
+    project();
+    t = r0; r0 = r; r = t; t = g0; g0 = g; g = t; t = b0; b0 = b; b = t;
+    advect(r, r0, u, v); advect(g, g0, u, v); advect(b, b0, u, v);
+    for(let k = 0; k < N; k++){ if(r[k] < 1e-4) r[k] = 0; if(g[k] < 1e-4) g[k] = 0; if(b[k] < 1e-4) b[k] = 0; if(p[k] < 1e-6 && p[k] > -1e-6) p[k] = 0; }
+    energy *= .992;
+  };
+  api.draw = () => {
+    let o = 0;
+    for(let j = 1; j <= GH; j++) for(let i = 1, k = j*W2 + 1; i <= GW; i++, k++, o += 4){
+      const il = i > 1 ? k-1 : k, ir = i < GW ? k+1 : k, ju = j > 1 ? k-W2 : k, jd = j < GH ? k+W2 : k;
+      const gx = (r[ir]+g[ir]+b[ir]) - (r[il]+g[il]+b[il]), gy = (r[jd]+g[jd]+b[jd]) - (r[ju]+g[ju]+b[ju]);
+      const a = 1 + Math.min(.85, Math.sqrt(gx*gx + gy*gy)*.55);   /* pigment gathers at the edge of a wash */
+      px[o] = PAPER[0]*Math.exp(-r[k]*a); px[o+1] = PAPER[1]*Math.exp(-g[k]*a); px[o+2] = PAPER[2]*Math.exp(-b[k]*a);
+    }
+    ctx.putImageData(img, 0, 0);
+  };
+  api.busy = () => !reduce || fl || energy > .04;
+  api.fields = () => ({r, g, b, u, v});
+  return api;
+}
+
+/* ---------- finger ---------- */
+const ui = $('ui'), pts = {}; let sx = 0, sy = 0, st = 0, sid = null, strokes = 0;
+const gx = e => 1 + e.clientX / Math.max(1, window.innerWidth) * sim.GW, gy = e => 1 + e.clientY / Math.max(1, window.innerHeight) * sim.GH;
+ui.addEventListener('pointerdown', e => { if(!sim) return; pts[e.pointerId] = {x:gx(e), y:gy(e)}; if(sid == null){ sid = e.pointerId; sx = e.clientX; sy = e.clientY; st = performance.now(); dragged = false; }
+  if(!e.target.closest('button')) sim.splat(gx(e), gy(e), 0, 0, sim.tone, 2.6, .9, 2.9); });
+ui.addEventListener('pointermove', e => {
+  if(!sim) return; const p = pts[e.pointerId], x = gx(e), y = gy(e);
+  if(!p){ if(e.pointerType === 'mouse'){ const h = ui._h || (ui._h = {x, y}); sim.splat(x, y, (x - h.x)*.35, (y - h.y)*.35, null, 3, 0, 0); h.x = x; h.y = y; } return; }
+  const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); if(d < .2) return;
+  if(e.pointerId === sid && Math.hypot(e.clientX - sx, e.clientY - sy) > 12){ if(!dragged){ dragged = true; if(++strokes === 2) $('hint').classList.add('off'); } }
+  const n = Math.min(8, Math.ceil(d / 1.5));
+  for(let s = 1; s <= n; s++) sim.splat(p.x + dx*s/n, p.y + dy*s/n, dx*.55/n, dy*.55/n, sim.tone, 2.5, .5, 2.9);
+  p.x = x; p.y = y;
+});
+const up = e => { delete pts[e.pointerId]; if(e.pointerId !== sid) return; sid = null; const dx = e.clientX - sx, dy = e.clientY - sy;
+  if(e.type === 'pointerup' && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*1.6 && performance.now() - st < 500) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? -1 : 1);
+  if(!e.target.closest || !e.target.closest('.st')) setTimeout(() => { dragged = false; }, 0); };
+ui.addEventListener('pointerup', up); ui.addEventListener('pointercancel', up);
+
+/* ---------- start ---------- */
+function newSim(){ const s = makeSim($('ink')), f = s.flood; s.tone = absorb(INK[cur % INK.length]); s.flood = (col, dir) => { s.tone = col; f(col, dir); }; return s; }
+function boot(){
+  sim = newSim();
+  let last = 0, acc = 0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    if(document.hidden || !sim.busy()) { last = now; return; }
+    acc += Math.min(50, now - (last || now)); last = now;
+    let n = 0; while(acc >= 15.5 && n < 2){ sim.step(); acc -= 16.6; n++; } if(acc > 34) acc = 0;
+    if(n) sim.draw();
+  }
+  sim.draw(); requestAnimationFrame(frame);
+  setTimeout(() => { if(sim && !sim.wet) sim.flood(absorb(INK[cur % INK.length]), 1); }, 350);
+}
+let rz = 0;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { try{ const L = $('list'); L.classList.remove('scroll'); if(L.scrollHeight > L.clientHeight + 4) L.classList.add('scroll');
+  const a = window.innerWidth / Math.max(1, window.innerHeight); if(sim && Math.abs(a / sim.asp - 1) > .22){ sim = newSim(); sim.draw(); sim.flood(sim.tone, 1); } }catch(err){} }, 220); });
+try{ render(); }catch(err){ if(window.console) console.warn(err); }
+try{ boot(); }catch(err){ document.body.style.background = 'linear-gradient(160deg,' + INK[0] + ',' + INK[2] + ')'; if(window.console) console.warn('Ink simulation unavailable:', err); }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Thornus Gazette</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Playfair+Display:ital,wght@0,500;0,800;0,900;1,500;1,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F1EBDB;--ink:#17140F;--red:#B4231A;--rule:#17140F;
+--black:"UnifrakturCook","Old English Text MT",Georgia,serif;--head:"Playfair Display",Georgia,"Times New Roman",serif;--body:"Newsreader",Georgia,"Times New Roman",serif;--lab:"Oswald","Arial Narrow",Arial,sans-serif;
+--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper) var(--noise);color:var(--ink);font:400 17px/1.45 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+img{display:block;width:100%}
+.lab{font:500 15px/1.2 var(--lab);letter-spacing:.14em;text-transform:uppercase}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+
+/* edition strip */
+.strip{position:sticky;top:0;z-index:30;background:var(--ink);color:var(--paper)}
+.strip .wrap{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 8px}
+.strip .lab{flex:none;color:#E9C46A;font-size:15px}
+.eds{display:flex;flex:1;min-width:0;justify-content:space-between;max-width:420px;margin-left:auto}
+.ed{width:40px;min-width:0;flex:1 1 40px;height:44px;font:800 18px/1 var(--head);border-bottom:3px solid transparent;transition:background .15s,color .15s,transform .12s}
+.ed[aria-pressed=true]{background:var(--paper);color:var(--ink);border-bottom-color:var(--red)}
+.ed:active{transform:scale(.9)}
+
+/* masthead */
+.mast{text-align:center;padding:14px 0 0}
+.ears{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ear{border:1.5px solid var(--ink);padding:6px 8px;font:500 15px/1.15 var(--lab);letter-spacing:.06em;text-transform:uppercase;max-width:46%;text-align:left}
+.ear b{display:block;font:italic 800 17px/1.1 var(--head);text-transform:none;letter-spacing:0}
+.ear:last-child{text-align:right}
+.title{font:700 clamp(52px,14.6vw,70px)/.9 var(--black);margin:12px 0 4px;text-wrap:balance;letter-spacing:-.01em}
+@media(min-width:700px){.title{font-size:min(9.4vw,132px)}}
+.motto{font:italic 500 18px/1.2 var(--head)}
+.dateline{display:flex;justify-content:space-between;gap:10px;border-top:4px double var(--ink);border-bottom:1.5px solid var(--ink);margin-top:12px;padding:7px 2px 6px}
+.dateline span{min-width:0}
+.dateline span:nth-child(2){text-align:center;flex:1}
+@media(max-width:560px){.dateline span:first-child,.dateline span:last-child{display:none}}
+
+/* ticker */
+.tick{display:flex;border-bottom:4px double var(--ink);overflow:hidden;align-items:stretch}
+.tick b{flex:none;background:var(--red);color:#fff;font:700 15px/1 var(--lab);letter-spacing:.12em;text-transform:uppercase;padding:0 10px;display:grid;place-items:center;position:relative;z-index:1}
+.tick div{display:flex;width:max-content;animation:tk 70s linear infinite;padding:9px 0 8px}
+.tick span{white-space:nowrap;font:italic 500 17px/1.2 var(--head);padding:0 0 0 14px}
+.tick span::after{content:"◆";font-style:normal;font-size:.6em;margin-left:14px;vertical-align:.2em;color:var(--red)}
+.tick i{font:500 15px/1 var(--lab);font-style:normal;letter-spacing:.08em;margin-right:8px}
+@keyframes tk{to{transform:translateX(-50%)}}
+
+/* page grid */
+.paper{padding-top:16px;padding-bottom:30px}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 26px}
+.more{display:grid;grid-template-columns:minmax(0,1fr);gap:0 22px}
+@media(min-width:640px){.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:940px){.cols2{grid-template-columns:minmax(0,2.15fr) minmax(0,1fr)}.side{border-left:1.5px solid var(--ink);padding-left:22px}}
+.art{min-width:0;border-bottom:1.5px solid var(--ink);padding:14px 0 12px;position:relative}
+.kick{color:var(--red);margin-bottom:6px}
+.hd{display:block;width:100%;font:900 30px/1.02 var(--head);letter-spacing:-.01em;padding:2px 0;text-wrap:balance;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 2px no-repeat;transition:background-size .35s,color .2s}
+.hd:hover,.open>.hd,.open h2 .hd{background-size:100% 2px}
+.hd:active{color:var(--red)}
+.lead .hd{font-size:clamp(44px,12.5vw,92px);line-height:.94;letter-spacing:-.025em}
+.s1 .hd{font:italic 800 31px/1.04 var(--head)}
+.s2 .hd{font:700 29px/1.05 var(--lab);text-transform:uppercase;letter-spacing:0}
+.s3 .hd{font:500 30px/1.06 var(--head)}
+.deck{font:italic 500 19px/1.3 var(--head);margin:8px 0 8px}
+.lead .deck{font-size:21px}
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:500 15px/1.2 var(--lab);letter-spacing:.08em;text-transform:uppercase}
+.cont{min-height:44px;padding:0 12px;border:1.5px solid var(--ink);margin-left:auto;font:700 15px/1 var(--lab);letter-spacing:.1em;text-transform:uppercase;transition:background .15s,color .15s,transform .12s}
+.cont:hover{background:var(--ink);color:var(--paper)}.cont:active{transform:translateY(2px)}
+.cont::after{content:" ▾"}.open .cont::after{content:" ▴"}
+figure{margin:10px 0 10px;position:relative}
+.ht{position:relative;overflow:hidden;border:1.5px solid var(--ink);aspect-ratio:16/9;background:#ddd}
+.ht img{height:100%;object-fit:cover;filter:grayscale(1) contrast(1.35) brightness(1.08)}
+.ht::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(23,20,15,.55) 30%,transparent 34%) 0 0/4px 4px,var(--paper);mix-blend-mode:multiply;opacity:.55}
+figcaption{font:italic 400 15px/1.3 var(--body);padding-top:5px}
+
+/* paper fold */
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .65s cubic-bezier(.3,.9,.3,1);perspective:1100px}
+.fi{min-height:0;overflow:hidden;transform-origin:50% 0;transform:rotateX(-92deg);opacity:.2;transition:transform .8s cubic-bezier(.25,1.45,.45,1),opacity .4s;position:relative;backface-visibility:hidden}
+.open .fold{grid-template-rows:1fr}
+.open .fi{transform:none;opacity:1}
+.fi::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,rgba(23,20,15,.34),transparent 22%,transparent 49.6%,rgba(23,20,15,.22) 50%,transparent 62%);opacity:1;transition:opacity .9s .25s}
+.open .fi::before{opacity:.16}
+.txt{padding:14px 0 4px}
+.txt p{font-size:18px;line-height:1.5;margin-bottom:.85em;text-align:left;hyphens:auto}
+.txt p:first-child::first-letter{font:900 4.3em/.78 var(--head);float:left;margin:.06em .08em 0 0}
+.txt .jump{font:italic 400 16px/1.35 var(--body);border-top:1px solid var(--ink);padding-top:8px}
+@media(min-width:700px){.lead .txt{columns:2;column-gap:24px;column-rule:1px solid rgba(23,20,15,.35)}.lead .txt p{text-align:justify}}
+
+/* side boxes */
+.box{border-bottom:1.5px solid var(--ink);padding:14px 0}
+.bh{font:900 26px/1 var(--head);text-align:center;border-block:1.5px solid var(--ink);padding:6px 0 7px;margin-bottom:10px;letter-spacing:.01em}
+.bh small{display:block;font:500 15px/1.2 var(--lab);letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+.wx{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.wx svg{width:96px;height:96px;border:1.5px solid var(--ink);background:rgba(255,255,255,.35)}
+.wx .rn line{stroke:var(--ink);stroke-width:2;stroke-linecap:round;animation:rain .7s linear infinite}
+.wx .rn line:nth-child(2n){animation-duration:.9s;animation-delay:-.3s}.wx .rn line:nth-child(3n){animation-duration:.55s;animation-delay:-.5s}
+@keyframes rain{from{transform:translate(8px,-26px)}to{transform:translate(-8px,26px)}}
+.wx h3{font:italic 800 34px/.95 var(--head)}
+.wxt{width:100%;border-collapse:collapse;margin-top:10px}
+.wxt td{padding:5px 0;border-top:1px dotted var(--ink);vertical-align:top;font-size:16px;line-height:1.25}
+.wxt td:first-child{font:500 15px/1.4 var(--lab);letter-spacing:.08em;text-transform:uppercase;padding-right:10px;white-space:nowrap}
+.ob{padding:8px 0;border-top:1px dotted var(--ink)}.ob:first-of-type{border-top:0}
+.ob h4{font:800 20px/1.1 var(--head)}.ob h4::before{content:"† ";color:var(--red)}
+.ob p{font-size:16px;line-height:1.35}.ob .lab{margin:2px 0 3px;font-size:15px}
+.ad{border:3px double var(--ink);padding:10px;text-align:center;background:rgba(255,255,255,.3)}
+.ad img{mix-blend-mode:multiply;border:1px solid var(--ink);margin-bottom:8px}
+.ad h4{font:900 27px/1 var(--head);text-transform:uppercase}.ad p{font:italic 400 16px/1.3 var(--body);margin-top:5px}
+.wire li{list-style:none;padding:8px 0;border-top:1px dotted var(--ink);font-size:16px;line-height:1.35}
+.wire li:first-child{border-top:0}.wire b{font:800 19px/1.15 var(--head);display:block}.wire i{font:500 15px/1 var(--lab);font-style:normal;letter-spacing:.1em;color:var(--red)}
+.below{display:grid;grid-template-columns:minmax(0,1fr);gap:0 26px}
+@media(min-width:940px){.below{grid-template-columns:minmax(0,1fr) minmax(0,2.15fr)}}
+.cls{columns:2 160px;column-gap:14px;column-rule:1px solid rgba(23,20,15,.4)}
+@media(min-width:700px){.cls{columns:3 180px}}
+.cl{break-inside:avoid;padding:0 0 9px;margin-bottom:9px;border-bottom:1px solid var(--ink);font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.cl b{display:block;font:700 15px/1.2 var(--lab);letter-spacing:.1em;text-transform:uppercase}
+.cl b u{text-decoration:none;background:var(--ink);color:var(--paper);padding:0 5px;margin-right:5px}
+.cl em{display:block;font-style:italic;margin-top:2px}
+.foot{border-top:4px double var(--ink);padding:14px 0 50px;text-align:center;font:italic 400 16px/1.4 var(--body)}
+
+/* press roll */
+.press{position:fixed;inset:0;z-index:60;transform:translateY(-112%);pointer-events:none;background:var(--paper) var(--noise);display:grid;place-content:center;text-align:center;overflow:hidden}
+.press::before,.press::after{content:"";position:absolute;left:0;right:0;height:34px;background:linear-gradient(180deg,#0d0c0a,#6f6a60 30%,#d9d4c8 46%,#57534a 62%,#0d0c0a);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.press::before{top:0}.press::after{bottom:0}
+.press.run{animation:roll 1.25s cubic-bezier(.7,0,.3,1) forwards;pointer-events:auto}
+@keyframes roll{0%{transform:translateY(-112%)}42%,58%{transform:none}100%{transform:translateY(112%)}}
+.press .ex{font:900 clamp(84px,27vw,240px)/.86 var(--head);letter-spacing:-.03em;color:var(--red);transform:rotate(-5deg)}
+.press .en{font:700 44px/1 var(--black);margin-top:18px}
+.press .sm{position:absolute;inset:34px 0;background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(23,20,15,.07) 22px 24px);animation:smear .25s linear infinite}
+@keyframes smear{to{background-position:0 24px}}
+.fresh .art,.fresh .box{animation:ink .7s both}
+.fresh .art:nth-child(2){animation-delay:.08s}.fresh .art:nth-child(3){animation-delay:.16s}.fresh .art:nth-child(n+4){animation-delay:.24s}
+@keyframes ink{from{opacity:0;filter:blur(5px);transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.tick div,.wx .rn line,.press .sm{animation:none}.fresh .art,.fresh .box{animation:none}.fi{transition:none}.fold{transition:none}}
+</style>
+</head>
+<body>
+<nav class="strip"><div class="wrap"><span class="lab">Edition</span><div class="eds" id="eds" role="group" aria-label="Choose edition (volume)"></div></div></nav>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="ears">
+      <div class="ear"><b>Rain, again.</b>Outlook: more of it</div>
+      <div class="ear" id="earR"></div>
+    </div>
+    <h1 class="title">The Thornus Gazette</h1>
+    <p class="motto">“All the rain that’s fit to print.”</p>
+    <div class="dateline lab"><span id="dl1"></span><span id="dl2"></span><span>Price: two coppers</span></div>
+  </header>
+  <div class="tick" aria-hidden="true"><b>Late wire</b><div id="tick"></div></div>
+
+  <main class="paper" id="paper">
+    <div class="cols2">
+      <div class="main" id="main"></div>
+      <aside class="side" id="side"></aside>
+    </div>
+    <div class="below" id="below"></div>
+  </main>
+  <footer class="foot">Printed nightly on the presses of Predymesh. The Gazette accepts no liability for shadows lost, hours relived or sewers listened to.<br>From Serfs and Frauds — an anthology in seven editions.</footer>
+</div>
+
+<div class="press" id="press" aria-hidden="true"><div class="sm"></div><div style="position:relative"><div class="ex">Extra!</div><div class="en" id="pressEd"></div></div></div>
+
+<script src="../data.js"></script>
+<script>
+{
+try{
+const S=window.SNF,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,' ')+'</p>').join('');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ROM=['I','II','III','IV','V','VI','VII'];
+const ED=[
+ {y:59,day:'Rainsday, 9th of Sootfall',no:'21,604',img:'photo6.webp',cap:'The evidence table at Corrigan Investigations, photographed shortly before midnight.'},
+ {y:38,day:'Ashday, 2nd of Emberwane',no:'13,871',img:'beret_of_lorhud_krauper.webp',cap:'A dark green beret with twenty-two silver stars. Gazette sketch artist.'},
+ {y:57,day:'Linkday, 17th of Thaw',no:'20,912',img:'touch_of_rose.webp',cap:'The Touch of Rose, as recorded by a Lower Ward physician.'},
+ {y:58,day:'Moonday, 4th of Harvest',no:'21,240',img:'soul_of_viyu.webp',cap:'The Soul of Viyu. The Ministry declined to comment on this drawing.'},
+ {y:60,day:'Saltday, 1st of Coldwater',no:'21,958',img:'photo1.webp',cap:'Oakhaven at first light. The sea, sources say, did not roar; it whispered.'},
+ {y:60,day:'Ironday, 23rd of Coldwater',no:'21,980',img:'the_chronometer.webp',cap:'The Chronometer of Ash (Mark IV), believed to be inside the condemned clock tower.'},
+ {y:60,day:'Lastday, 30th of Coldwater',no:'21,987',img:'photo5.webp',cap:'St. Jude’s Asylum, the restricted wing, in the last weeks before the fire.'}];
+const FIX={'2-4':'It fits in the palm of a hand, a heavy sphere of tarnished brass roughly the size of a large plum.','3-3':'On the opposite wall, the oil painting of me receiving the "Key to Craninal" seemed to nod in agreement.','3-4':'The lead-lined canisters arrived from the Proxan Mountain excavation site under heavy military escort.'};
+const first=(x,key)=>{if(FIX[key])return FIX[key];const t=x.replace(/\s+/g,' ').trim(),re=/[.!?…]["”’)]?(?=\s+["“‘(\[]?[A-Z]|$)/g;let m;
+  while((m=re.exec(t))){const s=t.slice(0,m.index+m[0].length),last=s.split(' ').pop();if(/^(Dr|St|Mr|Mrs)\.$/.test(last)||s.split(' ').length<4)continue;return s}return t};
+const sent=d=>{const m=String(d).match(/^.*?[.!?](?=\s|$)/);return m?m[0]:String(d)};
+const CITIES=['Predymesh','Craninal','Glareach','Hamitonis','Oakhaven','Proxan Mountain','St. Jude','Thornus'];
+const dateline=x=>{const c=CITIES.find(c=>x.indexOf(c)>-1);return c?(c==='St. Jude'?'St. Jude’s Asylum':c):'From our own correspondent'};
+const SECT=['Front page','Society','Under-city','Crime','Dispatch','Science','Late wire','Letters'];
+
+/* edition buttons */
+$('#eds').innerHTML=S.books.map((b,i)=>'<button class="ed" data-ed="'+i+'" aria-pressed="false" aria-label="Edition '+ROM[i]+': '+esc(b.name)+'">'+ROM[i]+'</button>').join('');
+
+const article=(b,bi,e,j)=>{const key=b.id+'-'+e.id,full=bi===0&&j===0&&S.text11,lead=j===0;
+  return '<article class="art '+(lead?'lead':'s'+(j%4))+'" data-j="'+j+'"><p class="kick lab">'+esc(SECT[j%SECT.length])+' · '+esc(dateline(e.x))+'</p>'+
+  '<h2><button class="hd" data-fold aria-expanded="false">'+esc(e.t)+'</button></h2>'+
+  '<p class="deck">'+esc(first(e.x,key))+'</p>'+
+  (lead?'<figure><div class="ht"><img src="../img/'+ED[bi].img+'" alt=""></div><figcaption>'+esc(ED[bi].cap)+'</figcaption></figure>':'')+
+  '<p class="by"><span>By '+esc(e.a)+'</span><span>'+e.w.toLocaleString('en-US')+' words</span><button class="cont" data-fold>'+(lead?'Unfold the story':'Unfold')+'</button></p>'+
+  '<div class="fold"><div class="fi"><div class="txt">'+(full?md(S.text11):'<p>'+esc(e.x)+'</p>')+
+  '<p class="jump">'+(full?'— Ends. Printed in full by arrangement with the author.':'— Continued in Volume '+ROM[bi]+', “'+esc(b.name)+'”, story '+(j+1)+' of '+b.eps.length+'. The full account runs to '+e.w.toLocaleString('en-US')+' words.')+'</p></div></div></div></article>'};
+
+const classified=(bi)=>{const bt=S.books[bi].title,ads=[];
+  const it=S.it.slice().sort((a,b)=>(b.book===bt)-(a.book===bt)).slice(0,5),pl=S.pl.filter(p=>!/City|Country|District|Landmark/.test(p.type)).sort((a,b)=>(b.book===bt)-(a.book===bt)).slice(0,5);
+  it.forEach(i=>{const k=/Weapon|Tool|Artifact|Recording|Trophy/.test(i.type)?'For sale':/Insignia|Journal|Apparel|Award/.test(i.type)?'Lost':/Disease/.test(i.type)?'Warning':'Wanted';
+    ads.push('<div class="cl"><b><u>'+k+'</u>'+esc(i.name)+'</b>'+esc(sent(i.description))+'<em>Apply: '+esc(i.owner.split(' (')[0].split(' / ')[0])+'.</em></div>')});
+  pl.forEach(p=>{const k=/Tavern|Club|Clinic|Shop|Studio|Arena/.test(p.type)?'Now open':/Inn|Residence|Manor|Garden|Office/.test(p.type)?'To let':'Notice';
+    ads.push('<div class="cl"><b><u>'+k+'</u>'+esc(p.name)+'</b>'+esc(sent(p.description))+'<em>'+esc(p.type)+' · '+esc(p.status)+'.</em></div>')});
+  const out=[];for(let i=0;i<5;i++){if(ads[i])out.push(ads[i]);if(ads[i+5])out.push(ads[i+5])}return out.join('')};
+
+let cur=-1;
+const render=bi=>{cur=bi;const b=S.books[bi],E=ED[bi];
+  document.querySelectorAll('.ed').forEach((x,i)=>x.setAttribute('aria-pressed',i===bi));
+  $('#earR').innerHTML='<b>Edition '+ROM[bi]+'</b>'+esc(b.name);
+  $('#dl1').textContent='Vol. '+E.y+' · No. '+E.no;$('#dl2').textContent=E.day+', '+E.y+' A.W.';
+  const ev=S.tl.flatMap(t=>t.events),mine=ev.filter(e=>e.book===b.title),rest=ev.filter(e=>e.book!==b.title);
+  const th=mine.concat(rest).map(e=>'<span><i>'+esc(e.year)+'</i>'+esc(e.title)+'</span>').join('');$('#tick').innerHTML=th+th;
+  $('#main').innerHTML=article(b,bi,b.eps[0],0)+'<div class="more">'+b.eps.slice(1).map((e,j)=>article(b,bi,e,j+1)).join('')+'</div>';
+  const dead=S.ch.filter(c=>/Deceased|Extinct/.test(c.s)).sort((a,c)=>(c.b===b.title)-(a.b===b.title)).slice(0,4);
+  $('#side').innerHTML=
+   '<section class="box"><h3 class="bh">The Weather<small>Thornus and the provinces</small></h3><div class="wx"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M22 44a13 13 0 0 1 4-25 17 17 0 0 1 33-3 14 14 0 0 1 12 28z" fill="#17140F"/><g class="rn"><line x1="24" y1="56" x2="20" y2="68"/><line x1="38" y1="58" x2="34" y2="70"/><line x1="52" y1="56" x2="48" y2="68"/><line x1="66" y1="58" x2="62" y2="70"/><line x1="30" y1="74" x2="26" y2="86"/><line x1="46" y1="76" x2="42" y2="88"/><line x1="60" y1="74" x2="56" y2="86"/><line x1="74" y1="72" x2="70" y2="84"/></g></svg><div><h3>Rain, again.</h3><p>Acid, in sheets. A baptism for a city that sold its soul.</p></div></div>'+
+   '<table class="wxt"><tr><td>Predymesh</td><td>Rain. Gutters black by noon.</td></tr><tr><td>Craninal</td><td>Rain; grime sticking harder.</td></tr><tr><td>Glareach</td><td>Ash, clearing to neon after dark.</td></tr><tr><td>Hamitonis</td><td>Camera flashes. No darkness expected.</td></tr><tr><td>Oakhaven</td><td>Sea whispering. Small craft: stay small.</td></tr><tr><td>Proxan Mtn.</td><td>Restricted. Low hum from below.</td></tr></table></section>'+
+   '<section class="box"><h3 class="bh">Obituaries<small>Gone, and how</small></h3>'+dead.map(c=>'<div class="ob"><h4>'+esc(c.n)+'</h4><p class="lab">'+esc(c.r)+'</p><p>'+esc(sent(c.d))+'</p></div>').join('')+'</section>'+
+   '<section class="box"><div class="ad"><img loading="lazy" src="../img/alilberry_extract.webp" alt="Sketch of Alilberry Extract"><p class="lab">Advertisement</p><h4>Alilberry Extract</h4><p>Cures the incurable. Quietly. Enquire at Blade’s Clinic, where the marble is white and the lavender is free.</p></div></section>';
+  $('#below').innerHTML=
+   '<section class="box"><h3 class="bh">The Wire<small>'+(mine.length?'On the record this edition':'From the archive')+'</small></h3><ul class="wire">'+(mine.length?mine:rest.slice(0,4)).slice(0,6).map(e=>'<li><i>'+esc(e.year)+'</i><b>'+esc(e.title)+'</b>'+esc(e.description)+'</li>').join('')+'</ul></section>'+
+   '<section class="box"><h3 class="bh">Classified<small>Lost · wanted · to let</small></h3><div class="cls">'+classified(bi)+'</div></section>';
+  const p=$('#paper');p.classList.remove('fresh');void p.offsetWidth;p.classList.add('fresh')};
+
+/* press roll */
+const press=$('#press');let rolling=false;
+const edition=(bi,force)=>{if(rolling||(bi===cur&&!force))return;
+  if(reduce){render(bi);scrollTo(0,0);return}
+  rolling=true;$('#pressEd').textContent='Edition '+ROM[bi];press.classList.remove('run');void press.offsetWidth;press.classList.add('run');
+  setTimeout(()=>{render(bi);scrollTo(0,0)},620);
+  setTimeout(()=>{press.classList.remove('run');rolling=false},1300)};
+$('#eds').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)edition(+b.dataset.ed)});
+
+/* fold / unfold */
+$('#main').addEventListener('click',e=>{const t=e.target.closest('[data-fold]');if(!t)return;const a=t.closest('.art'),open=a.classList.toggle('open');
+  a.querySelector('.hd').setAttribute('aria-expanded',open);const c=a.querySelector('.cont');c.textContent=open?'Fold away':(a.classList.contains('lead')?'Unfold the story':'Unfold');
+  if(open)setTimeout(()=>{const r=a.getBoundingClientRect();if(r.top<56||r.top>innerHeight*.6)scrollTo({top:scrollY+r.top-64,behavior:reduce?'auto':'smooth'})},reduce?0:380)});
+
+render(0);
+if(!reduce)setTimeout(()=>edition(0,true),350);
+}catch(err){console.error(err)}
+}
+</script>
+</body>
+</html>

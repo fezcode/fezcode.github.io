@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serfs and Frauds Concepts</title>
+<meta name="claude:search" content="A gallery of interactive concept mockups for the From Serfs and Frauds story anthology. Step through them one at a time, try each one, and mark it Keep or Kill; a list view shows every concept with its mark and a summary to copy.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141416);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#666,#a0a0a6);--line:light-dark(#dcdcdc,#303034);--keep:#12804a;--kill:#c62f2f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bar{flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);height:56px}
+.bar button{border:1px solid var(--line);background:none;border-radius:10px;height:44px;min-width:44px;padding:0 10px;font-weight:600}
+.t{flex:1;line-height:1.2;overflow:hidden}
+.t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.t span{font-size:13px;color:var(--mute);white-space:nowrap}
+#keep[aria-pressed=true]{background:var(--keep);border-color:var(--keep);color:#fff}
+#kill[aria-pressed=true]{background:var(--kill);border-color:var(--kill);color:#fff}
+iframe{flex:1;width:100%;border:0;background:#fff;min-height:0}
+.list{position:fixed;inset:56px 0 0 0;background:var(--bg);overflow:auto;padding:14px max(4vw,12px) 40px;display:none;z-index:5}
+.list.on{display:block}
+.list h2{margin:0 0 4px;font-size:22px}
+.sum{color:var(--mute);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:none;border-radius:12px;padding:10px 12px;min-height:60px}
+.it .n{font-weight:700;font-variant-numeric:tabular-nums;font-size:18px}
+.it b{display:block}.it span{font-size:13px;color:var(--mute)}
+.it .m{font-weight:700;font-size:13px}
+.it.keep{border-color:var(--keep)}.it.keep .m{color:var(--keep)}
+.it.kill{opacity:.5}.it.kill .m{color:var(--kill)}
+.copy{margin-top:16px;border:1px solid var(--line);background:none;border-radius:10px;height:44px;padding:0 16px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="bar">
+ <button id="prev" aria-label="Previous concept">‹</button>
+ <div class="t"><b id="name"></b><span id="pos"></span></div>
+ <button id="kill" aria-pressed="false">Kill</button>
+ <button id="keep" aria-pressed="false">Keep</button>
+ <button id="all" aria-label="All concepts">☰</button>
+ <button id="next" aria-label="Next concept">›</button>
+</div>
+<iframe id="f" title="Concept"></iframe>
+<div class="list" id="list">
+ <h2>All concepts</h2>
+ <p class="sum" id="sum"></p>
+ <div class="grid" id="grid"></div>
+ <button class="copy" id="copy">Copy my picks</button>
+</div>
+<script>
+{
+const C=[{"n": "01", "t": "Orbit", "d": "Opening · 3D sculpture park you spin around"}, {"n": "02", "t": "Swarm", "d": "Opening · Particles that form the titles"}, {"n": "03", "t": "Fly-through", "d": "Opening · Fly forward past floating cards"}, {"n": "04", "t": "Liquid", "d": "Opening · Flowing colour, huge type, swipe"}, {"n": "05", "t": "Grand Prix", "d": "Opening · Loud racing-site style"}, {"n": "06", "t": "The Thornus Gazette", "d": "Opening · A living newspaper front page"}, {"n": "07", "t": "Poster Wall", "d": "Opening · Seven posters that react to touch"}, {"n": "08", "t": "First Lines", "d": "Opening · A trailer made of opening sentences"}, {"n": "09", "t": "Evidence Board", "d": "Opening · Cork board, cards and red string"}, {"n": "10", "t": "The Deck", "d": "Opening · Tarot-style story cards"}, {"n": "11", "t": "Thornus Quest", "d": "Opening · Walk a tiny pixel-art town"}, {"n": "12", "t": "Jukebox", "d": "Opening · Volumes as vinyl records"}, {"n": "13", "t": "Departures", "d": "Opening · Split-flap station board"}, {"n": "14", "t": "Isometric Thornus", "d": "Opening · A pastel toy city"}, {"n": "15", "t": "Celestial Atlas", "d": "Opening · Engraved star chart"}, {"n": "16", "t": "Thornus Metro", "d": "Opening · Underground map of the stories"}, {"n": "17", "t": "Channel Surf", "d": "Opening · A retro TV with seven channels"}, {"n": "18", "t": "Pulp Comic", "d": "Opening · Pop-art comic pages"}, {"n": "19", "t": "The Exhibition", "d": "Opening · Walk a white museum gallery"}, {"n": "20", "t": "Found Phone", "d": "Opening · Someone's phone from Thornus"}, {"n": "21", "t": "Scrapbook Zine", "d": "Opening · Collage with draggable stickers"}, {"n": "22", "t": "Player Select", "d": "Opening · Arcade choose-your-volume screen"}, {"n": "23", "t": "The Almanac Dial", "d": "Opening · A brass dial you turn through the years"}, {"n": "24", "t": "Paper Theatre", "d": "Opening · Paper-cut stage with scenes"}, {"n": "25", "t": "Ink", "d": "Abstract opening · ink in water you stir"}, {"n": "26", "t": "Fingerprints", "d": "Abstract opening · a drawing grown from each story"}, {"n": "27", "t": "Type Tunnel", "d": "Abstract opening · fly through rings of type"}, {"n": "28", "t": "Word Galaxy", "d": "Abstract opening · the stories' words as nebulae"}, {"n": "29", "t": "Shapes", "d": "Abstract opening · Bauhaus shapes that morph"}, {"n": "30", "t": "The Loom", "d": "Abstract opening · 34 threads you pluck"}, {"n": "31", "t": "Contours", "d": "Abstract opening · a terrain of flowing lines"}, {"n": "32", "t": "Kaleidoscope", "d": "Abstract opening · mirrored painted plates"}, {"n": "33", "t": "Living Page", "d": "Reader · backdrop reacts to the story"}, {"n": "34", "t": "Annotated", "d": "Reader · tap any name for its dossier"}, {"n": "35", "t": "Focus", "d": "Reader · spotlight, speed-read, pages"}, {"n": "36", "t": "Cinematic", "d": "Reader · art-directed scrolling"}, {"n": "37", "t": "Taps", "d": "Reader · tap-through story cards"}, {"n": "38", "t": "Folio 3D", "d": "Reader · a 3D book you lean into"}, {"n": "39", "t": "Halftone", "d": "Reader · black and white halftone print"}, {"n": "40", "t": "Swiss", "d": "Reader · black, white, red grid type"}, {"n": "41", "t": "Highlighter", "d": "Reader · mark lines, make quote posters"}, {"n": "42", "t": "Riso", "d": "Reader · two-ink risograph zine"}];
+const $=id=>document.getElementById(id);
+let marks={},at=0;
+try{const s=JSON.parse(localStorage.getItem('snf-concepts')||'{}');marks=s.marks||{};at=s.r===2?Math.min(C.length-1,s.at||0):0}catch(e){}
+const save=()=>{try{localStorage.setItem('snf-concepts',JSON.stringify({marks,at,r:2}))}catch(e){}};
+const picks=()=>{const k=C.filter(c=>marks[c.n]==='keep').map(c=>c.n),x=C.filter(c=>marks[c.n]==='kill').map(c=>c.n);return `Keep: ${k.join(', ')||'none yet'}. Kill: ${x.join(', ')||'none yet'}. Undecided: ${C.length-k.length-x.length}.`};
+const show=(i,load)=>{at=(i+C.length)%C.length;const c=C[at];$('name').textContent=c.n+' · '+c.t;$('pos').textContent=`${at+1} of ${C.length}`+(marks[c.n]?' · '+marks[c.n]:'');
+ $('keep').setAttribute('aria-pressed',marks[c.n]==='keep');$('kill').setAttribute('aria-pressed',marks[c.n]==='kill');if(load!==false)$('f').src='c/'+c.n+'.html';save()};
+const mark=m=>{const c=C[at];marks[c.n]=marks[c.n]===m?undefined:m;show(at,false)};
+const draw=()=>{$('sum').textContent=picks();$('grid').innerHTML=C.map((c,i)=>`<button class="it ${marks[c.n]||''}" data-i="${i}"><span class="n">${c.n}</span><span><b>${c.t}</b><span>${c.d}</span></span><span class="m">${marks[c.n]||''}</span></button>`).join('')};
+$('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);
+$('keep').onclick=()=>mark('keep');$('kill').onclick=()=>mark('kill');
+$('all').onclick=()=>{const on=$('list').classList.toggle('on');if(on)draw()};
+$('grid').addEventListener('click',e=>{const t=e.target.closest('.it');if(t){$('list').classList.remove('on');show(+t.dataset.i)}});
+$('copy').onclick=()=>{const p=picks();(navigator.clipboard?navigator.clipboard.writeText(p):Promise.reject()).then(()=>{$('copy').textContent='Copied'},()=>{$('copy').textContent='Select the line above to copy'})};
+show(at);
+}
+</script>
+</body>
+</html>

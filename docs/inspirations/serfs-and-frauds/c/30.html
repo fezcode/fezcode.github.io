@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Loom</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Instrument+Sans:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%}
+body{font:400 16px/1.4 "Instrument Sans","Helvetica Neue",Arial,sans-serif;background:#EFE6D3;color:#2A2118;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:0;right:0;top:0;height:62px;padding:9px 16px 0;z-index:3;pointer-events:none;background:linear-gradient(#EFE6D3 72%,rgba(239,230,211,0))}
+header h1{font:600 22px/1.1 "Fraunces",Georgia,serif;letter-spacing:-.01em}
+header h1 em{font-weight:400}
+header p{font-size:15px;line-height:1.25;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#labels{position:fixed;inset:0;z-index:2;pointer-events:none}
+.lb{position:absolute;display:flex;align-items:center;gap:8px;height:22px;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden;opacity:0;transition:opacity .8s}
+.lb.on{opacity:1}
+.lb b{flex:none;font:600 15px/22px "Fraunces",Georgia,serif;color:#fff;background:var(--c);min-width:30px;text-align:center;border-radius:3px;padding:0 6px;height:20px;line-height:20px}
+.lb span{min-width:0;overflow:hidden;text-overflow:ellipsis;background:rgba(239,230,211,.9);padding:0 6px;border-radius:3px}
+.lb i{font-style:normal;font-weight:400;opacity:.7}
+#tick{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 12px 10px;background:linear-gradient(rgba(239,230,211,0),#EFE6D3 26%)}
+#tick .t{flex:1;min-width:0;display:grid}
+#tick small{font-size:15px;line-height:1.2;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tick b{font:600 19px/1.15 "Fraunces",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tick button{flex:none;height:48px;border-radius:99px;font-weight:600;font-size:16px}
+#pull{padding:0 18px;background:var(--c,#2A2118);color:#fff;transition:background .3s,opacity .3s}
+#pull:disabled{opacity:.35}
+#snd{width:48px;border:1.5px solid #2A2118;display:grid;place-items:center}
+#snd svg{width:22px;height:22px}
+#snd[aria-pressed=false] .w{display:none}
+#un{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:82%;overflow-y:auto;overscroll-behavior:contain;background:#F7F0E1;border-radius:22px 22px 0 0;padding:16px 20px 20px;box-shadow:0 -14px 44px rgba(60,40,10,.3);transform:translateY(104%);visibility:hidden;transition:transform .55s cubic-bezier(.2,.9,.2,1),visibility .55s;--c:#2F6DB5}
+#un.on{transform:none;visibility:visible}
+#un::before{content:"";position:absolute;inset:7px 7px 0;border:1.5px dashed var(--c);border-bottom:0;border-radius:16px 16px 0 0;pointer-events:none;opacity:.6}
+#un>*{position:relative;max-width:620px;margin-inline:auto}
+#un small{display:block;font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+#un svg{display:block;width:100%;height:30px;margin:4px auto 0;overflow:visible}
+#un svg path{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#un.on svg path{animation:draw 1.5s .15s cubic-bezier(.3,.6,.2,1) forwards}
+#un svg path+path{stroke:#fff;stroke-width:1;opacity:.5}
+@keyframes draw{to{stroke-dashoffset:0}}
+#un h2{font:600 clamp(30px,8.6vw,46px)/1.02 "Fraunces",Georgia,serif;letter-spacing:-.02em;margin-top:6px;text-wrap:balance}
+#un h2 span{display:inline-block;opacity:0;transform:translateY(.4em) rotate(4deg)}
+#un.on h2 span{animation:ltr .5s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(.25s + var(--i)*28ms)}
+@keyframes ltr{to{opacity:1;transform:none}}
+#un .fl{font:italic 400 19px/1.45 "Source Serif 4",Georgia,serif;margin-top:12px}
+#un .mt{font-size:15px;opacity:.75;margin-top:10px}
+#un .bt{display:flex;gap:10px;margin-top:16px}
+#un .bt button{height:50px;border-radius:99px;padding:0 22px;font-weight:600;font-size:17px}
+#un .go{background:var(--c);color:#fff;flex:1;text-align:center}
+#un .bk{border:1.5px solid #2A2118}
+#rd{position:fixed;inset:0;z-index:10;background:#FBF6EA;overflow-y:auto;overscroll-behavior:contain;transform:translateY(103%);visibility:hidden;transition:transform .5s cubic-bezier(.2,.9,.2,1),visibility .5s;--c:#2F6DB5}
+#rd.on{transform:none;visibility:visible}
+#rd::before{content:"";position:fixed;left:0;top:0;bottom:0;width:9px;background:repeating-linear-gradient(-58deg,var(--c) 0 4px,rgba(0,0,0,.28) 4px 5px,var(--c) 5px 9px),var(--c);box-shadow:inset -2px 0 3px rgba(0,0,0,.3)}
+#rd .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 24px;background:rgba(251,246,234,.96);border-bottom:1px solid rgba(42,33,24,.14)}
+#rd .bar span{flex:1;min-width:0;font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rd .bar button{flex:none;height:46px;padding:0 18px;border-radius:99px;border:1.5px solid #2A2118;font-weight:600}
+#rd .in{max-width:640px;margin:0 auto;padding:30px 22px 90px 32px}
+#rd h3{font:600 clamp(36px,10vw,60px)/1 "Fraunces",Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+#rd .by{margin:14px 0 26px;font-size:15px;opacity:.75}
+#rd .tx p{font:400 19px/1.68 "Source Serif 4",Georgia,serif;margin-bottom:1.05em}
+#rd .tx .n{font:400 15px/1.4 "Instrument Sans",Arial,sans-serif;opacity:.7;border-top:1.5px dashed var(--c);padding-top:12px;margin-top:26px}
+@media (prefers-reduced-motion:reduce){#un,#rd{transition:none}#un.on svg path,#un.on h2 span{animation-duration:.01s;animation-delay:0s}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="A tapestry of 34 threads, one per story, grouped in seven coloured volume bands. Run a finger across to pluck them; pull one sideways to unravel its story."></canvas>
+<div id="labels"></div>
+<header><h1>From Serfs <em>and</em> Frauds</h1><p id="sub">34 stories, one thread each, woven in 7 volumes</p></header>
+<div id="tick"><div class="t"><small id="tks">Run a finger across the threads</small><b id="tkb">then pull one out sideways →</b></div>
+  <button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button>
+  <button id="pull" disabled>Pull →</button></div>
+<section id="un" aria-hidden="true" aria-live="polite"><small id="unv"></small>
+  <svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 15c14-18 22 18 36 0s22 18 36 0 22 16 36 2 24 12 38 0 22-10 36 0 26 8 40-1 26 4 38-1 24 1 36 0"/><path pathLength="1" d="M2 14c14-18 22 18 36 0s22 18 36 0 22 16 36 2 24 12 38 0 22-10 36 0 26 8 40-1 26 4 38-1 24 1 36 0"/></svg>
+  <h2 id="unt"></h2><p class="fl" id="unf"></p><p class="mt" id="unm"></p>
+  <div class="bt"><button class="go" id="read">Read this story</button><button class="bk" id="back">Weave it back</button></div></section>
+<article id="rd" aria-hidden="true"><div class="bar"><span id="rdc"></span><button id="rdx">Close</button></div><div class="in" id="rdb"></div></article>
+<script src="../data.js"></script>
+<script>
+{
+try{
+const S=window.SNF;if(!S||!S.books)throw new Error('data.js missing');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,' ')+'</p>').join('');
+const ROM=['I','II','III','IV','V','VI','VII'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'],num=n=>n.toLocaleString('en-US');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B=S.books,NV=B.length,clamp=(v,a,b)=>v<a?a:v>b?b:v,PI=Math.PI;
+const DYE=[[47,109,181],[200,54,46],[90,62,158],[222,160,34],[46,107,98],[124,32,56],[112,153,190]];
+const rgb=(c,a)=>'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(a==null?1:a)+')',shade=(c,k)=>k<0?c.map(v=>v*(1+k)):c.map(v=>v+(255-v)*k);
+
+/* one thread per story. The weave (float / skip / twill direction) is read off the story's date. */
+const rows=[];let maxW=0;
+B.forEach((b,v)=>b.eps.forEach((e,k)=>{const d=String(e.d).split('-').map(Number),dd=d[2]||1,mm=d[1]||1,fl=1+dd%3,un=1+mm%2,c=shade(DYE[v],((k*5+v)%3-1)*.1);
+  rows.push({v,k,e,dd,mm,yy:d[0],fl,un,dir:dd%2?1:-1,c,cd:shade(c,-.42),cl:shade(c,.42),za:[0,0,0],zb:[0,0,0],om:(30-Math.min(14,e.w/170))*1,pull:0,pullT:0,grow:reduce?1:0,glow:0,y:0,h:0,th:0,len:0});maxW=Math.max(maxW,e.w)}));
+const N=rows.length,weave=r=>r.fl+'-over-'+r.un+(r.dir>0?' twill, rising':' twill, falling');
+const firstLine=x=>{const m=String(x).match(/^[\s\S]{30,}?[.!?…](?=\s|$)/);return m?m[0]:String(x)};
+
+const cv=$('#cv'),ctx=cv.getContext('2d');if(!ctx)throw new Error('no canvas');
+let W=0,H=0,dpr=1,left=0,TW=0,top=0,bot=0,SP=10,nW=0,xs=[],warp=null,dirty=true,sel=-1,out=-1,t0=performance.now(),touched=false;
+const LBH=24,WWID=5.2;
+function build(){W=cv.clientWidth||innerWidth||390;H=cv.clientHeight||innerHeight||700;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  TW=Math.min(W-24,1040);left=(W-TW)/2;top=64;bot=H-72;nW=Math.max(8,Math.round(TW/10));SP=TW/nW;xs=[];for(let j=0;j<nW;j++)xs.push(left+SP*(j+.5));
+  const avail=Math.max(200,bot-top-NV*LBH),wt=rows.map(r=>Math.pow(r.e.w,.38)),sum=wt.reduce((a,b)=>a+b,0);let y=top,html='',v=-1;
+  rows.forEach((r,i)=>{if(r.v!==v){v=r.v;const b=B[v];html+='<div class="lb on" style="top:'+y.toFixed(1)+'px;left:'+left.toFixed(1)+'px;max-width:'+TW.toFixed(0)+'px;--c:'+rgb(DYE[v])+'"><b>'+ROM[v]+'</b><span>'+esc(b.name)+' <i>· '+b.eps.length+' threads</i></span></div>';y+=LBH}
+    r.h=avail*wt[i]/sum;r.y=y+r.h/2;y+=r.h;r.th=Math.max(3.5,r.h*.86);r.len=TW*(.32+.68*Math.pow(r.e.w/maxW,.55))});
+  $('#labels').innerHTML=html;
+  /* bare warp, drawn once: linen ends running the full height, visible wherever no weft covers them */
+  warp=document.createElement('canvas');warp.width=cv.width;warp.height=cv.height;const w=warp.getContext('2d');
+  if(w){w.setTransform(dpr,0,0,dpr,0,0);const g=w.createLinearGradient(0,top,0,bot);g.addColorStop(0,'#E9DEC6');g.addColorStop(.5,'#F3EBDA');g.addColorStop(1,'#E6DAC0');w.fillStyle=g;w.fillRect(left-6,top-6,TW+12,bot-top+12);
+    for(let j=0;j<nW;j++){const x=xs[j];w.fillStyle='rgba(92,70,36,.22)';w.fillRect(x-1.2,top-8,3.6,bot-top+16);w.fillStyle='#D9CCB0';w.fillRect(x-1.7,top-8,3.2,bot-top+16);w.fillStyle='#F6EFDF';w.fillRect(x-1.1,top-8,1.1,bot-top+16)}
+    w.fillStyle='#8B6B45';w.fillRect(left-10,top-12,TW+20,7);w.fillRect(left-10,bot+5,TW+20,7);w.fillStyle='rgba(255,255,255,.3)';w.fillRect(left-10,top-12,TW+20,2);w.fillRect(left-10,bot+5,TW+20,2)}
+  dirty=true}
+
+const over=(r,j)=>{const per=r.fl+r.un;return(((j+r.dir*r.k+r.dd)%per)+per)%per<r.fl};
+const yAt=(r,x)=>{const u=(x-left)/r.len;let d=0;if(u>0&&u<1)d=r.za[0]*Math.sin(PI*u)+r.za[1]*Math.sin(2*PI*u)+r.za[2]*Math.sin(3*PI*u);return r.y+d};
+function pluck(i,u,s,quiet){const r=rows[i];if(!r||r.pull>.5)return;u=clamp(u,.04,.96);if(!reduce)for(let n=0;n<3;n++)r.za[n]+=s*Math.sin((n+1)*PI*u)/(n+1)*1.5;
+  for(let n=0;n<3;n++)r.za[n]=clamp(r.za[n],-16,16);r.glow=1;dirty=true;if(!quiet){show(i);sound(i,Math.abs(s))}}
+function show(i){if(sel===i)return;sel=i;const r=rows[i],b=B[r.v];$('#tks').textContent='Vol. '+ROM[r.v]+' · '+b.name;$('#tkb').textContent=r.e.t;const p=$('#pull');p.disabled=false;p.style.setProperty('--c',rgb(shade(DYE[r.v],-.12)));dirty=true}
+
+/* sound: a soft plucked string, longer threads sound lower. Starts only after the first touch. */
+let AC=null,sndOn=true,lastS=0;const PENT=[0,3,5,7,10];
+const rank=rows.map((r,i)=>i).sort((a,b)=>rows[b].e.w-rows[a].e.w);const note=[];rank.forEach((i,k)=>{const q=Math.round(k/(N-1)*14);note[i]=110*Math.pow(2,(PENT[q%5]+12*Math.floor(q/5))/12)});
+function sound(i,s){if(!sndOn||!AC)return;const now=AC.currentTime;if(now-lastS<.03)return;lastS=now;try{
+  const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='triangle';o2.type='sine';o.frequency.value=note[i];o2.frequency.value=note[i]*2.005;
+  f.type='lowpass';f.frequency.setValueAtTime(2600,now);f.frequency.exponentialRampToValueAtTime(500,now+.5);
+  const vol=clamp(s/14,.25,1)*.11;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+.006);g.gain.exponentialRampToValueAtTime(.0008,now+1.1);
+  o.connect(f);o2.connect(f);f.connect(g);g.connect(AC.destination);o.start(now);o2.start(now);o.stop(now+1.15);o2.stop(now+1.15)}catch(e){}}
+const wake=()=>{if(AC||!sndOn)return;try{const A=window.AudioContext||window.webkitAudioContext;if(A){AC=new A();if(AC.state==='suspended')AC.resume()}}catch(e){AC=null}};
+$('#snd').addEventListener('click',()=>{sndOn=!sndOn;$('#snd').setAttribute('aria-pressed',sndOn);if(sndOn)wake()});
+
+function drawRow(r,i,T){const th=r.th,g=r.grow,pe=r.pull*r.pull*(3-2*r.pull),shift=pe*(TW+60);if(g<=.002||pe>=.999)return;
+  const xa=left+shift,xb=Math.min(W+30,left+r.len*g+shift),endW=left+r.len*g;if(xb-xa<2)return;
+  const crimp=pe*2.6,Y=x=>yAt(r,x-shift*.0)+(crimp?Math.sin(x*.55+T*9)*crimp:0);
+  const pts=[xa];for(let j=0;j<nW;j++){const x=xs[j];if(x>xa+1&&x<xb-1){pts.push(x-SP*.5>xa?x-SP*.5:x);pts.push(x)}}pts.push(xb);
+  const path=dy=>{ctx.beginPath();for(let q=0;q<pts.length;q++){const x=pts[q],y=Y(x)+dy;q?ctx.lineTo(x,y):ctx.moveTo(x,y)}};
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='rgba(60,40,15,.25)';ctx.lineWidth=th;path(1.6);ctx.stroke();
+  ctx.strokeStyle=rgb(r.cd);ctx.lineWidth=th;path(0);ctx.stroke();
+  ctx.strokeStyle=rgb(sel===i?shade(r.c,.14):r.c);ctx.lineWidth=th*.74;path(-th*.07);ctx.stroke();
+  /* the ply of the yarn */
+  ctx.strokeStyle='rgba(20,10,0,.17)';ctx.lineWidth=1;ctx.lineCap='butt';ctx.beginPath();for(let x=xa+2;x<xb-2;x+=4.2){const y=Y(x);ctx.moveTo(x-1.3,y+th*.3);ctx.lineTo(x+1.3,y-th*.34)}ctx.stroke();
+  /* floats catch the light where the weft rides over the warp */
+  ctx.strokeStyle=rgb(r.cl,.5+.45*r.glow);ctx.lineWidth=Math.max(1.1,th*.2);ctx.lineCap='round';ctx.beginPath();let run=null;
+  for(let j=0;j<=nW;j++){const x=j<nW?xs[j]:1e9,on=j<nW&&x>xa+3&&x<xb-3&&(x>endW||over(r,j));if(on&&run==null)run=x-SP*.36;if(!on&&run!=null){const e=xs[j-1]+SP*.36;ctx.moveTo(run,Y(run)-th*.21);for(let x2=run+SP*.5;x2<e;x2+=SP*.5)ctx.lineTo(x2,Y(x2)-th*.21-.6);ctx.lineTo(e,Y(e)-th*.21);run=null}}ctx.stroke();
+  /* warp ends crossing over the weft, with a little shadow either side */
+  ctx.beginPath();for(let j=0;j<nW;j++){const x=xs[j];if(x>xa+2&&x<Math.min(xb,endW)-2&&!over(r,j)){const y=Y(x);ctx.rect(x-WWID/2-1.3,y-th/2,WWID+2.6,th)}}ctx.fillStyle='rgba(30,18,4,.26)';ctx.fill();
+  ctx.beginPath();for(let j=0;j<nW;j++){const x=xs[j];if(x>xa+2&&x<Math.min(xb,endW)-2&&!over(r,j)){const y=Y(x);ctx.rect(x-WWID/2,y-th/2-1.2,WWID,th+2.4)}}ctx.fillStyle='#DDD0B4';ctx.fill();
+  ctx.beginPath();for(let j=0;j<nW;j++){const x=xs[j];if(x>xa+2&&x<Math.min(xb,endW)-2&&!over(r,j)){const y=Y(x);ctx.rect(x-WWID/2+.9,y-th/2-1.2,1.7,th+2.4)}}ctx.fillStyle='#F7F1E2';ctx.fill();
+  /* loose end */
+  if(g>.98&&xb<W){ctx.strokeStyle=rgb(r.c);ctx.lineWidth=Math.max(2,th*.5);ctx.lineCap='round';const y=Y(xb),sw=reduce?0:Math.sin(T*1.3+i)*1.5+r.za[0]*.4;ctx.beginPath();ctx.moveTo(xb-2,y);ctx.quadraticCurveTo(xb+8,y,xb+7+sw,y+th*.5+5);ctx.stroke();
+    ctx.strokeStyle=rgb(r.cl,.6);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xb+6+sw,y+th*.5+3);ctx.lineTo(xb+4.5+sw,y+th*.5+8);ctx.moveTo(xb+8+sw,y+th*.5+3);ctx.lineTo(xb+9.5+sw,y+th*.5+8);ctx.stroke()}}
+
+let last=0,demoAt=0,demoRow=-1;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.034,(now-last)/1000||.016);last=now;const T=(now-t0)/1000;let active=dirty;
+  /* intro: the cloth weaves itself; then a ghost finger runs down the strings once */
+  for(let i=0;i<N;i++){const r=rows[i];if(r.grow<1){const s=clamp((T-.25-i*.038)/.9,0,1);r.grow=1-Math.pow(1-s,3);active=true}
+    if(r.pull!==r.pullT){const d=r.pullT-r.pull;r.pull+=clamp(d,-dt*2.2,dt*2.2);if(Math.abs(r.pullT-r.pull)<.002)r.pull=r.pullT;active=true}
+    if(r.glow>0){r.glow=Math.max(0,r.glow-dt*1.6);active=true}
+    let en=0;for(let n=0;n<3;n++){const w=r.om*(n+1),c=Math.cos(w*dt),s=Math.sin(w*dt),dmp=Math.exp(-(1.5+n*1.3)*dt),a=r.za[n],b=r.zb[n];r.za[n]=(a*c+b*s)*dmp;r.zb[n]=(b*c-a*s)*dmp;en+=Math.abs(r.za[n])+Math.abs(r.zb[n])}
+    if(en>.06)active=true;else{r.za[0]=r.za[1]=r.za[2]=r.zb[0]=r.zb[1]=r.zb[2]=0}}
+  if(!touched&&!reduce&&T>demoAt+2.4){if(demoRow<0)demoRow=0;const k=Math.floor((T-demoAt-2.4)/.045);while(demoRow<=k&&demoRow<N){pluck(demoRow,.3+.4*Math.sin(demoRow*.5),demoRow%2?7:-7,true);demoRow++}if(demoRow>=N){demoAt=T+7;demoRow=-1}}
+  if(!active)return;dirty=false;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#EFE6D3';ctx.fillRect(0,0,W,H);if(warp&&warp.width)ctx.drawImage(warp,0,0,W,H);
+  /* selvedge: the weft turning back at the left edge */
+  for(let i=0;i<N-1;i++){const a=rows[i],b=rows[i+1];if(a.v!==b.v||a.k%2||a.pull>.01||b.pull>.01||a.grow<.05)continue;const cy=(yAt(a,left)+yAt(b,left))/2,rr=(b.y-a.y)/2;ctx.strokeStyle=rgb(a.cd);ctx.lineWidth=Math.min(a.th,b.th)*.7;ctx.beginPath();ctx.arc(left,cy,rr,PI/2,PI*1.5);ctx.stroke();ctx.strokeStyle=rgb(a.c);ctx.lineWidth=Math.min(a.th,b.th)*.45;ctx.beginPath();ctx.arc(left,cy-.5,rr,PI/2,PI*1.5);ctx.stroke()}
+  for(let i=0;i<N;i++)drawRow(rows[i],i,T);
+  if(sel>=0){const r=rows[sel];ctx.fillStyle='#2A2118';ctx.beginPath();ctx.moveTo(left-3,r.y);ctx.lineTo(left-11,r.y-5.5);ctx.lineTo(left-11,r.y+5.5);ctx.closePath();ctx.fill()}
+  /* soft light across the cloth */
+  const g=ctx.createLinearGradient(left,0,left+TW,0);g.addColorStop(0,'rgba(40,25,5,.10)');g.addColorStop(.18,'rgba(255,250,235,.05)');g.addColorStop(.6,'rgba(255,250,235,0)');g.addColorStop(1,'rgba(40,25,5,.08)');ctx.fillStyle=g;ctx.fillRect(left-6,top-6,TW+12,bot-top+12)}
+
+/* pointer: crossing a thread plucks it; dragging along one pulls it out */
+const rowAt=(x,y)=>{let b=-1,bd=1e9;for(let i=0;i<N;i++){const r=rows[i],d=Math.abs(y-r.y);if(d<bd&&d<=r.h/2+5&&x>=left-14&&x<=left+r.len+16){bd=d;b=i}}return b};
+let ptr=null;
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{const[x,y]=pos(e);touched=true;wake();ptr={x,y,x0:x,y0:y,row:rowAt(x,y),mode:'',t:e.timeStamp,vy:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}} );
+cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);
+  if(!ptr){if(e.pointerType==='mouse'){const i=rowAt(x,y);if(i>=0&&i!==cv._h){pluck(i,(x-left)/rows[i].len,5)}cv._h=i}return}
+  const dtm=Math.max(1,e.timeStamp-ptr.t),vy=(y-ptr.y)/dtm*1000;
+  if(!ptr.mode){const dx=x-ptr.x0,dy=y-ptr.y0;if(Math.hypot(dx,dy)>10)ptr.mode=ptr.row>=0&&Math.abs(dx)>Math.abs(dy)*1.5?'pull':'pluck'}
+  if(ptr.mode==='pull'){const r=rows[ptr.row];if(out>=0&&out!==ptr.row)weaveBack();r.pull=r.pullT=clamp(Math.abs(x-ptr.x0)/(Math.min(TW,520)*.62),0,1);show(ptr.row);dirty=true}
+  else{for(let i=0;i<N;i++){const r=rows[i];if((ptr.y-r.y)*(y-r.y)<0&&x>=left&&x<=left+r.len)pluck(i,(x-left)/r.len,clamp(vy*.014,-13,13)||4)}}
+  ptr.x=x;ptr.y=y;ptr.t=e.timeStamp});
+const up=()=>{if(!ptr)return;const q=ptr;ptr=null;
+  if(q.mode==='pull'){const r=rows[q.row];if(r.pull>.28)unravel(q.row);else r.pullT=0}
+  else if(!q.mode&&q.row>=0)pluck(q.row,(q.x-left)/rows[q.row].len,9)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+function weaveBack(){if(out>=0){rows[out].pullT=0;out=-1}const u=$('#un');u.classList.remove('on');u.setAttribute('aria-hidden','true');dirty=true}
+function unravel(i){if(out>=0&&out!==i)rows[out].pullT=0;out=i;const r=rows[i],b=B[r.v],u=$('#un');show(i);r.pullT=1;if(reduce)r.pull=1;r.za.fill(0);r.zb.fill(0);
+  u.style.setProperty('--c',rgb(shade(DYE[r.v],-.15)));$('#unv').textContent='Vol. '+ROM[r.v]+' · '+b.name+' · thread '+(i+1)+' of '+N;
+  let n=0;$('#unt').innerHTML=r.e.t.split(' ').map(w=>'<span style="white-space:nowrap">'+[...w].map(ch=>'<span style="--i:'+(n++)+'">'+esc(ch)+'</span>').join('')+'</span>').join(' ');
+  $('#unf').textContent='“'+firstLine(r.e.x)+'”';
+  $('#unm').textContent=num(r.e.w)+' words · woven '+r.dd+' '+MON[r.mm-1]+' '+r.yy+' · '+weave(r);
+  u.classList.remove('on');void u.offsetWidth;u.classList.add('on');u.setAttribute('aria-hidden','false');u.scrollTop=0;sound(i,14);dirty=true}
+$('#pull').addEventListener('click',()=>{wake();if(sel>=0)unravel(sel)});
+$('#back').addEventListener('click',weaveBack);
+const rd=$('#rd');
+$('#read').addEventListener('click',()=>{if(out<0)return;const r=rows[out],b=B[r.v],e=r.e,full=r.v===0&&r.k===0&&S.text11;rd.style.setProperty('--c',rgb(shade(DYE[r.v],-.15)));
+  $('#rdc').textContent='Vol. '+ROM[r.v]+' · '+b.name;
+  $('#rdb').innerHTML='<h3>'+esc(e.t)+'</h3><p class="by">'+esc(e.a)+' · '+r.dd+' '+MON[r.mm-1]+' '+r.yy+' · '+num(e.w)+' words</p><div class="tx">'+(full?md(S.text11):'<p>'+esc(e.x)+'</p><p class="n">Only the opening is threaded into this prototype. The whole story runs '+num(e.w)+' words.</p>')+'</div>';
+  rd.scrollTop=0;rd.classList.add('on');rd.setAttribute('aria-hidden','false')});
+const closeR=()=>{rd.classList.remove('on');rd.setAttribute('aria-hidden','true')};
+$('#rdx').addEventListener('click',closeR);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){rd.classList.contains('on')?closeR():weaveBack()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();touched=true;const i=clamp(sel+(e.key==='ArrowDown'?1:-1),0,N-1);pluck(i,.5,8)}
+  else if(e.key==='Enter'&&sel>=0&&!rd.classList.contains('on')&&document.activeElement===document.body)unravel(sel)});
+
+$('#sub').textContent=N+' stories, one thread each, woven in '+NV+' volumes';
+build();addEventListener('resize',build);requestAnimationFrame(frame);
+}catch(err){console.error(err);const m=document.createElement('p');m.style.cssText='position:fixed;left:16px;right:16px;top:40%;font-size:17px;text-align:center;z-index:9';m.textContent='The loom could not start in this browser.';document.body.appendChild(m)}
+}
+</script>
+</body>
+</html>

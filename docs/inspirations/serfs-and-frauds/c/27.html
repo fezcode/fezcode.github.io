@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Type Tunnel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Cormorant+Garamond:ital,wght@1,600&family=DM+Serif+Display&family=Playfair+Display:ital,wght@1,900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Space+Mono:wght@700&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{overflow:hidden;overflow-x:clip;background:var(--bg);color:#15121c;font-family:'Archivo Black','Arial Black',system-ui,sans-serif;--bg:#fff4dc;--fg:#15121c;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+#dock{pointer-events:auto}
+.pill{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border-radius:99px;background:#fff;color:#15121c;font-size:15px;letter-spacing:.02em;box-shadow:0 4px 0 #15121c,0 0 0 2.5px #15121c}
+#top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;pointer-events:none}
+#hint{align-self:center;margin-top:10px;background:#15121c;color:#fff;box-shadow:none;transition:opacity .6s,transform .6s;pointer-events:none}
+#hint.off{opacity:0;transform:translateY(-8px)}
+#dock{width:100%;max-width:560px;margin:0 auto}
+#card{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:22px;background:#fff;box-shadow:0 5px 0 #15121c,0 0 0 2.5px #15121c}
+#card div{flex:1;min-width:0}
+#cVol{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cVol i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 2px #15121c;transition:background .4s}
+#cT{font-size:20px;line-height:1.08;margin-top:5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#cM{font-family:'Source Serif 4',Georgia,serif;font-size:15px;margin-top:3px;opacity:.75}
+#cRead{flex:none;min-width:84px;height:60px;padding:0 16px;border-radius:16px;background:var(--bg);color:var(--fg);font-size:18px;box-shadow:0 0 0 2.5px #15121c;transition:background .4s,color .4s,transform .15s}
+#cRead:active{transform:scale(.93)}
+#rail{display:flex;gap:5px;margin-top:12px}
+#rail button{min-width:0;height:44px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:15px;color:#15121c;text-shadow:0 0 6px #fff,0 0 2px #fff}
+#rail button::after{content:"";display:block;height:12px;border-radius:6px;background:var(--c);box-shadow:0 0 0 2.5px #15121c;transition:height .3s}
+#rail button[aria-pressed=true]::after{height:20px;box-shadow:0 0 0 2.5px #15121c,0 4px 0 #15121c}
+
+#reader{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(21,18,28,.3);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#reader.on{opacity:1;visibility:visible}
+#reader .sheet{width:100%;max-width:720px;margin:0 auto;max-height:95%;overflow-y:auto;overscroll-behavior:contain;border-radius:26px 26px 0 0;background:#fffaf0;transform:translateY(60px);transition:transform .5s cubic-bezier(.2,.9,.2,1);box-shadow:0 0 0 2.5px #15121c}
+#reader.on .sheet{transform:none}
+#reader .rb{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg);color:var(--fg);border-bottom:2.5px solid #15121c}
+#rClose{flex:none;height:46px;padding:0 18px;border-radius:99px;background:#15121c;color:#fff;font-size:16px}
+#rVol{min-width:0;font-size:15px;letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reader .in{padding:22px 24px 70px}
+#rT{font-size:clamp(34px,10vw,58px);line-height:.95;letter-spacing:-.02em;text-wrap:balance;font-weight:400}
+#rBy{margin:14px 0 22px;font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:16px;opacity:.8}
+#rX p{font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.66;margin-bottom:1.05em;hyphens:auto}
+#rX .note{margin-top:20px;font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:15px;opacity:.7}
+#rNext{margin-top:24px;width:100%;min-height:58px;padding:10px 18px;border-radius:16px;background:var(--bg);color:var(--fg);font-size:17px;text-align:left;box-shadow:0 5px 0 #15121c,0 0 0 2.5px #15121c}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="A tunnel made of the story titles. Drag or scroll to fly through it."></canvas>
+<div id="hud">
+  <div><div id="top"><span class="pill">From Serfs and Frauds</span><span class="pill" id="count">34 stories · 7 volumes</span></div>
+    <div style="display:flex;justify-content:center;pointer-events:none"><span class="pill" id="hint">Drag or scroll to fly · tap a ring to read</span></div></div>
+  <div id="dock">
+    <div id="card"><div><p id="cVol"><i></i><span></span></p><p id="cT"></p><p id="cM"></p></div><button id="cRead" type="button">Read</button></div>
+    <div id="rail" role="group" aria-label="Jump to a volume"></div>
+  </div>
+</div>
+<div id="reader" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rT">
+  <div class="rb"><button id="rClose" type="button">&larr; Tunnel</button><span id="rVol"></span></div>
+  <article class="in"><h2 id="rT"></h2><p id="rBy"></p><div id="rX"></div><button id="rNext" type="button"></button></article>
+</div></div>
+<script src="../data.js"></script>
+<script>
+{
+const S = window.SNF || {books:[]}, B = S.books || [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = t => String(t||'').replace(/\r/g,'').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p.replace(/\n/g,' '))
+  .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[\s(>"“])_(.+?)_(?=[\s.,;:!?)<"”]|$)/g,'$1<em>$2</em>') + '</p>').join('');
+const R = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* one type treatment per volume: wall colour, ink, second wall, face, caps?, cap height (em), ring depth, separator */
+const SERIF = ",Georgia,'Times New Roman',serif", SANS = ",Impact,'Arial Narrow','Helvetica Neue',Arial,sans-serif";
+const COVER = {bg:'#fff4dc', fg:'#15121c', alt:'#ffe7b3', font:'400 100px Anton' + SANS, up:1, cap:.73, h:1.1, sep:' • '};
+const ST = [
+  {bg:'#1b4dff', fg:'#fff1d0', alt:'#0f3ae0', font:'400 100px Anton' + SANS, up:1, cap:.73, h:1.0, sep:' • '},
+  {bg:'#ff2e4c', fg:'#fff3df', alt:'#e3123a', font:"italic 900 100px 'Playfair Display'" + SERIF, up:0, cap:.72, h:.8, sep:' — '},
+  {bg:'#6d28ff', fg:'#c6ff3d', alt:'#5714e8', font:"700 100px 'Space Mono','Courier New',monospace", up:1, cap:.68, h:.72, sep:' // '},
+  {bg:'#ffc400', fg:'#17130f', alt:'#ffa800', font:"400 100px 'Archivo Black','Arial Black'" + SANS, up:1, cap:.72, h:.74, sep:' • '},
+  {bg:'#0d8a7c', fg:'#f2ffd6', alt:'#0a7367', font:"800 100px Unbounded,'Arial Black'" + SANS, up:1, cap:.72, h:.62, sep:' + '},
+  {bg:'#b0144f', fg:'#ffd447', alt:'#950b40', font:"400 100px 'DM Serif Display'" + SERIF, up:0, cap:.7, h:.86, sep:' • '},
+  {bg:'#a9d3f0', fg:'#14305c', alt:'#90c2e6', font:"italic 600 100px 'Cormorant Garamond'" + SERIF, up:0, cap:.64, h:.9, sep:' — '}];
+const total = B.reduce((a,b) => a + b.eps.length, 0);
+const STORIES = []; B.forEach((b,i) => b.eps.forEach((e,j) => STORIES.push({b, e, i, j})));
+
+/* ---------- build the tunnel: one gate per volume, then for each story a title ring and two rings of its first lines ---------- */
+const rings = []; let Z = 0;
+const fill = (txt, sep, min) => { let s = txt + sep; while(s.length < min) s += txt + sep; return s; };
+const add = (o) => { o.z = Z; Z += o.h; o.n = rings.length; o.flash = 0; rings.push(o); return o; };
+function cut(x, from, len){ x = String(x || '').replace(/…$/, ''); if(from >= x.length) return ['', from]; let end = Math.min(x.length, from + len); if(end < x.length){ const sp = x.lastIndexOf(' ', end); if(sp > from + 20) end = sp; } return [x.slice(from, end).trim(), end + 1]; }
+add({kind:'cover', st:COVER, band:COVER.bg, ink:COVER.fg, h:COVER.h, text:fill('FROM SERFS AND FRAUDS' + COVER.sep + total + ' STORIES' + COVER.sep + B.length + ' VOLUMES', COVER.sep, 30), dir:1});
+B.forEach((b,i) => { const st = ST[i % ST.length];
+  b.gate = add({kind:'gate', vol:i, st, band:st.fg, ink:st.bg, h:st.h*1.25, text:fill((st.up ? ('VOLUME ' + R[i] + st.sep + b.name).toUpperCase() : 'Volume ' + R[i] + st.sep + b.name), st.sep, 28), dir:-1});
+  b.eps.forEach((e,j) => { const story = STORIES.findIndex(s => s.e === e), l1 = cut(e.x, 0, 62), l2 = cut(e.x, l1[1], 62);
+    e.ring = add({kind:'title', vol:i, story, st, band:st.bg, ink:st.fg, h:st.h, text:fill(st.up ? String(e.t).toUpperCase() : String(e.t), st.sep, 24), dir:j % 2 ? -1 : 1});
+    add({kind:'line', vol:i, story, st, band:st.alt, ink:st.fg, h:st.h*.42, text:(st.up && i === 2 ? l1[0].toUpperCase() : l1[0]) + ' ', dir:j % 2 ? 1 : -1});
+    add({kind:'line', vol:i, story, st, band:st.bg, ink:st.fg, h:st.h*.42, text:(st.up && i === 2 ? l2[0].toUpperCase() : l2[0]) + (l2[0] ? ' … ' : ''), dir:j % 2 ? -1 : 1}); }); });
+const LEN = Z, NEAR = .16, FAR = 15;
+
+/* ---------- canvas ---------- */
+const cv = $('cv'), ctx = cv.getContext && cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, F = 300;
+function size(){ DPR = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth || window.innerWidth || 390; H = cv.clientHeight || window.innerHeight || 700;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); F = .5 * Math.hypot(W, H); sig = ''; }
+function measure(r){ ctx.font = r.st.font; const a = [], n = r.text.length; let w = 0; for(let i = 0; i < n; i++){ const m = ctx.measureText(r.text[i]).width || 30; a.push(m); w += m; } r.adv = a; r.tw = w || 1; }
+/* the tunnel wanders: its centre line bends, so distant rings drift off-axis */
+const px = z => .55*Math.sin(z*.21) + .3*Math.sin(z*.083 + 1.3), py = z => .5*Math.cos(z*.17 + .6) + .25*Math.sin(z*.11);
+
+let cam = -1.6, vel = 0, spin = 0, auto = !reduce, tween = null, time = 0, sig = '', vis = [], curStory = -1, curVol = -2, paused = false;
+const relOf = r => { let d = (r.z + r.h - cam) % LEN; if(d < 0) d += LEN; return d - r.h; };
+
+function draw(){
+  if(!ctx) return; const c = ctx, cx = W/2, cy = H/2 - Math.min(40, H*.05), p0x = px(cam), p0y = py(cam);
+  vis = []; for(let i = 0; i < rings.length; i++){ const r = rings[i], rel = relOf(r); if(rel < FAR && rel + r.h > NEAR){ r.rel = rel; vis.push(r); } }
+  vis.sort((a,b) => a.rel - b.rel);
+  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  for(let n = 0; n < vis.length; n++){
+    const r = vis[n], d1 = Math.max(r.rel, NEAR), d2 = r.rel + r.h, rOut = F / d1, rIn = F / d2;
+    const ox = cx + (px(cam + d1) - p0x) * F / d1 * .5, oy = cy + (py(cam + d1) - p0y) * F / d1 * .5; r.ox = ox; r.oy = oy; r.rOut = rOut;
+    const lit = r.flash > .02, band = lit ? r.ink : r.band, ink = lit ? r.band : r.ink;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = band;
+    if(n === 0) c.fillRect(0, 0, W, H); else { c.beginPath(); c.arc(ox, oy, rOut, 0, 6.2832); c.fill(); if(rOut > 14){ c.lineWidth = Math.min(3, Math.max(1, rOut * .006)); c.strokeStyle = 'rgba(21,18,28,.5)'; c.stroke(); } }
+    const T = rOut - rIn, pad = r.kind === 'line' ? .22 : .14; if(T * (1 - pad*2) < 4.5 || !r.text) continue;
+    if(!r.adv) measure(r);
+    const rb = rIn + T * pad, sy = T * (1 - pad*2) / (100 * r.st.cap), sx = 6.2832 * (rb + T*.2) / r.tw;
+    const rot = spin * (r.kind === 'line' ? .6 : 1) + r.dir * (time * (r.kind === 'line' ? .05 : .03) + r.z * .37 + (cam - r.z) * .09), reach = 100 * Math.max(sx, sy) + T;
+    c.font = r.st.font; c.fillStyle = ink; let acc = 0;
+    for(let i = 0; i < r.text.length; i++){
+      const a = r.adv[i], th = rot + (acc + a/2) / r.tw * 6.2832; acc += a; const ch = r.text[i]; if(ch === ' ') continue;
+      const sn = Math.sin(th), cs = Math.cos(th), ex = ox + sn * rb, ey = oy - cs * rb;
+      if(ex < -reach || ex > W + reach || ey < -reach || ey > H + reach) continue;
+      c.setTransform(cs*sx*DPR, sn*sx*DPR, -sn*sy*DPR, cs*sy*DPR, ex*DPR, ey*DPR); c.fillText(ch, -a/2, 0);
+    }
+  }
+  /* the far end: a soft disc in the colour of whatever comes next */
+  const last = vis[vis.length - 1]; if(last){ const nx = rings[(last.n + 1) % rings.length]; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = nx.band; c.beginPath(); c.arc(last.ox, last.oy, F / (last.rel + last.h), 0, 6.2832); c.fill(); }
+}
+function hud(){
+  /* the story whose rings currently fill the middle distance */
+  let best = null; for(let n = 0; n < vis.length; n++){ const r = vis[n]; if(r.rel + r.h > 1.15){ best = r; break; } }
+  if(!best) return; const vol = best.kind === 'cover' ? -1 : best.vol, st = best.st;
+  let s = best.story; if(s == null) s = vol < 0 ? 0 : STORIES.findIndex(x => x.i === vol);
+  if(vol !== curVol){ curVol = vol; document.body.style.setProperty('--bg', st.bg); document.body.style.setProperty('--fg', st.fg);
+    [...$('rail').children].forEach((b,i) => b.setAttribute('aria-pressed', i === vol ? 'true' : 'false')); }
+  if(s !== curStory){ curStory = s; const a = STORIES[s]; if(!a) return;
+    $('cVol').lastChild.textContent = vol < 0 ? 'Begins with Volume I' : 'Volume ' + R[a.i] + ' · ' + a.b.name;
+    $('cT').textContent = a.e.t; $('cM').textContent = 'Story ' + (s + 1) + ' of ' + STORIES.length + ' · ' + (a.e.w||0).toLocaleString('en') + ' words'; }
+}
+let last = 0;
+function frame(now){
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+  if(document.hidden || paused) return;
+  if(tween){ const e = Math.min(1, (now - tween.t0) / tween.dur), k = e < .5 ? 4*e*e*e : 1 - Math.pow(-2*e + 2, 3)/2; cam = tween.from + (tween.to - tween.from) * k; vel = 0; if(e >= 1){ tween = null; } }
+  else if(!drag){ const want = auto ? .42 : 0; vel += (want - vel) * (1 - Math.exp(-dt * (Math.abs(vel) > 1 ? 2.2 : 1.2))); cam += vel * dt; }
+  if(!reduce) time += dt;
+  let fl = 0; for(let i = 0; i < rings.length; i++) if(rings[i].flash > .02){ rings[i].flash *= Math.exp(-dt*3.2); fl++; }
+  const s = cam.toFixed(4) + '|' + spin.toFixed(4) + '|' + time.toFixed(3) + '|' + fl + '|' + W + 'x' + H; if(s === sig) return; sig = s;
+  try{ draw(); hud(); }catch(err){ if(!frame.warned){ frame.warned = 1; if(window.console) console.warn(err); } }
+}
+
+/* ---------- flying ---------- */
+let drag = null, moved = 0;
+const hint = () => $('hint').classList.add('off');
+cv.addEventListener('pointerdown', e => { drag = {id:e.pointerId, x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, t:performance.now(), lt:performance.now(), v:0}; moved = 0; tween = null; try{ cv.setPointerCapture(e.pointerId); }catch(err){} });
+cv.addEventListener('pointermove', e => { if(!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, now = performance.now(); moved += Math.abs(dx) + Math.abs(dy);
+  if(moved < 8) return; hint(); const dz = -dy * 5.2 / Math.max(300, H); cam += dz; spin += dx * 2.4 / Math.max(300, W); const ddt = Math.max(8, now - drag.lt) / 1000; drag.v = drag.v*.6 + (dz/ddt)*.4; drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now; });
+const end = e => { if(!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
+  if(e.type === 'pointerup' && moved < 8 && performance.now() - d.t < 500){ tap(e.clientX, e.clientY); return; }
+  vel = performance.now() - d.lt < 120 ? Math.max(-14, Math.min(14, d.v)) : 0; auto = !reduce; };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+cv.addEventListener('wheel', e => { e.preventDefault(); hint(); tween = null; const k = e.deltaMode === 1 ? 30 : 1; vel += e.deltaY * k * .012; vel = Math.max(-16, Math.min(16, vel)); spin += e.deltaX * k * .002; auto = !reduce; }, {passive:false});
+window.addEventListener('keydown', e => { if($('reader').classList.contains('on')){ if(e.key === 'Escape') closeR(); return; }
+  if(e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' '){ vel += 3; e.preventDefault(); } if(e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ vel -= 3; e.preventDefault(); } if(e.key === 'Enter' && curStory >= 0) openR(curStory); });
+function ringAt(x, y){ let hit = null; for(let n = 0; n < vis.length; n++){ const r = vis[n]; if(n === 0 || Math.hypot(x - r.ox, y - r.oy) <= r.rOut) hit = r; else break; } return hit; }
+function flyTo(z, dur){ let to = z; while(to < cam - LEN/2) to += LEN; while(to > cam + LEN/2) to -= LEN; tween = {from:cam, to, t0:performance.now(), dur:reduce ? 1 : dur}; }
+function tap(x, y){
+  const r = ringAt(x, y); if(!r) return; hint(); r.flash = 1; sig = '';
+  if(r.story != null){ auto = false; vel = 0; const s = r.story; rings.forEach(q => { if(q.story === s) q.flash = 1; }); flyTo(STORIES[s].e.ring.z - 1.75, 500); setTimeout(() => openR(s), reduce ? 0 : 420); }
+  else if(r.kind === 'gate') flyTo(r.z - .9, 900); else flyTo(rings[1].z - .9, 900);
+}
+
+/* ---------- dock ---------- */
+$('count').textContent = total + ' stories · ' + B.length + ' volumes';
+$('rail').innerHTML = B.map((b,i) => '<button type="button" data-i="'+i+'" aria-pressed="false" aria-label="Volume '+R[i]+': '+esc(b.name)+', '+b.eps.length+' stories" style="flex:'+(b.eps.length + 1.5)+' 1 0;--c:'+ST[i % ST.length].bg+'">'+R[i]+'</button>').join('');
+$('rail').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; hint(); const g = B[+b.dataset.i].gate; auto = !reduce; flyTo(g.z - .95, 1500); });
+$('cRead').addEventListener('click', () => { if(curStory >= 0) openR(curStory); });
+
+/* ---------- reader ---------- */
+let rN = 0;
+function openR(n){
+  const a = STORIES[n]; if(!a) return; rN = n; const st = ST[a.i % ST.length], r = $('reader'); r.style.setProperty('--bg', st.bg); r.style.setProperty('--fg', st.fg);
+  $('rVol').textContent = 'Volume ' + R[a.i] + ' · ' + a.b.name; $('rT').textContent = a.e.t; $('rT').style.fontFamily = st.font.replace(/^.*?100px\s*/, ''); $('rT').style.fontStyle = /italic/.test(st.font) ? 'italic' : 'normal';
+  $('rT').style.textTransform = st.up ? 'uppercase' : 'none';
+  $('rBy').textContent = 'by ' + a.e.a + ' · ' + a.e.d + ' · ' + (a.e.w||0).toLocaleString('en') + ' words';
+  $('rX').innerHTML = (a.i === 0 && a.j === 0 && S.text11) ? md(S.text11) : '<p>' + esc(a.e.x) + '</p><div class="note">Excerpt only in this prototype: the opening lines of the story.</div>';
+  $('rNext').textContent = 'Next · ' + STORIES[(n + 1) % STORIES.length].e.t + ' →';
+  r.querySelector('.sheet').scrollTop = 0; r.classList.add('on'); r.setAttribute('aria-hidden','false'); paused = true;
+}
+function closeR(){ $('reader').classList.remove('on'); $('reader').setAttribute('aria-hidden','true'); paused = false; auto = !reduce; sig = ''; }
+$('rClose').addEventListener('click', closeR);
+$('rNext').addEventListener('click', () => { const n = (rN + 1) % STORIES.length; cam = STORIES[n].e.ring.z - 1.75; tween = null; openR(n); });
+$('reader').addEventListener('click', e => { if(e.target === $('reader')) closeR(); });
+
+/* ---------- start ---------- */
+try{
+  if(!ctx) throw new Error('no 2d canvas');
+  size(); window.addEventListener('resize', size);
+  /* a short dive on arrival, then a slow drift */
+  if(!reduce){ vel = 5.5; } else cam = -1.2;
+  draw(); hud(); requestAnimationFrame(frame);
+  setTimeout(hint, 9000);
+  if(document.fonts && document.fonts.load){ const done = () => { rings.forEach(r => { r.adv = null; }); sig = ''; };
+    Promise.all([COVER].concat(ST).map(s => document.fonts.load(s.font.split(',')[0], 'Ag').catch(() => 0))).then(done, done); if(document.fonts.ready) document.fonts.ready.then(done, () => {}); }
+}catch(err){ if(window.console) console.warn(err);
+  /* no canvas: still let people reach the stories */
+  try{ curStory = 0; const a = STORIES[0]; $('cVol').lastChild.textContent = 'Volume I · ' + a.b.name; $('cT').textContent = a.e.t; $('rail').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ curStory = STORIES.findIndex(x => x.i === +b.dataset.i); $('cT').textContent = STORIES[curStory].e.t; } }); }catch(e2){}
+}
+}
+</script>
+</body>
+</html>
