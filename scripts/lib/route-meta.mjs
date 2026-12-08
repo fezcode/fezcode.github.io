@@ -6,7 +6,8 @@ export const PUBLIC = 'public';
 export const DIST = 'dist/client';
 export const SITE = 'https://fezcode.com';
 export const DEFAULT_IMAGE = '/images/og/default.png';
-export const DEFAULT_DESC = 'codex by fezcode...';
+export const DEFAULT_DESC =
+  'Fezcodex, a personal codex by fezcode: a digital vault of experimental software, architectural thoughts, and the pursuit of code as an art form.';
 
 export function readJson(path) {
   try {
@@ -56,7 +57,8 @@ function blogMeta(routeMap, posts) {
       routeMap.set(`/blog/series/${entry.slug}`, {
         title: entry.title,
         description: entry.description,
-        image: existingImage(entry.image) || codexCard(`/blog/series/${entry.slug}`),
+        image:
+          existingImage(entry.image) || codexCard(`/blog/series/${entry.slug}`),
         type: 'article',
       });
       for (const ep of entry.series.posts) {
@@ -86,7 +88,8 @@ function blogMeta(routeMap, posts) {
 // but keep a title that merely starts with a quoted phrase.
 function unwrapQuotes(title) {
   let t = title?.trim();
-  while (t && t.length > 1 && t.startsWith('"') && t.endsWith('"')) t = t.slice(1, -1).trim();
+  while (t && t.length > 1 && t.startsWith('"') && t.endsWith('"'))
+    t = t.slice(1, -1).trim();
   return t;
 }
 
@@ -104,7 +107,8 @@ function logsMeta(routeMap) {
         title: unwrapQuotes(it.title) || cat.name,
         description: it.description,
         // Share the generated card even when the log has its own image.
-        image: codexCard(`/logs/${cat.name}/${it.slug}`) || existingImage(it.image),
+        image:
+          codexCard(`/logs/${cat.name}/${it.slug}`) || existingImage(it.image),
         type: 'article',
       };
       routeMap.set(`/logs/${cat.name}/${it.slug}`, meta);
@@ -153,8 +157,265 @@ function wordupMeta(routeMap) {
   }
 }
 
+// Pages with a fixed address. Wording follows what each page already says
+// about itself in its own <Seo> tag, so a shared link and the open tab agree.
+// The home page is left out on purpose: it keeps the shell's own tags.
+const STATIC_META = {
+  '/about': ['About | Fezcodex', 'Learn more about the creator of Fezcodex.'],
+  '/about/friends': [
+    'Friends of the Show | Fezcodex',
+    'A curated list of signals, portals, and archives from the digital garden.',
+  ],
+  '/achievements': [
+    'Achievements | Fezcodex',
+    'Track your progress and unlocked secrets in Fezcodex.',
+  ],
+  '/apps': ['Apps | Fezcodex', 'A collection of digital tools and artifacts.'],
+  '/pinned-apps': [
+    'Featured Apps | Fezcodex',
+    'A curated selection of core tools and essential applications.',
+  ],
+  '/blog': ['Blog | Fezcodex', 'Posts and series from Fezcodex.'],
+  '/logs': [
+    'Logs | Fezcodex',
+    'A collection of logs, thoughts, and other miscellaneous writings.',
+  ],
+  '/discovery': [
+    'Discovery | Fezcodex',
+    'A collection of logs, thoughts, and other miscellaneous writings.',
+  ],
+  '/projects': [
+    'Projects | Fezcodex',
+    'A curated collection of digital experiments and deployed systems.',
+  ],
+  '/vocab': [
+    'Glossary | Fezcodex',
+    'A dictionary of technical concepts and patterns.',
+  ],
+  '/tags': [
+    'Tags | Fezcodex',
+    'Every tag across Fezcodex posts, logs and projects.',
+  ],
+  '/graph': [
+    'Knowledge Graph | Fezcodex',
+    'Every post, app and project on Fezcodex, connected by the tags they share.',
+  ],
+  '/timeline': [
+    'Timeline | Fezcodex',
+    'A chronological overview of key milestones and events.',
+  ],
+  '/commands': [
+    'All Commands | Fezcodex',
+    'All the available commands that can be used in Fezcodex.',
+  ],
+  '/settings': [
+    'Settings | Fezcodex',
+    'Customize your experience and configure site settings.',
+  ],
+  '/colophon': ['Colophon | Fezcodex', "The facts of this site's making."],
+  '/dashboard': [
+    'Dashboard | Fezcodex',
+    'The FZX Control Surface: Fezcodex metrics on phosphor LCDs and LED meters.',
+  ],
+  '/design': ['Design System | Fezcodex', 'Explore the Fezcodex themes.'],
+  '/brufez': [
+    'Brufez | Design Language Spec',
+    'System documentation for the Brufez design language. A study in systemic transparency and digital rawness.',
+  ],
+  '/design/brufez': [
+    'Brufez | Design Language Spec',
+    'System documentation for the Brufez design language. A study in systemic transparency and digital rawness.',
+  ],
+  '/brufez/panels': [
+    'Brufez | Two-Panel Layout',
+    'Demonstration of the Brufez dual-panel architecture for information-dense interfaces.',
+  ],
+  '/design/brufez/panels': [
+    'Brufez | Two-Panel Layout',
+    'Demonstration of the Brufez dual-panel architecture for information-dense interfaces.',
+  ],
+  '/reading': [
+    'Mission Logs // Intel | Fezcodex',
+    'Classified operational intelligence and briefing materials.',
+  ],
+  '/terminal': [
+    'Fezminal | Fezcodex',
+    'Low-level architectural interface for Fezcodex archives.',
+  ],
+  '/the-vague': [
+    'The Vague | Fezcodex',
+    'Issues of The Vague. A collection of thoughts and whispers.',
+  ],
+  '/welcome': ['Welcome | Fezcodex', 'Setup your Fezcodex experience.'],
+  '/stories': [
+    'From Serfs and Frauds | Fezcodex',
+    'Welcome to the world of From Serfs and Frauds, a Dungeons & Dragons campaign.',
+  ],
+  '/stories/authors': [
+    'Authors | From Serfs and Frauds',
+    'Meet the authors behind the Dungeons & Dragons stories, From Serfs and Frauds.',
+  ],
+  '/stories/characters': [
+    'Dramatis Personae | From Serfs and Frauds',
+    'Meet the characters of the Dungeons & Dragons campaign, From Serfs and Frauds.',
+  ],
+  '/stories/items': [
+    'The Armory | From Serfs and Frauds',
+    'Inspect the artifacts and items of the Dungeons & Dragons campaign, From Serfs and Frauds.',
+  ],
+  '/stories/lore': [
+    'The Lore | From Serfs and Frauds',
+    "Explore the world's history and tales from the Dungeons & Dragons campaign, From Serfs and Frauds.",
+  ],
+  '/stories/places': [
+    'The Atlas | From Serfs and Frauds',
+    'Explore the locations and landmarks of the Dungeons & Dragons campaign, From Serfs and Frauds.',
+  ],
+  '/stories/timeline': [
+    'The Chronology | From Serfs and Frauds',
+    "A timeline of the world of Thornus, from the end of the Great War to the Fall of St. Jude's, era by era.",
+  ],
+};
+
+function staticMeta(routeMap) {
+  for (const [route, [title, description]] of Object.entries(STATIC_META)) {
+    routeMap.set(route, { title, description, type: 'website' });
+  }
+}
+
+function appsMeta(routeMap) {
+  const apps = readJson(join(PUBLIC, 'apps', 'apps.json')) || {};
+  for (const category of Object.values(apps)) {
+    for (const app of category?.apps || []) {
+      if (!app?.to?.startsWith('/apps/') || !app.title) continue;
+      routeMap.set(app.to, {
+        title: `${app.title} | Fezcodex Apps`,
+        description: app.description,
+        type: 'website',
+      });
+    }
+  }
+}
+
+// The vocabulary registry is a source module, so titles are read off it by
+// pattern, the same way pages/discoverRoutes.js finds the slugs.
+function vocabMeta(routeMap) {
+  let source = '';
+  try {
+    source = readFileSync(join('src', 'data', 'vocabulary.js'), 'utf8');
+  } catch {
+    return;
+  }
+  const entry = /^ {2}'?([a-zA-Z0-9-]+)'?:\s*\{\s*title:\s*(['"])(.*?)\2,/gms;
+  for (const [, slug, , title] of source.matchAll(entry)) {
+    routeMap.set(`/vocab/${slug}`, {
+      title: `${title} | Fezcodex Glossary`,
+      description: `${title}, explained in the Fezcodex glossary of technical concepts and patterns.`,
+      type: 'article',
+    });
+  }
+}
+
+function storiesMeta(routeMap) {
+  const file = join(PUBLIC, 'stories', 'books_en.piml');
+  if (!existsSync(file)) return;
+  const { books = [] } = piml.parse(readFileSync(file, 'utf8'));
+  for (const book of books) {
+    if (!book?.bookId) continue;
+    routeMap.set(`/stories/books/${book.bookId}`, {
+      title: `${book.bookTitle} | From Serfs and Frauds`,
+      description: `Explore the episodes of ${book.bookTitle}, a book in the From Serfs and Frauds D&D campaign.`,
+      type: 'website',
+    });
+    for (const ep of book.episodes || []) {
+      if (!ep?.id) continue;
+      routeMap.set(`/stories/books/${book.bookId}/pages/${ep.id}`, {
+        title: `${ep.title} | From Serfs and Frauds`,
+        description: `Read the episode "${ep.title}" from the Dungeons & Dragons campaign, From Serfs and Frauds.`,
+        type: 'article',
+      });
+    }
+  }
+}
+
+// Each "===" block in a demystify index.txt is one record of "key: value" lines.
+function demystifyRecords(file) {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8')
+    .split(/^===\s*$/m)
+    .map((block) => {
+      const record = {};
+      for (const line of block.split(/\r?\n/)) {
+        const m = line.match(/^([a-zA-Z]+):\s*(.+)$/);
+        if (m) record[m[1]] = m[2].trim();
+      }
+      return record;
+    })
+    .filter((record) => record.id);
+}
+
+function titleCase(text) {
+  return text
+    .toLowerCase()
+    .replace(/(^|[\s&/-])\p{L}/gu, (c) => c.toUpperCase());
+}
+
+function demystifyMeta(routeMap) {
+  const root = join(PUBLIC, 'demystify');
+  const collections = demystifyRecords(join(root, 'index.txt'));
+  if (!collections.length) return;
+  routeMap.set('/demystify', {
+    title: 'Demystify | Fezcodex',
+    description: collections
+      .map((c) => c.blurb)
+      .filter(Boolean)
+      .join(' ')
+      .slice(0, 300),
+    type: 'website',
+  });
+  for (const collection of collections) {
+    const name = titleCase(collection.name || collection.id);
+    routeMap.set(`/demystify/${collection.id}`, {
+      title: `${name} | Demystify | Fezcodex`,
+      description: collection.blurb,
+      type: 'website',
+    });
+    const entries = demystifyRecords(join(root, collection.id, 'index.txt'));
+    for (const entry of entries) {
+      routeMap.set(`/demystify/${collection.id}/${entry.id}`, {
+        title: `${titleCase(entry.name || entry.id)} | Demystify ${name} | Fezcodex`,
+        description: entry.sub || collection.blurb,
+        type: 'article',
+      });
+    }
+  }
+}
+
+function tagsMeta(routeMap) {
+  const file = join(PUBLIC, 'tags', 'index.piml');
+  if (!existsSync(file)) return;
+  const { tags = [] } = piml.parse(readFileSync(file, 'utf8'));
+  for (const tag of tags) {
+    if (!tag?.slug) continue;
+    const label = tag.label || tag.slug;
+    routeMap.set(`/tags/${tag.slug}`, {
+      title: `${label} | Tags | Fezcodex`,
+      description:
+        tag.description || `Posts, logs and projects tagged ${label}.`,
+      type: 'website',
+    });
+  }
+}
+
 export function buildRouteMetaMap() {
   const map = new Map();
+  // Fixed pages first, so the data-driven entries below win where both exist.
+  staticMeta(map);
+  appsMeta(map);
+  vocabMeta(map);
+  storiesMeta(map);
+  demystifyMeta(map);
+  tagsMeta(map);
   const posts = readJson(join(PUBLIC, 'posts', 'posts.json')) || [];
   blogMeta(map, posts);
   logsMeta(map);

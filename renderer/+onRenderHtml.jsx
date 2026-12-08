@@ -7,7 +7,7 @@ const head = `
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#000000" />
   <link rel="alternate" type="application/rss+xml" title="Fezcodex RSS Feed" href="/rss.xml" />
-  <meta name="description" content="codex by fezcode..." />
+  <meta name="description" content="Fezcodex, a personal codex by fezcode: a digital vault of experimental software, architectural thoughts, and the pursuit of code as an art form." />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://fezcode.com/" />
@@ -38,7 +38,7 @@ const head = `
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English:ital@0;1&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-  <title>fezcodex</title>
+  <title>Fezcodex - The Scriptorium</title>
 `;
 
 export default async function onRenderHtml() {
@@ -48,7 +48,7 @@ export default async function onRenderHtml() {
     ${dangerouslySkipEscape(head)}
   </head>
   <body class="bg-slate-950">
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>Fezcodex, a personal codex by fezcode: a digital vault of experimental software, architectural thoughts, and the pursuit of code as an art form. Enable JavaScript to browse the site.</noscript>
     <div id="react-root"></div>
   </body>
 </html>`;
