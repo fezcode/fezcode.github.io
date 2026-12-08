@@ -3919,6 +3919,20 @@ export function mountStories(container, options) {
       );
       root.style.setProperty('--pw', pw + 'px');
       root.style.setProperty('--fh', Math.max(120, ch) + 'px');
+      /* a wide screen takes several columns to the page (a page is still one
+         screen), so the text sits across it and not in a strip down the left */
+      let em = P.fs;
+      try {
+        const bodyEl = flow.querySelector('.body');
+        em = parseFloat(getComputedStyle(bodyEl || flow).fontSize) || P.fs;
+      } catch (e) {
+        /* keep the setting */
+      }
+      const perPage = Math.max(1, Math.min(3, Math.floor(pw / (em * 38))));
+      root.style.setProperty('--cols', String(perPage));
+      root.style.setProperty('--cw', Math.floor(pw / perPage) + 'px');
+      if (perPage > 1) root.setAttribute('data-cols', String(perPage));
+      else root.removeAttribute('data-cols');
       step = pw;
       flow.classList.add('noanim');
       flow.style.transform = 'translate3d(0,0,0)';

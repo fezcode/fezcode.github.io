@@ -1955,7 +1955,9 @@
 }
 .snf2 .pn {
   flex: none;
-  font: 900 min(54vw, calc(var(--fh, 600px) * 0.34))/0.78 var(--grot);
+  font: 900
+    min(calc(var(--cw, 100vw) * 0.54), calc(var(--fh, 600px) * 0.34))/0.78
+    var(--grot);
   letter-spacing: -0.07em;
   color: var(--red);
   margin: 0.1em 0 0 -0.05em;
@@ -1990,7 +1992,13 @@
 .snf2 .poster h1 {
   margin: auto 0 0;
   padding-top: 10px;
-  font: 900 min(11vw, calc(var(--fh, 600px) * 0.072), 88px)/0.96 var(--grot);
+  font: 900
+    min(
+      calc(var(--cw, 100vw) * 0.11),
+      calc(var(--fh, 600px) * 0.072),
+      88px
+    )/0.96
+    var(--grot);
   letter-spacing: -0.035em;
   overflow-wrap: break-word;
   max-width: 14em;
@@ -2807,7 +2815,7 @@
     padding-left: 28px;
   }
   .snf2 .pn {
-    font-size: min(30vw, calc(var(--fh, 600px) * 0.42));
+    font-size: min(calc(var(--cw, 100vw) * 0.3), calc(var(--fh, 600px) * 0.42));
   }
   .snf2 .wel {
     padding-left: max(16px, calc(50% - 414px));
@@ -2950,9 +2958,11 @@
   z-index: 80;
   pointer-events: none;
   background: var(--grain);
+  /* a real panel is nearly clean: the grain should be felt, not seen */
+  opacity: 0.22;
 }
 .snf2.ek[data-mode='dark'] .r-grain {
-  opacity: 0.5;
+  opacity: 0.14;
   filter: invert(1);
 }
 .snf2.ek .r-flash {
@@ -3822,4 +3832,49 @@
     padding-left: 28px;
     padding-right: 28px;
   }
+}
+
+/* ════════ Wide screens: columns to the page, centred, larger type ════════
+   The reader sets --cols (1 to 3) and data-cols when more than one column
+   fits; a page is still one screen wide. */
+.snf2 .r-flow,
+.snf2 .gh {
+  column-count: var(--cols, 1);
+}
+.snf2 .body {
+  font-size: calc(var(--fs) * var(--fz, 1));
+}
+.snf2[data-cols] {
+  --ml: 0px;
+}
+.snf2[data-cols] .body > *,
+.snf2[data-cols] .body p.solo,
+.snf2[data-cols].ek .body p.solo {
+  margin-left: auto;
+  margin-right: auto;
+}
+/* the list pages are one fixed-width column; on a very large screen they are
+   enlarged whole so they do not sit as a small strip in the middle */
+@media (min-width: 2200px) {
+  .snf2 {
+    --fz: 1.3;
+  }
+  .snf2 .scr.scroll > .wrap {
+    zoom: 1.3;
+  }
+}
+@media (min-width: 3000px) {
+  .snf2 {
+    --fz: 1.6;
+  }
+  .snf2 .scr.scroll > .wrap {
+    zoom: 1.6;
+  }
+}
+/* the home mark sits centred in its square in the book face */
+.snf2.ek .r-bar .r-bHome {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 15px;
 }
