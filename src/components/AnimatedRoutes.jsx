@@ -14,31 +14,7 @@ const LogsPage = lazy(() => import('../pages/LogsPage'));
 const LogDetailPage = lazy(() => import('../pages/LogDetailPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 const SeriesPage = lazy(() => import('../pages/SeriesPage'));
-const DndPage = lazy(() => import('../pages/dnd/DndPage'));
-const DndNotFoundPage = lazy(() => import('../pages/dnd/DndNotFoundPage'));
-const DndEpisodePage = lazy(() => import('../pages/dnd/DndEpisodePage'));
-const DndLorePage = lazy(() => import('../pages/dnd/DndLorePage'));
-const DndCharactersPage = lazy(() => import('../pages/dnd/DndCharactersPage'));
-const DndPlacesPage = lazy(() => import('../pages/dnd/DndPlacesPage'));
-const DndItemsPage = lazy(() => import('../pages/dnd/DndItemsPage'));
-const DndBookPage = lazy(() => import('../pages/dnd/DndBookPage'));
-const DndAuthorsPage = lazy(() => import('../pages/dnd/DndAuthorsPage'));
-const DndTimelinePage = lazy(() => import('../pages/dnd/DndTimelinePage'));
-// Serfs & Frauds — "Black Ragnarok" retro-futuristic archive terminal (/snf)
-const SnfHubPage = lazy(() => import('../pages/snf/SnfHubPage'));
-const SnfArchivePage = lazy(() => import('../pages/snf/SnfArchivePage'));
-const SnfVolumePage = lazy(() => import('../pages/snf/SnfVolumePage'));
-const SnfDossierPage = lazy(() => import('../pages/snf/SnfDossierPage'));
-const SnfPersonnelPage = lazy(() => import('../pages/snf/SnfPersonnelPage'));
-const SnfSitesPage = lazy(() => import('../pages/snf/SnfSitesPage'));
-const SnfEvidencePage = lazy(() => import('../pages/snf/SnfEvidencePage'));
-const SnfAgentsPage = lazy(() => import('../pages/snf/SnfAgentsPage'));
-const SnfBoardPage = lazy(() => import('../pages/snf/SnfBoardPage'));
-const SnfSettingsPage = lazy(() => import('../pages/snf/SnfSettingsPage'));
-const SnfNotFoundPage = lazy(() => import('../pages/snf/SnfNotFoundPage'));
-// The Reading Room — skeuomorphic bookstore (/snf-v3)
-const SnfV3ShelfPage = lazy(() => import('../pages/snf-v3/SnfV3ShelfPage'));
-const SnfV3ReadPage = lazy(() => import('../pages/snf-v3/SnfV3ReadPage'));
+const StoriesPage = lazy(() => import('../pages/stories/StoriesPage'));
 const AppPage = lazy(() => import('../pages/AppPage'));
 const WordCounterPage = lazy(() => import('../pages/apps/WordCounterPage'));
 const TournamentBracketPage = lazy(
@@ -323,10 +299,15 @@ const AnimatedRoutes = ({
   toggleBSOD,
 }) => {
   const location = useLocation();
+  // Every route remounts when the path changes, except the stories section:
+  // it is one long-lived app that moves between its own URLs.
+  const routeKey = /^\/stories(\/|$)/.test(location.pathname)
+    ? '/stories'
+    : location.pathname;
 
   return (
     <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
+      <Routes location={location} key={routeKey}>
         <Route
           path="/"
           element={
@@ -655,269 +636,16 @@ const AnimatedRoutes = ({
             </motion.div>
           }
         />
+        {/* From Serfs and Frauds: one unkeyed, full-screen page owns every
+            /stories URL (see the Routes key above), so moving inside the
+            section never remounts it. No motion wrapper, like /wordup. */}
         <Route
-          path="/stories"
+          path="/stories/*"
           element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
+            <Suspense
+              fallback={<div className="fixed inset-0 z-[900] bg-[#f6f5f1]" />}
             >
-              <Suspense fallback={<Loading />}>
-                <DndPage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* D&D Lore Page */}
-        <Route
-          path="/stories/lore"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <DndLorePage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* D&D Characters Page */}
-        <Route
-          path="/stories/characters"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <DndCharactersPage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* D&D Places Page */}
-        <Route
-          path="/stories/places"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <DndPlacesPage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* D&D Items Page */}
-        <Route
-          path="/stories/items"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <DndItemsPage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* D&D Book Page */}
-        <Route
-          path="/stories/books/:bookId"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <DndBookPage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* D&D Episode Page */}
-        <Route
-          path="/stories/books/:bookId/pages/:episodeId"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <DndEpisodePage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* D&D Authors Page */}
-        <Route
-          path="/stories/authors"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <DndAuthorsPage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* D&D Timeline Page */}
-        <Route
-          path="/stories/timeline"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <DndTimelinePage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* ===== Serfs & Frauds // Black Ragnarok Archive Terminal (/snf) ===== */}
-        <Route
-          path="/snf"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfHubPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/archive"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfArchivePage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/archive/:bookId"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfVolumePage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/archive/:bookId/:episodeId"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfDossierPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/personnel"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfPersonnelPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/sites"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfSitesPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/evidence"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfEvidencePage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/agents"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfAgentsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/board"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfBoardPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/settings"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfSettingsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/snf/*"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfNotFoundPage />
-            </Suspense>
-          }
-        />
-        {/* ===== The Reading Room — bookstore (/snf-v3) ===== */}
-        <Route
-          path="/bookshelf"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfV3ShelfPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/bookshelf/read/:bookId/:episodeId"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfV3ReadPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/bookshelf/*"
-          element={
-            <Suspense fallback={<Loading />}>
-              <SnfV3ShelfPage />
+              <StoriesPage />
             </Suspense>
           }
         />
@@ -3486,23 +3214,6 @@ const AnimatedRoutes = ({
             >
               <Suspense fallback={<Loading />}>
                 <PinnedAppPage />
-              </Suspense>
-            </motion.div>
-          }
-        />
-        {/* D&D specific 404 page */}
-        <Route
-          path="/stories/*"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <DndNotFoundPage />
               </Suspense>
             </motion.div>
           }

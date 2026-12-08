@@ -18,7 +18,6 @@ import {
 import { useAnimation } from '../../context/AnimationContext';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import { useAchievements } from '../../context/AchievementContext';
-import { DndContext } from '../../context/DndContext';
 import CustomToggle from '../../components/CustomToggle';
 import CustomDropdown from '../../components/CustomDropdown';
 import Seo from '../../components/Seo';
@@ -186,19 +185,6 @@ const SettingsPage = () => {
     isFalloutVignetteEnabled,
     toggleFalloutVignette,
   } = useVisualSettings();
-
-  const {
-    isLightningEnabled,
-    toggleLightning,
-    isLootDiscoveryEnabled,
-    toggleLootDiscovery,
-    isFireOverlayEnabled,
-    toggleFireOverlay,
-    isFireParticlesEnabled,
-    toggleFireParticles,
-    isViewportFrameEnabled,
-    toggleViewportFrame,
-  } = React.useContext(DndContext);
 
   const { addToast } = useToast();
 
@@ -823,57 +809,6 @@ const SettingsPage = () => {
                 label="Splash Text"
                 checked={isSplashTextEnabled}
                 onChange={toggleSplashText}
-                fontClass="font-outfit"
-              />
-            </div>
-          </Section>
-
-          {/* DND Experience Settings */}
-          <Section
-            id="dnd"
-            title="DND Experience"
-            icon={<FilmStripIcon />}
-            delay={0.32}
-          >
-            <p className="mb-10 text-gray-500 font-mono text-[10px] uppercase tracking-[0.2em]">
-              Fine-tune the immersive effects of the "From Serfs and Frauds"
-              archives.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              <CustomToggle
-                id="dnd-lightning"
-                label="Lightning Strikes"
-                checked={isLightningEnabled}
-                onChange={toggleLightning}
-                fontClass="font-outfit"
-              />
-              <CustomToggle
-                id="dnd-loot"
-                label="Loot Discovery"
-                checked={isLootDiscoveryEnabled}
-                onChange={toggleLootDiscovery}
-                fontClass="font-outfit"
-              />
-              <CustomToggle
-                id="dnd-fire-overlay"
-                label="Fire Overlay"
-                checked={isFireOverlayEnabled}
-                onChange={toggleFireOverlay}
-                fontClass="font-outfit"
-              />
-              <CustomToggle
-                id="dnd-fire-particles"
-                label="Fire Particles"
-                checked={isFireParticlesEnabled}
-                onChange={toggleFireParticles}
-                fontClass="font-outfit"
-              />
-              <CustomToggle
-                id="dnd-frame"
-                label="Viewport Frame"
-                checked={isViewportFrameEnabled}
-                onChange={toggleViewportFrame}
                 fontClass="font-outfit"
               />
             </div>

@@ -15,7 +15,6 @@ import {
   SidebarSimpleIcon,
   SparkleIcon,
   SquaresFourIcon,
-  SwordIcon,
   TextAaIcon,
   TrashIcon,
   TrophyIcon,
@@ -27,7 +26,6 @@ import { useAchievements } from '../../context/AchievementContext';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import { useToast } from '../../hooks/useToast';
 import { useHomepageOrder } from '../../context/HomepageOrderContext';
-import { DndContext } from '../../context/DndContext';
 import {
   KEY_SIDEBAR_STATE,
   KEY_APPS_COLLAPSED_CATEGORIES,
@@ -80,7 +78,6 @@ const SECTIONS = [
   { id: 'motion', label: 'Companions' },
   { id: 'visual-matrix', label: 'Modes' },
   { id: 'atmosphere', label: 'Atmosphere' },
-  { id: 'dnd', label: 'Serfs & frauds' },
   { id: 'feedback', label: 'Proofs' },
   { id: 'advanced', label: 'Data' },
 ];
@@ -278,19 +275,6 @@ const BlissSettingsPage = () => {
     isFalloutVignetteEnabled,
     toggleFalloutVignette,
   } = useVisualSettings();
-
-  const {
-    isLightningEnabled,
-    toggleLightning,
-    isLootDiscoveryEnabled,
-    toggleLootDiscovery,
-    isFireOverlayEnabled,
-    toggleFireOverlay,
-    isFireParticlesEnabled,
-    toggleFireParticles,
-    isViewportFrameEnabled,
-    toggleViewportFrame,
-  } = React.useContext(DndContext);
 
   const { addToast } = useToast();
   const { sectionOrder, toggleSectionOrder, resetSectionOrder } =
@@ -928,88 +912,6 @@ const BlissSettingsPage = () => {
               </div>
             )}
           </div>
-        </BlissWindow>
-
-        {/* ── SERFS & FRAUDS ──────────────────────────────────────────── */}
-        <BlissWindow
-          id="dnd"
-          title="Serfs & frauds"
-          icon={SwordIcon}
-          tone="red"
-          titleId="bl-settings-dnd"
-          className="scroll-mt-20"
-        >
-          <GroupIntro icon={SwordIcon} tone="red">
-            Immersive effects for the &ldquo;from serfs and frauds&rdquo; d&amp;d
-            archive.
-          </GroupIntro>
-          <RowList>
-            <SettingRow
-              number={nextNo()}
-              heading="Lightning strikes"
-              description="Occasional flashes across the story sheet."
-              control={
-                <BlissSwitch
-                  id="dnd-lightning"
-                  label="Lightning strikes"
-                  checked={isLightningEnabled}
-                  onChange={toggleLightning}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="Loot discovery"
-              description="Found objects announce themselves when passed."
-              control={
-                <BlissSwitch
-                  id="dnd-loot"
-                  label="Loot discovery"
-                  checked={isLootDiscoveryEnabled}
-                  onChange={toggleLootDiscovery}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="Fire overlay"
-              description="A slow ember halo along the page edges."
-              control={
-                <BlissSwitch
-                  id="dnd-fire-overlay"
-                  label="Fire overlay"
-                  checked={isFireOverlayEnabled}
-                  onChange={toggleFireOverlay}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="Fire particles"
-              description="Rising embers, drifting across the reading area."
-              control={
-                <BlissSwitch
-                  id="dnd-fire-particles"
-                  label="Fire particles"
-                  checked={isFireParticlesEnabled}
-                  onChange={toggleFireParticles}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="Viewport frame"
-              description="A parchment-style border around the whole page."
-              control={
-                <BlissSwitch
-                  id="dnd-frame"
-                  label="Viewport frame"
-                  checked={isViewportFrameEnabled}
-                  onChange={toggleViewportFrame}
-                />
-              }
-            />
-          </RowList>
         </BlissWindow>
 
         {/* ── PROOFS ──────────────────────────────────────────────────── */}

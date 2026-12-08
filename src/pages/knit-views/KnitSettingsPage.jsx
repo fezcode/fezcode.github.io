@@ -7,7 +7,6 @@ import { useAchievements } from '../../context/AchievementContext';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import { useToast } from '../../hooks/useToast';
 import { useHomepageOrder } from '../../context/HomepageOrderContext';
-import { DndContext } from '../../context/DndContext';
 import {
   KEY_SIDEBAR_STATE,
   KEY_APPS_COLLAPSED_CATEGORIES,
@@ -186,19 +185,6 @@ const KnitSettingsPage = () => {
     isFalloutVignetteEnabled,
     toggleFalloutVignette,
   } = useVisualSettings();
-
-  const {
-    isLightningEnabled,
-    toggleLightning,
-    isLootDiscoveryEnabled,
-    toggleLootDiscovery,
-    isFireOverlayEnabled,
-    toggleFireOverlay,
-    isFireParticlesEnabled,
-    toggleFireParticles,
-    isViewportFrameEnabled,
-    toggleViewportFrame,
-  } = React.useContext(DndContext);
 
   const { addToast } = useToast();
   const { sectionOrder, toggleSectionOrder, resetSectionOrder } =
@@ -765,81 +751,6 @@ const KnitSettingsPage = () => {
               </div>
             )}
           </div>
-        </section>
-
-        {/* ── SERFS & FRAUDS ──────────────────────────────────────────── */}
-        <section id="dnd">
-          <SectionHead
-            label="SERFS & FRAUDS"
-            blurb='Immersive effects for the "from serfs and frauds" d&d archive.'
-          />
-          <ol className="list-none m-0 p-0">
-            <SettingRow
-              number={nextNo()}
-              heading="LIGHTNING STRIKES"
-              description="Occasional flashes across the story sheet."
-              control={
-                <KnitToggle
-                  id="dnd-lightning"
-                  label="Lightning strikes"
-                  checked={isLightningEnabled}
-                  onChange={toggleLightning}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="LOOT DISCOVERY"
-              description="Found objects announce themselves when passed."
-              control={
-                <KnitToggle
-                  id="dnd-loot"
-                  label="Loot discovery"
-                  checked={isLootDiscoveryEnabled}
-                  onChange={toggleLootDiscovery}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="FIRE OVERLAY"
-              description="A slow ember halo along the page edges."
-              control={
-                <KnitToggle
-                  id="dnd-fire-overlay"
-                  label="Fire overlay"
-                  checked={isFireOverlayEnabled}
-                  onChange={toggleFireOverlay}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="FIRE PARTICLES"
-              description="Rising embers, drifting across the reading area."
-              control={
-                <KnitToggle
-                  id="dnd-fire-particles"
-                  label="Fire particles"
-                  checked={isFireParticlesEnabled}
-                  onChange={toggleFireParticles}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="VIEWPORT FRAME"
-              description="A parchment-style border around the whole page."
-              control={
-                <KnitToggle
-                  id="dnd-frame"
-                  label="Viewport frame"
-                  checked={isViewportFrameEnabled}
-                  onChange={toggleViewportFrame}
-                />
-              }
-            />
-          </ol>
         </section>
 
         {/* ── PROOFS ──────────────────────────────────────────────────── */}

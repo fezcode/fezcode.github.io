@@ -14,7 +14,6 @@ import { useAchievements } from '../../context/AchievementContext';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import { useToast } from '../../hooks/useToast';
 import { useHomepageOrder } from '../../context/HomepageOrderContext';
-import { DndContext } from '../../context/DndContext';
 import {
   KEY_SIDEBAR_STATE,
   KEY_APPS_COLLAPSED_CATEGORIES,
@@ -204,19 +203,6 @@ const TerracottaSettingsPage = () => {
     isFalloutVignetteEnabled,
     toggleFalloutVignette,
   } = useVisualSettings();
-
-  const {
-    isLightningEnabled,
-    toggleLightning,
-    isLootDiscoveryEnabled,
-    toggleLootDiscovery,
-    isFireOverlayEnabled,
-    toggleFireOverlay,
-    isFireParticlesEnabled,
-    toggleFireParticles,
-    isViewportFrameEnabled,
-    toggleViewportFrame,
-  } = React.useContext(DndContext);
 
   const { addToast } = useToast();
   const { sectionOrder, toggleSectionOrder, resetSectionOrder } =
@@ -861,91 +847,9 @@ const TerracottaSettingsPage = () => {
           </div>
         </section>
 
-        <section id="dnd" className="pt-20">
-          <TerracottaChapter
-            numeral="V"
-            label="Serfs & Frauds"
-            title={
-              <>
-                The <ChapterEm>hearth-fire</ChapterEm> of the archive.
-              </>
-            }
-            blurb={
-              'Immersive effects for the "From Serfs and Frauds" D&D archive.'
-            }
-          />
-          <ol className="border-t border-[#1A161320]">
-            <SettingRow
-              number={33}
-              heading="Lightning strikes"
-              description="Occasional flashes across the story sheet."
-              control={
-                <TerracottaToggle
-                  id="dnd-lightning"
-                  label="Lightning"
-                  checked={isLightningEnabled}
-                  onChange={toggleLightning}
-                />
-              }
-            />
-            <SettingRow
-              number={34}
-              heading="Loot discovery"
-              description="Found objects announce themselves when passed."
-              control={
-                <TerracottaToggle
-                  id="dnd-loot"
-                  label="Loot"
-                  checked={isLootDiscoveryEnabled}
-                  onChange={toggleLootDiscovery}
-                />
-              }
-            />
-            <SettingRow
-              number={35}
-              heading="Fire overlay"
-              description="A slow ember halo along the page edges."
-              control={
-                <TerracottaToggle
-                  id="dnd-fire-overlay"
-                  label="Fire"
-                  checked={isFireOverlayEnabled}
-                  onChange={toggleFireOverlay}
-                />
-              }
-            />
-            <SettingRow
-              number={36}
-              heading="Fire particles"
-              description="Rising embers, drifting across the reading area."
-              control={
-                <TerracottaToggle
-                  id="dnd-fire-particles"
-                  label="Embers"
-                  checked={isFireParticlesEnabled}
-                  onChange={toggleFireParticles}
-                />
-              }
-            />
-            <SettingRow
-              number={37}
-              heading="Viewport frame"
-              description="A parchment-style border around the whole page."
-              control={
-                <TerracottaToggle
-                  id="dnd-frame"
-                  label="Frame"
-                  checked={isViewportFrameEnabled}
-                  onChange={toggleViewportFrame}
-                />
-              }
-            />
-          </ol>
-        </section>
-
         <section id="feedback" className="pt-20">
           <TerracottaChapter
-            numeral="VI"
+            numeral="V"
             label="Feedback proofs"
             title={
               <>
@@ -991,7 +895,7 @@ const TerracottaSettingsPage = () => {
 
         <section id="advanced" className="pt-20">
           <TerracottaChapter
-            numeral="VII"
+            numeral="VI"
             label="Data administration"
             title={
               <>
@@ -1048,7 +952,7 @@ const TerracottaSettingsPage = () => {
 
         <section id="danger-zone" className="pt-20">
           <TerracottaChapter
-            numeral="VIII"
+            numeral="VII"
             label="Clean slate"
             title={
               <>

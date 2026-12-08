@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { staticRoutes } from './routes.js';
 import piml from 'piml';
+import { normaliseStories } from '../src/stories/storiesData.js';
 
 const PUBLIC = 'public';
 
@@ -106,6 +107,42 @@ function storyBookRoutes() {
   for (const [book, eps] of bookEpisodes) {
     for (const ep of eps) out.add(`/stories/books/${book}/pages/${ep}`);
   }
+  return out;
+}
+
+// Every character, place and item has its own dossier page. The ids are the
+// ones the stories module derives from the names, so the same normaliser the
+// page uses is run here over the same files.
+export function storyEntries() {
+  const read = (file, key) => {
+    const path = join(PUBLIC, 'stories', file);
+    if (!existsSync(path)) return [];
+    try {
+      return piml.parse(readFileSync(path, 'utf8'))[key] || [];
+    } catch {
+      return [];
+    }
+  };
+  const data = normaliseStories({
+    books: read('books_en.piml', 'books'),
+    characters: read('characters.piml', 'characters'),
+    places: read('places.piml', 'places'),
+    items: read(join('meta-items', 'items.piml'), 'items'),
+  });
+  const out = [];
+  const add = (section, label, entries) => {
+    for (const entry of entries || []) {
+      out.push({
+        route: `/stories/${section}/${entry.id}`,
+        label,
+        name: entry.name,
+        description: entry.description,
+      });
+    }
+  };
+  add('characters', 'Characters', data.characters);
+  add('places', 'Places', data.places);
+  add('items', 'Items', data.items);
   return out;
 }
 
@@ -223,6 +260,7 @@ export function discoverAllRoutes() {
   for (const r of logsRoutes()) all.add(r);
   for (const r of discoveryRoutes()) all.add(r);
   for (const r of storyBookRoutes()) all.add(r);
+  for (const entry of storyEntries()) all.add(entry.route);
   for (const r of demystifyRoutes()) all.add(r);
   for (const r of vocabRoutes()) all.add(r);
   for (const r of wordupRoutes()) all.add(r);

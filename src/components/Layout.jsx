@@ -55,10 +55,6 @@ import Banner from './Banner';
 import SyntaxSprite from './SyntaxSprite';
 import { useProjects } from '../utils/projectParser';
 
-import { DndProvider } from '../context/DndContext';
-import { SnfProvider } from '../context/SnfContext';
-import { SnfV3Provider } from '../context/SnfV3Context';
-
 const Layout = ({
   children,
   toggleModal,
@@ -99,9 +95,10 @@ const Layout = ({
     ].includes(location.pathname);
   const isGraphPage = location.pathname.startsWith('/graph');
   const isTerminalPage = location.pathname.startsWith('/terminal');
-  const isBookshelfPage = location.pathname.startsWith('/bookshelf');
-  const isSnfPage = location.pathname.startsWith('/snf');
-  const isSnfAny = isSnfPage || isBookshelfPage;
+  // From Serfs and Frauds is a full-screen app of its own: no site chrome.
+  const isStoriesPage =
+    location.pathname === '/stories' ||
+    location.pathname.startsWith('/stories/');
 
   // Check for special project styles that require hiding the default layout
   const projectSlug = location.pathname.startsWith('/projects/')
@@ -160,18 +157,16 @@ const Layout = ({
     isSpecialProject ||
     isTheVaguePage ||
     isTerminalPage ||
-    isSnfAny ||
     isDemystifyPage ||
     isColophonPage ||
     isWordupPage ||
+    isStoriesPage ||
     (isAppDetail && isAppFullscreen);
 
-  const mainContent = location.pathname.startsWith('/stories') ? (
-    <DndProvider>{children}</DndProvider>
-  ) : isBookshelfPage ? (
-    <SnfV3Provider>{children}</SnfV3Provider>
-  ) : isSnfPage ? (
-    <SnfProvider>{children}</SnfProvider>
+  // The stories app is rendered bare, outside the theme frame, so no theme's
+  // descendant rules (fonts, scrollbars, motion switches) reach into it.
+  const mainContent = isStoriesPage ? (
+    children
   ) : (
     <div
       className={`${
@@ -383,8 +378,11 @@ const Layout = ({
 
   return (
     <>
-      {!isSnfAny && !isImmersiveShowcase && !isWordupPage && !isGraphPage && <Banner />}
-      {!isSnfAny && <FalloutOverlay />}
+      {!isImmersiveShowcase &&
+        !isWordupPage &&
+        !isGraphPage &&
+        !isStoriesPage && <Banner />}
+      {!isStoriesPage && <FalloutOverlay />}
       {isGarden && !hideLayout && <DigitalFlowers />}
       {isAutumn && !hideLayout && <DigitalLeaves />}
       {isRain && !hideLayout && <NaturalRain />}
@@ -397,7 +395,10 @@ const Layout = ({
       />
       {!hideLayout && <SidePanel />}
       {mainContent}
-      {!isSnfAny && !isImmersiveShowcase && !isWordupPage && !isGraphPage && <SyntaxSprite />}
+      {!isImmersiveShowcase &&
+        !isWordupPage &&
+        !isGraphPage &&
+        !isStoriesPage && <SyntaxSprite />}
     </>
   );
 };

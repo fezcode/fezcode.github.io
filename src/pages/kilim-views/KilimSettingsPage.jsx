@@ -7,7 +7,6 @@ import { useAchievements } from '../../context/AchievementContext';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import { useToast } from '../../hooks/useToast';
 import { useHomepageOrder } from '../../context/HomepageOrderContext';
-import { DndContext } from '../../context/DndContext';
 import {
   KEY_SIDEBAR_STATE,
   KEY_APPS_COLLAPSED_CATEGORIES,
@@ -37,7 +36,6 @@ const TAG_INDEX = [
   { id: 'motion', label: 'Companions' },
   { id: 'atmosphere', label: 'Atmosphere' },
   { id: 'visual-matrix', label: 'Modes' },
-  { id: 'dnd', label: 'Serfs & Frauds' },
   { id: 'feedback', label: 'Proofs' },
   { id: 'advanced', label: 'Data' },
 ];
@@ -215,19 +213,6 @@ const KilimSettingsPage = () => {
     isFalloutVignetteEnabled,
     toggleFalloutVignette,
   } = useVisualSettings();
-
-  const {
-    isLightningEnabled,
-    toggleLightning,
-    isLootDiscoveryEnabled,
-    toggleLootDiscovery,
-    isFireOverlayEnabled,
-    toggleFireOverlay,
-    isFireParticlesEnabled,
-    toggleFireParticles,
-    isViewportFrameEnabled,
-    toggleViewportFrame,
-  } = React.useContext(DndContext);
 
   const { addToast } = useToast();
   const { sectionOrder, toggleSectionOrder, resetSectionOrder } =
@@ -822,82 +807,6 @@ const KilimSettingsPage = () => {
                   }
                 />
               ))}
-            </ol>
-          </CareTag>
-
-          {/* ── SERFS & FRAUDS ──────────────────────────────────────── */}
-          <CareTag
-            id="dnd"
-            code="07"
-            label="SERFS & FRAUDS"
-            blurb='Immersive effects for the "from serfs and frauds" d&d archive.'
-          >
-            <ol className="klm-settings-list">
-              <SettingRow
-                number={nextNo()}
-                heading="Lightning strikes"
-                description="Occasional flashes across the story sheet."
-                control={
-                  <KilimSwitch
-                    id="dnd-lightning"
-                    label="Lightning strikes"
-                    checked={isLightningEnabled}
-                    onChange={toggleLightning}
-                  />
-                }
-              />
-              <SettingRow
-                number={nextNo()}
-                heading="Loot discovery"
-                description="Found objects announce themselves when passed."
-                control={
-                  <KilimSwitch
-                    id="dnd-loot"
-                    label="Loot discovery"
-                    checked={isLootDiscoveryEnabled}
-                    onChange={toggleLootDiscovery}
-                  />
-                }
-              />
-              <SettingRow
-                number={nextNo()}
-                heading="Fire overlay"
-                description="A slow ember halo along the page edges."
-                control={
-                  <KilimSwitch
-                    id="dnd-fire-overlay"
-                    label="Fire overlay"
-                    checked={isFireOverlayEnabled}
-                    onChange={toggleFireOverlay}
-                  />
-                }
-              />
-              <SettingRow
-                number={nextNo()}
-                heading="Fire particles"
-                description="Rising embers, drifting across the reading area."
-                control={
-                  <KilimSwitch
-                    id="dnd-fire-particles"
-                    label="Fire particles"
-                    checked={isFireParticlesEnabled}
-                    onChange={toggleFireParticles}
-                  />
-                }
-              />
-              <SettingRow
-                number={nextNo()}
-                heading="Viewport frame"
-                description="A parchment-style border around the whole page."
-                control={
-                  <KilimSwitch
-                    id="dnd-frame"
-                    label="Viewport frame"
-                    checked={isViewportFrameEnabled}
-                    onChange={toggleViewportFrame}
-                  />
-                }
-              />
             </ol>
           </CareTag>
 

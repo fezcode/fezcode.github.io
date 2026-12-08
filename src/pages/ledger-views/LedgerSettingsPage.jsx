@@ -7,7 +7,6 @@ import { useAchievements } from '../../context/AchievementContext';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import { useToast } from '../../hooks/useToast';
 import { useHomepageOrder } from '../../context/HomepageOrderContext';
-import { DndContext } from '../../context/DndContext';
 import {
   KEY_SIDEBAR_STATE,
   KEY_APPS_COLLAPSED_CATEGORIES,
@@ -27,7 +26,7 @@ import '../../styles/Ledger.css';
  * codex keeps, written as numbered entries with dotted leaders running from
  * each entry's name to its control. Mirrors the full MistSettingsPage
  * contract: theme + reader + fonts + companions + visual matrix + fallout +
- * serfs & frauds + toast proofs + data administration + clean slate.
+ * toast proofs + data administration + clean slate.
  */
 
 /** [ON]/[OFF] switch written as a chip that fills with ink when set. */
@@ -244,19 +243,6 @@ const LedgerSettingsPage = () => {
     isFalloutVignetteEnabled,
     toggleFalloutVignette,
   } = useVisualSettings();
-
-  const {
-    isLightningEnabled,
-    toggleLightning,
-    isLootDiscoveryEnabled,
-    toggleLootDiscovery,
-    isFireOverlayEnabled,
-    toggleFireOverlay,
-    isFireParticlesEnabled,
-    toggleFireParticles,
-    isViewportFrameEnabled,
-    toggleViewportFrame,
-  } = React.useContext(DndContext);
 
   const { addToast } = useToast();
   const { sectionOrder, toggleSectionOrder, resetSectionOrder } =
@@ -867,81 +853,6 @@ const LedgerSettingsPage = () => {
               </div>
             )}
           </div>
-        </section>
-
-        {/* ── SERFS & FRAUDS ──────────────────────────────────────────── */}
-        <section id="dnd">
-          <SectionHead
-            label="SERFS & FRAUDS"
-            blurb='Immersive effects for the "from serfs and frauds" d&d archive.'
-          />
-          <ol className="list-none m-0 p-0">
-            <SettingRow
-              number={nextNo()}
-              heading="LIGHTNING STRIKES"
-              description="Occasional flashes across the story sheet."
-              control={
-                <LedgerToggle
-                  id="dnd-lightning"
-                  label="Lightning strikes"
-                  checked={isLightningEnabled}
-                  onChange={toggleLightning}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="LOOT DISCOVERY"
-              description="Found objects announce themselves when passed."
-              control={
-                <LedgerToggle
-                  id="dnd-loot"
-                  label="Loot discovery"
-                  checked={isLootDiscoveryEnabled}
-                  onChange={toggleLootDiscovery}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="FIRE OVERLAY"
-              description="A slow ember halo along the page edges."
-              control={
-                <LedgerToggle
-                  id="dnd-fire-overlay"
-                  label="Fire overlay"
-                  checked={isFireOverlayEnabled}
-                  onChange={toggleFireOverlay}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="FIRE PARTICLES"
-              description="Rising embers, drifting across the reading area."
-              control={
-                <LedgerToggle
-                  id="dnd-fire-particles"
-                  label="Fire particles"
-                  checked={isFireParticlesEnabled}
-                  onChange={toggleFireParticles}
-                />
-              }
-            />
-            <SettingRow
-              number={nextNo()}
-              heading="VIEWPORT FRAME"
-              description="A parchment-style border around the whole page."
-              control={
-                <LedgerToggle
-                  id="dnd-frame"
-                  label="Viewport frame"
-                  checked={isViewportFrameEnabled}
-                  onChange={toggleViewportFrame}
-                />
-              }
-            />
-          </ol>
         </section>
 
         {/* ── PROOFS ──────────────────────────────────────────────────── */}

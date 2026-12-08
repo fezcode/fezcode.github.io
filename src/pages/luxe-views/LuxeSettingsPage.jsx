@@ -18,7 +18,6 @@ import {
 import { useAnimation } from '../../context/AnimationContext';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import { useAchievements } from '../../context/AchievementContext';
-import { DndContext } from '../../context/DndContext';
 import CustomToggle from '../../components/CustomToggle';
 import CustomDropdown from '../../components/CustomDropdown';
 import Seo from '../../components/Seo';
@@ -99,18 +98,6 @@ const LuxeSettingsPage = () => {
   const { addToast } = useToast();
   const { unlockAchievement, showAchievementToast, toggleAchievementToast } =
     useAchievements();
-  const {
-    isLightningEnabled,
-    toggleLightning,
-    isLootDiscoveryEnabled,
-    toggleLootDiscovery,
-    isFireOverlayEnabled,
-    toggleFireOverlay,
-    isFireParticlesEnabled,
-    toggleFireParticles,
-    isViewportFrameEnabled,
-    toggleViewportFrame,
-  } = React.useContext(DndContext);
   const { sectionOrder, toggleSectionOrder, resetSectionOrder } =
     useHomepageOrder();
 
@@ -723,57 +710,6 @@ const LuxeSettingsPage = () => {
                 </div>
               </motion.div>
             )}
-          </LuxeSection>
-
-          {/* DND Experience */}
-          <LuxeSection
-            id="dnd"
-            title="D&D Pages Effects"
-            icon={<FilmStripIcon />}
-            delay={0.35}
-          >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <CustomToggle
-                id="dnd-lightning"
-                label="Lightning"
-                checked={isLightningEnabled}
-                onChange={toggleLightning}
-                colorTheme="amber"
-                {...toggleClasses}
-              />
-              <CustomToggle
-                id="dnd-loot"
-                label="Loot Feedback"
-                checked={isLootDiscoveryEnabled}
-                onChange={toggleLootDiscovery}
-                colorTheme="amber"
-                {...toggleClasses}
-              />
-              <CustomToggle
-                id="dnd-fire-overlay"
-                label="Fire Overlay"
-                checked={isFireOverlayEnabled}
-                onChange={toggleFireOverlay}
-                colorTheme="amber"
-                {...toggleClasses}
-              />
-              <CustomToggle
-                id="dnd-fire-particles"
-                label="Particles"
-                checked={isFireParticlesEnabled}
-                onChange={toggleFireParticles}
-                colorTheme="amber"
-                {...toggleClasses}
-              />
-              <CustomToggle
-                id="dnd-frame"
-                label="UI Frame"
-                checked={isViewportFrameEnabled}
-                onChange={toggleViewportFrame}
-                colorTheme="amber"
-                {...toggleClasses}
-              />
-            </div>
           </LuxeSection>
 
           {/* Achievements */}

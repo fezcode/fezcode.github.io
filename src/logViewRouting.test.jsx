@@ -28,9 +28,6 @@ vi.mock('./context/SiteConfigContext', () => ({
 vi.mock('./context/CloudMusicContext', () => ({
   CloudMusicProvider: ({ children }) => children,
 }));
-vi.mock('./context/DndContext', () => ({
-  DndProvider: ({ children }) => children,
-}));
 vi.mock('./context/AchievementContext', () => ({
   AchievementProvider: ({ children }) => children,
 }));

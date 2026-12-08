@@ -250,6 +250,21 @@ const generateSitemap = async () => {
     }
   }
 
+  // Add the story dossiers: one page per character, place and item.
+  try {
+    const { storyEntries } = await import('../pages/discoverRoutes.js');
+    storyEntries().forEach(entry => {
+      urls.push({
+        loc: `${baseUrl}${entry.route}`,
+        lastmod: new Date().toISOString(),
+        changefreq: 'monthly',
+        priority: '0.4',
+      });
+    });
+  } catch (error) {
+    console.error('Error reading story dossiers:', error);
+  }
+
   // Add /demystify: the collection registry and each collection's entry index
   // are plain text files, so the hub, every collection and every entry are
   // discovered here rather than listed by hand.

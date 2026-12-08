@@ -13,7 +13,6 @@ import { useAchievements } from '../../context/AchievementContext';
 import { useVisualSettings } from '../../context/VisualSettingsContext';
 import { useToast } from '../../hooks/useToast';
 import { useHomepageOrder } from '../../context/HomepageOrderContext';
-import { DndContext } from '../../context/DndContext';
 import {
   KEY_SIDEBAR_STATE,
   KEY_APPS_COLLAPSED_CATEGORIES,
@@ -321,19 +320,6 @@ const MistSettingsPage = () => {
     isFalloutVignetteEnabled,
     toggleFalloutVignette,
   } = useVisualSettings();
-
-  const {
-    isLightningEnabled,
-    toggleLightning,
-    isLootDiscoveryEnabled,
-    toggleLootDiscovery,
-    isFireOverlayEnabled,
-    toggleFireOverlay,
-    isFireParticlesEnabled,
-    toggleFireParticles,
-    isViewportFrameEnabled,
-    toggleViewportFrame,
-  } = React.useContext(DndContext);
 
   const { addToast } = useToast();
   const { sectionOrder, toggleSectionOrder, resetSectionOrder } =
@@ -954,92 +940,9 @@ const MistSettingsPage = () => {
           </div>
         </section>
 
-        <section id="dnd" className="pt-20">
-          <MistChapter
-            numeral="v"
-            label="serfs & frauds"
-            title={
-              <>
-                the <ChapterEm>hearth-fire</ChapterEm>, seen through fog.
-              </>
-            }
-            blurb={
-              'immersive effects for the "from serfs and frauds" d&d archive.'
-            }
-          />
-          <ol>
-            <MistHorizon tint="rgba(60,72,69,0.18)" />
-            <SettingRow
-              number={33}
-              heading="lightning strikes"
-              description="occasional flashes across the story sheet."
-              control={
-                <MistToggle
-                  id="dnd-lightning"
-                  label="lightning"
-                  checked={isLightningEnabled}
-                  onChange={toggleLightning}
-                />
-              }
-            />
-            <SettingRow
-              number={34}
-              heading="loot discovery"
-              description="found objects announce themselves when passed."
-              control={
-                <MistToggle
-                  id="dnd-loot"
-                  label="loot"
-                  checked={isLootDiscoveryEnabled}
-                  onChange={toggleLootDiscovery}
-                />
-              }
-            />
-            <SettingRow
-              number={35}
-              heading="fire overlay"
-              description="a slow ember halo along the page edges."
-              control={
-                <MistToggle
-                  id="dnd-fire-overlay"
-                  label="fire"
-                  checked={isFireOverlayEnabled}
-                  onChange={toggleFireOverlay}
-                />
-              }
-            />
-            <SettingRow
-              number={36}
-              heading="fire particles"
-              description="rising embers, drifting across the reading area."
-              control={
-                <MistToggle
-                  id="dnd-fire-particles"
-                  label="embers"
-                  checked={isFireParticlesEnabled}
-                  onChange={toggleFireParticles}
-                />
-              }
-            />
-            <SettingRow
-              number={37}
-              heading="viewport frame"
-              description="a parchment-style border around the whole page."
-              control={
-                <MistToggle
-                  id="dnd-frame"
-                  label="frame"
-                  checked={isViewportFrameEnabled}
-                  onChange={toggleViewportFrame}
-                />
-              }
-            />
-          </ol>
-        </section>
-
         <section id="feedback" className="pt-20">
           <MistChapter
-            numeral="vi"
+            numeral="v"
             label="feedback proofs"
             title={
               <>
@@ -1088,7 +991,7 @@ const MistSettingsPage = () => {
 
         <section id="advanced" className="pt-20">
           <MistChapter
-            numeral="vii"
+            numeral="vi"
             label="data administration"
             title={
               <>
@@ -1133,7 +1036,7 @@ const MistSettingsPage = () => {
 
         <section id="danger-zone" className="pt-20">
           <MistChapter
-            numeral="viii"
+            numeral="vii"
             label="clean slate"
             title={
               <>

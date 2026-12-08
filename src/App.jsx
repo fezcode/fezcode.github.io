@@ -20,7 +20,6 @@ import { SidePanelProvider } from './context/SidePanelContext';
 import { HomepageOrderProvider } from './context/HomepageOrderContext';
 import { SiteConfigProvider } from './context/SiteConfigContext';
 import { CloudMusicProvider } from './context/CloudMusicContext';
-import { DndProvider } from './context/DndContext';
 import TinyCloudPlayer from './app/apps/CloudMusicPlayer/components/TinyCloudPlayer';
 import { MotionConfig } from 'framer-motion';
 import { isShelfLogLocation } from './utils/discoveryMode';
@@ -172,29 +171,27 @@ function App() {
         <ToastProvider>
           <SiteConfigProvider>
             <CloudMusicProvider>
-              <DndProvider>
-                <AchievementProvider>
-                  <AchievementListeners />
-                  <HomepageOrderProvider>
-                    <VisualSettingsProvider>
-                      <AppShell
-                        isModalOpen={isModalOpen}
-                        toggleModal={toggleModal}
-                        isSearchVisible={isSearchVisible}
-                        toggleSearch={toggleSearch}
-                        isGenericModalOpen={isGenericModalOpen}
-                        genericModalContent={genericModalContent}
-                        openGenericModal={openGenericModal}
-                        closeGenericModal={closeGenericModal}
-                        isRainActive={isRainActive}
-                        toggleDigitalRain={toggleDigitalRain}
-                        isBSODActive={isBSODActive}
-                        toggleBSOD={toggleBSOD}
-                      />
-                    </VisualSettingsProvider>
-                  </HomepageOrderProvider>
-                </AchievementProvider>
-              </DndProvider>
+              <AchievementProvider>
+                <AchievementListeners />
+                <HomepageOrderProvider>
+                  <VisualSettingsProvider>
+                    <AppShell
+                      isModalOpen={isModalOpen}
+                      toggleModal={toggleModal}
+                      isSearchVisible={isSearchVisible}
+                      toggleSearch={toggleSearch}
+                      isGenericModalOpen={isGenericModalOpen}
+                      genericModalContent={genericModalContent}
+                      openGenericModal={openGenericModal}
+                      closeGenericModal={closeGenericModal}
+                      isRainActive={isRainActive}
+                      toggleDigitalRain={toggleDigitalRain}
+                      isBSODActive={isBSODActive}
+                      toggleBSOD={toggleBSOD}
+                    />
+                  </VisualSettingsProvider>
+                </HomepageOrderProvider>
+              </AchievementProvider>
             </CloudMusicProvider>
           </SiteConfigProvider>
         </ToastProvider>

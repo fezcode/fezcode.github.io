@@ -205,12 +205,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fezcode.com/stories/lore</loc>
-    <lastmod>2026-12-06T23:47:18.703Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://fezcode.com/stories/places</loc>
     <lastmod>2026-12-06T23:47:18.703Z</lastmod>
     <changefreq>monthly</changefreq>

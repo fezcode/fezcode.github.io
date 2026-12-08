@@ -141,7 +141,6 @@ export const staticRoutes = [
   '/stories/authors',
   '/stories/characters',
   '/stories/items',
-  '/stories/lore',
   '/stories/places',
   '/stories/timeline',
   '/terminal',

@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import piml from 'piml';
+import { storyEntries } from '../../pages/discoverRoutes.js';
 
 export const PUBLIC = 'public';
 export const DIST = 'dist/client';
@@ -256,23 +257,19 @@ const STATIC_META = {
     'Meet the authors behind the Dungeons & Dragons stories, From Serfs and Frauds.',
   ],
   '/stories/characters': [
-    'Dramatis Personae | From Serfs and Frauds',
+    'Characters | From Serfs and Frauds',
     'Meet the characters of the Dungeons & Dragons campaign, From Serfs and Frauds.',
   ],
   '/stories/items': [
-    'The Armory | From Serfs and Frauds',
+    'Items | From Serfs and Frauds',
     'Inspect the artifacts and items of the Dungeons & Dragons campaign, From Serfs and Frauds.',
   ],
-  '/stories/lore': [
-    'The Lore | From Serfs and Frauds',
-    "Explore the world's history and tales from the Dungeons & Dragons campaign, From Serfs and Frauds.",
-  ],
   '/stories/places': [
-    'The Atlas | From Serfs and Frauds',
+    'Places | From Serfs and Frauds',
     'Explore the locations and landmarks of the Dungeons & Dragons campaign, From Serfs and Frauds.',
   ],
   '/stories/timeline': [
-    'The Chronology | From Serfs and Frauds',
+    'Timeline | From Serfs and Frauds',
     "A timeline of the world of Thornus, from the end of the Great War to the Fall of St. Jude's, era by era.",
   ],
 };
@@ -335,6 +332,16 @@ function storiesMeta(routeMap) {
         type: 'article',
       });
     }
+  }
+}
+
+function storyEntriesMeta(routeMap) {
+  for (const entry of storyEntries()) {
+    routeMap.set(entry.route, {
+      title: `${entry.name} | ${entry.label} | From Serfs and Frauds`,
+      description: entry.description || undefined,
+      type: 'article',
+    });
   }
 }
 
@@ -414,6 +421,7 @@ export function buildRouteMetaMap() {
   appsMeta(map);
   vocabMeta(map);
   storiesMeta(map);
+  storyEntriesMeta(map);
   demystifyMeta(map);
   tagsMeta(map);
   const posts = readJson(join(PUBLIC, 'posts', 'posts.json')) || [];
