@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" role="img" aria-labelledby="t d">
+  <title id="t">The four roles in OAuth</title>
+  <desc id="d">Four boxes. You, the resource owner, use the client app and log in at the authorization server. The authorization server issues a token to the client. The client calls the resource server, the API, with that token. The resource server trusts tokens the authorization server issued.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c1917"/></marker>
+  </defs>
+  <rect width="900" height="480" rx="20" fill="#f8f5ee"/>
+  <text x="40" y="50" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="24" font-weight="800" fill="#1c1917" letter-spacing="1">FOUR ROLES IN EVERY OAUTH FLOW</text>
+
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif">
+    <rect x="60" y="90" width="340" height="110" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+    <text x="80" y="124" font-size="13" font-weight="800" fill="#b45309" letter-spacing="1.5">RESOURCE OWNER</text>
+    <text x="80" y="154" font-size="22" font-weight="800" fill="#1c1917">You</text>
+    <text x="80" y="182" font-size="14" fill="#57534e">owns the photos, holds the password</text>
+
+    <rect x="500" y="90" width="340" height="110" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+    <text x="520" y="124" font-size="13" font-weight="800" fill="#1d4ed8" letter-spacing="1.5">CLIENT</text>
+    <text x="520" y="154" font-size="22" font-weight="800" fill="#1c1917">PhotoPrint app</text>
+    <text x="520" y="182" font-size="14" fill="#57534e">wants your photos, never your password</text>
+
+    <rect x="60" y="300" width="340" height="110" rx="12" fill="#d1fae5" stroke="#047857" stroke-width="3"/>
+    <text x="80" y="334" font-size="13" font-weight="800" fill="#047857" letter-spacing="1.5">AUTHORIZATION SERVER</text>
+    <text x="80" y="364" font-size="22" font-weight="800" fill="#1c1917">accounts.google.com</text>
+    <text x="80" y="392" font-size="14" fill="#57534e">checks who you are, hands out tokens</text>
+
+    <rect x="500" y="300" width="340" height="110" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="3"/>
+    <text x="520" y="334" font-size="13" font-weight="800" fill="#6d28d9" letter-spacing="1.5">RESOURCE SERVER</text>
+    <text x="520" y="364" font-size="22" font-weight="800" fill="#1c1917">Photos API</text>
+    <text x="520" y="392" font-size="14" fill="#57534e">serves data to whoever has a token</text>
+  </g>
+
+  <g stroke="#1c1917" stroke-width="2.5" fill="none" marker-end="url(#ah)">
+    <line x1="404" y1="145" x2="494" y2="145"/>
+    <line x1="230" y1="204" x2="230" y2="294"/>
+    <line x1="404" y1="296" x2="496" y2="206"/>
+    <line x1="670" y1="204" x2="670" y2="294"/>
+  </g>
+  <line x1="406" y1="355" x2="494" y2="355" stroke="#1c1917" stroke-width="2.5" stroke-dasharray="6 5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+  <g font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" font-weight="700" fill="#1c1917">
+    <text x="450" y="135" text-anchor="middle">uses</text>
+    <text x="244" y="246">logs in,</text>
+    <text x="244" y="263">clicks "Allow"</text>
+    <text x="462" y="268">token</text>
+    <text x="684" y="246">calls the API</text>
+    <text x="684" y="263">with the token</text>
+    <text x="450" y="345" text-anchor="middle">trust</text>
+  </g>
+  <text x="450" y="452" text-anchor="middle" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#57534e">The client gets a key that opens one door, for a while. It never sees the password.</text>
+</svg>

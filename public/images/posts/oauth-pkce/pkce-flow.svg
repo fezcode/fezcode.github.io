@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 740" role="img" aria-labelledby="t d">
+  <title id="t">The authorization code flow with PKCE</title>
+  <desc id="d">Three lifelines: browser, client app, auth server. The client makes a random code verifier and hashes it into a code challenge. The /authorize request carries the code challenge and method S256. The auth server stores the challenge next to the code it issues. The code comes back through the browser. The client posts the code and the original code verifier to /token over the back channel. The server hashes the verifier and compares it with the stored challenge; they match, so it returns an access token.</desc>
+  <defs>
+    <marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+    <marker id="ahB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+  </defs>
+  <rect width="960" height="740" rx="20" fill="#f8f5ee"/>
+  <text x="40" y="44" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="24" font-weight="800" fill="#1c1917" letter-spacing="1">THE SAME FLOW, WITH PKCE</text>
+  <text x="40" y="70" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#57534e">Highlighted parts are new. Nothing else changes.</text>
+
+  <rect x="20" y="478" width="920" height="200" rx="10" fill="#dbeafe" opacity="0.55"/>
+  <text x="932" y="666" text-anchor="end" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="800" fill="#1d4ed8" letter-spacing="1.5">BACK CHANNEL</text>
+
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="800" text-anchor="middle">
+    <rect x="50" y="88" width="140" height="46" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+    <text x="120" y="117" fill="#1c1917">Browser (you)</text>
+    <rect x="330" y="88" width="140" height="46" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+    <text x="400" y="117" fill="#1c1917">Client app</text>
+    <rect x="690" y="88" width="160" height="46" rx="10" fill="#d1fae5" stroke="#047857" stroke-width="3"/>
+    <text x="770" y="117" fill="#1c1917">Auth server</text>
+  </g>
+  <g stroke="#a8a29e" stroke-width="2" stroke-dasharray="2 6">
+    <line x1="120" y1="134" x2="120" y2="690"/>
+    <line x1="400" y1="134" x2="400" y2="690"/>
+    <line x1="770" y1="134" x2="770" y2="690"/>
+  </g>
+
+  <!-- notes -->
+  <g font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-size="12.5" fill="#1c1917">
+    <rect x="225" y="152" width="350" height="56" rx="8" fill="#fde68a" stroke="#1c1917" stroke-width="2"/>
+    <text x="240" y="175"><tspan font-weight="800">1.</tspan> verifier  = random(32 bytes)</text>
+    <text x="240" y="196">   challenge = B64URL(SHA256(verifier))</text>
+
+    <rect x="590" y="314" width="350" height="56" rx="8" fill="#fde68a" stroke="#1c1917" stroke-width="2"/>
+    <text x="605" y="337"><tspan font-weight="800">3.</tspan> you sign in and click "Allow";</text>
+    <text x="605" y="358">   server saves challenge with code</text>
+
+    <rect x="580" y="556" width="360" height="56" rx="8" fill="#fde68a" stroke="#1c1917" stroke-width="2"/>
+    <text x="595" y="579"><tspan font-weight="800">6.</tspan> B64URL(SHA256(verifier))</text>
+    <text x="595" y="600">   equals saved challenge?  ✓ yes</text>
+  </g>
+
+  <g fill="none" stroke-width="2.5">
+    <line x1="400" y1="240" x2="126" y2="240" stroke="#b45309" stroke-dasharray="8 5" marker-end="url(#ahA)"/>
+    <line x1="120" y1="290" x2="764" y2="290" stroke="#b45309" stroke-dasharray="8 5" marker-end="url(#ahA)"/>
+    <line x1="770" y1="410" x2="126" y2="410" stroke="#b45309" stroke-dasharray="8 5" marker-end="url(#ahA)"/>
+    <line x1="120" y1="455" x2="394" y2="455" stroke="#b45309" stroke-dasharray="8 5" marker-end="url(#ahA)"/>
+    <line x1="400" y1="530" x2="764" y2="530" stroke="#1d4ed8" marker-end="url(#ahB)"/>
+    <line x1="770" y1="645" x2="406" y2="645" stroke="#1d4ed8" marker-end="url(#ahB)"/>
+  </g>
+
+  <g font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#1c1917" stroke="#f8f5ee" stroke-width="6" stroke-linejoin="round" paint-order="stroke">
+    <text x="260" y="231" text-anchor="middle"><tspan font-weight="800">2.</tspan> 302 redirect</text>
+    <text x="442" y="281" text-anchor="middle">GET /authorize?…&amp;<tspan font-weight="800" fill="#b45309">code_challenge=E9Mel…&amp;code_challenge_method=S256</tspan></text>
+    <text x="445" y="401" text-anchor="middle"><tspan font-weight="800">4.</tspan> 302 → /callback?code=SplxlOBe</text>
+    <text x="260" y="446" text-anchor="middle">?code=SplxlOBe</text>
+  </g>
+  <g font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#1c1917">
+    <text x="585" y="503" text-anchor="middle"><tspan font-weight="800">5.</tspan> POST /token  code=SplxlOBe</text>
+    <text x="585" y="521" text-anchor="middle" font-weight="800" fill="#1d4ed8">&amp;code_verifier=dBjft…</text>
+    <text x="585" y="636" text-anchor="middle"><tspan font-weight="800">7.</tspan> { "access_token": "eyJ…" }</text>
+  </g>
+
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#1c1917">
+    <line x1="40" y1="712" x2="90" y2="712" stroke="#b45309" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <text x="100" y="717">front channel: the challenge goes here (safe to leak)</text>
+    <line x1="560" y1="712" x2="610" y2="712" stroke="#1d4ed8" stroke-width="2.5"/>
+    <text x="620" y="717">back channel: the verifier goes here</text>
+  </g>
+</svg>

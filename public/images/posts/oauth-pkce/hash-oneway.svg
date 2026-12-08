@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="t d">
+  <title id="t">From code verifier to code challenge</title>
+  <desc id="d">The code verifier dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk goes through SHA-256, producing 32 bytes beginning 13 d3 1e 96, which are then encoded with base64url without padding, giving the code challenge E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM. The verifier stays secret on the client; the challenge is sent openly. Going backwards, from challenge to verifier, is crossed out: it would take about 2 to the 256 guesses.</desc>
+  <defs>
+    <marker id="ahK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c1917"/></marker>
+    <marker id="ahR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#be123c"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="20" fill="#f8f5ee"/>
+  <text x="40" y="48" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="24" font-weight="800" fill="#1c1917" letter-spacing="1">VERIFIER → CHALLENGE: A ONE-WAY STREET</text>
+  <text x="40" y="76" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#57534e">Real values from the PKCE spec (RFC 7636, Appendix B). Run it yourself: you get the same output.</text>
+
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif">
+    <rect x="60" y="105" width="640" height="88" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+    <text x="80" y="134" font-size="12" font-weight="800" fill="#1d4ed8" letter-spacing="1.5">CODE_VERIFIER · 32 RANDOM BYTES, BASE64URL</text>
+    <text x="80" y="172" font-family="'JetBrains Mono',Consolas,monospace" font-size="20" font-weight="700" fill="#1c1917">dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk</text>
+
+    <rect x="220" y="235" width="320" height="56" rx="28" fill="#1c1917"/>
+    <text x="380" y="270" text-anchor="middle" font-size="18" font-weight="800" fill="#f8f5ee" letter-spacing="2">SHA-256</text>
+
+    <rect x="60" y="333" width="640" height="62" rx="12" fill="#ffffff" stroke="#57534e" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="80" y="356" font-size="12" font-weight="800" fill="#57534e" letter-spacing="1.5">32 RAW BYTES (HEX)</text>
+    <text x="80" y="381" font-family="'JetBrains Mono',Consolas,monospace" font-size="14" fill="#1c1917">13 d3 1e 96 1a 1a d8 ec 2f 16 b1 0c 4c 98 2e 08 76 a8 …</text>
+
+    <rect x="220" y="416" width="320" height="52" rx="26" fill="#1c1917"/>
+    <text x="380" y="448" text-anchor="middle" font-size="17" font-weight="800" fill="#f8f5ee" letter-spacing="2">BASE64URL, NO "="</text>
+
+    <rect x="60" y="505" width="640" height="76" rx="12" fill="#d1fae5" stroke="#047857" stroke-width="3"/>
+    <text x="80" y="531" font-size="12" font-weight="800" fill="#047857" letter-spacing="1.5">CODE_CHALLENGE · SENT IN THE OPEN</text>
+    <text x="80" y="565" font-family="'JetBrains Mono',Consolas,monospace" font-size="20" font-weight="700" fill="#1c1917">E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM</text>
+  </g>
+
+  <g stroke="#1c1917" stroke-width="3" marker-end="url(#ahK)">
+    <line x1="380" y1="196" x2="380" y2="229"/>
+    <line x1="380" y1="291" x2="380" y2="327"/>
+    <line x1="380" y1="397" x2="380" y2="411"/>
+    <line x1="380" y1="470" x2="380" y2="499"/>
+  </g>
+
+  <!-- the way back, crossed out -->
+  <path d="M708,543 C800,543 820,500 820,350 C820,200 800,149 712,149" fill="none" stroke="#be123c" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ahR)"/>
+  <g stroke="#be123c" stroke-width="6" stroke-linecap="round">
+    <line x1="796" y1="326" x2="844" y2="374"/>
+    <line x1="844" y1="326" x2="796" y2="374"/>
+  </g>
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" fill="#be123c" text-anchor="middle">
+    <text x="880" y="410" font-size="14" font-weight="800">no way back</text>
+    <text x="880" y="432" font-size="13">≈ 2²⁵⁶ guesses</text>
+  </g>
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57534e">
+    <text x="720" y="122">stays on the client</text>
+  </g>
+</svg>

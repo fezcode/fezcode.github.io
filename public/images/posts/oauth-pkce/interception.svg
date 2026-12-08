@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" role="img" aria-labelledby="t d">
+  <title id="t">Authorization code interception</title>
+  <desc id="d">The authorization server redirects to photoprint://callback with a code. On the phone, two apps have registered the photoprint:// scheme: the real PhotoPrint and a malicious Flashlight app. The operating system hands the URL to the malicious app. That app posts the code to the token endpoint with PhotoPrint's public client_id. Because a public client has no secret, the server issues an access token to the attacker.</desc>
+  <defs>
+    <marker id="ahK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c1917"/></marker>
+    <marker id="ahR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#be123c"/></marker>
+    <marker id="ahG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a8a29e"/></marker>
+  </defs>
+  <rect width="980" height="600" rx="20" fill="#f8f5ee"/>
+  <text x="40" y="48" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="24" font-weight="800" fill="#1c1917" letter-spacing="1">THE ATTACK: CODE INTERCEPTION</text>
+  <text x="40" y="76" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#57534e">Two apps claim the same custom URL scheme. The phone can hand the code to either one.</text>
+
+  <!-- auth server -->
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif">
+    <rect x="40" y="180" width="230" height="100" rx="12" fill="#d1fae5" stroke="#047857" stroke-width="3"/>
+    <text x="60" y="212" font-size="12" font-weight="800" fill="#047857" letter-spacing="1.5">AUTH SERVER</text>
+    <text x="60" y="242" font-size="18" font-weight="800" fill="#1c1917">step 5: redirect</text>
+    <text x="60" y="264" font-size="13" fill="#57534e">"send the code back to the app"</text>
+  </g>
+
+  <!-- phone -->
+  <rect x="380" y="100" width="300" height="400" rx="36" fill="#ffffff" stroke="#1c1917" stroke-width="4"/>
+  <rect x="490" y="114" width="80" height="10" rx="5" fill="#1c1917"/>
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif">
+    <rect x="405" y="170" width="250" height="90" rx="10" fill="#f5f5f4" stroke="#57534e" stroke-width="2.5"/>
+    <text x="530" y="195" text-anchor="middle" font-size="12" font-weight="800" fill="#57534e" letter-spacing="1.5">OPERATING SYSTEM</text>
+    <text x="530" y="219" text-anchor="middle" font-family="'JetBrains Mono',Consolas,monospace" font-size="12" fill="#1c1917">photoprint://callback?code=…</text>
+    <text x="530" y="243" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1917">Who handles photoprint:// ?</text>
+
+    <rect x="405" y="330" width="115" height="120" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+    <text x="462" y="370" text-anchor="middle" font-size="16" font-weight="800" fill="#1c1917">PhotoPrint</text>
+    <text x="462" y="392" text-anchor="middle" font-size="13" fill="#57534e">the real app</text>
+    <text x="462" y="430" text-anchor="middle" font-family="'JetBrains Mono',Consolas,monospace" font-size="11" fill="#1d4ed8">photoprint://</text>
+
+    <rect x="540" y="330" width="115" height="120" rx="12" fill="#ffe4e6" stroke="#be123c" stroke-width="3"/>
+    <text x="597" y="370" text-anchor="middle" font-size="16" font-weight="800" fill="#1c1917">Flashlight</text>
+    <text x="597" y="392" text-anchor="middle" font-size="13" fill="#be123c">malicious</text>
+    <text x="597" y="430" text-anchor="middle" font-family="'JetBrains Mono',Consolas,monospace" font-size="11" fill="#be123c">photoprint://</text>
+  </g>
+
+  <line x1="270" y1="215" x2="399" y2="215" stroke="#1c1917" stroke-width="2.5" marker-end="url(#ahK)"/>
+  <text x="325" y="204" text-anchor="middle" font-family="'JetBrains Mono',Consolas,monospace" font-size="11" font-weight="700" fill="#1c1917">?code=SplxlOBe</text>
+  <line x1="490" y1="260" x2="466" y2="322" stroke="#a8a29e" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ahG)"/>
+  <line x1="570" y1="260" x2="594" y2="322" stroke="#be123c" stroke-width="3.5" marker-end="url(#ahR)"/>
+  <text x="458" y="296" text-anchor="end" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#78716c">maybe</text>
+  <text x="602" y="296" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="800" fill="#be123c">or this</text>
+
+  <!-- redemption path -->
+  <path d="M597,450 L597,545 L155,545 L155,288" fill="none" stroke="#be123c" stroke-width="3" marker-end="url(#ahR)"/>
+  <g font-family="'JetBrains Mono',Consolas,monospace" font-size="13" fill="#be123c">
+    <text x="176" y="534" font-weight="700">POST /token  code=SplxlOBe  client_id=photoprint</text>
+    <text x="176" y="568">no client_secret needed: it's a public client</text>
+  </g>
+
+  <!-- side cards -->
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif">
+    <rect x="715" y="120" width="230" height="170" rx="12" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+    <text x="733" y="150" font-size="12" font-weight="800" fill="#57534e" letter-spacing="1.5">WHY NO SECRET?</text>
+    <text font-size="14" fill="#1c1917"><tspan x="733" y="176">A phone app or a single-</tspan><tspan x="733" y="198">page app is shipped to</tspan><tspan x="733" y="220">every user. Any secret in</tspan><tspan x="733" y="242">it can be pulled out with</tspan><tspan x="733" y="264">a decompiler or DevTools.</tspan></text>
+
+    <rect x="715" y="320" width="230" height="146" rx="12" fill="#ffe4e6" stroke="#be123c" stroke-width="3"/>
+    <text x="733" y="350" font-size="12" font-weight="800" fill="#be123c" letter-spacing="1.5">RESULT</text>
+    <text font-size="15" font-weight="700" fill="#1c1917"><tspan x="733" y="378">The server sees a valid</tspan><tspan x="733" y="400">code and issues a token.</tspan><tspan x="733" y="422">The attacker now has</tspan><tspan x="733" y="444">your photos.</tspan></text>
+  </g>
+</svg>

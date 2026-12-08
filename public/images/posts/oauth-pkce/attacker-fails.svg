@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" aria-labelledby="t d">
+  <title id="t">The interception attack against PKCE</title>
+  <desc id="d">The malicious app has the intercepted code and could have seen the code challenge in the authorize URL, but it never had the code verifier, which never left the real app. It posts the code with a guessed verifier. The server hashes the guess, which does not match the stored challenge, and answers 400 invalid_grant. No token is issued.</desc>
+  <defs>
+    <marker id="ahR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#be123c"/></marker>
+    <marker id="ahG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker>
+  </defs>
+  <rect width="960" height="470" rx="20" fill="#f8f5ee"/>
+  <text x="40" y="48" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="24" font-weight="800" fill="#1c1917" letter-spacing="1">SAME ATTACK, NOW WITH PKCE</text>
+
+  <g font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif">
+    <rect x="40" y="80" width="360" height="230" rx="12" fill="#ffe4e6" stroke="#be123c" stroke-width="3"/>
+    <text x="60" y="110" font-size="12" font-weight="800" fill="#be123c" letter-spacing="1.5">MALICIOUS APP HAS</text>
+    <g font-size="15" fill="#1c1917">
+      <text x="60" y="148"><tspan font-weight="800" fill="#047857">✓</tspan>  the code <tspan font-family="'JetBrains Mono',Consolas,monospace" font-size="13">SplxlOBe</tspan></text>
+      <text x="82" y="168" font-size="13" fill="#57534e">intercepted from the redirect</text>
+      <text x="60" y="204"><tspan font-weight="800" fill="#047857">✓</tspan>  the challenge <tspan font-family="'JetBrains Mono',Consolas,monospace" font-size="13">E9Mel…</tspan></text>
+      <text x="82" y="224" font-size="13" fill="#57534e">it was sitting in a URL</text>
+      <text x="60" y="260"><tspan font-weight="800" fill="#be123c">✗</tspan>  the verifier</text>
+      <text x="82" y="280" font-size="13" fill="#57534e">never left the real app's memory</text>
+    </g>
+
+    <rect x="560" y="80" width="360" height="230" rx="12" fill="#d1fae5" stroke="#047857" stroke-width="3"/>
+    <text x="580" y="110" font-size="12" font-weight="800" fill="#047857" letter-spacing="1.5">AUTH SERVER CHECKS</text>
+    <text x="580" y="146" font-family="'JetBrains Mono',Consolas,monospace" font-size="14" fill="#1c1917">B64URL(SHA256("hunter2"))</text>
+    <text x="580" y="170" font-family="'JetBrains Mono',Consolas,monospace" font-size="14" fill="#1c1917">= "9S-9MrKz…"</text>
+    <text x="580" y="206" font-family="'JetBrains Mono',Consolas,monospace" font-size="14" fill="#1c1917">saved challenge</text>
+    <text x="580" y="230" font-family="'JetBrains Mono',Consolas,monospace" font-size="14" fill="#1c1917">= "E9Melhoa…"</text>
+    <text x="580" y="276" font-size="20" font-weight="800" fill="#be123c">≠  no match</text>
+  </g>
+
+  <line x1="400" y1="150" x2="552" y2="150" stroke="#be123c" stroke-width="3" marker-end="url(#ahR)"/>
+  <g font-family="'JetBrains Mono',Consolas,monospace" font-size="12" fill="#be123c" text-anchor="middle">
+    <text x="478" y="128" font-weight="700">POST /token</text>
+    <text x="478" y="176">code=SplxlOBe</text>
+    <text x="478" y="194">code_verifier=</text>
+    <text x="478" y="212">hunter2</text>
+  </g>
+  <line x1="560" y1="262" x2="408" y2="262" stroke="#047857" stroke-width="3" marker-end="url(#ahG)"/>
+  <text x="484" y="250" text-anchor="middle" font-family="'JetBrains Mono',Consolas,monospace" font-size="12" font-weight="700" fill="#047857">400</text>
+
+  <rect x="40" y="340" width="880" height="96" rx="12" fill="#1c1917"/>
+  <text x="64" y="378" font-family="'JetBrains Mono',Consolas,monospace" font-size="17" fill="#f8f5ee">HTTP/1.1 400 Bad Request   { "error": "invalid_grant" }</text>
+  <text x="64" y="412" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#d6d3d1">The code is now useless to them. Forging a verifier means reversing SHA-256, which nobody can do.</text>
+</svg>

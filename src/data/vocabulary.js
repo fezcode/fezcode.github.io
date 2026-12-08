@@ -3,6 +3,10 @@ export const vocabulary = {
     title: 'Absurdism',
     loader: () => import('./vocab/absurdism'),
   },
+  'access-token': {
+    title: 'Access Token',
+    loader: () => import('./vocab/access-token'),
+  },
   'ad-hoc': {
     title: 'Ad Hoc',
     loader: () => import('./vocab/ad-hoc'),
@@ -15,6 +19,10 @@ export const vocabulary = {
     title: 'Anti-Pattern',
     loader: () => import('./vocab/anti-pattern'),
   },
+  'authn-vs-authz': {
+    title: 'Authentication vs Authorization',
+    loader: () => import('./vocab/authn-vs-authz'),
+  },
   'baader-meinhof': {
     title: 'Baader-Meinhof Phenomenon',
     loader: () => import('./vocab/baader-meinhof'),
@@ -26,6 +34,10 @@ export const vocabulary = {
   'barnum-effect': {
     title: 'Barnum Effect',
     loader: () => import('./vocab/barnum-effect'),
+  },
+  base64url: {
+    title: 'Base64URL',
+    loader: () => import('./vocab/base64url'),
   },
   'boolean-algebra': {
     title: 'Boolean Algebra',
@@ -63,9 +75,17 @@ export const vocabulary = {
     title: 'Crescendo (Music)',
     loader: () => import('./vocab/crescendo'),
   },
+  'cryptographic-hash': {
+    title: 'Cryptographic Hash Function',
+    loader: () => import('./vocab/cryptographic-hash'),
+  },
   csr: {
     title: 'Client-Side Rendering (CSR)',
     loader: () => import('./vocab/csr'),
+  },
+  csrf: {
+    title: 'CSRF (Cross-Site Request Forgery)',
+    loader: () => import('./vocab/csrf'),
   },
   dasein: {
     title: 'Dasein',
@@ -78,6 +98,10 @@ export const vocabulary = {
   dialectic: {
     title: 'Dialectic (Hegelian)',
     loader: () => import('./vocab/dialectic'),
+  },
+  entropy: {
+    title: 'Entropy (Security)',
+    loader: () => import('./vocab/entropy'),
   },
   epistemology: {
     title: 'Epistemology',
@@ -94,6 +118,10 @@ export const vocabulary = {
   falsifiability: {
     title: 'Falsifiability',
     loader: () => import('./vocab/falsifiability'),
+  },
+  'front-channel': {
+    title: 'Front Channel vs Back Channel',
+    loader: () => import('./vocab/front-channel'),
   },
   'game-of-the-year': {
     title: 'Game of the Year (GOTY)',
@@ -114,6 +142,10 @@ export const vocabulary = {
   hydration: {
     title: 'Hydration',
     loader: () => import('./vocab/hydration'),
+  },
+  'implicit-flow': {
+    title: 'Implicit Flow (OAuth)',
+    loader: () => import('./vocab/implicit-flow'),
   },
   'inductive-reasoning': {
     title: 'Inductive Reasoning',
@@ -219,9 +251,17 @@ export const vocabulary = {
     title: 'Prop Drilling',
     loader: () => import('./vocab/prop-drilling'),
   },
+  'public-client': {
+    title: 'Public vs Confidential Client',
+    loader: () => import('./vocab/public-client'),
+  },
   qualia: {
     title: 'Qualia',
     loader: () => import('./vocab/qualia'),
+  },
+  'redirect-uri': {
+    title: 'Redirect URI',
+    loader: () => import('./vocab/redirect-uri'),
   },
   regex: {
     title: 'Regular Expressions (RegEx)',

@@ -23,8 +23,8 @@
   > (item)
     (slug) education
     (label) Education
-    (count) 50
-    (posts) 48
+    (count) 51
+    (posts) 49
     (projects) 2
   > (item)
     (slug) comedy
@@ -129,6 +129,13 @@
     (count) 16
     (logs) 16
   > (item)
+    (slug) webdev
+    (label) Web dev
+    (count) 16
+    (posts) 9
+    (logs) 5
+    (projects) 2
+  > (item)
     (slug) animation
     (label) Animation
     (count) 15
@@ -146,13 +153,6 @@
     (label) Python
     (count) 15
     (posts) 15
-  > (item)
-    (slug) webdev
-    (label) Web dev
-    (count) 15
-    (posts) 8
-    (logs) 5
-    (projects) 2
   > (item)
     (slug) mystery
     (label) Mystery
@@ -409,6 +409,12 @@
     (count) 8
     (logs) 8
   > (item)
+    (slug) security
+    (label) Security
+    (count) 8
+    (posts) 7
+    (projects) 1
+  > (item)
     (slug) adventure
     (label) Adventure
     (count) 7
@@ -424,12 +430,6 @@
     (label) Real-time strategy
     (count) 7
     (logs) 7
-  > (item)
-    (slug) security
-    (label) Security
-    (count) 7
-    (posts) 6
-    (projects) 1
   > (item)
     (slug) stealth
     (label) Stealth
@@ -1061,6 +1061,11 @@
     (count) 2
     (logs) 2
   > (item)
+    (slug) authentication
+    (label) Authentication
+    (count) 2
+    (posts) 2
+  > (item)
     (slug) backend
     (label) Backend
     (count) 2
@@ -1133,6 +1138,11 @@
   > (item)
     (slug) critical-thinking
     (label) Critical thinking
+    (count) 2
+    (posts) 2
+  > (item)
+    (slug) cryptography
+    (label) Cryptography
     (count) 2
     (posts) 2
   > (item)
@@ -1602,11 +1612,6 @@
     (count) 1
     (posts) 1
   > (item)
-    (slug) authentication
-    (label) Authentication
-    (count) 1
-    (posts) 1
-  > (item)
     (slug) authority
     (label) Authority
     (count) 1
@@ -1874,11 +1879,6 @@
   > (item)
     (slug) cryptocurrency
     (label) Cryptocurrency
-    (count) 1
-    (posts) 1
-  > (item)
-    (slug) cryptography
-    (label) Cryptography
     (count) 1
     (posts) 1
   > (item)
@@ -3696,6 +3696,20 @@
     (tag) webdev
 (items)
   > (item)
+    (id) post/oauth-with-pkce
+    (type) post
+    (title) OAuth with PKCE: Proving You're the One Who Asked
+    (path) /blog/oauth-with-pkce
+    (date) 2026-12-09
+    (category) dev
+    (description) How OAuth's authorization code flow works, the code interception attack that breaks it for phone and browser apps, and how PKCE fixes it with a single SHA-256 hash. Diagrams, real…
+    (tags)
+      > security
+      > authentication
+      > cryptography
+      > webdev
+      > education
+  > (item)
     (id) post/how-llms-work/agents-in-the-wild
     (type) post
     (title) Lesson 33: Agents in the Wild: Failures and Security
@@ -4331,7 +4345,7 @@
     (path) /blog/reactions-and-visit-counts
     (date) 2026-12-07
     (category) feat
-    (description) Every post now ends with a read count and six emoji reactions, one hand-drawn footer per theme, backed by a tiny rate-limited service that stores no one.
+    (description) Every post now ends with its read count and six emoji reactions, drawn differently in every theme.
     (tags)
       > fezcodex
       > webdev

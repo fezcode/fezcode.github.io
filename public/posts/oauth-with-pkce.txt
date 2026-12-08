@@ -1,0 +1,289 @@
+# OAuth with PKCE
+
+Some protocols get more elegant the longer you look at them, and PKCE is one I like a lot. It closes a real, practical hole in OAuth using one hash function and two extra URL parameters. Nothing to install, no new server, no certificates. The app proves "I'm the same one who started this login" by committing to a secret before the login and revealing it afterwards.
+
+This post builds it up from nothing. If you know roughly what HTTP, a redirect and a hash function are, you have everything you need. Any underlined term in the text opens a definition in the sidebar.
+
+## The problem OAuth solves
+
+Say there's an app called **PhotoPrint** that prints your Google Photos onto mugs. It needs to read your photos. The naive way to do that is to ask for your Google password. That is terrible, for three reasons:
+
+1. PhotoPrint could do *anything* with it: read your mail, delete your account, change the password.
+2. You can't revoke PhotoPrint alone. The only way to cut it off is to change your password, which cuts off everything else too.
+3. Every app that holds your password is one more place it can leak from.
+
+What you want is a **valet key**: a key that starts the car but doesn't open the trunk, and that you can cancel without changing the locks. In OAuth that key is an [access token](/vocab/access-token). It's limited to certain actions (its *scopes*, such as "read photos"), it expires, and it can be revoked on its own.
+
+OAuth 2.0 ([RFC 6749](https://www.rfc-editor.org/rfc/rfc6749)) is the protocol for getting a valet key without the app ever seeing your password. Strictly speaking it's about *authorization* (what you're allowed to do), not *authentication* (who you are). The two are easy to mix up; see [authn vs authz](/vocab/authn-vs-authz).
+
+## The cast
+
+Every OAuth flow has four roles:
+
+![Four roles: you (resource owner), the client app, the authorization server and the resource server (API)](/images/posts/oauth-pkce/roles.svg)
+
+- **Resource owner**: you. You own the photos.
+- **Client**: the app that wants access, here PhotoPrint. "Client" means "client of the API". It could be a website, a phone app or a command-line tool.
+- **Authorization server**: the service that knows who you are and hands out tokens, such as `accounts.google.com`.
+- **Resource server**: the API holding the data, such as the Photos API. It accepts any valid token the authorization server issued.
+
+The key point is that **you only ever type your password into the authorization server.** The client sends you there, and you come back with a result.
+
+## The authorization code flow
+
+This is the standard flow, and PKCE is a small addition to it. Follow the numbers:
+
+![The authorization code flow: steps 1 to 6 go through the browser, steps 7 and 8 are a direct server-to-server call, step 9 calls the API](/images/posts/oauth-pkce/auth-code-flow.svg)
+
+1. You click "Connect Google Photos" in PhotoPrint.
+2. PhotoPrint answers with an HTTP `302` redirect that sends your browser to the authorization server.
+3. Your browser loads a URL like this:
+
+```
+https://accounts.google.com/o/oauth2/v2/auth
+  ?response_type=code
+  &client_id=photoprint-123
+  &redirect_uri=https://photoprint.app/callback
+  &scope=photos.read
+  &state=af0ifjsldkj
+```
+
+4. You sign in, if you aren't already, and see a consent screen: "PhotoPrint wants to see your photos. Allow?" You click Allow.
+5. The authorization server redirects your browser back to the client's [redirect URI](/vocab/redirect-uri), with a short-lived, single-use **authorization code** attached:
+
+```
+https://photoprint.app/callback?code=SplxlOBeZQQYbYS6WxSbIA&state=af0ifjsldkj
+```
+
+6. The browser follows that redirect, so PhotoPrint now has the code.
+7. PhotoPrint makes a **direct** HTTPS request to the authorization server's token endpoint. It sends the code along with its `client_secret`, a password only the PhotoPrint server knows.
+8. The authorization server checks both and replies with an access token (and often a *refresh token*, for getting new access tokens later).
+9. PhotoPrint calls the API with `Authorization: Bearer <token>`.
+
+You might ask: why the detour through a code? Why not put the token straight into the redirect in step 5?
+
+Because of the two kinds of line in the diagram. The dashed steps travel through the **front channel**: URLs in your browser. URLs end up in browser history, server logs, proxy logs, `Referer` headers and browser extensions. The solid steps travel through the **back channel**: a direct TLS connection between two servers that nobody else sees. (More in [front channel vs back channel](/vocab/front-channel).)
+
+So OAuth moves only the code through the leaky front channel, and the code alone is worthless. To turn it into a token you also need the `client_secret`, and the secret only ever travels over the back channel. If someone steals the code from a log file, they still can't redeem it.
+
+The `state` parameter is a separate protection: a random value the client checks when you come back, so an attacker can't trick your browser into finishing a login *they* started. That attack is a form of [CSRF](/vocab/csrf).
+
+> **There used to be a shortcut.** The old *implicit flow* skipped the code and put the token directly in the redirect URL, because browser apps couldn't keep a secret anyway. It's now deprecated. See [implicit flow](/vocab/implicit-flow).
+
+## The hole: apps that can't keep a secret
+
+That whole design rests on step 7, where only the real client knows the `client_secret`. That holds when the client is a web server you control. It doesn't hold for:
+
+- **Phone apps.** The app binary is on millions of phones. Anyone can unzip an APK or IPA and search it for strings.
+- **Single-page apps.** All the JavaScript is shipped to the browser, so anyone can open DevTools and read it.
+- **Desktop and CLI apps.** Same story: the user has the binary.
+
+A secret you hand to every user is not a secret. OAuth's name for these apps is [public clients](/vocab/public-client), as opposed to *confidential* clients, which run on a server. A public client isn't given a secret at all, so the token endpoint has to accept its code with only the public `client_id`.
+
+That puts us back where we started: **whoever holds the code can get the token.** And on a phone, codes do get stolen. Here's the classic attack:
+
+![Two apps register the same photoprint:// URL scheme; the operating system delivers the code to the malicious app, which redeems it at the token endpoint and gets a token](/images/posts/oauth-pkce/interception.svg)
+
+Phone apps often receive the redirect in step 5 through a **custom URL scheme**: PhotoPrint registers `photoprint://` with the operating system and uses `photoprint://callback` as its redirect URI. But nothing stops another app from registering `photoprint://` too. When two apps claim the same scheme, the operating system's choice isn't something you can count on. A malicious "flashlight" app gets the code, posts it to the token endpoint with PhotoPrint's public `client_id`, and receives a perfectly valid token.
+
+This is the **authorization code interception attack**, and it's exactly what PKCE was designed to stop.
+
+## The idea behind PKCE
+
+**PKCE** stands for *Proof Key for Code Exchange* and is pronounced "pixy". It's [RFC 7636](https://www.rfc-editor.org/rfc/rfc7636), published in 2015.
+
+The insight goes like this. We can't give the app a *permanent* secret, because it would be extracted. But the app can make a **new secret for each login**, keep it in memory for a few seconds, and prove at the end that it knows it. A thief who arrives mid-flow never had it.
+
+There's a catch. The app has to tell the server something about that secret at the *start* (step 3), and step 3 travels through the leaky front channel. If the app sent the secret itself, the thief could read it there. So it sends a **fingerprint** of the secret instead: its SHA-256 hash.
+
+An everyday version: when you leave your coat, you tell the attendant "whoever collects this will know a word whose fingerprint is `E9Mel…`". When you come back, you say the word, and the attendant checks its fingerprint. Someone who overheard the fingerprint can't work out the word from it. That's the whole trick. In cryptography it's called a **commitment**: you commit to a value now and reveal it later.
+
+The two values have names:
+
+| Name | What it is | Where it travels |
+|---|---|---|
+| `code_verifier` | the secret: a fresh random string, 43 to 128 characters | **back channel** only, in step 7 |
+| `code_challenge` | `BASE64URL(SHA256(code_verifier))` | **front channel**, in step 3; fine if it leaks |
+
+![The code verifier is hashed with SHA-256 and the 32 resulting bytes are base64url-encoded into the code challenge; reversing it would take about 2^256 guesses](/images/posts/oauth-pkce/hash-oneway.svg)
+
+The values in that diagram are the real example from the RFC's Appendix B, so you can check them yourself:
+
+```bash
+$ printf '%s' 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk' \
+    | openssl dgst -sha256 -binary | basenc --base64url | tr -d '='
+E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+```
+
+The two steps:
+
+- **SHA-256** turns any input into 32 bytes. It's a [cryptographic hash](/vocab/cryptographic-hash): easy to compute forwards, and believed impossible to run backwards.
+- **[Base64URL](/vocab/base64url)** turns those 32 raw bytes into 43 characters that are safe to put in a URL, with no `+`, `/` or `=` to escape.
+
+## The flow with PKCE
+
+Here is the same flow with PKCE added. Only the highlighted parts are new:
+
+![The authorization code flow with PKCE: the client generates the verifier and challenge, sends the challenge in /authorize, the server stores it, and the client later sends the verifier to /token where the server checks it](/images/posts/oauth-pkce/pkce-flow.svg)
+
+**Before redirecting**, the client generates a verifier, derives the challenge from it, and keeps the verifier somewhere local and private (memory, or `sessionStorage` in a browser).
+
+**In the authorize request**, it adds two parameters:
+
+```
+https://accounts.google.com/o/oauth2/v2/auth
+  ?response_type=code
+  &client_id=photoprint-123
+  &redirect_uri=https://photoprint.app/callback
+  &scope=photos.read
+  &state=af0ifjsldkj
+  &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+  &code_challenge_method=S256
+```
+
+**The authorization server** stores the challenge alongside the authorization code it issues, so it can be looked up later when that code is redeemed.
+
+**In the token request**, the client sends the verifier, on the back channel:
+
+```http
+POST /token HTTP/1.1
+Host: oauth2.googleapis.com
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code
+&code=SplxlOBeZQQYbYS6WxSbIA
+&redirect_uri=https://photoprint.app/callback
+&client_id=photoprint-123
+&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+```
+
+**The server** looks up the challenge it saved with this code, computes `BASE64URL(SHA256(code_verifier))`, and compares. It only issues a token if they match:
+
+```mermaid
+flowchart TD
+  A["POST /token arrives"] --> B{"Code valid, unused,<br/>not expired?"}
+  B -- no --> X1["400 invalid_grant"]
+  B -- yes --> C{"Challenge saved<br/>with this code?"}
+  C -- yes --> G{"BASE64URL(SHA256(verifier))<br/>equals saved challenge?"}
+  G -- yes --> T["Issue access token"]
+  G -- no --> X2["400 invalid_grant"]
+  C -- no --> D{"Verifier sent anyway?"}
+  D -- yes --> X3["400: downgrade attempt"]
+  D -- no --> E["No PKCE on this code:<br/>other checks, e.g. client secret"]
+```
+
+## Running the attack again
+
+Now replay the flashlight attack:
+
+![The malicious app has the code and possibly the challenge, but not the verifier; its guess hashes to a different value and the server returns 400 invalid_grant](/images/posts/oauth-pkce/attacker-fails.svg)
+
+The malicious app intercepts the code exactly as before. It may even have seen the challenge, since that was sitting in a URL. But to redeem the code it has to send a verifier whose hash equals that challenge, and the only copy of the verifier is in the real PhotoPrint's memory. The server answers `invalid_grant`, and the stolen code is worthless.
+
+PKCE doesn't make the code harder to steal. It makes a stolen code **useless**. That's the right fix, because front channels leak in ways no client can fully control.
+
+## Why it's secure: a little math
+
+This part is for the computer engineering readers.
+
+**How much randomness is in the verifier?** The RFC recommends generating 32 random bytes from a cryptographically secure generator and base64url-encoding them. 32 bytes is 256 bits of [entropy](/vocab/entropy). Base64 carries 6 bits per character, so 256 / 6 = 42.67, which rounds up to **43 characters**. That's where the minimum length comes from. The maximum is 128.
+
+**What does an attacker have to break?** They know the challenge `c` and need some verifier `v` with `SHA256(v) = c`. That's a **preimage** attack: finding an input for a *fixed* output. For an ideal 256-bit hash the expected cost is about 2²⁵⁶ ≈ 1.2 × 10⁷⁷ hash evaluations. For comparison, the observable universe has roughly 10⁸⁰ atoms.
+
+Note that the relevant property is *preimage resistance*, not *collision resistance*. A collision attack, finding *any* two inputs with the same hash, costs only about 2¹²⁸ thanks to the birthday paradox, but it doesn't help here. The attacker doesn't get to pick the target; the real client already did.
+
+**And they don't even get that long.** Authorization codes are single-use and short-lived; RFC 6749 recommends a lifetime of at most 10 minutes. And each guess is an online request to a server that can rate-limit, not an offline computation.
+
+**Why hash at all?** The RFC also defines `code_challenge_method=plain`, where the challenge *is* the verifier. That still stops the custom-scheme attack, because there the thief only sees the *response* (step 5), never the request (step 3). But if the request URL leaks too, through logs or history, `plain` gives no protection at all. `S256` stays secure even when every front-channel message is public. Always use `S256`. The spec says clients that can do SHA-256 must use it, and some servers reject `plain` outright.
+
+## Writing it yourself
+
+**In the browser** (or any modern JS runtime), the Web Crypto API does all the work:
+
+```js
+function base64url(bytes) {
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
+export async function createPkcePair() {
+  // 32 bytes from a CSPRNG -> 43-character verifier
+  const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
+
+  // Hash the verifier's ASCII characters, not the original 32 bytes!
+  const data = new TextEncoder().encode(verifier);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  const challenge = base64url(new Uint8Array(digest));
+
+  return { verifier, challenge };
+}
+
+// Before redirecting:
+const { verifier, challenge } = await createPkcePair();
+sessionStorage.setItem('pkce_verifier', verifier);
+// ...and put `challenge` + `code_challenge_method=S256` in the authorize URL.
+```
+
+The comment in the middle marks the most common PKCE bug. The challenge is the hash of the verifier **string** (its 43 ASCII characters), not of the 32 random bytes you started from. Get this wrong and every token request fails with `invalid_grant`, and you'll lose an afternoon to it.
+
+Also, `Math.random()` is not acceptable here. It isn't a cryptographically secure generator, and its output can be predicted. Use `crypto.getRandomValues`.
+
+**On the server**, verification is a few lines. Here it is in Go:
+
+```go
+import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/base64"
+	"regexp"
+)
+
+var verifierRE = regexp.MustCompile(`^[A-Za-z0-9\-._~]{43,128}$`)
+
+// verifyPKCE reports whether verifier matches the challenge stored with the code.
+func verifyPKCE(verifier, storedChallenge string) bool {
+	if !verifierRE.MatchString(verifier) {
+		return false
+	}
+	sum := sha256.Sum256([]byte(verifier))
+	computed := base64.RawURLEncoding.EncodeToString(sum[:]) // "Raw" = no padding
+	return subtle.ConstantTimeCompare([]byte(computed), []byte(storedChallenge)) == 1
+}
+```
+
+`RawURLEncoding` is base64url without padding, exactly what the spec requires. The constant-time comparison is standard practice for anything secret-shaped: it doesn't stop early at the first differing byte, so response timing reveals nothing about how close a guess came.
+
+In practice you'll rarely write the client half by hand. Libraries like `oauth4webapi`, AppAuth (iOS and Android) and most identity provider SDKs do PKCE for you. But they're all doing exactly this.
+
+## What PKCE does not do
+
+It's worth knowing the edges:
+
+- **It doesn't prove the app is the real PhotoPrint.** It proves that *whoever finishes the flow is whoever started it*. A malicious app can start its own flow with its own verifier, using PhotoPrint's public `client_id`. The defenses there are elsewhere: redirect URIs the operating system verifies (Android App Links, iOS Universal Links, rather than custom schemes), exact redirect URI matching on the server, and a consent screen that shows you who's asking.
+- **It doesn't protect tokens after they're issued.** If your single-page app has an XSS hole, the attacker can simply read the access token. PKCE guards the code exchange, not your storage.
+- **It doesn't replace the client secret for server-side apps.** A confidential client should do both: authenticate with its secret *and* use PKCE. Each covers a different attack.
+
+PKCE also has a bonus. Because the code is bound to the session that started the flow, it blocks **authorization code injection**, where an attacker slips a stolen code into a *victim's* session, and it provides CSRF protection. That's why the current OAuth security best practice ([RFC 9700](https://www.rfc-editor.org/rfc/rfc9700), 2025) recommends PKCE for **every** client, confidential ones included, and the upcoming **OAuth 2.1** makes it mandatory for the authorization code flow. It started as a patch for phone apps and became the default for everyone.
+
+One more server-side detail: the server must not let a client "downgrade" the check. If a code was issued *with* a challenge, a token request *without* a verifier must fail, and a verifier sent for a code that had no challenge must fail too. That's what the "Verifier sent anyway?" branch of the flowchart above is for.
+
+## Recap
+
+- OAuth gives an app a limited, revocable **access token** instead of your password.
+- The authorization code flow keeps tokens off the leaky **front channel** by sending only a code there and redeeming it on the **back channel**.
+- That relied on a **client secret**, which phone apps, SPAs and CLIs can't keep. So a stolen code meant a stolen token.
+- **PKCE** gives each login its own secret. The client sends `SHA256(verifier)` up front and reveals `verifier` at the end. The server checks that they match.
+- A thief can steal the code and even the challenge, but without the verifier they get `invalid_grant`. Forging one means breaking SHA-256 preimage resistance.
+- Use `S256`, generate the verifier with a CSPRNG, hash the verifier **string**, and use PKCE everywhere, servers included.
+
+What I love about it is the economy. Nothing changes about who talks to whom. Two parameters go out, one comes back, and a whole class of attack is gone. There's no key exchange and no certificates, just one hash.
+
+## Further reading
+
+- [RFC 7636: Proof Key for Code Exchange](https://www.rfc-editor.org/rfc/rfc7636), short and readable; Appendix B has the worked example used above.
+- [RFC 6749: The OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749)
+- [RFC 8252: OAuth 2.0 for Native Apps](https://www.rfc-editor.org/rfc/rfc8252), on redirect URIs for phone and desktop apps.
+- [RFC 9700: OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)
+- [oauth.net/2/pkce](https://oauth.net/2/pkce/), a curated index of PKCE resources.

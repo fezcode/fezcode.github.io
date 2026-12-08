@@ -1,5 +1,24 @@
 [
   {
+    "slug": "oauth-with-pkce",
+    "title": "OAuth with PKCE",
+    "date": "2026-12-09",
+    "updated": "2026-12-09",
+    "description": "How OAuth's authorization code flow works, the code interception attack that breaks it for phone and browser apps, and how PKCE fixes it with a single SHA-256 hash. Diagrams, real RFC values and code in JavaScript and Go.",
+    "tags": [
+      "security",
+      "authentication",
+      "cryptography",
+      "webdev",
+      "education"
+    ],
+    "category": "dev",
+    "filename": "oauth-with-pkce.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "reactions-and-visit-counts",
     "title": "Reactions and Visit Counts",
     "date": "2026-12-07",
