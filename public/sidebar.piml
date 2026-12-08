@@ -133,6 +133,11 @@
         (label) Design System
         (to) /design
         (icon) PaletteIcon
+      > (item)
+        (label) Daylight UI
+        (url) https://fezcode.com/daylight-ui/
+        (icon) SunIcon
+        (external) true
 
   > (section)
     (id) isExtrasOpen
