@@ -154,6 +154,8 @@ const STR = {
     'a.smaller': 'Smaller text',
     'a.larger': 'Larger text',
     'a.prevStory': 'Previous story',
+    'a.prevPage': 'Previous page',
+    'a.nextPage': 'Next page',
     'a.nextStory': 'Next story',
     'a.plate': 'Painted plate',
     'a.closePlate': 'Close plate',
@@ -382,6 +384,8 @@ const STR = {
     'a.smaller': 'Yazıyı küçült',
     'a.larger': 'Yazıyı büyüt',
     'a.prevStory': 'Önceki öykü',
+    'a.prevPage': 'Önceki sayfa',
+    'a.nextPage': 'Sonraki sayfa',
     'a.nextStory': 'Sonraki öykü',
     'a.plate': 'Boyalı levha',
     'a.closePlate': 'Levhayı kapat',
@@ -1305,8 +1309,22 @@ export function mountStories(container, options) {
     '<div class="r-clipw"><div class="r-head" aria-hidden="true"><span class="r-headT"></span><span class="r-headC"></span></div>' +
     '<div class="r-clip"><div class="gh r-gh2" aria-hidden="true" inert></div><div class="gh r-gh1" aria-hidden="true" inert></div><div class="r-flow noanim"></div></div></div>' +
     '</div></div>' +
+    '<div class="r-pgs">' +
+    '<button type="button" class="r-pg" data-d="-1" data-ta="a.prevPage">' +
+    ic('left') +
+    '</button>' +
+    '<button type="button" class="r-pg" data-d="1" data-ta="a.nextPage">' +
+    ic('right') +
+    '</button>' +
+    '</div>' +
     '<footer class="r-foot">' +
+    '<button type="button" class="r-pg" data-d="-1" data-ta="a.prevPage">' +
+    ic('left') +
+    '</button>' +
     '<div class="r-ruler" role="slider" tabindex="0" data-ta="a.page" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"><div class="r-cur"></div><svg class="r-ticks" aria-hidden="true"></svg><div class="r-labs" aria-hidden="true"></div></div>' +
+    '<button type="button" class="r-pg" data-d="1" data-ta="a.nextPage">' +
+    ic('right') +
+    '</button>' +
     '<div class="r-left"><b class="r-lp">1/1</b><span class="r-lm"></span></div>' +
     '</footer>' +
     '<div class="r-zones" role="button" tabindex="-1">' +
@@ -4268,7 +4286,8 @@ export function mountStories(container, options) {
       Store.setHint('zones');
     });
     const hintZones = () => {
-      zones.classList.toggle('on', eink() && !Store.hint('zones'));
+      /* pages no longer turn on a tap, so there are no zones to explain */
+      zones.classList.remove('on');
     };
 
     /* input: tap or swipe to turn, drag the ruler, wheel, keys */
@@ -4290,9 +4309,16 @@ export function mountStories(container, options) {
       const o = g;
       g = null;
       if (ev.type === 'pointercancel' || o.btn || !isOn()) return;
+      /* a swipe turns the page: sideways like a book, or up and down like
+         scrolling. A tap never does. */
       if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 900) {
         closeMenu();
         turn(dx < 0 ? 1 : -1);
+        return;
+      }
+      if (Math.abs(dy) > 42 && Math.abs(dy) > Math.abs(dx) * 1.4 && dt < 900) {
+        closeMenu();
+        turn(dy < 0 ? 1 : -1);
         return;
       }
       if (Math.abs(dx) > 10 || Math.abs(dy) > 10 || dt > 650) return;
@@ -4303,21 +4329,18 @@ export function mountStories(container, options) {
         sel = '';
       }
       if (sel.trim() && ev.pointerType === 'mouse') return;
-      const r = stage.getBoundingClientRect();
-      const rel = (ev.clientX - r.left) / (r.width || 390);
       if (eink()) {
-        /* Kindle zones: any tap closes an open menu; the top strip opens it */
-        if (root.classList.contains('menu') || root.classList.contains('set')) {
+        /* on the device a tap only shows or hides the menu */
+        if (root.classList.contains('menu') || root.classList.contains('set'))
           closeMenu();
-          return;
-        }
-        if ((ev.clientY - r.top) / (r.height || 700) < 0.2) {
-          openMenu();
-          return;
-        }
+        else openMenu();
       }
-      turn(rel < 0.3 ? -1 : 1);
     };
+    $$('.r-pg', root).forEach((b) =>
+      on(b, 'click', () => {
+        if (isOn()) turn(+b.dataset.d || 1);
+      }),
+    );
     on(stage, 'pointerup', pend);
     on(stage, 'pointercancel', pend);
     on(flow, 'click', (ev) => {

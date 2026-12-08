@@ -1728,7 +1728,7 @@
   min-height: 0;
   position: relative;
   overflow: hidden;
-  touch-action: pan-y pinch-zoom;
+  touch-action: pinch-zoom;
 }
 .snf2 .r-sheet {
   position: absolute;
@@ -3877,4 +3877,55 @@
   justify-content: center;
   padding: 0;
   font-size: 15px;
+}
+
+/* ════════ Page buttons ════════
+   Pages turn by swipe, wheel, keys or these buttons; never by a tap. */
+.snf2 .r-pg {
+  flex: none;
+  width: 50px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 22px;
+}
+.snf2 .r-foot .r-pg:first-child {
+  border-right: 1px solid var(--ink);
+}
+.snf2 .r-foot .r-ruler + .r-pg {
+  border-left: 1px solid var(--ink);
+}
+.snf2 .r-pg:active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.snf2 .r-pgs {
+  display: none;
+}
+/* e-ink keeps its footer in the menu, so the buttons sit on the panel itself,
+   like the page-turn keys of a reader */
+.snf2.ek .r-pgs {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 6;
+  border: 1px solid var(--ink);
+}
+.snf2.ek .r-pgs .r-pg {
+  width: 64px;
+  min-height: 44px;
+}
+.snf2.ek .r-pgs .r-pg + .r-pg {
+  border-left: 1px solid var(--ink);
+}
+.snf2.ek .r-foot .r-pg {
+  display: none;
+}
+.snf2.ek .r-clip {
+  inset: 40px 0 60px 0;
 }
