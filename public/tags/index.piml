@@ -3698,7 +3698,7 @@
   > (item)
     (id) post/oauth-with-pkce
     (type) post
-    (title) OAuth with PKCE: Proving You're the One Who Asked
+    (title) OAuth with PKCE
     (path) /blog/oauth-with-pkce
     (date) 2026-12-09
     (category) dev
