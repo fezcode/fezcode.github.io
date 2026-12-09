@@ -32,3 +32,6 @@ yarn-error.log*
 
 # Superpowers brainstorming visual companion
 .superpowers/
+
+# editors
+.idea/

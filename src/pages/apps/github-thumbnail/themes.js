@@ -94,6 +94,12 @@ import { seedPacket } from './themes/seedPacket';
 import { spotifyNowPlaying } from './themes/spotifyNowPlaying';
 import { transitRoundel } from './themes/transitRoundel';
 import { stockTicker } from './themes/stockTicker';
+import {
+  flowCurrents,
+  strata,
+  loom,
+  contourLines,
+} from './themes/generative';
 
 export const themeRenderers = {
   modern,
@@ -189,4 +195,8 @@ export const themeRenderers = {
   spotifyNowPlaying,
   transitRoundel,
   stockTicker,
+  flowCurrents,
+  strata,
+  loom,
+  contourLines,
 };

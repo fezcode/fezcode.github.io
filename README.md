@@ -1,147 +1,162 @@
-# Fezcodex
+<p align="center">
+  <a href="https://fezcode.com">
+    <img src="docs/readme/banner.jpg" alt="Fezcodex: The Scriptorium, a personal codex by fezcode" width="100%">
+  </a>
+</p>
 
-![Fezcodex Card](public/images/fezcodex-card-2.png)
+<h1 align="center">Fezcodex</h1>
 
-### What is this?
-Imagine you have a giant digital toy box. Inside, you keep the cool things you've built, the stories you've written, and a diary of all the interesting things you've learned. Fezcodex is that toy box. It is a special website that works like a personal museum on the internet. It is not just a boring page; it has moving parts, secret "Easter eggs," and little mini-apps like a sound mixer and a knowledge graph.
+<p align="center">
+  <strong>The Scriptorium.</strong> A personal codex of experimental software,<br>
+  architectural thoughts, and the pursuit of code as an art form.
+</p>
 
----
-
-## Key Features
-- **Digital Garden**: A space where blog posts and "logs" (mini-diaries about books, movies, or games) grow.
-- **Knowledge Graph**: A 3D interactive visualization of how all content on the site is interconnected.
-- **Project Archives**: A showcase of all the coding experiments and software I've built.
-- **Mini-Apps**: Built-in tools like an Atmosphere Mixer, Cloud Music Player, Typing Tester, and a digital Rotary Phone.
-- **Visual Magic**: Change how the whole site looks using the "Visual Matrix"—make it look like an old computer (CRT), a blueprint, or even a comic book.
-- **Achievements**: Just like a video game, you get little trophies for exploring the site and finding hidden things.
-
----
-
-## Tech Stack (The Lego Bricks)
-- **Frontend**: React 19, Tailwind CSS, and Framer Motion for smooth animations.
-- **3D & Graphics**: Three.js and react-force-graph-3d for the knowledge graph.
-- **Content**: Markdown and **PIML** (Plain Old Markup Language) for structured content.
-- **Build Tools**: Vite + Vike for the SPA build and one HTML shell per route; GitHub Actions builds and deploys to GitHub Pages. An optional Puppeteer crawler can prerender page content (`npm run prod:full`).
-- **Persistence**: Local Storage for settings, achievements, and persistent state.
-
----
-
-## Project Structure
-- `src/app/`: Domain logic, core features, and views (Achievements, OS, Command Palette, etc.).
-- `src/components/`: Reusable UI components (Buttons, Modals, Cards).
-- `src/context/`: Global state management (Visual Settings, Toast, Animation).
-- `public/`: The "pantry" where all actual content (PIML files, text, images, sounds) is stored.
-- `scripts/`: Helper programs for generating RSS, sitemaps, and wallpapers.
+<p align="center">
+  <a href="https://fezcode.com"><strong>fezcode.com</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://fezcode.com/blog">Blog</a>
+  &nbsp;·&nbsp;
+  <a href="https://fezcode.com/apps">Apps</a>
+  &nbsp;·&nbsp;
+  <a href="https://fezcode.com/stories">Stories</a>
+  &nbsp;·&nbsp;
+  <a href="https://fezcode.com/rss.xml">RSS</a>
+</p>
 
 ---
 
-## Technical Setup
+Fezcodex is one person's website, built as a place to keep everything: essays, reading and watching logs, small tools and games, project write-ups, a fiction anthology and a growing glossary. It is a single-page React app, statically built and served from GitHub Pages, with no backend.
 
-### Prerequisites
-Make sure you have Node.js installed on your computer.
+## What is inside
 
-### 1. Get the code
+| Section | What it holds | Size today |
+| --- | --- | --- |
+| [Blog](https://fezcode.com/blog) | Essays, technical posts and multi-part series | 121 entries |
+| [Discovery](https://fezcode.com/discovery) | Logs of games, films, series, music, books and more | 257 logs |
+| [Apps](https://fezcode.com/apps) | Games, generators, converters, utilities and teaching tools that run in the browser | 112 apps |
+| [Projects](https://fezcode.com/projects) | Write-ups of software built outside this site | 43 projects |
+| [Stories](https://fezcode.com/stories) | *From Serfs and Frauds*, a fiction anthology with its own reader | 34 stories in 7 volumes |
+| [Glossary](https://fezcode.com/vocab) | Short explanations of technical and philosophical terms | 81 terms |
+| [Demystify](https://fezcode.com/demystify) | Music genres and films taken apart | 74 entries |
+| [Wordup](https://fezcode.com/wordup) | Invented Turkish and English words | 8 words |
+
+A few things that tie it together:
+
+- **Ten complete themes.** Studio, Brufez, Fezluxe, Terracotta, Mist, Ledger, Orbit, Knit, Kilim and Bliss each restyle the whole site, not only its colours.
+- **Command palette.** `Ctrl + K` searches every post, log, app, project and command.
+- **Knowledge graph.** A 3D map of how posts, apps and projects connect through shared tags.
+- **Achievements.** Trophies for exploring, kept in the browser.
+- **Stories reader.** A Swiss-style reader and an e-ink theme, in English and Turkish.
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| UI | React 19, React Router 7, Tailwind CSS 3, Framer Motion |
+| Graphics | Three.js, react-force-graph-3d |
+| Build | Vite 7 with Vike, one HTML shell per route |
+| Content | Markdown, JSON and [PIML](https://github.com/fezcode/piml.js) files under `public/` |
+| Tests | Vitest and Testing Library |
+| Hosting | GitHub Pages, built and deployed by GitHub Actions |
+| State | Browser local storage only; there is no server |
+
+## Getting started
+
+You need Node.js (the deploy uses Node 26).
+
 ```bash
 git clone https://github.com/fezcode/fezcode.github.io.git
 cd fezcode.github.io
-```
-
-### 2. Install the tools
-```bash
 npm install
-```
-
-### 3. Start the engine
-```bash
 npm start
 ```
-This will open the site at http://localhost:5190 (the dev server port set in `vite.config.mjs`; if that port is busy, Vite falls back to the next free one — check the terminal output).
 
----
+The dev server opens at http://localhost:5190. If that port is busy, Vite picks the next free one and prints it.
 
-## Routing and SEO
-This project uses `BrowserRouter` for clean URLs. To support this on static hosts like GitHub Pages, the build writes a real `index.html` for every route:
+Useful commands:
 
-1. **Vite + Vike** produces the JS bundles and writes one empty-shell `index.html` per route listed in `pages/routes.js` plus every dynamic route discovered by `pages/discoverRoutes.js` (blog posts, series episodes, log entries, story book pages, discovery entries, tag pages — ~1,100 routes total). Each shell gets its own title, description and OG image from `scripts/inject-meta.mjs`. Share images are committed cards in `public/images/og/`, rendered by `scripts/generate-codex-og.mjs` (brand default, blog posts, discovery logs) and `scripts/generate-wordup-og.mjs`; only missing cards are rendered, so new posts and logs get one automatically.
-2. **`scripts/prerender-crawl.mjs`** (optional; full builds only) spins up a Vite preview server, loads each shell in headless Chromium, and replaces the empty `#react-root` with the rendered HTML. The browser discards that snapshot and renders fresh once the bundle runs, and the snapshot always shows the default theme, so its only real benefit is text for crawlers that don't run JavaScript. It takes ~7 minutes, so `npm run prod` skips it; use `npm run prod:full` when you want it. Skipped routes fall back to SPA rendering at runtime — not a build failure.
+| Command | What it does |
+| --- | --- |
+| `npm start` | Regenerates the content indexes, then starts the dev server |
+| `npm test` | Runs the Vitest suite |
+| `npm run lint` | ESLint with autofix over `src/` and `scripts/` |
+| `npm run format` | Prettier over `src/` |
+| `npm run generate-tags` | Rebuilds the tag index after adding content |
 
-### Build variants
-| Command | What it does | When to use |
-| --- | --- | --- |
-| `npm run build` | Vite build + post-build + full prerender crawl + OG images + meta | What `npm run prod:full` uses. Produces a fully prerendered `dist/client/`. |
-| `npm run build:lite` | Pregenerate + Vite build + OG images + per-page meta, no crawl | What `npm run prod` uses. Pages render in the browser; link previews are unchanged. |
-| `npm run build:fast` | Vite build + post-build only (no crawl, no OG images or meta) | Fast iteration on components; skip the ~7 min crawler. |
-| `npm run build:retry` | Full crawl, then re-attempts any routes that missed the render gate | Use when the default build reports many skipped routes (flaky JS/fetch under load). |
+## Project structure
 
-Tune the crawler via env vars: `PRERENDER_CONCURRENCY=6` (default `6`; use `3` if the crawl stalls), `PRERENDER_RETRY=1` (same as `--retry`).
-
-### Deployment
-The site is built and published by GitHub Actions (`.github/workflows/deploy.yml`), using the official Pages actions: the repo's Pages source is **GitHub Actions**, not a branch.
-
-```bash
-npm run prod             # lint + git push; the push to main builds (build:lite) and deploys on GitHub
-npm run prod:full        # the same, plus a second run that includes the prerender crawl
+```
+public/        All content: posts, logs, projects, stories, images, sounds
+src/pages/     One folder of views per theme, plus the shared pages
+src/components Reusable UI, including the per-theme command palettes and side panels
+src/context/   Global state: visual settings, achievements, toasts, command palette
+src/hooks/     Data loading, search registry, persistent state
+src/stories/   The framework-free stories reader mounted at /stories
+src/app/       Larger self-contained apps
+pages/         Vike route list and route discovery for the build
+renderer/      The HTML shell every route starts from
+scripts/       Generators (RSS, sitemap, tags, share cards, story stats) and the build
+docs/          Notes on themes and features, and design inspirations
 ```
 
-- Every push to `main` deploys. Follow a run with `gh run watch` or in the repo's Actions tab.
-- **Run workflow** in the Actions tab has two switches: `prerender` (full build with the crawl) and `deploy` (untick to test a build without publishing).
-- A newer push cancels a run still in progress. If a build fails, the site keeps serving the last good deploy.
+## Adding content
 
-**Rollback (legacy local deploy):** the old `gh-pages` scripts still exist (`npm run deploy`, `deploy:lite`, `deploy:fast`, `deploy:retry`). They push `dist/client` to the `gh-pages` branch, which only goes live if the Pages source is switched back to "Deploy from a branch: gh-pages" in the repo settings.
+- **Blog post.** Write `public/posts/<slug>.txt` and add an entry at the top of `public/posts/posts.json` (slug, title, date, updated, description, tags, category, filename, authors).
+- **Discovery log.** Add an `(item)` to `public/logs/<type>/<type>.piml`, with an optional `<slug>.txt` beside it.
+- **App.** Add the page under `src/pages/apps/`, register its route, and list it in `public/apps/apps.json`.
+- **Story.** Stories live in a separate repository, pulled in as a git subtree (see below).
 
-### Content Syncing
-Stories are managed via git subtrees. Because subtree remotes are not tracked by git, you must initialize the remote once after cloning:
-- `npm run init-stories`: Initialize the stories remote URL (only needed once).
-- `npm run pull-stories`: Sync stories from the remote repository.
-- `npm run push-stories`: Push local story changes to the remote repository.
+Every post, log and project needs tags. Run `npm run generate-tags` afterwards, then `npm run lint`.
 
----
+### Stories subtree
 
-## Rules of the House
-- **Contributing:** Please read our [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on commit messages and content updates.
-- **Styling**: We use Tailwind. Keep it **Brutalist** yet polished.
-- **Components**: Always use `CustomDropdown`, `BrutalistDialog`, and `CustomSlider` for UI consistency.
-- **Icons**: We use `@phosphor-icons/react`. Always use the ones ending in `Icon` (e.g., `CpuIcon`).
-- **Logic**: Use Context for global settings like Visual Effects and Achievements.
+`public/stories` is a git subtree of [fezcode/fezcodex.stories](https://github.com/fezcode/fezcodex.stories). Subtree remotes are not tracked by git, so set the remote up once after cloning:
 
----
+```bash
+npm run init-stories   # once: add the remote
+npm run pull-stories   # bring in new stories
+npm run push-stories   # send local story changes back
+```
 
-## Developer Guide: How to Update Things
+## Build and deployment
 
-If you are modifying or expanding the functionality of Fezcodex, follow these specific architectural patterns:
+Every push to `main` is built and published by `.github/workflows/deploy.yml`. If a build fails, the site keeps serving the last good deploy.
 
-### 1. Adding or Updating Commands
-Commands are used in the **Commands Page** and the **Command Palette**. To update them, you must touch three places:
-- **`src/data/commands.js`**: Update the UI data (title, description, icon color) for the `/commands` page.
-- **`src/hooks/useCommandRegistry.js`**: Implement the actual logic/handler for what the command does.
-- **`src/hooks/useSearchableData.js`**: Update the `customCommands` list so the Command Palette (`Ctrl + K`) can "find" the command.
+```bash
+npm run prod        # lint, then push; GitHub builds and deploys
+npm run prod:full   # the same, plus a second run that prerenders page content
+```
 
-### 2. Updating Search Data
-The site-wide search (Command Palette and Search bar) is powered by a unified registry:
-- **Automatic:** Blog posts, Projects, and Logs are automatically indexed from their respective `.json` and `.piml` files in the `public/` directory.
-- **Manual:** Static pages and custom commands must be manually added to the `staticRoutes` or `customCommands` lists in `src/hooks/useSearchableData.js`.
+| Build | What it does | When to use it |
+| --- | --- | --- |
+| `npm run build:lite` | Content indexes, Vite build, share cards and per-page metadata | The default; what a push to `main` runs |
+| `npm run build` | The lite build plus a headless-browser crawl that prerenders each page | When crawlers that do not run JavaScript matter; takes about seven minutes longer |
+| `npm run build:fast` | Vite build only | Quick local checks of the bundle |
+| `npm run build:retry` | Full build, retrying pages the crawl missed | When the full build reports many skipped routes |
 
-### 3. Modifying Visual Themes (Brutalist vs. Luxe)
-Every core component should be **Theme-Aware**:
-- **Switcher Components:** Components like `CommandPalette.jsx`, `SidePanel.jsx`, and `GenericModal.jsx` act as controllers. They detect `fezcodexTheme` and render either a `BrutalistX` or `LuxeX` variant.
-- **Universal Styles:** Prefer the `variant="brutalist"` or `variant="paper"` props for shared components like `CustomDropdown` to maintain consistency.
+### Routing and link previews
 
-### 4. Global State & Persistence
-- Use `VisualSettingsContext.jsx` for any UI state that needs to survive a page refresh (Invert mode, Theme selection, etc.).
-- Use `usePersistentState` hook to automatically sync your context variables with `localStorage`.
+The site uses clean URLs on a static host. To make that work, the build writes a real `index.html` for every route: the fixed ones in `pages/routes.js` and everything `pages/discoverRoutes.js` finds in the content (about 1,400 routes). `scripts/inject-meta.mjs` then gives each page its own title, description and share image, so a shared link shows the right preview without running any JavaScript. Share cards are drawn by `scripts/generate-codex-og.mjs` and `scripts/generate-wordup-og.mjs` and committed under `public/images/og/`; only missing cards are rendered.
 
-### 5. Adding Content
-- **Blog posts:** write `public/posts/<slug>.txt` and add an entry at the top of `public/posts/posts.json` (slug, title, date, updated, description, tags, category, filename, authors).
-- **Discovery logs:** add an `(item)` to `public/logs/<type>/<type>.piml` and an optional `<slug>.txt` beside it.
-- Every post, log and project needs tags; run `npm run generate-tags` afterwards, then `npm run lint`.
+### GitHub Pages settings
 
----
-
-## Github Pages Configuration
-
-1. Settings → Pages → Source: **GitHub Actions** (the workflow is `.github/workflows/deploy.yml`).
+1. Settings, Pages, Source: **GitHub Actions**.
 2. Custom domain: `fezcode.com`, with HTTPS enforced.
 
+## Developer notes
+
+- **Themes.** Core components are theme-aware. Switchers such as `CommandPalette.jsx` and `SidePanel.jsx` read the current theme and render that theme's variant. A new theme needs its own views, palette and side panel.
+- **Commands.** A command touches three files: `src/data/commands.js` (how it is listed), `src/hooks/useCommandRegistry.js` (what it does) and `src/hooks/useSearchableData.js` (so the palette can find it).
+- **Search.** Posts, projects and logs are indexed automatically from `public/`. Static pages and custom commands are added by hand in `src/hooks/useSearchableData.js`.
+- **Persistent state.** Use `VisualSettingsContext` for interface state that should survive a reload, and the `usePersistentState` hook to keep a value in local storage.
+- **Interface kit.** Prefer `CustomDropdown`, `CustomSlider` and `BrutalistDialog` over new one-off controls. Icons come from `@phosphor-icons/react`; use the names ending in `Icon`.
+
+## Contributing
+
+Commit messages follow Conventional Commits and are checked by a commit hook. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ---
 
-Created by [Ahmed Samil Bulbul](https://fezcode.com).
+<p align="center">
+  Made by <a href="https://fezcode.com">Ahmed Samil Bulbul</a>.
+</p>

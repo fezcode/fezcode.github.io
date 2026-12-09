@@ -122,6 +122,10 @@ const THEME_OPTIONS = [
   { value: 'spotifyNowPlaying', label: 'Now Playing' },
   { value: 'transitRoundel', label: 'Transit Roundel' },
   { value: 'stockTicker', label: 'Stock Ticker' },
+  { value: 'flowCurrents', label: 'Currents (Generative)' },
+  { value: 'strata', label: 'Strata (Generative)' },
+  { value: 'loom', label: 'Loom (Generative)' },
+  { value: 'contourLines', label: 'Contour Lines (Generative)' },
 ];
 
 const PALETTE_BANK = [
