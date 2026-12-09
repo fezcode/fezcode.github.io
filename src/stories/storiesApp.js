@@ -4309,6 +4309,12 @@ export function mountStories(container, options) {
       const o = g;
       g = null;
       if (ev.type === 'pointercancel' || o.btn || !isOn()) return;
+      /* dragging with a mouse selects text; only touch and pen swipe pages */
+      if (
+        ev.pointerType === 'mouse' &&
+        (Math.abs(dx) > 10 || Math.abs(dy) > 10)
+      )
+        return;
       /* a swipe turns the page: sideways like a book, or up and down like
          scrolling. A tap never does. */
       if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 900) {
