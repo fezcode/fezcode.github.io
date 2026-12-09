@@ -39,8 +39,8 @@
   > (item)
     (slug) philosophy
     (label) Philosophy
-    (count) 34
-    (posts) 23
+    (count) 35
+    (posts) 24
     (logs) 11
     (description) Essays, thinkers and the books, shows and games that made me think.
   > (item)
@@ -58,8 +58,8 @@
   > (item)
     (slug) history
     (label) History
-    (count) 25
-    (posts) 10
+    (count) 26
+    (posts) 11
     (logs) 15
   > (item)
     (slug) gaming
@@ -463,6 +463,11 @@
     (count) 6
     (posts) 6
   > (item)
+    (slug) gist
+    (label) Gist
+    (count) 6
+    (posts) 6
+  > (item)
     (slug) graphs
     (label) Graphs
     (count) 6
@@ -555,11 +560,6 @@
     (count) 5
     (posts) 3
     (projects) 2
-  > (item)
-    (slug) gist
-    (label) Gist
-    (count) 5
-    (posts) 5
   > (item)
     (slug) mafia
     (label) Mafia
@@ -3017,6 +3017,11 @@
     (count) 1
     (projects) 1
   > (item)
+    (slug) rome
+    (label) Rome
+    (count) 1
+    (posts) 1
+  > (item)
     (slug) router
     (label) Router
     (count) 1
@@ -3695,6 +3700,19 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) post/cato-and-caesar
+    (type) post
+    (title) Cato and Caesar
+    (path) /blog/cato-and-caesar
+    (date) 2026-12-09
+    (category) gist
+    (description) Two Romans who could not stand each other: one won everything, the other refused to lose on his terms. The short version, with quotes and fourteen glossary entries.
+    (tags)
+      > history
+      > rome
+      > philosophy
+      > gist
   > (item)
     (id) post/oauth-with-pkce
     (type) post

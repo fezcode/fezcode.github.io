@@ -1,5 +1,23 @@
 [
   {
+    "slug": "cato-and-caesar",
+    "title": "Cato and Caesar",
+    "date": "2026-12-09",
+    "updated": "2026-12-09",
+    "description": "Two Romans who could not stand each other: one won everything, the other refused to lose on his terms. The short version, with quotes and fourteen glossary entries.",
+    "tags": [
+      "history",
+      "rome",
+      "philosophy",
+      "gist"
+    ],
+    "category": "gist",
+    "filename": "cato-and-caesar.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "oauth-with-pkce",
     "title": "OAuth with PKCE",
     "date": "2026-12-09",

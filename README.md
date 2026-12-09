@@ -31,12 +31,12 @@ Fezcodex is one person's website, built as a place to keep everything: essays, r
 
 | Section | What it holds | Size today |
 | --- | --- | --- |
-| [Blog](https://fezcode.com/blog) | Essays, technical posts and multi-part series | 121 entries |
+| [Blog](https://fezcode.com/blog) | Essays, technical posts and multi-part series | 122 entries |
 | [Discovery](https://fezcode.com/discovery) | Logs of games, films, series, music, books and more | 257 logs |
 | [Apps](https://fezcode.com/apps) | Games, generators, converters, utilities and teaching tools that run in the browser | 112 apps |
 | [Projects](https://fezcode.com/projects) | Write-ups of software built outside this site | 43 projects |
 | [Stories](https://fezcode.com/stories) | *From Serfs and Frauds*, a fiction anthology with its own reader | 34 stories in 7 volumes |
-| [Glossary](https://fezcode.com/vocab) | Short explanations of technical and philosophical terms | 81 terms |
+| [Glossary](https://fezcode.com/vocab) | Short explanations of technical and philosophical terms | 95 terms |
 | [Demystify](https://fezcode.com/demystify) | Music genres and films taken apart | 74 entries |
 | [Wordup](https://fezcode.com/wordup) | Invented Turkish and English words | 8 words |
 

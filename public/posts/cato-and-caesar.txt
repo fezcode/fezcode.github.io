@@ -1,0 +1,74 @@
+# Cato and Caesar
+
+Two men, five years apart in age, in the same Senate, wanting opposite things.
+
+**Gaius Julius Caesar** was charming, generous, always in debt and always forgiving people. **Marcus Porcius Cato** walked around barefoot, took no bribes, and forgave nobody. Caesar wanted Rome to love him. Cato wanted Rome to behave.
+
+The historian [Sallust](/vocab/sallust), who knew both, put it in one line each:
+
+> Caesar was held great for his favours and his generosity, Cato for the integrity of his life.
+>
+> *Caesar beneficiis ac munificentia magnus habebatur, integritate vitae Cato.*
+
+And about Cato alone:
+
+> He preferred to be good rather than to seem good.
+>
+> *Esse quam videri bonus malebat.*
+
+## The letter
+
+63 BC. The Senate is deciding whether to execute the [Catiline conspirators](/vocab/catiline-conspiracy). Caesar argues for mercy, Cato for death. Mid-debate a note is handed to Caesar. Cato smells a plot and demands it be read aloud.
+
+Caesar passes it over. It is a love letter, to Caesar, from Cato's own sister [Servilia](/vocab/servilia).
+
+Cato throws it back: *"Keep it, you drunkard."* In Plutarch's Greek it is just two words, *κράτει, μέθυσε*. Then he goes on with his speech, and wins the vote.
+
+The joke is that Caesar was famously not a drunkard. Cato himself said so, in what may be the best backhanded compliment in Roman history, preserved by [Suetonius](/vocab/suetonius):
+
+> Caesar was the only man who set out to overthrow the state while sober.
+>
+> *Unum ex omnibus Caesarem ad evertendam rem publicam sobrium accessisse.*
+
+## The filibuster
+
+59 BC. Caesar is [consul](/vocab/consul) and wants his land law passed. Cato does what Cato does: he stands up and talks until sunset so no vote can happen, the first famous [filibuster](/vocab/filibuster). Caesar has him dragged off to prison. Senators get up and follow Cato out, and Caesar, embarrassed, quietly has him released.
+
+That was the whole relationship. Caesar had the power. Cato had the ability to make using it look ugly.
+
+## Utica
+
+Ten years later Caesar crosses the [Rubicon](/vocab/rubicon). Cato, who warned everyone for a decade and enjoyed none of it, sides with [Pompey](/vocab/pompey). They lose. By 46 BC Cato is holding the African town of [Utica](/vocab/utica) with Caesar's army days away.
+
+Everybody knows what happens next. Caesar pardons his enemies; his [clementia](/vocab/clementia) is his trademark. Cato will be forgiven, publicly, and will live the rest of his life as proof of Caesar's kindness.
+
+Cato refuses the gift. In his view Caesar had no right to pardon anyone, because a pardon assumes a master. He has dinner, reads Plato's [Phaedo](/vocab/phaedo) twice through, and kills himself.
+
+When Caesar hears, according to [Plutarch](/vocab/plutarch), he says:
+
+> O Cato, I begrudge you your death, for you begrudged me the sparing of your life.
+>
+> *ὦ Κάτων, φθονῶ σοι τοῦ θανάτου· καὶ γὰρ ἐμοὶ σὺ τῆς σαυτοῦ σωτηρίας ἐφθόνησας.*
+
+He had been robbed of the one win he really wanted.
+
+## The score
+
+Caesar won every battle and was stabbed in the Senate two years later. Cato lost everything and became the name people used for "a man who cannot be bought" for the next two thousand years. Caesar even wrote a book attacking him after he was dead, the [Anticato](/vocab/anticato), which tells you who was still bothering whom.
+
+The poet [Lucan](/vocab/lucan) settled it in one line, a century on:
+
+> The winning cause pleased the gods, but the losing one pleased Cato.
+>
+> *Victrix causa deis placuit, sed victa Catoni.*
+
+---
+
+## Sources
+
+- Sallust, *The War with Catiline* (*De Catilinae coniuratione*) 54: the comparison of Caesar and Cato. [Latin text](https://la.wikisource.org/wiki/De_Catilinae_coniuratione)
+- Plutarch, *Cato the Younger* 24 (the letter) and 72 (Caesar on Cato's death). [Greek text](https://el.wikisource.org/wiki/Βίοι_Παράλληλοι/Κάτων)
+- Suetonius, *The Deified Julius* 53: Cato's remark about Caesar and sobriety. [Latin text](https://la.wikisource.org/wiki/De_vita_Caesarum_libri_VIII/Vita_divi_Iuli)
+- Lucan, *Pharsalia* 1.128. [Latin text](https://la.wikisource.org/wiki/Pharsalia/Liber_I)
+
+The Latin and Greek are quoted from these texts. The English is my paraphrase of the standard translations. Plutarch and Suetonius wrote more than a century after the events, so the spoken lines are tradition, not transcript.

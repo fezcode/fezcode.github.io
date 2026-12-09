@@ -11,13 +11,17 @@ export const vocabulary = {
     title: 'Ad Hoc',
     loader: () => import('./vocab/ad-hoc'),
   },
-  antikythera: {
-    title: 'Antikythera Mechanism',
-    loader: () => import('./vocab/antikythera'),
-  },
   'anti-pattern': {
     title: 'Anti-Pattern',
     loader: () => import('./vocab/anti-pattern'),
+  },
+  anticato: {
+    title: 'Anticato',
+    loader: () => import('./vocab/anticato'),
+  },
+  antikythera: {
+    title: 'Antikythera Mechanism',
+    loader: () => import('./vocab/antikythera'),
   },
   'authn-vs-authz': {
     title: 'Authentication vs Authorization',
@@ -47,6 +51,10 @@ export const vocabulary = {
     title: 'Box Plot',
     loader: () => import('./vocab/box-plot'),
   },
+  'catiline-conspiracy': {
+    title: 'Catiline Conspiracy',
+    loader: () => import('./vocab/catiline-conspiracy'),
+  },
   'cent-anni': {
     title: "Cent'anni",
     loader: () => import('./vocab/cent-anni'),
@@ -55,9 +63,17 @@ export const vocabulary = {
     title: 'Chesterton’s Fence',
     loader: () => import('./vocab/chestertons-fence'),
   },
+  clementia: {
+    title: 'Clementia',
+    loader: () => import('./vocab/clementia'),
+  },
   'cogito-ergo-sum': {
     title: 'Cogito, Ergo Sum',
     loader: () => import('./vocab/cogito-ergo-sum'),
+  },
+  consul: {
+    title: 'Consul',
+    loader: () => import('./vocab/consul'),
   },
   'context-api': {
     title: 'Context API',
@@ -119,6 +135,10 @@ export const vocabulary = {
     title: 'Falsifiability',
     loader: () => import('./vocab/falsifiability'),
   },
+  filibuster: {
+    title: 'Filibuster',
+    loader: () => import('./vocab/filibuster'),
+  },
   'front-channel': {
     title: 'Front Channel vs Back Channel',
     loader: () => import('./vocab/front-channel'),
@@ -147,13 +167,13 @@ export const vocabulary = {
     title: 'Implicit Flow (OAuth)',
     loader: () => import('./vocab/implicit-flow'),
   },
-  'inductive-reasoning': {
-    title: 'Inductive Reasoning',
-    loader: () => import('./vocab/inductive-reasoning'),
-  },
   'incompleteness-theorems': {
     title: 'Incompleteness Theorems',
     loader: () => import('./vocab/incompleteness-theorems'),
+  },
+  'inductive-reasoning': {
+    title: 'Inductive Reasoning',
+    loader: () => import('./vocab/inductive-reasoning'),
   },
   'language-games': {
     title: 'Language Games',
@@ -171,10 +191,6 @@ export const vocabulary = {
     title: 'Legato (Music)',
     loader: () => import('./vocab/legato'),
   },
-  'magnum-opus': {
-    title: 'Magnum Opus',
-    loader: () => import('./vocab/magnum-opus'),
-  },
   'lingua-franca': {
     title: 'Lingua Franca',
     loader: () => import('./vocab/lingua-franca'),
@@ -182,6 +198,14 @@ export const vocabulary = {
   'logical-fallacy': {
     title: 'Logical Fallacy',
     loader: () => import('./vocab/logical-fallacy'),
+  },
+  lucan: {
+    title: 'Lucan',
+    loader: () => import('./vocab/lucan'),
+  },
+  'magnum-opus': {
+    title: 'Magnum Opus',
+    loader: () => import('./vocab/magnum-opus'),
   },
   million: {
     title: 'Million',
@@ -231,13 +255,25 @@ export const vocabulary = {
     title: 'P99 (99th Percentile)',
     loader: () => import('./vocab/p99'),
   },
+  phaedo: {
+    title: 'Phaedo',
+    loader: () => import('./vocab/phaedo'),
+  },
   pluribus: {
     title: 'Pluribus',
     loader: () => import('./vocab/pluribus'),
   },
+  plutarch: {
+    title: 'Plutarch',
+    loader: () => import('./vocab/plutarch'),
+  },
   'poi-rating': {
     title: "Person of Interest's Rating",
     loader: () => import('./vocab/poi-rating'),
+  },
+  pompey: {
+    title: 'Pompey',
+    loader: () => import('./vocab/pompey'),
   },
   'power-law': {
     title: 'Power Law (Long-tail)',
@@ -267,6 +303,18 @@ export const vocabulary = {
     title: 'Regular Expressions (RegEx)',
     loader: () => import('./vocab/regex'),
   },
+  rubicon: {
+    title: 'Rubicon',
+    loader: () => import('./vocab/rubicon'),
+  },
+  sallust: {
+    title: 'Sallust',
+    loader: () => import('./vocab/sallust'),
+  },
+  servilia: {
+    title: 'Servilia',
+    loader: () => import('./vocab/servilia'),
+  },
   'side-effects': {
     title: 'Side Effects',
     loader: () => import('./vocab/side-effects'),
@@ -287,13 +335,17 @@ export const vocabulary = {
     title: 'Static Site Generation (SSG)',
     loader: () => import('./vocab/ssg'),
   },
-  syllogism: {
-    title: 'Syllogism',
-    loader: () => import('./vocab/syllogism'),
-  },
   staccato: {
     title: 'Staccato (Music)',
     loader: () => import('./vocab/staccato'),
+  },
+  suetonius: {
+    title: 'Suetonius',
+    loader: () => import('./vocab/suetonius'),
+  },
+  syllogism: {
+    title: 'Syllogism',
+    loader: () => import('./vocab/syllogism'),
   },
   'theory-of-forms': {
     title: 'Theory of Forms',
@@ -310,6 +362,10 @@ export const vocabulary = {
   'trope-purity': {
     title: 'Trope Purity',
     loader: () => import('./vocab/trope-purity'),
+  },
+  utica: {
+    title: 'Utica',
+    loader: () => import('./vocab/utica'),
   },
   utilitarianism: {
     title: 'Utilitarianism',
