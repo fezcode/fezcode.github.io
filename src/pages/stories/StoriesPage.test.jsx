@@ -1,7 +1,14 @@
+/* eslint-disable testing-library/no-node-access -- checks the rendered theme's DOM structure */
 import React from 'react';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import StoriesPage from './StoriesPage';
 import { parseStoriesUrl, storiesUrl } from './storiesRoutes';
@@ -127,10 +134,10 @@ describe('StoriesPage', () => {
     // Turkish has not been loaded by the tests above, so nothing is cached.
     localStorage.setItem('stories-language', JSON.stringify('tr'));
     fetch.mockImplementation(async () => ({ ok: false, status: 500 }));
-    const view = open('/stories');
-    await waitFor(() => expect(view.getByRole('alert')).toBeInTheDocument());
+    open('/stories');
+    await screen.findByRole('alert');
     fetch.mockImplementation(serveFromPublic);
-    fireEvent.click(view.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(host()?.querySelector('.snf2')).toBeTruthy());
     expect(requested).toContain('/stories/books_tr.piml');
     expect(requested).toContain('/stories/stats_tr.json');
