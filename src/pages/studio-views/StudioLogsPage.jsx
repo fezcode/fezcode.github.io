@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import piml from 'piml';
 import Seo from '../../components/Seo';
 import GenericModal from '../../components/GenericModal';
@@ -57,6 +57,8 @@ const StudioLogsPage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState([]);
+  const [searchParams] = useSearchParams();
+  const requestedCategory = (searchParams.get('category') || '').toLowerCase();
   const [query, setQuery] = useState('');
   const [showInfo, setShowInfo] = useState(false);
   const { unlockAchievement } = useAchievements();
@@ -88,6 +90,15 @@ const StudioLogsPage = () => {
       cancelled = true;
     };
   }, [unlockAchievement]);
+
+  // A link such as /logs?category=book opens with that category selected.
+  useEffect(() => {
+    if (!requestedCategory) return;
+    const match = categories.filter(
+      (c) => String(c).toLowerCase() === requestedCategory,
+    );
+    if (match.length) setSelected(match);
+  }, [requestedCategory, categories]);
 
   const toggleCategory = (c) =>
     setSelected((prev) =>

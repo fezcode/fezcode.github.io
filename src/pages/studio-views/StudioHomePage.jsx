@@ -194,9 +194,9 @@ export default function StudioHomePage() {
               Browse discoveries
             </Link>
             <div className="std-discovery-links">
-              <Link to="/logs/book">Books</Link>
-              <Link to="/logs/movie">Films</Link>
-              <Link to="/logs/game">Games</Link>
+              <Link to="/logs?category=book">Books</Link>
+              <Link to="/logs?category=movie">Films</Link>
+              <Link to="/logs?category=game">Games</Link>
               <Link to="/tags">Follow a topic</Link>
             </div>
           </section>
