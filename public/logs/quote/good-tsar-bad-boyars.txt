@@ -1,0 +1,53 @@
+# Good tsar, bad boyars
+
+> *"The tsar is good; the boyars are bad."*
+
+## The phrase
+
+| Language | Form |
+| --- | --- |
+| Russian | *Царь хороший, бояре плохие.* |
+| Transliteration | *Tsar khoroshiy, boyare plokhiye.* |
+| English | Good tsar, bad boyars. |
+
+The **tsar** is the ruler. The **boyars** were the old Russian high nobility, and in the saying they stand for everyone between the ruler and you: ministers, governors, officials, landlords.
+
+It has no author. It is a folk saying, and historians use it as the name of a belief, also called **naive monarchism**.
+
+## What it describes
+
+The belief runs like this: the ruler is just and cares about ordinary people. If life is hard, it is because the people around him are corrupt, and they hide the truth from him. If only he knew, he would put it right.
+
+So everything good is credited to the top, and everything bad is blamed on the middle.
+
+It grew naturally in a huge country. Almost no peasant ever saw the tsar, but everyone had met a tax collector, a landlord or a local official. The distant figure could stay perfect because he was distant. The court encouraged the picture, and tsars from Ivan the Terrible onward fed it by punishing nobles and officials in public.
+
+## Why it is useful to everyone
+
+- **To the ruler.** It works as a lightning rod. Anger goes to officials, who can be dismissed, and the throne stays clean.
+- **To the people.** It is a safe way to complain. A petition that says "your servants are betraying you" is loyalty, not rebellion. Peasant uprisings in Russia were often launched in the tsar's name, against the officials said to be deceiving him.
+- **To the officials.** Less so.
+
+## Where it broke
+
+On 9 January 1905 (22 January in the modern calendar) a priest, Father Georgy Gapon, led a huge crowd of workers to the Winter Palace in St Petersburg. They carried icons and portraits of Nicholas II, and a petition telling him what his officials were doing to them. It was the belief acted out in full.
+
+The troops opened fire. The day is remembered as **Bloody Sunday**, and it started the revolution of 1905. After it, it was much harder to believe that the tsar simply did not know.
+
+## It did not stay in Russia, or in the past
+
+- During Stalin's purges, people arrested on false charges wrote to Stalin himself, sure that he would fix the mistake once he heard of it.
+- In Nazi Germany the same thought had its own phrase: *Wenn das der Führer wüsste*, "if only the Führer knew".
+- Observers apply it to present-day Russia too, where a leader publicly scolding a governor or a minister on television plays the same scene.
+
+And it is not only about states. "The CEO is great, it's middle management that ruins everything" is the same sentence in office clothes.
+
+## The question it hides
+
+Who chose the boyars? Who keeps them in place, and who benefits from what they do? A ruler who is never responsible for his own government is either not in charge or not innocent. The saying lets people avoid choosing.
+
+## See also
+
+- Daniel Field, *Rebels in the Name of the Tsar* (1976), the standard study of peasant monarchism.
+- [Good tsar, bad boyars](https://en.wikipedia.org/wiki/Good_tsar,_bad_boyars) on Wikipedia.
+- [The purpose of a system is what it does](/logs/quote/purpose-of-a-system-is-what-it-does), which is the cure for this way of thinking.

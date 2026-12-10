@@ -50,17 +50,17 @@
     (posts) 1
     (logs) 31
   > (item)
+    (slug) history
+    (label) History
+    (count) 28
+    (posts) 11
+    (logs) 17
+  > (item)
     (slug) go
     (label) Go
     (count) 27
     (posts) 18
     (projects) 9
-  > (item)
-    (slug) history
-    (label) History
-    (count) 27
-    (posts) 11
-    (logs) 16
   > (item)
     (slug) gaming
     (label) Gaming
@@ -888,6 +888,12 @@
     (count) 3
     (projects) 3
   > (item)
+    (slug) management
+    (label) Management
+    (count) 3
+    (posts) 2
+    (logs) 1
+  > (item)
     (slug) markdown
     (label) Markdown
     (count) 3
@@ -1286,11 +1292,6 @@
     (count) 2
     (logs) 2
   > (item)
-    (slug) management
-    (label) Management
-    (count) 2
-    (posts) 2
-  > (item)
     (slug) mcp
     (label) MCP
     (count) 2
@@ -1342,6 +1343,11 @@
     (count) 2
     (logs) 1
     (projects) 1
+  > (item)
+    (slug) politics
+    (label) Politics
+    (count) 2
+    (logs) 2
   > (item)
     (slug) pop
     (label) Pop
@@ -1891,6 +1897,11 @@
     (label) Curse of knowledge
     (count) 1
     (posts) 1
+  > (item)
+    (slug) cybernetics
+    (label) Cybernetics
+    (count) 1
+    (logs) 1
   > (item)
     (slug) daily
     (label) Daily
@@ -2902,11 +2913,6 @@
     (count) 1
     (logs) 1
   > (item)
-    (slug) politics
-    (label) Politics
-    (count) 1
-    (logs) 1
-  > (item)
     (slug) pop-culture
     (label) Pop culture
     (count) 1
@@ -3031,6 +3037,11 @@
     (label) Rule of five
     (count) 1
     (posts) 1
+  > (item)
+    (slug) russia
+    (label) Russia
+    (count) 1
+    (logs) 1
   > (item)
     (slug) sapir-whorf
     (label) Sapir whorf
@@ -3276,6 +3287,11 @@
     (label) Systems programming
     (count) 1
     (posts) 1
+  > (item)
+    (slug) systems-thinking
+    (label) Systems thinking
+    (count) 1
+    (logs) 1
   > (item)
     (slug) tabletop
     (label) Tabletop
@@ -3717,6 +3733,30 @@
       > history
       > latin
       > war
+  > (item)
+    (id) log/quote/good-tsar-bad-boyars
+    (type) log
+    (title) ""Good tsar, bad boyars.""
+    (path) /logs/quote/good-tsar-bad-boyars
+    (date) 2026-12-10
+    (category) quote
+    (description) The Russian saying (Царь хороший, бояре плохие) for a belief found far beyond Russia: the ruler is just, and everything wrong is the fault of the officials who hide the truth from…
+    (tags)
+      > history
+      > politics
+      > russia
+  > (item)
+    (id) log/quote/purpose-of-a-system-is-what-it-does
+    (type) log
+    (title) ""The purpose of a system is what it does.""
+    (path) /logs/quote/purpose-of-a-system-is-what-it-does
+    (date) 2026-12-10
+    (category) quote
+    (description) Stafford Beer's dictum, known as POSIWID: judge a system by what it reliably produces, not by its mission statement or the intentions of the people running it, because "there is n…
+    (tags)
+      > systems-thinking
+      > cybernetics
+      > management
   > (item)
     (id) post/cato-and-caesar
     (type) post

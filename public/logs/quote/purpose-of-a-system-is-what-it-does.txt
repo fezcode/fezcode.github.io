@@ -1,0 +1,48 @@
+# The purpose of a system is what it does
+
+> *"According to the cybernetician, the purpose of a system is what it does. This is a basic dictum. It stands for bald fact, which makes a better starting point in seeking understanding than the familiar attributions of good intention, prejudices about expectations, moral judgement, or sheer ignorance of circumstances."*
+>
+> Stafford Beer, address at the University of Valladolid, October 2001
+
+## Who said it
+
+**Stafford Beer** (1926 to 2002) was a British cybernetician, one of the founders of management cybernetics: the study of organisations as systems that regulate themselves through feedback. He is also remembered for Project Cybersyn, an attempt in the early 1970s to help run Chile's economy with a network of telex machines and a control room.
+
+He used the line in his 1979 book *The Heart of Enterprise* and repeated it in talks for the rest of his life. The version above was printed in the journal *Kybernetes* in 2002 under the title "What is cybernetics?". It is often shortened to **POSIWID**.
+
+## What it means
+
+Do not judge a system by its mission statement, its design documents or the intentions of the people who run it. Watch what it reliably produces, and treat that as its purpose.
+
+Beer's sharper version:
+
+> There is no point in claiming that the purpose of a system is to do what it constantly fails to do.
+
+Some examples of the gap it points at:
+
+- A support line says it exists to solve problems, but it reliably makes people give up. Then what it does is reduce the number of complaints that get through.
+- A hiring process says it finds the best people, but it reliably selects those who interview well.
+- A metric is added to improve quality, and the team reliably improves the metric.
+
+In each case arguing about intentions gets nowhere. Everybody means well. The output is what it is.
+
+## Why it is useful
+
+It changes the question from "who is to blame?" to "what keeps producing this?". If the same bad result survives several changes of staff, it is not an accident and not one person's fault. Something in the structure rewards it. That is the thing to find and change.
+
+It also stops a common excuse. "That's not what it's for" is not a defence of a system that has done the same thing for years.
+
+## Where to be careful
+
+It is a heuristic, not a law.
+
+- **It does not prove intent.** A system can produce harm that nobody wanted. The line says to treat the outcome as the fact to start from, not that someone planned it. Used carelessly it turns every failure into a conspiracy.
+- **Not every effect is a purpose.** A hospital produces medical waste; that is not what it is for. The line is about steady, tolerated, central results, not every side effect.
+- **Beer meant it as a starting point.** His own words are "a better starting point in seeking understanding", not the conclusion.
+
+## See also
+
+- Stafford Beer, *The Heart of Enterprise* (1979) and "What is cybernetics?", *Kybernetes* 31 (2002).
+- [The purpose of a system is what it does](https://en.wikipedia.org/wiki/The_purpose_of_a_system_is_what_it_does) on Wikipedia.
+- [Good tsar, bad boyars](/logs/quote/good-tsar-bad-boyars): what people believe when they refuse to apply this.
+- [Chesterton's Fence](/vocab/chestertons-fence), the other half of the habit: find out what a thing does before you change it.
