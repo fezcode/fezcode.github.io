@@ -58,9 +58,9 @@
   > (item)
     (slug) history
     (label) History
-    (count) 26
+    (count) 27
     (posts) 11
-    (logs) 15
+    (logs) 16
   > (item)
     (slug) gaming
     (label) Gaming
@@ -1276,6 +1276,11 @@
     (count) 2
     (logs) 2
   > (item)
+    (slug) latin
+    (label) Latin
+    (count) 2
+    (logs) 2
+  > (item)
     (slug) learning
     (label) Learning
     (count) 2
@@ -2472,11 +2477,6 @@
     (count) 1
     (projects) 1
   > (item)
-    (slug) latin
-    (label) Latin
-    (count) 1
-    (logs) 1
-  > (item)
     (slug) layout
     (label) Layout
     (count) 1
@@ -3517,6 +3517,11 @@
     (count) 1
     (projects) 1
   > (item)
+    (slug) war
+    (label) War
+    (count) 1
+    (logs) 1
+  > (item)
     (slug) web-scraping
     (label) Web scraping
     (count) 1
@@ -3700,6 +3705,18 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) log/quote/dulce-bellum-inexpertis
+    (type) log
+    (title) ""Dulce bellum inexpertis": war is sweet to those who have not tried it."
+    (path) /logs/quote/dulce-bellum-inexpertis
+    (date) 2026-12-10
+    (category) quote
+    (description) The Latin proverb Erasmus made the title of adage 3001 in the 1515 Adagia, and expanded into the longest essay in the collection, an argument against war. Traces it back to Pindar…
+    (tags)
+      > history
+      > latin
+      > war
   > (item)
     (id) post/cato-and-caesar
     (type) post

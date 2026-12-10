@@ -1,0 +1,52 @@
+# Dulce bellum inexpertis
+
+> *"War is sweet to those who have not tried it."*
+
+## The phrase
+
+| Language | Form |
+| --- | --- |
+| Latin | *Dulce bellum inexpertis.* |
+| English | War is sweet to those who have not tried it. |
+| Literal | "Sweet [is] war to the inexperienced." |
+
+Three words, no verb. *Inexpertis* is the dative plural of *inexpertus*, "untried, without experience": war is sweet *to* them, and by implication to nobody else.
+
+## Origin
+
+The Latin form is the title **Erasmus of Rotterdam** gave to adage 3001 (IV.i.1) of his *Adagia*, in the Froben edition of 1515. Most of his adages get a paragraph. This one runs to a long essay against war, the longest in the whole collection, and it was soon printed on its own as a pamphlet and translated across Europe.
+
+Erasmus did not invent the thought, and says so. He traces it back through two older sources.
+
+**Pindar**, the Greek lyric poet of the fifth century BC (fragment 110, preserved by Stobaeus):
+
+> *γλυκὺ δὲ πόλεμος ἀπείροισιν, ἐμπείρων δέ τις ταρβεῖ προσιόντα νιν καρδίᾳ περισσῶς.*
+>
+> War is sweet to those with no experience of it, but the man who knows it trembles at heart when it comes near.
+
+**Vegetius**, the late Roman writer on military matters (*De re militari* 3.12), giving practical advice to a general on the morning of a battle:
+
+> *Ne confidas satis, si tiro proelium cupit; inexpertis enim dulcis est pugna.*
+>
+> Do not be too confident if the recruit is eager for battle, for fighting is sweet to those who have not tried it.
+
+So the line has two lives. In Vegetius it is a soldier's observation: do not trust the enthusiasm of men who have never fought, and worry if your veterans hang back. In Erasmus it becomes a moral argument against war itself.
+
+## What Erasmus does with it
+
+His essay argues that the people who decide on wars are the ones who know them least. Princes and their advisers see flags, glory and territory; the cost is paid by farmers, townspeople and common soldiers. He adds that every side claims a just cause, so "just war" settles nothing, and that even a won war usually costs more than it gains.
+
+He was writing in the years of the Italian Wars, when the kings of Europe, and a pope in armour, were fighting each other almost continuously.
+
+## Why it endures
+
+The proverb makes one precise claim: enthusiasm for war tracks distance from it. That can be checked against almost any war, and it usually holds. The loudest voices are rarely those who will be sent, or those who went last time.
+
+It also has an obvious twin. Horace wrote *dulce et decorum est pro patria mori*, "it is sweet and fitting to die for one's country", and Wilfred Owen, who had seen the trenches, called that "the old Lie". Both lines start with the same word. One says war is sweet; the other says to whom.
+
+## See also
+
+- Erasmus, *Adagia* IV.i.1, "Dulce bellum inexpertis" (1515).
+- Vegetius, *De re militari* 3.12. [Latin text](https://www.thelatinlibrary.com/vegetius3.html)
+- George Gascoigne's long poem *Dulce Bellum Inexpertis* (1575), written by a man who had fought in the Low Countries.
+- Wilfred Owen, *Dulce et Decorum Est* (written 1917).
