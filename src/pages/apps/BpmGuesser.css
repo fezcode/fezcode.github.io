@@ -1,0 +1,379 @@
+/* BPM guesser, Studio (Daylight) style. Tokens come from Studio.css (--std-*). */
+
+.bpm {
+  padding-bottom: 72px;
+}
+.bpm-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 99px;
+  background: #16130f0e;
+  color: var(--std-fg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 160ms;
+}
+.bpm-back:hover {
+  background: #16130f1c;
+}
+.bpm-back svg {
+  width: 15px;
+  height: 15px;
+}
+.bpm-head {
+  margin: 28px 0 32px;
+}
+.bpm-head .std-title {
+  margin: 14px 0 0;
+}
+.bpm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bpm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* — the stage: one colour field, the number, the pad — */
+.bpm-stage {
+  border-radius: 32px;
+  padding: clamp(28px, 4vw, 52px) 20px clamp(28px, 4vw, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-height: 560px;
+}
+.bpm-stage .std-shapes {
+  opacity: 0.14;
+}
+.bpm-readout {
+  margin-bottom: 32px;
+}
+.bpm-readout p {
+  margin: 0;
+}
+.bpm-number {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-size: clamp(5.5rem, 13vw, 10rem);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+.bpm-unit {
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #4a433c;
+}
+.bpm-mark {
+  display: inline-block;
+  margin-top: 16px !important;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: #ffffffa8;
+  font-size: 0.9375rem;
+  color: var(--std-fg);
+}
+.bpm-mark em {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.bpm-pad-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 228px;
+  height: 228px;
+  margin: auto 0 0;
+}
+.bpm-pad {
+  position: relative;
+  z-index: 1;
+  width: 176px;
+  height: 176px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--std-fg);
+  color: #fff;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+  box-shadow: 0 22px 40px -20px #16130f99;
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 160ms;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+.bpm-pad:hover {
+  background: #38312a;
+}
+.bpm-pad:active {
+  transform: scale(0.96);
+}
+.bpm-pad:focus-visible {
+  outline: 3px solid var(--std-fg);
+  outline-offset: 6px;
+}
+/* the steady ring: breathes once per beat at the measured tempo */
+.bpm-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--std-terra);
+  opacity: 0.35;
+}
+.bpm-ring.is-pulsing {
+  animation: bpm-beat var(--beat, 1s) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@keyframes bpm-beat {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.06);
+    opacity: 0;
+  }
+}
+/* a ripple on every tap */
+.bpm-press {
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  background: var(--std-terra);
+  opacity: 0;
+  pointer-events: none;
+}
+.bpm-press.is-on {
+  animation: bpm-ripple 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes bpm-ripple {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.bpm-hint {
+  margin: 18px 0 0;
+  font-size: 0.875rem;
+  color: #4a433c;
+}
+.bpm-hint kbd {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--std-rule),
+    0 1px 0 var(--std-rule);
+}
+
+/* — the side cards — */
+.bpm-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.bpm-card {
+  background: var(--std-panel);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+.bpm-card h2 {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  margin: 0;
+}
+.bpm-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bpm-chip {
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.bpm-chip-sage {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+.bpm-chip-brass {
+  background: #f6e9cc;
+  color: #6e4f12;
+}
+.bpm-chip-terra {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.bpm-bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  align-items: end;
+  gap: 8px;
+  height: 92px;
+  margin: 20px 0 18px;
+}
+.bpm-bar {
+  display: block;
+  height: 14%;
+  border-radius: 8px;
+  background: var(--std-sunken);
+  transition:
+    height 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 300ms;
+}
+.bpm-bar.is-on {
+  background: var(--std-accent);
+}
+.bpm-bar.is-off {
+  background: var(--std-terra);
+}
+
+.bpm-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.bpm-stats div {
+  background: var(--std-sunken);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.bpm-stats dt {
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+.bpm-stats dd {
+  margin: 2px 0 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.bpm-reset {
+  width: 100%;
+}
+.bpm-reset svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* tempo gauge: a soft track with the reading as a dot */
+.bpm-gauge {
+  position: relative;
+  height: 12px;
+  margin: 22px 0 6px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    var(--std-accent-soft),
+    #f6e9cc 50%,
+    var(--std-terra-tint)
+  );
+}
+.bpm-gauge-dot {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: var(--std-fg);
+  box-shadow: 0 0 0 4px #fff;
+  transition: left 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bpm-gauge-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bpm-marks {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+}
+.bpm-marks li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 99px;
+  font-size: 0.875rem;
+  transition:
+    background 200ms,
+    color 200ms;
+}
+.bpm-marks li[aria-current] {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  font-weight: 600;
+}
+.bpm-marks-range {
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bpm-marks li[aria-current] .bpm-marks-range {
+  color: inherit;
+}
+
+@media (max-width: 900px) {
+  .bpm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bpm-stage {
+    min-height: 0;
+  }
+}
+@media (max-width: 420px) {
+  .bpm-marks {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bpm-ring.is-pulsing,
+  .bpm-press.is-on {
+    animation: none;
+  }
+}

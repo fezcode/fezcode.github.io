@@ -759,6 +759,11 @@
     (count) 3
     (posts) 3
   > (item)
+    (slug) alternative-rock
+    (label) Alternative rock
+    (count) 3
+    (logs) 3
+  > (item)
     (slug) audio
     (label) Audio
     (count) 3
@@ -844,6 +849,16 @@
     (count) 3
     (posts) 3
   > (item)
+    (slug) gothic-metal
+    (label) Gothic metal
+    (count) 3
+    (logs) 3
+  > (item)
+    (slug) gothic-rock
+    (label) Gothic rock
+    (count) 3
+    (logs) 3
+  > (item)
     (slug) graphics
     (label) Graphics
     (count) 3
@@ -874,6 +889,11 @@
   > (item)
     (slug) james-gunn
     (label) James gunn
+    (count) 3
+    (logs) 3
+  > (item)
+    (slug) katatonia
+    (label) Katatonia
     (count) 3
     (logs) 3
   > (item)
@@ -945,6 +965,11 @@
     (label) Physics
     (count) 3
     (posts) 3
+  > (item)
+    (slug) progressive-metal
+    (label) Progressive metal
+    (count) 3
+    (logs) 3
   > (item)
     (slug) puzzle
     (label) Puzzle
@@ -3721,6 +3746,48 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) log/music/katatonia-day-live
+    (type) log
+    (title) Day (Live)
+    (path) /logs/music/katatonia-day-live
+    (date) 2026-12-11
+    (category) music
+    (description) Katatonia's Day, first heard on Brave Murder Day, reborn on the acoustic live album Sanctitude (2015): the old doom song stripped to its bones and all the sadder for it. 5/5.
+    (tags)
+      > alternative-rock
+      > gothic-rock
+      > gothic-metal
+      > progressive-metal
+      > katatonia
+  > (item)
+    (id) log/music/katatonia-decima
+    (type) log
+    (title) Decima
+    (path) /logs/music/katatonia-decima
+    (date) 2026-12-11
+    (category) music
+    (description) Katatonia's Decima, the fourth track on The Fall of Hearts (2016): the band at its quietest and most progressive, a slow-burning song that never raises its voice. 5/5.
+    (tags)
+      > alternative-rock
+      > gothic-rock
+      > gothic-metal
+      > progressive-metal
+      > katatonia
+  > (item)
+    (id) log/music/katatonia-unfurl
+    (type) log
+    (title) Unfurl
+    (path) /logs/music/katatonia-unfurl
+    (date) 2026-12-11
+    (category) music
+    (description) Katatonia's Unfurl, from The Great Cold Distance (2006): alternative and gothic rock with gothic metal weight, progressive turns and that depressive Swedish chill. 5/5.
+    (tags)
+      > alternative-rock
+      > gothic-rock
+      > gothic-metal
+      > progressive-metal
+      > katatonia
   > (item)
     (id) log/quote/dulce-bellum-inexpertis
     (type) log

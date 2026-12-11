@@ -1,5 +1,74 @@
 (logs)
   > (item)
+    (artist) Katatonia
+    (category) Music
+    (date) 2026-12-11
+    (link) https://music.apple.com/us/album/unfurl/1184524604?i=1184526144
+    (rating) 5
+    (slug) katatonia-unfurl
+    (tags)
+      > alternative-rock
+      > gothic-rock
+      > gothic-metal
+      > progressive-metal
+      > katatonia
+    (title) Unfurl
+    (album) The Great Cold Distance
+    (image) /images/discovery/covers/music/katatonia-unfurl.webp
+    (imageSource)
+      (provider) Apple Music album artwork
+      (page) https://music.apple.com/us/album/unfurl/1184524604?i=1184526144
+      (url) https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/9b/7a/13/9b7a1314-2aba-662f-1f61-d7b14eef210a/801056867063.jpg/1000x1000bb.jpg
+      (width) 600
+      (height) 600
+    (description) Katatonia's Unfurl, from The Great Cold Distance (2006): alternative and gothic rock with gothic metal weight, progressive turns and that depressive Swedish chill. 5/5.
+  > (item)
+    (artist) Katatonia
+    (category) Music
+    (date) 2026-12-11
+    (link) https://music.apple.com/us/album/decima/1091661698?i=1091662398
+    (rating) 5
+    (slug) katatonia-decima
+    (tags)
+      > alternative-rock
+      > gothic-rock
+      > gothic-metal
+      > progressive-metal
+      > katatonia
+    (title) Decima
+    (album) The Fall of Hearts
+    (image) /images/discovery/covers/music/katatonia-decima.webp
+    (imageSource)
+      (provider) Apple Music album artwork
+      (page) https://music.apple.com/us/album/decima/1091661698?i=1091662398
+      (url) https://is1-ssl.mzstatic.com/image/thumb/Music49/v4/87/42/ee/8742eed9-090b-6fa0-0e72-be3a64f8b69d/dj.hwyppuzr.jpg/1000x1000bb.jpg
+      (width) 600
+      (height) 600
+    (description) Katatonia's Decima, the fourth track on The Fall of Hearts (2016): the band at its quietest and most progressive, a slow-burning song that never raises its voice. 5/5.
+  > (item)
+    (artist) Katatonia
+    (category) Music
+    (date) 2026-12-11
+    (link) https://music.apple.com/us/album/day-live/973592688?i=973593884
+    (rating) 5
+    (slug) katatonia-day-live
+    (tags)
+      > alternative-rock
+      > gothic-rock
+      > gothic-metal
+      > progressive-metal
+      > katatonia
+    (title) Day (Live)
+    (album) Sanctitude
+    (image) /images/discovery/covers/music/katatonia-day-live.webp
+    (imageSource)
+      (provider) Apple Music album artwork
+      (page) https://music.apple.com/us/album/day-live/973592688?i=973593884
+      (url) https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/80/0e/6a/800e6ae3-dae7-1866-1980-8ee52b786a57/802644432267.jpg/1000x1000bb.jpg
+      (width) 600
+      (height) 600
+    (description) Katatonia's Day, first heard on Brave Murder Day, reborn on the acoustic live album Sanctitude (2015): the old doom song stripped to its bones and all the sadder for it. 5/5.
+  > (item)
     (artist) Tír na nÓg
     (category) Music
     (date) 2026-11-15
