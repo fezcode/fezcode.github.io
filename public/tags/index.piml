@@ -18,8 +18,8 @@
   > (item)
     (slug) action
     (label) Action
-    (count) 52
-    (logs) 52
+    (count) 53
+    (logs) 53
   > (item)
     (slug) education
     (label) Education
@@ -46,9 +46,9 @@
   > (item)
     (slug) crime
     (label) Crime
-    (count) 32
+    (count) 33
     (posts) 1
-    (logs) 31
+    (logs) 32
   > (item)
     (slug) history
     (label) History
@@ -731,6 +731,11 @@
     (count) 4
     (logs) 4
   > (item)
+    (slug) third-person-shooter
+    (label) Third person shooter
+    (count) 4
+    (logs) 4
+  > (item)
     (slug) tutorial
     (label) Tutorial
     (count) 4
@@ -1028,11 +1033,6 @@
     (label) Theory
     (count) 3
     (posts) 3
-  > (item)
-    (slug) third-person-shooter
-    (label) Third person shooter
-    (count) 3
-    (logs) 3
   > (item)
     (slug) threejs
     (label) Three.js
@@ -3533,6 +3533,11 @@
     (count) 1
     (posts) 1
   > (item)
+    (slug) violence
+    (label) Violence
+    (count) 1
+    (logs) 1
+  > (item)
     (slug) virtual-machines
     (label) Virtual machines
     (count) 1
@@ -3746,6 +3751,19 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) log/game/kane-and-lynch-2-dog-days
+    (type) log
+    (title) Kane & Lynch 2: Dog Days
+    (path) /logs/game/kane-and-lynch-2-dog-days
+    (date) 2026-12-12
+    (category) game
+    (description) IO Interactive's 2010 third-person shooter, two criminals on the run through Shanghai, filmed like shaky handheld footage. A good game with a controversial usage of violence.
+    (tags)
+      > third-person-shooter
+      > crime
+      > action
+      > violence
   > (item)
     (id) log/music/katatonia-day-live
     (type) log

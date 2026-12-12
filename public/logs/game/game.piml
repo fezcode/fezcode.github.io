@@ -1,6 +1,30 @@
 (logs)
   > (item)
     (category) Game
+    (developer) IO Interactive
+    (date) 2026-12-12
+    (link) https://store.steampowered.com/app/28000/Kane__Lynch_2_Dog_Days/
+    (platform) PC, PlayStation 3, Xbox 360
+    (rating) 4
+    (slug) kane-and-lynch-2-dog-days
+    (tags)
+      > third-person-shooter
+      > crime
+      > action
+      > violence
+    (title) Kane & Lynch 2: Dog Days
+    (image) /images/discovery/covers/game/kane-and-lynch-2-dog-days.webp
+    (imageSource)
+      (provider) Steam store artwork
+      (page) https://store.steampowered.com/app/28000/
+      (url) https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/28000/library_600x900_2x.jpg?t=1796914219
+      (title) Kane & Lynch 2: Dog Days
+      (width) 600
+      (height) 900
+    (description) IO Interactive's 2010 third-person shooter, two criminals on the run through Shanghai, filmed like shaky handheld footage. A good game with a controversial usage of violence.
+
+  > (item)
+    (category) Game
     (developer) Unruled Games
     (date) 2026-11-29
     (link) https://store.steampowered.com/app/5527800/No_Asteroids/
