@@ -1,6 +1,31 @@
 (logs)
   > (item)
     (category) Series
+    (creator) Mackenzie Crook
+    (date) 2026-12-12
+    (link) https://www.imdb.com/title/tt4082744/
+    (platform) BBC Four
+    (rating) 5
+    (slug) detectorists-tv-series
+    (tags)
+      > comedy
+      > british
+      > sitcom
+      > friendship
+      > countryside
+    (title) Detectorists (TV Series)
+    (year) 2014
+    (image) /images/discovery/covers/series/detectorists-tv-series.webp
+    (imageSource)
+      (provider) TVmaze show poster
+      (page) https://www.tvmaze.com/shows/3451/detectorists
+      (url) https://static.tvmaze.com/uploads/images/original_untouched/18/45415.jpg
+      (title) Detectorists
+      (width) 680
+      (height) 1000
+    (description) Mackenzie Crook's BBC comedy about two friends, Andy and Lance, who walk the fields of Essex with metal detectors. Whatever is happening in their lives gets explained through the detecting. A show this simple became my favorite comedy of the year, and I recommend it to everyone.
+  > (item)
+    (category) Series
     (creator) Félix Sabroso
     (date) 2026-11-14
     (link) https://www.imdb.com/title/tt32327588/

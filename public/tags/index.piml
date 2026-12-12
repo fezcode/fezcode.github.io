@@ -29,8 +29,8 @@
   > (item)
     (slug) comedy
     (label) Comedy
-    (count) 44
-    (logs) 44
+    (count) 45
+    (logs) 45
   > (item)
     (slug) drama
     (label) Drama
@@ -216,6 +216,11 @@
     (logs) 11
     (projects) 1
   > (item)
+    (slug) british
+    (label) British
+    (count) 12
+    (logs) 12
+  > (item)
     (slug) csharp
     (label) C#
     (count) 12
@@ -252,11 +257,6 @@
     (label) Avalonia UI
     (count) 11
     (projects) 11
-  > (item)
-    (slug) british
-    (label) British
-    (count) 11
-    (logs) 11
   > (item)
     (slug) dc-comics
     (label) Dc comics
@@ -594,6 +594,11 @@
     (posts) 2
     (projects) 3
   > (item)
+    (slug) sitcom
+    (label) Sitcom
+    (count) 5
+    (logs) 5
+  > (item)
     (slug) ui-ux
     (label) UI/UX
     (count) 5
@@ -720,11 +725,6 @@
     (count) 4
     (posts) 3
     (projects) 1
-  > (item)
-    (slug) sitcom
-    (label) Sitcom
-    (count) 4
-    (logs) 4
   > (item)
     (slug) sports
     (label) Sports
@@ -1903,6 +1903,11 @@
     (count) 1
     (logs) 1
   > (item)
+    (slug) countryside
+    (label) Countryside
+    (count) 1
+    (logs) 1
+  > (item)
     (slug) cqrs
     (label) CQRS
     (count) 1
@@ -2217,6 +2222,11 @@
     (label) Frequency array
     (count) 1
     (posts) 1
+  > (item)
+    (slug) friendship
+    (label) Friendship
+    (count) 1
+    (logs) 1
   > (item)
     (slug) function-calling
     (label) Function calling
@@ -3764,6 +3774,20 @@
       > crime
       > action
       > violence
+  > (item)
+    (id) log/series/detectorists-tv-series
+    (type) log
+    (title) Detectorists (TV Series)
+    (path) /logs/series/detectorists-tv-series
+    (date) 2026-12-12
+    (category) series
+    (description) Mackenzie Crook's BBC comedy about two friends, Andy and Lance, who walk the fields of Essex with metal detectors. Whatever is happening in their lives gets explained through the…
+    (tags)
+      > comedy
+      > british
+      > sitcom
+      > friendship
+      > countryside
   > (item)
     (id) log/music/katatonia-day-live
     (type) log
