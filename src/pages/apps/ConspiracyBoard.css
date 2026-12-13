@@ -1,0 +1,770 @@
+/* Conspiracy Board — Studio (Daylight) framing around an authentic
+   tactile corkboard canvas for pinned evidence and red-string theories. */
+
+.cb-app {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* — Header save badge & status — */
+.cb-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* — Top board toolbar — */
+.cb-toolbar {
+  margin-bottom: 16px;
+}
+
+.cb-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cb-toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--std-rule);
+  margin: 0 2px;
+}
+
+/* — Stage framing the corkboard — */
+.cb-stage {
+  padding: clamp(16px, 2.4vw, 26px);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.cb-stage-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cb-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cb-stage-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--std-fg);
+  background: #ffffffd6;
+  padding: 6px 12px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cb-stage-hint.is-linking {
+  background: var(--std-terra);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px #a4462a99;
+}
+
+.cb-stage-hint-cancel {
+  border: 0;
+  background: #ffffff2e;
+  color: inherit;
+  border-radius: 99px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cb-stage-hint-cancel:hover {
+  background: #ffffff4a;
+}
+
+/* — Corkboard outer wood frame & scroll container — */
+.cb-board-frame {
+  position: relative;
+  z-index: 2;
+  border-radius: 22px;
+  padding: 10px;
+  background: linear-gradient(145deg, #6d4c33 0%, #4c3320 55%, #3d2818 100%);
+  box-shadow:
+    0 24px 52px -28px rgba(22, 19, 15, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.cb-board-frame.is-linen {
+  background: linear-gradient(145deg, #9d8c77 0%, #7d6d5a 100%);
+}
+
+.cb-board-frame.is-slate {
+  background: linear-gradient(145deg, #3f474d 0%, #252b30 100%);
+}
+
+.cb-board-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+}
+
+/* — Interactive corkboard surface — */
+.cb-board {
+  position: relative;
+  width: 100%;
+  min-width: 900px;
+  height: 640px;
+  border-radius: 14px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  background-color: #936542;
+  background-image:
+    radial-gradient(rgba(54, 31, 14, 0.22) 1px, transparent 1px),
+    radial-gradient(rgba(232, 195, 148, 0.24) 1px, transparent 1px),
+    radial-gradient(circle at 25% 20%, rgba(255, 224, 180, 0.14), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(44, 24, 10, 0.24), transparent 60%);
+  background-size:
+    28px 28px,
+    36px 36px,
+    100% 100%,
+    100% 100%;
+  background-position:
+    0 0,
+    14px 14px,
+    0 0,
+    0 0;
+  box-shadow: inset 0 0 42px rgba(34, 18, 6, 0.42);
+  cursor: default;
+}
+
+.cb-board.is-theme-linen {
+  background-color: #dfd6c7;
+  background-image:
+    linear-gradient(rgba(82, 68, 52, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(82, 68, 52, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.24), transparent 72%);
+  background-size:
+    24px 24px,
+    24px 24px,
+    100% 100%;
+  box-shadow: inset 0 0 36px rgba(64, 52, 38, 0.16);
+}
+
+.cb-board.is-theme-slate {
+  background-color: #2b3238;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    radial-gradient(rgba(0, 0, 0, 0.32) 1px, transparent 1px),
+    radial-gradient(circle at 25% 25%, rgba(114, 152, 134, 0.1), transparent 55%);
+  background-size:
+    26px 26px,
+    34px 34px,
+    100% 100%;
+  background-position:
+    0 0,
+    13px 13px,
+    0 0;
+  box-shadow: inset 0 0 54px rgba(0, 0, 0, 0.5);
+}
+
+.cb-board.is-string-mode {
+  cursor: crosshair;
+}
+
+/* — Red string SVG overlay — */
+.cb-strings-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 25;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.cb-string-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.cb-string-shadow {
+  fill: none;
+  stroke: rgba(18, 12, 8, 0.32);
+  stroke-width: 4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.cb-string-path {
+  fill: none;
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: stroke-width 140ms ease;
+}
+
+.cb-string-group:hover .cb-string-path {
+  stroke-width: 4;
+}
+
+.cb-string-cut-badge {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.cb-string-group:hover .cb-string-cut-badge {
+  opacity: 1;
+}
+
+.cb-preview-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  stroke-linecap: round;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* — Pinned evidence items — */
+.cb-items-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+}
+
+.cb-item {
+  position: absolute;
+  transform-origin: 50% 10px;
+  cursor: grab;
+  transition: box-shadow 160ms ease;
+}
+
+.cb-item:active,
+.cb-item.is-dragging {
+  cursor: grabbing;
+}
+
+.cb-board.is-string-mode .cb-item {
+  cursor: crosshair;
+}
+
+.cb-board.is-string-mode .cb-live-field {
+  pointer-events: none;
+}
+
+.cb-item.is-selected {
+  outline: 2.5px solid #faf9f6;
+  outline-offset: 4px;
+}
+
+.cb-item.is-linking-source {
+  outline: 3px solid #e03131;
+  outline-offset: 4px;
+}
+
+/* Pushpin */
+.cb-pin {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  z-index: 40;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 5px 8px rgba(18, 12, 8, 0.45),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.cb-pin::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.38);
+  transform: translate(-2px, -2px);
+}
+
+/* Card floating action controls */
+.cb-card-actions {
+  position: absolute;
+  bottom: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 99px;
+  background: rgba(250, 249, 246, 0.96);
+  box-shadow:
+    0 10px 24px -10px rgba(22, 19, 15, 0.45),
+    inset 0 0 0 1px rgba(22, 19, 15, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+  z-index: 45;
+}
+
+.cb-item:hover .cb-card-actions,
+.cb-item:focus-within .cb-card-actions,
+.cb-item.is-selected .cb-card-actions,
+.cb-item.is-linking-source .cb-card-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cb-action-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 140ms,
+    color 140ms;
+}
+
+.cb-action-btn:hover {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.cb-action-btn.is-active {
+  background: #c92a2a;
+  color: #fff;
+}
+
+.cb-action-btn.is-danger:hover {
+  background: var(--std-copper);
+  color: #fff;
+}
+
+/* — Card type: Sticky Note — */
+.cb-card-note {
+  width: 204px;
+  min-height: 156px;
+  padding: 24px 16px 16px;
+  border-radius: 3px;
+  box-shadow:
+    0 14px 24px -12px rgba(18, 12, 8, 0.45),
+    0 2px 4px rgba(18, 12, 8, 0.16);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.25) 0%,
+    rgba(255, 255, 255, 0) 24%,
+    rgba(0, 0, 0, 0.04) 100%
+  );
+}
+
+.cb-note-input {
+  width: 100%;
+  min-height: 108px;
+  border: 0;
+  background: transparent;
+  color: #2c2017;
+  font-family: 'Arvo', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+  resize: none;
+  outline: none;
+}
+
+.cb-note-input::placeholder {
+  color: rgba(44, 32, 23, 0.45);
+}
+
+/* — Card type: Case Header — */
+.cb-card-header {
+  width: 390px;
+  padding: 20px 20px 14px;
+  background: #f5f0e6;
+  border-radius: 3px;
+  border-bottom: 4px double #2f231a;
+  box-shadow:
+    0 16px 28px -14px rgba(18, 12, 8, 0.48),
+    inset 0 0 0 1px rgba(47, 35, 26, 0.12);
+}
+
+.cb-header-kicker {
+  display: block;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7c6756;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.cb-header-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #211812;
+  font-family: 'Playfair Display', 'Studio Display', Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  resize: none;
+  outline: none;
+  overflow: hidden;
+}
+
+/* — Card type: Polaroid Photo — */
+.cb-card-polaroid {
+  width: 212px;
+  padding: 14px 14px 16px;
+  background: #fbfaf7;
+  border-radius: 3px;
+  box-shadow:
+    0 16px 28px -12px rgba(18, 12, 8, 0.5),
+    inset 0 0 0 1px rgba(22, 19, 15, 0.08);
+}
+
+.cb-polaroid-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #231e19;
+  overflow: hidden;
+  border-radius: 2px;
+  margin-bottom: 10px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.cb-polaroid-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.65) sepia(0.28) contrast(1.12);
+  display: block;
+  pointer-events: none;
+}
+
+.cb-polaroid-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 52%,
+    rgba(28, 18, 10, 0.4) 100%
+  );
+  pointer-events: none;
+}
+
+.cb-polaroid-caption {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #2f261f;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  outline: none;
+  padding: 2px 0;
+}
+
+.cb-polaroid-caption::placeholder {
+  color: #8f8479;
+}
+
+/* — Card type: Evidence Pin Tag — */
+.cb-card-pin {
+  width: 184px;
+  padding: 20px 14px 12px;
+  border-radius: 10px;
+  background: #fffdf9;
+  border-top: 5px solid var(--cb-tag-stripe, #c96442);
+  box-shadow:
+    0 14px 24px -12px rgba(18, 12, 8, 0.45),
+    inset 0 0 0 1px rgba(22, 19, 15, 0.12);
+}
+
+.cb-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cb-tag-stripe, #c96442);
+  margin-bottom: 6px;
+}
+
+.cb-pin-title-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #1d1813;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.2;
+  outline: none;
+  margin-bottom: 4px;
+}
+
+.cb-pin-meta-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #635a51;
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  resize: none;
+  outline: none;
+}
+
+/* — Export mode overrides (crisp PNG capture) — */
+.cb-board.is-exporting .cb-card-actions,
+.cb-board.is-exporting .cb-preview-line,
+.cb-board.is-exporting .cb-empty-overlay {
+  display: none !important;
+}
+
+.cb-board.is-exporting .cb-item.is-selected,
+.cb-board.is-exporting .cb-item.is-linking-source {
+  outline: none !important;
+}
+
+.cb-export-mirror {
+  display: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cb-board.is-exporting .cb-live-field {
+  display: none !important;
+}
+
+.cb-board.is-exporting .cb-export-mirror {
+  display: block !important;
+}
+
+/* — Empty board state — */
+.cb-empty-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.cb-empty-pill {
+  background: rgba(250, 249, 246, 0.92);
+  color: var(--std-fg);
+  padding: 16px 24px;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 340px;
+  box-shadow: 0 18px 36px -18px rgba(22, 19, 15, 0.45);
+}
+
+.cb-empty-pill strong {
+  display: block;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.cb-empty-pill p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--std-muted);
+}
+
+/* — Bottom Studio cards: Inspector & Presets — */
+.cb-panels {
+  margin-top: 4px;
+}
+
+.cb-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cb-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(22, 19, 15, 0.14);
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.cb-swatch:hover {
+  transform: scale(1.1);
+}
+
+.cb-swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--std-fg);
+}
+
+.cb-preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cb-preset-btn {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 16px;
+  padding: 13px 15px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  transition:
+    background 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.cb-preset-btn:hover {
+  background: #eae6dd;
+}
+
+.cb-preset-btn[aria-pressed='true'] {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1px #3f7a5c44;
+}
+
+.cb-preset-title {
+  display: block;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--std-fg);
+  margin-bottom: 2px;
+}
+
+.cb-preset-desc {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+  line-height: 1.4;
+}
+
+.cb-preset-count {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  background: #ffffffbf;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.cb-inspector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cb-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cb-range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cb-range-val {
+  min-width: 42px;
+  text-align: right;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.cb-tips-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+}
+
+.cb-tips-list li strong {
+  color: var(--std-fg);
+}
+
+.cb-confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--std-terra-tint);
+  color: #7c331b;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.cb-hidden-input {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .cb-inspector-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cb-toolbar-divider {
+    display: none;
+  }
+}
