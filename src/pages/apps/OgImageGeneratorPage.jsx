@@ -1,90 +1,705 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
   DownloadSimpleIcon,
   ArrowsClockwiseIcon,
-  TextTIcon,
-  MagicWandIcon,
-  ImageSquareIcon,
+  CopySimpleIcon,
+  CheckIcon,
+  CodeIcon,
+  SparkleIcon,
 } from '@phosphor-icons/react';
-import html2canvas from 'html2canvas';
 import Seo from '../../components/Seo';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
 import { useToast } from '../../hooks/useToast';
-import GenerativeArt from '../../components/GenerativeArt';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import '../../styles/StudioApp.css';
+import './OgImageGenerator.css';
+
+// ---------------------------------------------------------------------------
+// OG Image Generator, Studio (Daylight) style: renders crisp 1200x630 social
+// cards directly to an HTML5 canvas with seeded geometric artwork, Studio
+// Daylight and editorial dark presets, instant clipboard PNG copy, and
+// PNG/WebP download.
+// ---------------------------------------------------------------------------
+
+const CARD_W = 1200;
+const CARD_H = 630;
+
+const THEME_PRESETS = [
+  {
+    id: 'daylight',
+    name: 'Studio Daylight',
+    sub: 'Warm paper',
+    bg: '#FAF9F6',
+    washA: '#F7DFD3',
+    washB: '#DCEBE1',
+    washC: '#F3ECD9',
+    ink: '#16130F',
+    muted: '#5A534B',
+    accent: '#C96442',
+    accentAlt: '#3F7A5C',
+    accentBrass: '#E3B65B',
+    gridDot: 'rgba(22, 19, 15, 0.08)',
+    border: 'rgba(22, 19, 15, 0.1)',
+    cardFill: 'rgba(255, 255, 255, 0.72)',
+    isDark: false,
+  },
+  {
+    id: 'sage',
+    name: 'Sage Mist',
+    sub: 'Botanical',
+    bg: '#DCEBE1',
+    washA: '#FAF9F6',
+    washB: '#B8D8C3',
+    washC: '#F6E9CC',
+    ink: '#16130F',
+    muted: '#2F4A3B',
+    accent: '#3F7A5C',
+    accentAlt: '#28543D',
+    accentBrass: '#C96442',
+    gridDot: 'rgba(40, 84, 61, 0.12)',
+    border: 'rgba(22, 19, 15, 0.12)',
+    cardFill: 'rgba(255, 255, 255, 0.65)',
+    isDark: false,
+  },
+  {
+    id: 'terracotta',
+    name: 'Warm Clay',
+    sub: 'Editorial',
+    bg: '#F7DFD3',
+    washA: '#FAF9F6',
+    washB: '#F3C9A4',
+    washC: '#DCEBE1',
+    ink: '#16130F',
+    muted: '#663B2A',
+    accent: '#A4462A',
+    accentAlt: '#3F7A5C',
+    accentBrass: '#E3B65B',
+    gridDot: 'rgba(164, 70, 42, 0.11)',
+    border: 'rgba(22, 19, 15, 0.12)',
+    cardFill: 'rgba(255, 255, 255, 0.62)',
+    isDark: false,
+  },
+  {
+    id: 'midnight',
+    name: 'Midnight Ink',
+    sub: 'Classic dark',
+    bg: '#12100E',
+    washA: '#26201B',
+    washB: '#1E2D24',
+    washC: '#2D1E18',
+    ink: '#FAF9F6',
+    muted: '#B5ADA3',
+    accent: '#E3B65B',
+    accentAlt: '#6DB38E',
+    accentBrass: '#C96442',
+    gridDot: 'rgba(250, 249, 246, 0.08)',
+    border: 'rgba(250, 249, 246, 0.12)',
+    cardFill: 'rgba(255, 255, 255, 0.06)',
+    isDark: true,
+  },
+  {
+    id: 'slate',
+    name: 'Deep Slate',
+    sub: 'High contrast',
+    bg: '#0E1520',
+    washA: '#1B2A42',
+    washB: '#16302B',
+    washC: '#29223B',
+    ink: '#F8FAFC',
+    muted: '#A8B5C8',
+    accent: '#5EEAD4',
+    accentAlt: '#FBBF24',
+    accentBrass: '#F472B6',
+    gridDot: 'rgba(248, 250, 252, 0.08)',
+    border: 'rgba(248, 250, 252, 0.12)',
+    cardFill: 'rgba(255, 255, 255, 0.05)',
+    isDark: true,
+  },
+];
+
+const ART_STYLES = [
+  { id: 'auto', label: 'Auto' },
+  { id: 'bauhaus', label: 'Bauhaus grid' },
+  { id: 'orbs', label: 'Colour fields' },
+  { id: 'rings', label: 'Orbital lines' },
+];
+
+const LAYOUTS = [
+  { id: 'editorial', label: 'Bottom left' },
+  { id: 'centered', label: 'Centered' },
+  { id: 'split', label: 'Split card' },
+];
+
+const SEED_IDEAS = ['fezcodex', 'daylight', 'atelier', 'solstice', 'blueprint'];
+
+function createSeededRng(seedStr) {
+  let h = 0xdeadbeef;
+  const safe = seedStr || 'fezcodex';
+  for (let i = 0; i < safe.length; i++) {
+    h = Math.imul(h ^ safe.charCodeAt(i), 2654435761);
+  }
+  return () => {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const trimmed = (text || '').trim();
+  if (!trimmed) return [];
+  const words = trimmed.split(/\s+/);
+  const lines = [];
+  let current = '';
+
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width <= maxWidth) {
+      current = test;
+    } else {
+      if (current) {
+        lines.push(current);
+        current = word;
+      } else {
+        lines.push(word);
+        current = '';
+      }
+      if (lines.length === maxLines) break;
+    }
+  }
+  if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+  if (lines.length === maxLines && words.join(' ') !== lines.join(' ')) {
+    let last = lines[maxLines - 1];
+    while (last.length > 3 && ctx.measureText(`${last}…`).width > maxWidth) {
+      last = last.slice(0, -1);
+    }
+    lines[maxLines - 1] = `${last.trimEnd()}…`;
+  }
+  return lines;
+}
+
+function drawOgCard(canvas, options) {
+  const {
+    title,
+    description,
+    brand,
+    eyebrow,
+    footerText,
+    showDate,
+    seed,
+    theme,
+    artStyle,
+    layout,
+  } = options;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, CARD_W, CARD_H);
+
+  // 1. Base background + ambient washes
+  ctx.fillStyle = theme.bg;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+  const drawWash = (cx, cy, r, color, alpha) => {
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grad.addColorStop(0, color);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+    ctx.restore();
+  };
+
+  drawWash(CARD_W * 0.16, CARD_H * 0.14, 580, theme.washA, theme.isDark ? 0.85 : 0.9);
+  drawWash(CARD_W * 0.88, CARD_H * 0.25, 560, theme.washB, theme.isDark ? 0.85 : 0.95);
+  drawWash(CARD_W * 0.58, CARD_H * 0.95, 520, theme.washC, theme.isDark ? 0.75 : 0.8);
+
+  // Subtle architectural dot grid
+  ctx.save();
+  ctx.fillStyle = theme.gridDot;
+  for (let x = 36; x < CARD_W; x += 36) {
+    for (let y = 36; y < CARD_H; y += 36) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // 2. Seeded geometric artwork
+  const rng = createSeededRng(seed);
+  const resolvedArt =
+    artStyle === 'auto'
+      ? ['bauhaus', 'orbs', 'rings'][Math.floor(rng() * 3)]
+      : artStyle;
+
+  const palette = [theme.accent, theme.accentAlt, theme.accentBrass];
+
+  ctx.save();
+  if (resolvedArt === 'bauhaus') {
+    const cell = 110;
+    const cols = 5;
+    const rows = 5;
+    const startX = layout === 'centered' ? 60 : CARD_W - cols * cell - 40;
+    const startY = 40;
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        if (rng() > 0.52) continue;
+        const x = startX + c * cell;
+        const y = startY + r * cell;
+        const shape = Math.floor(rng() * 4);
+        const color = palette[Math.floor(rng() * palette.length)];
+        const outline = rng() > 0.55;
+        ctx.save();
+        ctx.globalAlpha = theme.isDark ? 0.26 : 0.24;
+        ctx.translate(x + cell / 2, y + cell / 2);
+        ctx.rotate((Math.floor(rng() * 4) * Math.PI) / 2);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+
+        const pad = 12;
+        const s = cell - pad * 2;
+        if (shape === 0) {
+          drawRoundedRect(ctx, -s / 2, -s / 2, s, s, 16);
+          if (outline) ctx.stroke();
+          else ctx.fill();
+        } else if (shape === 1) {
+          ctx.beginPath();
+          ctx.arc(0, 0, s / 2, 0, Math.PI * 2);
+          if (outline) ctx.stroke();
+          else ctx.fill();
+        } else if (shape === 2) {
+          ctx.beginPath();
+          ctx.moveTo(-s / 2, -s / 2);
+          ctx.lineTo(s / 2, -s / 2);
+          ctx.arc(-s / 2, -s / 2, s, 0, Math.PI / 2);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, -s / 2);
+          ctx.lineTo(s / 2, s / 2);
+          ctx.lineTo(-s / 2, s / 2);
+          ctx.closePath();
+          if (outline) ctx.stroke();
+          else ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+  } else if (resolvedArt === 'orbs') {
+    for (let i = 0; i < 7; i++) {
+      const cx = (layout === 'centered' ? 0.1 : 0.45) * CARD_W + rng() * (CARD_W * 0.65);
+      const cy = rng() * CARD_H;
+      const rad = 70 + rng() * 190;
+      const color = palette[i % palette.length];
+      ctx.save();
+      ctx.globalAlpha = theme.isDark ? 0.2 : 0.22;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  } else {
+    // Orbital Studio lines
+    const cx = layout === 'centered' ? CARD_W * 0.5 : CARD_W * 0.82;
+    const cy = CARD_H * 0.45;
+    for (let i = 0; i < 5; i++) {
+      const rx = 140 + i * 75 + rng() * 30;
+      const ry = 90 + i * 52 + rng() * 25;
+      const rot = rng() * Math.PI;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.strokeStyle = i % 2 === 0 ? theme.ink : palette[i % palette.length];
+      ctx.globalAlpha = theme.isDark ? 0.18 : 0.14;
+      ctx.lineWidth = i === 0 ? 2.5 : 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Orbital accent dot
+      const dotAngle = rng() * Math.PI * 2;
+      ctx.fillStyle = palette[i % palette.length];
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath();
+      ctx.arc(Math.cos(dotAngle) * rx, Math.sin(dotAngle) * ry, 7 + rng() * 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+
+  // 3. Outer subtle editorial frame
+  ctx.save();
+  drawRoundedRect(ctx, 28, 28, CARD_W - 56, CARD_H - 56, 28);
+  ctx.strokeStyle = theme.border;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Layout-specific content placement
+  const displayFont = '"Studio Display", "Inter", system-ui, sans-serif';
+  const bodyFont = '"Studio Inter", "Inter", system-ui, sans-serif';
+  const monoFont = '"IBM Plex Mono", ui-monospace, monospace';
+
+  if (layout === 'split') {
+    // Frosted Studio panel on left 68%
+    ctx.save();
+    drawRoundedRect(ctx, 56, 56, 760, CARD_H - 112, 26);
+    ctx.fillStyle = theme.cardFill;
+    ctx.fill();
+    ctx.strokeStyle = theme.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const isCentered = layout === 'centered';
+  const padX = layout === 'split' ? 102 : 88;
+  const maxTextW = layout === 'split' ? 664 : isCentered ? 940 : 880;
+  const anchorX = isCentered ? CARD_W / 2 : padX;
+
+  ctx.textAlign = isCentered ? 'center' : 'left';
+  ctx.textBaseline = 'top';
+
+  // Brand mark + Eyebrow top bar
+  const brandLabel = (brand || '').trim();
+  const eyebrowLabel = (eyebrow || '').trim();
+
+  if (isCentered) {
+    if (brandLabel || eyebrowLabel) {
+      const pillText = [brandLabel, eyebrowLabel].filter(Boolean).join('  ·  ');
+      ctx.font = `600 20px ${bodyFont}`;
+      const tw = ctx.measureText(pillText).width;
+      const pw = tw + 46;
+      const px = CARD_W / 2 - pw / 2;
+      ctx.save();
+      drawRoundedRect(ctx, px, 84, pw, 44, 22);
+      ctx.fillStyle = theme.cardFill;
+      ctx.fill();
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = theme.accent;
+      ctx.beginPath();
+      ctx.arc(px + 20, 106, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = theme.ink;
+      ctx.textAlign = 'left';
+      ctx.fillText(pillText, px + 34, 95);
+      ctx.restore();
+    }
+  } else {
+    // Brand square + label at top left
+    let curX = padX;
+    const topY = layout === 'split' ? 98 : 82;
+    if (brandLabel) {
+      drawRoundedRect(ctx, curX, topY, 32, 32, 9);
+      ctx.fillStyle = theme.accent;
+      ctx.fill();
+      curX += 46;
+      ctx.font = `700 26px ${displayFont}`;
+      ctx.fillStyle = theme.ink;
+      ctx.fillText(brandLabel, curX, topY + 2);
+    }
+
+    if (eyebrowLabel) {
+      ctx.font = `600 18px ${bodyFont}`;
+      ctx.fillStyle = theme.muted;
+      const ew = ctx.measureText(eyebrowLabel).width;
+      const pillX =
+        layout === 'split'
+          ? 56 + 760 - ew - 72
+          : CARD_W - padX - ew - 28;
+      drawRoundedRect(ctx, pillX, topY - 2, ew + 28, 36, 18);
+      ctx.fillStyle = theme.cardFill;
+      ctx.fill();
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = theme.muted;
+      ctx.fillText(eyebrowLabel, pillX + 14, topY + 7);
+    }
+  }
+
+  // Headline
+  const safeTitle = (title || 'Untitled card').trim();
+  const titleSize = safeTitle.length > 48 ? 58 : safeTitle.length > 30 ? 68 : 78;
+  ctx.font = `700 ${titleSize}px ${displayFont}`;
+  ctx.fillStyle = theme.ink;
+  const titleLines = wrapLines(ctx, safeTitle, maxTextW, 3);
+  const titleLineH = titleSize * 1.1;
+
+  // Description
+  const safeDesc = (description || '').trim();
+  ctx.font = `400 28px ${bodyFont}`;
+  const descLines = wrapLines(ctx, safeDesc, maxTextW - (isCentered ? 80 : 40), 3);
+  const descLineH = 40;
+
+  const totalTextBlock =
+    titleLines.length * titleLineH +
+    (descLines.length ? 22 + descLines.length * descLineH : 0);
+
+  let startTextY;
+  if (isCentered) {
+    startTextY = Math.max(168, (CARD_H - totalTextBlock) / 2 + 10);
+  } else {
+    startTextY = Math.max(176, CARD_H - 122 - totalTextBlock);
+  }
+
+  ctx.font = `700 ${titleSize}px ${displayFont}`;
+  ctx.fillStyle = theme.ink;
+  titleLines.forEach((line, idx) => {
+    ctx.fillText(line, anchorX, startTextY + idx * titleLineH);
+  });
+
+  if (descLines.length > 0) {
+    const descStartY = startTextY + titleLines.length * titleLineH + 22;
+    ctx.font = `400 28px ${bodyFont}`;
+    ctx.fillStyle = theme.muted;
+    descLines.forEach((line, idx) => {
+      ctx.fillText(line, anchorX, descStartY + idx * descLineH);
+    });
+  }
+
+  // Footer strip (date / domain / accent dots)
+  const footerY = layout === 'split' ? CARD_H - 104 : CARD_H - 84;
+  ctx.save();
+  ctx.font = `500 18px ${monoFont}`;
+  ctx.fillStyle = theme.muted;
+
+  const dateLabel = showDate
+    ? new Date().toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : '';
+  const rightMeta = [footerText?.trim(), dateLabel].filter(Boolean).join(' · ');
+
+  if (isCentered) {
+    if (rightMeta) {
+      ctx.textAlign = 'center';
+      ctx.fillText(rightMeta, CARD_W / 2, footerY);
+    }
+  } else {
+    // Three signature Studio dots on left
+    const dots = [theme.accent, theme.accentAlt, theme.accentBrass];
+    dots.forEach((c, idx) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(padX + idx * 18 + 5, footerY + 10, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    if (rightMeta) {
+      ctx.fillStyle = theme.muted;
+      ctx.textAlign = 'right';
+      const rightX = layout === 'split' ? 56 + 760 - 44 : CARD_W - padX;
+      ctx.fillText(rightMeta, rightX, footerY);
+    }
+  }
+  ctx.restore();
+}
 
 const OgImageGeneratorPage = () => {
   const { addToast } = useToast();
-  const [title, setTitle] = useState('My Awesome Post');
+  const canvasRef = useRef(null);
+
+  const [title, setTitle] = useState('Designing calm tools for the open web');
   const [description, setDescription] = useState(
-    'A short description about the content goes here. Make it catchy!',
+    'A practical guide to warm typography, tactile controls, and fast browser-native utilities.',
   );
+  const [brand, setBrand] = useState('Fezcodex');
+  const [eyebrow, setEyebrow] = useState('Studio Notes');
+  const [footerText, setFooterText] = useState('fezcode.com');
+  const [showDate, setShowDate] = useState(true);
   const [seed, setSeed] = useState('fezcodex');
+  const [themeId, setThemeId] = useState('daylight');
+  const [artStyle, setArtStyle] = useState('auto');
+  const [layout, setLayout] = useState('editorial');
   const [format, setFormat] = useState('png');
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [copiedPng, setCopiedPng] = useState(false);
+  const [copiedMeta, setCopiedMeta] = useState(false);
+  const [fontsTick, setFontsTick] = useState(0);
 
-  const previewRef = useRef(null);
+  const activeTheme =
+    THEME_PRESETS.find((t) => t.id === themeId) || THEME_PRESETS[0];
 
-  const handleDownload = async () => {
-    if (!previewRef.current) return;
-    setIsGenerating(true);
-
-    try {
-      // 1200x630 is the standard OG image size
-      const canvas = await html2canvas(previewRef.current, {
-        width: 1200,
-        height: 630,
-        scale: 1, // Start with scale 1 to match exact dimensions if container is sized correctly
-        useCORS: true,
-        backgroundColor: '#000000',
-        logging: false,
-        onclone: (clonedDoc) => {
-          // Ensure the cloned element has the exact dimensions we want
-          const element = clonedDoc.querySelector('[data-og-preview]');
-          if (element) {
-            element.style.width = '1200px';
-            element.style.height = '630px';
-            element.style.transform = 'none'; // Remove scaling used for preview
-            element.style.position = 'absolute';
-            element.style.top = '0';
-            element.style.left = '0';
-          }
-        },
+  // Re-render once self-hosted Studio fonts finish loading
+  useEffect(() => {
+    let mounted = true;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (mounted) setFontsTick((n) => n + 1);
       });
+    }
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
-      const mimeType = format === 'webp' ? 'image/webp' : 'image/png';
-      const dataUrl = canvas.toDataURL(mimeType, 0.9); // 0.9 quality for webp
-      const link = document.createElement('a');
-      link.download = `og-image-${seed}-${Date.now()}.${format}`;
-      link.href = dataUrl;
-      link.click();
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    drawOgCard(canvasRef.current, {
+      title,
+      description,
+      brand,
+      eyebrow,
+      footerText,
+      showDate,
+      seed,
+      theme: activeTheme,
+      artStyle,
+      layout,
+    });
+  }, [
+    title,
+    description,
+    brand,
+    eyebrow,
+    footerText,
+    showDate,
+    seed,
+    activeTheme,
+    artStyle,
+    layout,
+    fontsTick,
+  ]);
 
+  const randomizeSeed = useCallback(() => {
+    const next = Math.random().toString(36).slice(2, 9);
+    setSeed(next);
+  }, []);
+
+  const handleDownload = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const mimeType = format === 'webp' ? 'image/webp' : 'image/png';
+    const dataUrl = canvas.toDataURL(mimeType, 0.94);
+    const safeSeed = (seed || 'card').replace(/[^a-z0-9-_]/gi, '').slice(0, 24);
+    const link = document.createElement('a');
+    link.download = `og-${themeId}-${safeSeed || 'card'}.${format}`;
+    link.href = dataUrl;
+    link.click();
+
+    addToast({
+      title: 'Image downloaded',
+      message: `Saved 1200×630 ${format.toUpperCase()} social card.`,
+      duration: 2400,
+    });
+  }, [format, seed, themeId, addToast]);
+
+  const handleCopyPng = useCallback(async () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    if (!navigator.clipboard || typeof window.ClipboardItem === 'undefined') {
       addToast({
-        title: 'Success',
-        message: `OG Image generated as ${format.toUpperCase()}.`,
-      });
-    } catch (error) {
-      console.error('Generation failed:', error);
-      addToast({
-        title: 'Error',
-        message: 'Failed to generate image.',
+        title: 'Clipboard image unavailable',
+        message: 'Your browser does not allow copying PNGs directly. Use Download instead.',
         type: 'error',
       });
-    } finally {
-      setIsGenerating(false);
+      return;
     }
+
+    try {
+      const blob = await new Promise((resolve) =>
+        canvas.toBlob((b) => resolve(b), 'image/png'),
+      );
+      if (!blob) throw new Error('Could not encode PNG');
+      await navigator.clipboard.write([
+        new window.ClipboardItem({ 'image/png': blob }),
+      ]);
+      setCopiedPng(true);
+      setTimeout(() => setCopiedPng(false), 1800);
+      addToast({
+        title: 'PNG copied',
+        message: '1200×630 card copied to your clipboard.',
+        duration: 2200,
+      });
+    } catch {
+      addToast({
+        title: 'Copy blocked',
+        message: 'Clipboard permission was denied. Try downloading the PNG instead.',
+        type: 'error',
+      });
+    }
+  }, [addToast]);
+
+  const metaSnippet = `<meta property="og:title" content="${title.replace(/"/g, '&quot;')}" />
+<meta property="og:description" content="${description.replace(/"/g, '&quot;')}" />
+<meta property="og:image" content="/og-${themeId}.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />`;
+
+  const handleCopyMeta = () => {
+    navigator.clipboard.writeText(metaSnippet).then(() => {
+      setCopiedMeta(true);
+      setTimeout(() => setCopiedMeta(false), 1800);
+      addToast({
+        title: 'Meta tags copied',
+        message: 'Open Graph HTML snippet copied to clipboard.',
+        duration: 2000,
+      });
+    });
   };
 
-  const randomizeSeed = () => {
-    setSeed(Math.random().toString(36).substring(7));
-  };
+  // Keyboard shortcuts when not typing in an input
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      )
+        return;
+
+      if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        randomizeSeed();
+      } else if (e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        handleDownload();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [randomizeSeed, handleDownload]);
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="OG Image Generator | Fezcodex"
-        description="Generate beautiful Open Graph images for your website using generative art backgrounds."
+        description="Generate crisp 1200x630 Open Graph social cards with Studio Daylight and dark editorial themes."
         keywords={[
           'og image',
           'open graph',
@@ -94,265 +709,423 @@ const OgImageGeneratorPage = () => {
           'fezcodex',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon
-              weight="bold"
-              className="transition-transform group-hover:-translate-x-1"
-            />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="OG Image Gen"
-                slug="og-gen"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Create stunning Open Graph images with generative backgrounds.
-              </p>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">DESIGN · SOCIAL CARDS</p>
+            <h1 className="std-title">OG image generator</h1>
+            <p className="std-intro">
+              Compose crisp 1200×630 Open Graph cards with seeded geometric
+              backgrounds, Studio Daylight or dark themes, and instant PNG
+              export.
+            </p>
           </div>
-        </header>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Controls Sidebar */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-8">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                <TextTIcon weight="fill" />
-                Content
-              </h3>
-
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-600 uppercase">
-                    Title
-                  </label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="w-full bg-black/40 border border-white/10 rounded-sm p-3 font-sans text-lg font-bold text-white focus:border-emerald-500/50 outline-none transition-colors"
-                    placeholder="Enter title..."
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-600 uppercase">
-                    Description
-                  </label>
-                  <textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    rows={3}
-                    className="w-full bg-black/40 border border-white/10 rounded-sm p-3 font-sans text-sm text-gray-300 focus:border-emerald-500/50 outline-none transition-colors resize-none"
-                    placeholder="Enter description..."
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-8">
-              <div className="flex items-center justify-between">
-                <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                  <MagicWandIcon weight="fill" />
-                  Background
-                </h3>
-                <button
-                  onClick={randomizeSeed}
-                  className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-emerald-400 transition-colors"
-                  title="Randomize Seed"
-                >
-                  <ArrowsClockwiseIcon size={16} weight="bold" />
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-600 uppercase">
-                    Seed String
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={seed}
-                      onChange={(e) => setSeed(e.target.value)}
-                      className="w-full bg-black/40 border border-white/10 rounded-sm p-3 font-mono text-sm text-emerald-500 focus:border-emerald-500/50 outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-600 uppercase">
-                    Output Format
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => setFormat('png')}
-                      className={`p-3 rounded-sm border font-mono text-xs uppercase tracking-wider transition-all ${
-                        format === 'png'
-                          ? 'bg-emerald-500/10 border-emerald-500 text-emerald-500'
-                          : 'bg-black/40 border-white/10 text-gray-400 hover:border-white/30'
-                      }`}
-                    >
-                      PNG
-                    </button>
-                    <button
-                      onClick={() => setFormat('webp')}
-                      className={`p-3 rounded-sm border font-mono text-xs uppercase tracking-wider transition-all ${
-                        format === 'webp'
-                          ? 'bg-emerald-500/10 border-emerald-500 text-emerald-500'
-                          : 'bg-black/40 border-white/10 text-gray-400 hover:border-white/30'
-                      }`}
-                    >
-                      WEBP
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
+          <div className="sapp-head-actions">
             <button
-              onClick={handleDownload}
-              disabled={isGenerating}
-              className="w-full py-4 bg-white text-black hover:bg-emerald-400 transition-all font-mono text-sm font-black uppercase tracking-widest flex items-center justify-center gap-3 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              type="button"
+              className="sapp-btn-soft"
+              onClick={handleCopyPng}
             >
-              {isGenerating ? (
+              {copiedPng ? (
                 <>
-                  <ArrowsClockwiseIcon
-                    className="animate-spin"
-                    size={20}
-                    weight="bold"
-                  />
-                  <span>Generating...</span>
+                  <CheckIcon weight="bold" size={16} aria-hidden="true" />
+                  Copied PNG
                 </>
               ) : (
                 <>
-                  <DownloadSimpleIcon size={20} weight="bold" />
-                  <span>Download {format.toUpperCase()}</span>
+                  <CopySimpleIcon weight="bold" size={16} aria-hidden="true" />
+                  Copy PNG
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-main"
+              onClick={handleDownload}
+            >
+              <DownloadSimpleIcon weight="bold" size={17} aria-hidden="true" />
+              Download {format.toUpperCase()}
+            </button>
+          </div>
+        </header>
+
+        {/* Live 1200x630 Canvas Preview Stage */}
+        <section
+          className="sapp-stage std-flow og-stage"
+          aria-labelledby="og-preview-heading"
+        >
+          <StudioFlow />
+          <StudioShapes />
+          <h2 id="og-preview-heading" className="sapp-sr">
+            Live Open Graph card preview
+          </h2>
+
+          <div className="og-stage-bar">
+            <div className="sapp-tabs" role="group" aria-label="Theme presets">
+              {THEME_PRESETS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className="sapp-tab"
+                  aria-pressed={themeId === t.id}
+                  onClick={() => setThemeId(t.id)}
+                >
+                  {t.name}
+                </button>
+              ))}
+            </div>
+            <span className="sapp-chip sapp-chip-neutral">1200 × 630 px</span>
+          </div>
+
+          <div className="og-canvas-wrap">
+            <div className="og-canvas-frame">
+              <canvas
+                ref={canvasRef}
+                width={CARD_W}
+                height={CARD_H}
+                className="og-canvas"
+                aria-label={`Live preview of Open Graph image titled ${title}`}
+              />
+            </div>
+          </div>
+
+          <div className="og-stage-foot">
+            <span className="og-hints">
+              <span>
+                <kbd className="sapp-kbd">R</kbd> Randomize artwork
+              </span>
+              <span>·</span>
+              <span>
+                <kbd className="sapp-kbd">D</kbd> Download {format.toUpperCase()}
+              </span>
+            </span>
+
+            <div className="og-actions">
+              <button
+                type="button"
+                className="sapp-btn-glass"
+                onClick={randomizeSeed}
+              >
+                <ArrowsClockwiseIcon
+                  weight="bold"
+                  size={16}
+                  aria-hidden="true"
+                />
+                New pattern
+              </button>
+              <button
+                type="button"
+                className="sapp-btn-glass"
+                onClick={handleCopyPng}
+              >
+                {copiedPng ? (
+                  <>
+                    <CheckIcon weight="bold" size={16} aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <CopySimpleIcon
+                      weight="bold"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                    Copy PNG
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                className="sapp-btn-main"
+                onClick={handleDownload}
+              >
+                <DownloadSimpleIcon
+                  weight="bold"
+                  size={16}
+                  aria-hidden="true"
+                />
+                Download {format.toUpperCase()}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Controls Grid */}
+        <div className="sapp-grid">
+          <section className="sapp-card" aria-labelledby="og-content-title">
+            <div className="sapp-card-head">
+              <h2 id="og-content-title">Card copy</h2>
+              <div className="og-pill-row" role="group" aria-label="Layout">
+                {LAYOUTS.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    className="sapp-pill"
+                    aria-pressed={layout === l.id}
+                    onClick={() => setLayout(l.id)}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="og-field">
+              <div className="og-field-head">
+                <label htmlFor="og-title" className="sapp-label">
+                  Headline
+                </label>
+                <span
+                  className={`og-count${title.length > 65 ? ' is-warn' : ''}`}
+                >
+                  {title.length} / 70
+                </span>
+              </div>
+              <input
+                id="og-title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="sapp-input"
+                placeholder="Enter a clear headline..."
+              />
+            </div>
+
+            <div className="og-field">
+              <div className="og-field-head">
+                <label htmlFor="og-desc" className="sapp-label">
+                  Description
+                </label>
+                <span
+                  className={`og-count${description.length > 140 ? ' is-warn' : ''}`}
+                >
+                  {description.length} / 150
+                </span>
+              </div>
+              <textarea
+                id="og-desc"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+                className="sapp-textarea og-textarea"
+                placeholder="Write a concise summary for link previews..."
+              />
+            </div>
+
+            <div className="og-field-row">
+              <div className="og-field">
+                <label htmlFor="og-brand" className="sapp-label">
+                  Site or brand
+                </label>
+                <input
+                  id="og-brand"
+                  type="text"
+                  value={brand}
+                  onChange={(e) => setBrand(e.target.value)}
+                  className="sapp-input"
+                  placeholder="Fezcodex"
+                />
+              </div>
+
+              <div className="og-field">
+                <label htmlFor="og-eyebrow" className="sapp-label">
+                  Category badge
+                </label>
+                <input
+                  id="og-eyebrow"
+                  type="text"
+                  value={eyebrow}
+                  onChange={(e) => setEyebrow(e.target.value)}
+                  className="sapp-input"
+                  placeholder="Optional tag"
+                />
+              </div>
+            </div>
+
+            <div className="og-field-row">
+              <div className="og-field">
+                <label htmlFor="og-footer" className="sapp-label">
+                  Footer note
+                </label>
+                <input
+                  id="og-footer"
+                  type="text"
+                  value={footerText}
+                  onChange={(e) => setFooterText(e.target.value)}
+                  className="sapp-input"
+                  placeholder="domain.com or @handle"
+                />
+              </div>
+
+              <div className="og-field">
+                <span className="sapp-label">Date stamp</span>
+                <button
+                  type="button"
+                  className="sapp-toggle"
+                  aria-pressed={showDate}
+                  onClick={() => setShowDate((v) => !v)}
+                >
+                  <span>Include today’s date</span>
+                  <span className="sapp-switch" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className="sapp-card" aria-labelledby="og-style-title">
+            <div className="sapp-card-head">
+              <h2 id="og-style-title">Theme & artwork</h2>
+              <span className="sapp-chip sapp-chip-sage">
+                <SparkleIcon weight="fill" size={14} aria-hidden="true" />
+                {activeTheme.name}
+              </span>
+            </div>
+
+            <div className="og-field">
+              <span className="sapp-label">Color preset</span>
+              <div className="og-themes">
+                {THEME_PRESETS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className="og-theme-btn"
+                    aria-pressed={themeId === t.id}
+                    onClick={() => setThemeId(t.id)}
+                  >
+                    <span
+                      className="og-swatch"
+                      style={{ background: t.bg }}
+                      aria-hidden="true"
+                    >
+                      <span
+                        className="og-swatch-dot"
+                        style={{ background: t.accent }}
+                      />
+                    </span>
+                    <span className="og-theme-meta">
+                      <span className="og-theme-name">{t.name}</span>
+                      <span className="og-theme-sub">{t.sub}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="og-field">
+              <span className="sapp-label">Artwork pattern</span>
+              <div className="og-pill-row">
+                {ART_STYLES.map((styleOpt) => (
+                  <button
+                    key={styleOpt.id}
+                    type="button"
+                    className="sapp-pill"
+                    aria-pressed={artStyle === styleOpt.id}
+                    onClick={() => setArtStyle(styleOpt.id)}
+                  >
+                    {styleOpt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="og-field">
+              <label htmlFor="og-seed" className="sapp-label">
+                Artwork seed
+              </label>
+              <div className="og-seed-row">
+                <input
+                  id="og-seed"
+                  type="text"
+                  value={seed}
+                  onChange={(e) => setSeed(e.target.value)}
+                  className="sapp-input is-mono"
+                  placeholder="Enter any seed word..."
+                />
+                <button
+                  type="button"
+                  className="sapp-btn-soft"
+                  onClick={randomizeSeed}
+                  aria-label="Randomize artwork seed"
+                >
+                  <ArrowsClockwiseIcon
+                    weight="bold"
+                    size={16}
+                    aria-hidden="true"
+                  />
+                  Shuffle
+                </button>
+              </div>
+              <div className="og-pill-row">
+                {SEED_IDEAS.map((idea) => (
+                  <button
+                    key={idea}
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={() => setSeed(idea)}
+                  >
+                    {idea}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="og-field">
+              <span className="sapp-label">Export format</span>
+              <div className="sapp-tabs" role="group" aria-label="Export format">
+                <button
+                  type="button"
+                  className="sapp-tab"
+                  aria-pressed={format === 'png'}
+                  onClick={() => setFormat('png')}
+                >
+                  PNG (lossless)
+                </button>
+                <button
+                  type="button"
+                  className="sapp-tab"
+                  aria-pressed={format === 'webp'}
+                  onClick={() => setFormat('webp')}
+                >
+                  WebP (compact)
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Ready-to-paste Open Graph meta snippet */}
+        <section
+          className="sapp-card og-meta-card"
+          aria-labelledby="og-meta-title"
+        >
+          <div className="sapp-card-head">
+            <h2 id="og-meta-title">Open Graph HTML tags</h2>
+            <button
+              type="button"
+              className="sapp-btn-sm"
+              onClick={handleCopyMeta}
+            >
+              {copiedMeta ? (
+                <>
+                  <CheckIcon weight="bold" size={14} aria-hidden="true" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <CodeIcon weight="bold" size={14} aria-hidden="true" />
+                  Copy meta tags
                 </>
               )}
             </button>
           </div>
-          {/* Preview Area */}
-          <div className="lg:col-span-8 space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2">
-                <ImageSquareIcon weight="fill" />
-                Preview
-              </h3>
-              <span className="font-mono text-[10px] text-gray-600 uppercase tracking-widest">
-                1200 x 630 px
-              </span>
-            </div>
-
-            <div className="w-full overflow-hidden border border-white/10 bg-[#050505] rounded-sm">
-              {/*
-                   Wrapper to maintain aspect ratio 1200/630 ~= 1.905
-                   We'll use a fixed width container for the capture to ensure consistency
-                   and scale it down for visual preview using CSS transform
-                */}
-              <div className="relative w-full pb-[52.5%]">
-                {' '}
-                {/* Aspect Ratio Wrapper */}
-                <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-                  {/*
-                            This is the element we will capture.
-                            It needs to be rendered at 1200x630px logic size, then scaled down for preview.
-                        */}
-                  <div
-                    style={{
-                      width: 1200,
-                      height: 630,
-                      transform: 'scale(var(--scale-factor))',
-                      transformOrigin: 'top left',
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                    }}
-                    ref={(el) => {
-                      previewRef.current = el;
-                      if (el && el.parentElement) {
-                        // Calculate scale factor dynamically
-                        const updateScale = () => {
-                          const parentWidth = el.parentElement.offsetWidth;
-                          const scale = parentWidth / 1200;
-                          el.style.setProperty('--scale-factor', scale);
-                        };
-                        updateScale();
-                        window.addEventListener('resize', updateScale);
-                      }
-                    }}
-                    data-og-preview="true"
-                    className="bg-black relative overflow-hidden"
-                  >
-                    {/* Background */}
-                    <div className="absolute inset-0 z-0">
-                      <GenerativeArt
-                        seed={seed}
-                        className="w-full h-full opacity-60"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-90" />
-                      <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-transparent opacity-80" />
-                    </div>
-
-                    {/* Content Overlay */}
-                    <div className="absolute inset-0 z-10 flex flex-col justify-end p-24">
-                      <div className="max-w-4xl space-y-6">
-                        {/* Brand / Logo placeholder */}
-                        <div className="flex items-center gap-3 mb-8 opacity-70">
-                          <div className="w-8 h-8 bg-emerald-500 rounded-sm" />
-                          <span className="font-mono text-xl tracking-[0.2em] uppercase text-emerald-500 font-bold">
-                            Fezcodex
-                          </span>
-                        </div>
-
-                        <h1
-                          className="text-7xl font-black text-white leading-[1.1] tracking-tight drop-shadow-xl"
-                          style={{ textWrap: 'balance' }}
-                        >
-                          {title}
-                        </h1>
-
-                        <p className="text-3xl text-gray-300 font-light leading-normal max-w-3xl drop-shadow-lg text-balance">
-                          {description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Decorative Elements */}
-                    <div className="absolute top-12 right-12 flex gap-4 opacity-30">
-                      <div className="w-2 h-2 bg-white rounded-full" />
-                      <div className="w-2 h-2 bg-white rounded-full" />
-                      <div className="w-2 h-2 bg-white rounded-full" />
-                    </div>
-
-                    <div className="absolute bottom-12 right-12 opacity-30 font-mono text-lg tracking-widest text-white/50">
-                      {new Date().toLocaleDateString('en-US', {
-                        month: 'long',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-center font-mono text-[10px] text-gray-600 uppercase tracking-widest">
-              The preview above is scaled down. The generated image will be
-              1200x630 pixels.
-            </p>
-          </div>
-        </div>
+          <pre className="sapp-code">{metaSnippet}</pre>
+        </section>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
