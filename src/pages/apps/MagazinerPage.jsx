@@ -5,247 +5,392 @@ import {
   TrashIcon,
   ArrowsClockwiseIcon,
   TextAaIcon,
-  SelectionIcon,
-  InfoIcon,
   DownloadSimpleIcon,
   PaintBrushIcon,
   ImageIcon,
-  ArrowsOutIcon,
   PushPinIcon,
   FloppyDiskBackIcon,
   PlusIcon,
   SquareIcon,
+  SparkleIcon,
+  ShuffleIcon,
+  ArrowsLeftRightIcon,
+  CopySimpleIcon,
+  CheckIcon,
+  InfoIcon,
+  PaletteIcon,
+  FolderOpenIcon,
 } from '@phosphor-icons/react';
 import Seo from '../../components/Seo';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
 import { useToast } from '../../hooks/useToast';
-import CustomDropdown from '../../components/CustomDropdown';
-import CustomSlider from '../../components/CustomSlider';
-import BrutalistDialog from '../../components/BrutalistDialog';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
-import CustomColorPicker from '../../components/CustomColorPicker';
+import '../../styles/StudioApp.css';
+import './Magaziner.css';
+
+// ---------------------------------------------------------------------------
+// Magaziner, Studio (Daylight) style: A4 editorial cover composer with
+// curated editorial presets, full 10-slot typography controls, generative
+// structural patterns, manual line/box elements, accent randomization,
+// local draft persistence, and clean 300 DPI PNG export.
+// ---------------------------------------------------------------------------
 
 const STYLES = [
-  { value: 'brutalist', label: 'BRUTALIST_CHAOS' },
-  { value: 'posh', label: 'ELITE_AND_POSH' },
-  { value: 'glassy', label: 'GLASSY_FLUX' },
+  { value: 'brutalist', label: 'Brutalist' },
+  { value: 'posh', label: 'Posh editorial' },
+  { value: 'glassy', label: 'Glassy flux' },
 ];
 
 const FONTS = [
-  { value: 'JetBrains Mono', label: 'JETBRAINS_MONO' },
-  { value: 'Space Mono', label: 'SPACE_MONO' },
-  { value: 'Playfair Display', label: 'PLAYFAIR_DISPLAY' },
-  { value: 'Arvo', label: 'ARVO_SERIF' },
-  { value: 'Inter', label: 'INTER_SANS' },
+  { value: 'JetBrains Mono', label: 'JetBrains Mono' },
+  { value: 'Space Mono', label: 'Space Mono' },
+  { value: 'Playfair Display', label: 'Playfair Display' },
+  { value: 'Arvo', label: 'Arvo Serif' },
+  { value: 'Inter', label: 'Inter Sans' },
 ];
 
 const PATTERNS = [
-  { value: 'just_shapes', label: 'JUST_SHAPES' },
-  { value: 'generative_art', label: 'GENERATIVE_ART' },
-  { value: 'bauhaus', label: 'BAUHAUS_GRID' },
-  { value: 'technical', label: 'TECH_SPEC' },
-  { value: 'minimal', label: 'THE_VOID' },
-  { value: 'column', label: 'THE_COLUMN' },
-  { value: 'diagonal', label: 'DIAGONAL_SCAN' },
+  { value: 'just_shapes', label: 'Geometric shapes' },
+  { value: 'generative_art', label: 'Generative art' },
+  { value: 'bauhaus', label: 'Bauhaus grid' },
+  { value: 'technical', label: 'Technical axis' },
+  { value: 'minimal', label: 'Minimal cross' },
+  { value: 'column', label: 'Editorial column' },
+  { value: 'diagonal', label: 'Diagonal scan' },
 ];
 
-const COLORS = [
-  { name: 'Pure Void', hex: '#050505', text: '#FFFFFF' },
-  { name: 'Paper White', hex: '#F5F5F5', text: '#000000' },
-  { name: 'Emerald Flux', hex: '#10b981', text: '#000000' },
-  { name: 'Salmon Signal', hex: '#FA8072', text: '#000000' },
-  { name: 'Cyber Cyan', hex: '#00FFFF', text: '#000000' },
-  { name: 'Neon Violet', hex: '#a855f7', text: '#000000' },
-  { name: 'Amber Warning', hex: '#f59e0b', text: '#000000' },
-  { name: 'Royal Gold', hex: '#D4AF37', text: '#000000' },
+const SWATCH_COLORS = [
+  { name: 'Daylight Paper', hex: '#FAF9F6' },
+  { name: 'Warm Clay', hex: '#F7DFD3' },
+  { name: 'Sage Mist', hex: '#DCEBE1' },
+  { name: 'Studio Ink', hex: '#16130F' },
+  { name: 'Terracotta', hex: '#C96442' },
+  { name: 'Forest Sage', hex: '#3F7A5C' },
+  { name: 'Antique Brass', hex: '#C69234' },
+  { name: 'Pure Obsidian', hex: '#050505' },
+  { name: 'Paper White', hex: '#F5F5F5' },
+  { name: 'Indigo Flux', hex: '#6366F1' },
+  { name: 'Cobalt Print', hex: '#2B4C7E' },
+  { name: 'Burgundy Press', hex: '#7A2E3B' },
 ];
+
+const ACCENT_PAIRINGS = [
+  { primary: { name: 'Daylight Paper', hex: '#FAF9F6' }, accent: { name: 'Studio Ink', hex: '#16130F' } },
+  { primary: { name: 'Daylight Paper', hex: '#FAF9F6' }, accent: { name: 'Terracotta', hex: '#C96442' } },
+  { primary: { name: 'Sage Mist', hex: '#DCEBE1' }, accent: { name: 'Deep Forest', hex: '#1F4231' } },
+  { primary: { name: 'Warm Clay', hex: '#F7DFD3' }, accent: { name: 'Burnt Sienna', hex: '#8A341B' } },
+  { primary: { name: 'Studio Ink', hex: '#16130F' }, accent: { name: 'Daylight Paper', hex: '#FAF9F6' } },
+  { primary: { name: 'Studio Ink', hex: '#16130F' }, accent: { name: 'Antique Brass', hex: '#E3B65B' } },
+  { primary: { name: 'Deep Navy', hex: '#121E33' }, accent: { name: 'Warm Cream', hex: '#F3E9D2' } },
+  { primary: { name: 'Burgundy Press', hex: '#541D28' }, accent: { name: 'Blush Paper', hex: '#F7DFD3' } },
+  { primary: { name: 'Forest Sage', hex: '#264635' }, accent: { name: 'Ochre Gold', hex: '#E6C27A' } },
+  { primary: { name: 'Pure Obsidian', hex: '#050505' }, accent: { name: 'Mint Signal', hex: '#34D399' } },
+];
+
+const SLOT_LABELS = {
+  issueNo: 'Issue number',
+  title: 'Masthead title',
+  subtitle: 'Masthead subtitle',
+  mainStory: 'Lead headline',
+  mainStorySub: 'Lead deck',
+  secondStory: 'Secondary headline',
+  secondStorySub: 'Secondary deck',
+  bottomText: 'Footer line',
+  rightEdgeText: 'Spine / edge note',
+  bottomLeftText: 'Credit line',
+};
 
 const initialInputs = {
   issueNo: {
     text: 'ISSUE NO. 42',
-    x: 5,
-    y: 5,
+    x: 6,
+    y: 6,
     size: 14,
     font: 'JetBrains Mono',
   },
-  title: { text: 'FEZCODEX', x: 50, y: 15, size: 80, font: 'JetBrains Mono' },
+  title: { text: 'FEZCODEX', x: 50, y: 15, size: 84, font: 'Playfair Display' },
   subtitle: {
-    text: 'THE FUTURE OF DIGITAL ARCHITECTURE',
+    text: 'THE CRAFT OF DIGITAL ARCHITECTURE',
     x: 50,
     y: 22,
-    size: 18,
-    font: 'JetBrains Mono',
+    size: 16,
+    font: 'Inter',
   },
   mainStory: {
-    text: 'CHAOS THEORY',
-    x: 10,
-    y: 45,
-    size: 50,
-    font: 'JetBrains Mono',
+    text: 'DAYLIGHT FORMS',
+    x: 9,
+    y: 46,
+    size: 48,
+    font: 'Playfair Display',
   },
   mainStorySub: {
-    text: 'HOW BRUTALISM SAVED THE WEB',
-    x: 10,
+    text: 'HOW WARM PAPER BROUGHT CALM BACK TO THE WEB',
+    x: 9,
     y: 52,
-    size: 16,
-    font: 'JetBrains Mono',
+    size: 14,
+    font: 'Inter',
   },
   secondStory: {
-    text: 'THE POSH ERA',
-    x: 90,
-    y: 70,
-    size: 30,
-    font: 'JetBrains Mono',
+    text: 'THE PRINT REVIVAL',
+    x: 91,
+    y: 71,
+    size: 28,
+    font: 'Playfair Display',
   },
   secondStorySub: {
-    text: 'MINIMALISM IS FOR THE ELITE',
-    x: 90,
+    text: 'GRID SYSTEMS & TACTILE TYPOGRAPHY',
+    x: 91,
     y: 75,
-    size: 14,
-    font: 'JetBrains Mono',
+    size: 12,
+    font: 'Inter',
   },
   bottomText: {
-    text: 'WWW.FEZCODEX.COM // 2025',
+    text: 'FEZCODEX.COM · AUTUMN EDITION',
     x: 50,
-    y: 95,
+    y: 94,
     size: 12,
-    font: 'JetBrains Mono',
+    font: 'Inter',
   },
   rightEdgeText: {
-    text: 'CLASSIFIED // NODE 049',
-    x: 98,
+    text: 'EDITION 42 · ARCHIVAL PRINT',
+    x: 97,
     y: 50,
     size: 10,
     font: 'JetBrains Mono',
   },
   bottomLeftText: {
-    text: 'DESIGNED BY FEZCODE',
-    x: 5,
-    y: 95,
+    text: 'DESIGNED IN STUDIO',
+    x: 6,
+    y: 94,
     size: 10,
     font: 'JetBrains Mono',
   },
 };
 
+const EDITORIAL_PRESETS = [
+  {
+    id: 'daylight',
+    name: 'Daylight Issue',
+    sub: 'Warm paper & clay',
+    style: 'posh',
+    pattern: 'bauhaus',
+    primaryColor: { name: 'Daylight Paper', hex: '#FAF9F6' },
+    accentColor: { name: 'Terracotta', hex: '#C96442' },
+    borderWidth: 10,
+    gridOpacity: 0.08,
+    shapesOpacity: 0.24,
+    shapesCount: 12,
+    noiseOpacity: 0.04,
+    inputs: initialInputs,
+  },
+  {
+    id: 'atelier',
+    name: 'Atelier Ivory',
+    sub: 'Classic serif',
+    style: 'posh',
+    pattern: 'column',
+    primaryColor: { name: 'Paper White', hex: '#F5F2EB' },
+    accentColor: { name: 'Studio Ink', hex: '#16130F' },
+    borderWidth: 6,
+    gridOpacity: 0.06,
+    shapesOpacity: 0.28,
+    shapesCount: 10,
+    noiseOpacity: 0.05,
+    inputs: {
+      issueNo: { text: 'VOL. 09 · WINTER', x: 7, y: 6, size: 12, font: 'Inter' },
+      title: { text: 'ATELIER', x: 50, y: 15, size: 106, font: 'Playfair Display' },
+      subtitle: { text: 'OBJECTS, SPACE & QUIET MATERIALITY', x: 50, y: 23, size: 13, font: 'Inter' },
+      mainStory: { text: 'LIGHT IN STONE', x: 9, y: 48, size: 46, font: 'Playfair Display' },
+      mainStorySub: { text: 'CONVERSATIONS WITH MODERN ARCHITECTS', x: 9, y: 54, size: 13, font: 'Inter' },
+      secondStory: { text: 'MONOGRAPH', x: 91, y: 72, size: 26, font: 'Playfair Display' },
+      secondStorySub: { text: 'CERAMICS OF KYOTO & LISBON', x: 91, y: 76, size: 11, font: 'Inter' },
+      bottomText: { text: 'ATELIER QUARTERLY · PRINTED IN EUROPE', x: 50, y: 94, size: 11, font: 'Inter' },
+      rightEdgeText: { text: 'ISSN 2049-8812 · EDITION 09', x: 97, y: 50, size: 9, font: 'Inter' },
+      bottomLeftText: { text: 'CURATED PRESS', x: 7, y: 94, size: 9, font: 'Inter' },
+    },
+  },
+  {
+    id: 'botanical',
+    name: 'Botanical Press',
+    sub: 'Sage & forest',
+    style: 'posh',
+    pattern: 'generative_art',
+    primaryColor: { name: 'Sage Mist', hex: '#DCEBE1' },
+    accentColor: { name: 'Forest Sage', hex: '#1F4231' },
+    borderWidth: 12,
+    gridOpacity: 0.07,
+    shapesOpacity: 0.22,
+    shapesCount: 14,
+    noiseOpacity: 0.04,
+    inputs: {
+      issueNo: { text: 'FIELD NOTES · NO. 14', x: 7, y: 6, size: 12, font: 'Space Mono' },
+      title: { text: 'HERBARIUM', x: 50, y: 15, size: 88, font: 'Playfair Display' },
+      subtitle: { text: 'BOTANICAL STUDIES & LIVING GARDENS', x: 50, y: 22, size: 14, font: 'Inter' },
+      mainStory: { text: 'CANOPY STUDY', x: 9, y: 45, size: 44, font: 'Arvo' },
+      mainStorySub: { text: 'RESTORING TEMPERATE MOSS GARDENS', x: 9, y: 51, size: 13, font: 'Inter' },
+      secondStory: { text: 'SEED ARCHIVE', x: 91, y: 71, size: 26, font: 'Arvo' },
+      secondStorySub: { text: 'HEIRLOOM VARIETIES FOR SPRING', x: 91, y: 75, size: 12, font: 'Inter' },
+      bottomText: { text: 'BOTANICAL PRESS · SPRING FOLIO', x: 50, y: 94, size: 11, font: 'Space Mono' },
+      rightEdgeText: { text: 'ARCHIVAL EDITION · 14', x: 97, y: 50, size: 9, font: 'Space Mono' },
+      bottomLeftText: { text: 'BOTANICAL STUDIO', x: 7, y: 94, size: 9, font: 'Space Mono' },
+    },
+  },
+  {
+    id: 'monolith',
+    name: 'Monolith Noir',
+    sub: 'Bold brutalist',
+    style: 'brutalist',
+    pattern: 'just_shapes',
+    primaryColor: { name: 'Pure Void', hex: '#050505' },
+    accentColor: { name: 'Brass Gold', hex: '#E3B65B' },
+    borderWidth: 14,
+    gridOpacity: 0.12,
+    shapesOpacity: 0.34,
+    shapesCount: 18,
+    noiseOpacity: 0.06,
+    inputs: {
+      issueNo: { text: 'ISSUE NO. 42', x: 6, y: 6, size: 14, font: 'JetBrains Mono' },
+      title: { text: 'MONOLITH', x: 50, y: 15, size: 82, font: 'JetBrains Mono' },
+      subtitle: { text: 'RAW GEOMETRY & INDUSTRIAL SOUND', x: 50, y: 22, size: 16, font: 'JetBrains Mono' },
+      mainStory: { text: 'CHAOS THEORY', x: 9, y: 46, size: 48, font: 'JetBrains Mono' },
+      mainStorySub: { text: 'HOW BRUTALIST GRIDS SHAPED MODERN INTERFACES', x: 9, y: 52, size: 14, font: 'JetBrains Mono' },
+      secondStory: { text: 'SIGNAL NOISE', x: 91, y: 70, size: 28, font: 'JetBrains Mono' },
+      secondStorySub: { text: 'ANALOG SYNTHS IN DIGITAL ROOMS', x: 91, y: 75, size: 12, font: 'JetBrains Mono' },
+      bottomText: { text: 'FEZCODEX.COM · SPECIAL PRINT', x: 50, y: 94, size: 12, font: 'JetBrains Mono' },
+      rightEdgeText: { text: 'ARCHIVE EDITION · 049', x: 97, y: 50, size: 10, font: 'JetBrains Mono' },
+      bottomLeftText: { text: 'FEZCODE PRESS', x: 6, y: 94, size: 10, font: 'JetBrains Mono' },
+    },
+  },
+  {
+    id: 'chroma',
+    name: 'Chroma Flux',
+    sub: 'Glassy gradient',
+    style: 'glassy',
+    pattern: 'generative_art',
+    primaryColor: { name: 'Glassy Indigo', hex: '#6366F1' },
+    accentColor: { name: 'Pure White', hex: '#FFFFFF' },
+    borderWidth: 8,
+    gridOpacity: 0.1,
+    shapesOpacity: 0.32,
+    shapesCount: 15,
+    noiseOpacity: 0.05,
+    inputs: {
+      issueNo: { text: 'FLUX ISSUE · 07', x: 7, y: 6, size: 12, font: 'JetBrains Mono' },
+      title: { text: 'SPECTRUM', x: 50, y: 15, size: 94, font: 'Playfair Display' },
+      subtitle: { text: 'COLOUR, OPTICS & GENERATIVE LIGHT', x: 50, y: 23, size: 14, font: 'JetBrains Mono' },
+      mainStory: { text: 'GLASS & PRISM', x: 9, y: 47, size: 44, font: 'Arvo' },
+      mainStorySub: { text: 'SHADER ARTISTS REDEFINING EDITORIAL', x: 9, y: 53, size: 12, font: 'JetBrains Mono' },
+      secondStory: { text: 'REFRACTION', x: 91, y: 71, size: 24, font: 'Playfair Display' },
+      secondStorySub: { text: 'NEW GRADIENT SYSTEMS', x: 91, y: 75, size: 11, font: 'JetBrains Mono' },
+      bottomText: { text: 'SPECTRUM STUDIO · ANNUAL', x: 50, y: 94, size: 11, font: 'JetBrains Mono' },
+      rightEdgeText: { text: 'EDITION 07 · DIGITAL PRINT', x: 97, y: 50, size: 9, font: 'JetBrains Mono' },
+      bottomLeftText: { text: 'DESIGNED BY FEZCODE', x: 7, y: 94, size: 9, font: 'JetBrains Mono' },
+    },
+  },
+  {
+    id: 'bauhaus_print',
+    name: 'Bauhaus Print',
+    sub: 'Cobalt & warm sand',
+    style: 'brutalist',
+    pattern: 'technical',
+    primaryColor: { name: 'Warm Clay', hex: '#F7DFD3' },
+    accentColor: { name: 'Cobalt Print', hex: '#1F3A60' },
+    borderWidth: 16,
+    gridOpacity: 0.14,
+    shapesOpacity: 0.36,
+    shapesCount: 14,
+    noiseOpacity: 0.05,
+    inputs: {
+      issueNo: { text: 'FOLIO 19 · BAUHAUS', x: 7, y: 6, size: 13, font: 'Space Mono' },
+      title: { text: 'FORMWERK', x: 50, y: 15, size: 84, font: 'Inter' },
+      subtitle: { text: 'PROPORTION, MODULE & FUNCTION', x: 50, y: 22, size: 15, font: 'Space Mono' },
+      mainStory: { text: 'GRID LOGIC', x: 9, y: 46, size: 46, font: 'Inter' },
+      mainStorySub: { text: 'WHY CONSTRAINTS CREATE BETTER POSTERS', x: 9, y: 52, size: 13, font: 'Space Mono' },
+      secondStory: { text: 'TYPE SPECIMEN', x: 91, y: 71, size: 26, font: 'Inter' },
+      secondStorySub: { text: 'GEOMETRIC SANS REVIVALS', x: 91, y: 75, size: 11, font: 'Space Mono' },
+      bottomText: { text: 'FORMWERK ARCHIVE · ISSUE 19', x: 50, y: 94, size: 11, font: 'Space Mono' },
+      rightEdgeText: { text: 'DESSAU STUDIO · PRINT SPEC', x: 97, y: 50, size: 9, font: 'Space Mono' },
+      bottomLeftText: { text: 'FEZCODE DESIGN', x: 7, y: 94, size: 9, font: 'Space Mono' },
+    },
+  },
+];
+
 const MagazinerPage = () => {
   const { addToast } = useToast();
   const canvasRef = useRef(null);
   const fileInputRef = useRef(null);
+  const copyTimerRef = useRef(null);
 
-  // Magazine State
-  const [style, setStyle] = useState('brutalist');
-  const [pattern, setPattern] = useState('just_shapes');
-  const [primaryColor, setPrimaryColor] = useState(COLORS[0]);
-  const [accentColor, setAccentColor] = useState(COLORS[1]);
+  // Magazine State (defaults to Studio Daylight editorial preset)
+  const [activePresetId, setActivePresetId] = useState('daylight');
+  const [activeTab, setActiveTab] = useState('style');
+  const [activeSlot, setActiveSlot] = useState('title');
+  const [style, setStyle] = useState(EDITORIAL_PRESETS[0].style);
+  const [pattern, setPattern] = useState(EDITORIAL_PRESETS[0].pattern);
+  const [primaryColor, setPrimaryColor] = useState(
+    EDITORIAL_PRESETS[0].primaryColor,
+  );
+  const [accentColor, setAccentColor] = useState(
+    EDITORIAL_PRESETS[0].accentColor,
+  );
   const [bgImage, setBgImage] = useState(null);
-  const [seed, setSeed] = useState(Math.random());
-  const [noiseOpacity, setNoiseOpacity] = useState(0.05);
-  const [gridOpacity, setGridOpacity] = useState(0.1);
-  const [shapesOpacity, setShapesOpacity] = useState(0.3);
-  const [shapesCount, setShapesCount] = useState(15);
-  const [borderWidth, setBorderWidth] = useState(10);
+  const [seed, setSeed] = useState(() => Math.random());
+  const [noiseOpacity, setNoiseOpacity] = useState(
+    EDITORIAL_PRESETS[0].noiseOpacity,
+  );
+  const [gridOpacity, setGridOpacity] = useState(
+    EDITORIAL_PRESETS[0].gridOpacity,
+  );
+  const [shapesOpacity, setShapesOpacity] = useState(
+    EDITORIAL_PRESETS[0].shapesOpacity,
+  );
+  const [shapesCount, setShapesCount] = useState(
+    EDITORIAL_PRESETS[0].shapesCount,
+  );
+  const [borderWidth, setBorderWidth] = useState(
+    EDITORIAL_PRESETS[0].borderWidth,
+  );
   const [inputs, setInputs] = useState(initialInputs);
   const [assets, setAssets] = useState([]);
-  const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
-  const [isLoadDialogOpen, setIsLoadDialogOpen] = useState(false);
-  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [stickyPreview, setStickyPreview] = useState(true);
+  const [copiedPng, setCopiedPng] = useState(false);
+  const [hasSavedDraft, setHasSavedDraft] = useState(() =>
+    Boolean(localStorage.getItem('magaziner_preset')),
+  );
 
-  const addAsset = (type) => {
-    const newAsset = {
-      id: Date.now(),
-      type,
-      x: 50,
-      y: 50,
-      width: type === 'line' ? 20 : 10,
-      height: type === 'line' ? 0.5 : 10,
-      rotation: 0,
-      opacity: 1,
-    };
-    setAssets([...assets, newAsset]);
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+  const applyEditorialPreset = (preset) => {
+    setActivePresetId(preset.id);
+    setStyle(preset.style);
+    setPattern(preset.pattern);
+    setPrimaryColor(preset.primaryColor);
+    setAccentColor(preset.accentColor);
+    setBorderWidth(preset.borderWidth);
+    setGridOpacity(preset.gridOpacity);
+    setShapesOpacity(preset.shapesOpacity);
+    setShapesCount(preset.shapesCount);
+    setNoiseOpacity(preset.noiseOpacity);
+    setInputs(preset.inputs);
+    setSeed(Math.random());
     addToast({
-      title: 'ASSET_ADDED',
-      message: `New ${type.toUpperCase()} entity initialized.`,
+      title: 'Preset applied',
+      message: `${preset.name} loaded onto the canvas.`,
+      duration: 2000,
     });
   };
 
-  const updateAsset = (id, field, value) => {
-    setAssets(assets.map((a) => (a.id === id ? { ...a, [field]: value } : a)));
-  };
-
-  const removeAsset = (id) => {
-    setAssets(assets.filter((a) => a.id !== id));
-    addToast({
-      title: 'ASSET_REMOVED',
-      message: 'Entity purged from current sequence.',
-      type: 'info',
-    });
-  };
-
-  const handleSavePreset = () => {
-    const preset = {
-      style,
-      pattern,
-      primaryColor,
-      accentColor,
-      noiseOpacity,
-      gridOpacity,
-      shapesOpacity,
-      shapesCount,
-      borderWidth,
-      inputs,
-      assets,
-    };
-    localStorage.setItem('magaziner_preset', JSON.stringify(preset));
-    addToast({
-      title: 'PRESET_SAVED',
-      message: 'Current configuration stored in local memory.',
-    });
-  };
-
-  const handleLoadPreset = () => {
-    const saved = localStorage.getItem('magaziner_preset');
-    if (saved) {
-      try {
-        const preset = JSON.parse(saved);
-        setStyle(preset.style);
-        setPattern(preset.pattern);
-        setPrimaryColor(preset.primaryColor);
-        setAccentColor(preset.accentColor);
-        setNoiseOpacity(preset.noiseOpacity);
-        setGridOpacity(preset.gridOpacity);
-        setShapesOpacity(preset.shapesOpacity);
-        setShapesCount(preset.shapesCount);
-        setBorderWidth(preset.borderWidth);
-        setInputs(preset.inputs);
-        if (preset.assets) setAssets(preset.assets);
-        addToast({
-          title: 'PRESET_LOADED',
-          message: 'Configuration successfully restored.',
-        });
-      } catch (e) {
-        addToast({
-          title: 'LOAD_ERROR',
-          message: 'Stored preset is corrupted or incompatible.',
-          type: 'error',
-        });
-      }
-    } else {
-      addToast({
-        title: 'NO_PRESET',
-        message: 'No stored configuration found in local memory.',
-        type: 'info',
-      });
-    }
-  };
-
-  useEffect(() => {
-    if (style === 'posh') {
+  const handleStyleChange = (nextStyle) => {
+    setActivePresetId(null);
+    setStyle(nextStyle);
+    if (nextStyle === 'posh') {
       setInputs((prev) => ({
         ...prev,
         issueNo: { ...prev.issueNo, font: 'Playfair Display', size: 12 },
-        title: { ...prev.title, font: 'Playfair Display', size: 100 },
+        title: { ...prev.title, font: 'Playfair Display', size: 96 },
         subtitle: { ...prev.subtitle, font: 'Inter', size: 14 },
-        mainStory: { ...prev.mainStory, font: 'Playfair Display', size: 40 },
+        mainStory: { ...prev.mainStory, font: 'Playfair Display', size: 42 },
         mainStorySub: { ...prev.mainStorySub, font: 'Inter', size: 12 },
         secondStory: {
           ...prev.secondStory,
@@ -254,16 +399,16 @@ const MagazinerPage = () => {
         },
         secondStorySub: { ...prev.secondStorySub, font: 'Inter', size: 10 },
         bottomText: { ...prev.bottomText, font: 'Inter', size: 10 },
-        rightEdgeText: { ...prev.rightEdgeText, font: 'Inter', size: 8 },
-        bottomLeftText: { ...prev.bottomLeftText, font: 'Inter', size: 8 },
+        rightEdgeText: { ...prev.rightEdgeText, font: 'Inter', size: 9 },
+        bottomLeftText: { ...prev.bottomLeftText, font: 'Inter', size: 9 },
       }));
-      setPrimaryColor(COLORS[1]);
-      setAccentColor(COLORS[0]);
-    } else if (style === 'glassy') {
+      setPrimaryColor({ name: 'Paper White', hex: '#F5F5F5' });
+      setAccentColor({ name: 'Studio Ink', hex: '#16130F' });
+    } else if (nextStyle === 'glassy') {
       setInputs((prev) => ({
         ...prev,
         issueNo: { ...prev.issueNo, font: 'JetBrains Mono', size: 12 },
-        title: { ...prev.title, font: 'Playfair Display', size: 100 },
+        title: { ...prev.title, font: 'Playfair Display', size: 96 },
         subtitle: { ...prev.subtitle, font: 'JetBrains Mono', size: 14 },
         mainStory: { ...prev.mainStory, font: 'Arvo', size: 45 },
         mainStorySub: {
@@ -285,29 +430,170 @@ const MagazinerPage = () => {
         rightEdgeText: {
           ...prev.rightEdgeText,
           font: 'JetBrains Mono',
-          size: 8,
+          size: 9,
         },
         bottomLeftText: {
           ...prev.bottomLeftText,
           font: 'JetBrains Mono',
-          size: 8,
+          size: 9,
         },
       }));
-      setPrimaryColor({
-        name: 'Glassy Indigo',
-        hex: '#6366f1',
-        text: '#FFFFFF',
-      });
-      setAccentColor({ name: 'White', hex: '#FFFFFF', text: '#000000' });
+      setPrimaryColor({ name: 'Glassy Indigo', hex: '#6366F1' });
+      setAccentColor({ name: 'White', hex: '#FFFFFF' });
       setPattern('generative_art');
     } else {
-      setInputs(initialInputs);
-      setPrimaryColor(COLORS[0]);
-      setAccentColor(COLORS[2]);
+      setInputs((prev) => ({
+        ...prev,
+        issueNo: { ...prev.issueNo, font: 'JetBrains Mono', size: 14 },
+        title: { ...prev.title, font: 'JetBrains Mono', size: 80 },
+        subtitle: { ...prev.subtitle, font: 'JetBrains Mono', size: 18 },
+        mainStory: { ...prev.mainStory, font: 'JetBrains Mono', size: 50 },
+        mainStorySub: { ...prev.mainStorySub, font: 'JetBrains Mono', size: 16 },
+        secondStory: { ...prev.secondStory, font: 'JetBrains Mono', size: 30 },
+        secondStorySub: {
+          ...prev.secondStorySub,
+          font: 'JetBrains Mono',
+          size: 14,
+        },
+        bottomText: { ...prev.bottomText, font: 'JetBrains Mono', size: 12 },
+        rightEdgeText: {
+          ...prev.rightEdgeText,
+          font: 'JetBrains Mono',
+          size: 10,
+        },
+        bottomLeftText: {
+          ...prev.bottomLeftText,
+          font: 'JetBrains Mono',
+          size: 10,
+        },
+      }));
+      setPrimaryColor({ name: 'Pure Void', hex: '#050505' });
+      setAccentColor({ name: 'Antique Brass', hex: '#E3B65B' });
     }
-  }, [style]);
+  };
+
+  const handleRandomizeAccents = () => {
+    const candidates = ACCENT_PAIRINGS.filter(
+      (pair) =>
+        pair.primary.hex.toLowerCase() !== primaryColor.hex.toLowerCase() ||
+        pair.accent.hex.toLowerCase() !== accentColor.hex.toLowerCase(),
+    );
+    const pick =
+      candidates[Math.floor(Math.random() * candidates.length)] ||
+      ACCENT_PAIRINGS[0];
+    setActivePresetId(null);
+    setPrimaryColor(pick.primary);
+    setAccentColor(pick.accent);
+    setSeed(Math.random());
+    if (style === 'glassy') {
+      setStyle('posh');
+    }
+  };
+
+  const handleSwapColors = () => {
+    setActivePresetId(null);
+    const nextPrimary = accentColor;
+    const nextAccent = primaryColor;
+    setPrimaryColor(nextPrimary);
+    setAccentColor(nextAccent);
+  };
+
+  const addAsset = (type) => {
+    const newAsset = {
+      id: Date.now(),
+      type,
+      x: 50,
+      y: 50,
+      width: type === 'line' ? 24 : 14,
+      height: type === 'line' ? 0.5 : 14,
+      rotation: 0,
+      opacity: 1,
+    };
+    setAssets((prev) => [...prev, newAsset]);
+    addToast({
+      title: 'Element added',
+      message: `Added a new ${type} to the cover.`,
+      duration: 2000,
+    });
+  };
+
+  const updateAsset = (id, field, value) => {
+    setAssets((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, [field]: value } : a)),
+    );
+  };
+
+  const removeAsset = (id) => {
+    setAssets((prev) => prev.filter((a) => a.id !== id));
+    addToast({
+      title: 'Element removed',
+      message: 'Removed from the layout.',
+      type: 'info',
+      duration: 1800,
+    });
+  };
+
+  const handleSavePreset = () => {
+    const preset = {
+      style,
+      pattern,
+      primaryColor,
+      accentColor,
+      noiseOpacity,
+      gridOpacity,
+      shapesOpacity,
+      shapesCount,
+      borderWidth,
+      inputs,
+      assets,
+    };
+    localStorage.setItem('magaziner_preset', JSON.stringify(preset));
+    setHasSavedDraft(true);
+    addToast({
+      title: 'Draft saved',
+      message: 'Cover settings saved to your browser.',
+    });
+  };
+
+  const handleLoadPreset = () => {
+    const saved = localStorage.getItem('magaziner_preset');
+    if (saved) {
+      try {
+        const preset = JSON.parse(saved);
+        setActivePresetId(null);
+        setStyle(preset.style);
+        setPattern(preset.pattern);
+        setPrimaryColor(preset.primaryColor);
+        setAccentColor(preset.accentColor);
+        setNoiseOpacity(preset.noiseOpacity);
+        setGridOpacity(preset.gridOpacity);
+        setShapesOpacity(preset.shapesOpacity);
+        setShapesCount(preset.shapesCount);
+        setBorderWidth(preset.borderWidth);
+        setInputs(preset.inputs);
+        setAssets(preset.assets || []);
+        addToast({
+          title: 'Draft restored',
+          message: 'Loaded your saved cover layout.',
+        });
+      } catch {
+        addToast({
+          title: 'Could not load draft',
+          message: 'The saved preset data appears corrupted.',
+          type: 'error',
+        });
+      }
+    } else {
+      addToast({
+        title: 'No saved draft',
+        message: 'Save a cover layout first to restore it later.',
+        type: 'info',
+      });
+    }
+  };
 
   const handleInputChange = (key, field, value) => {
+    setActivePresetId(null);
     setInputs((prev) => ({
       ...prev,
       [key]: { ...prev[key], [field]: value },
@@ -315,7 +601,7 @@ const MagazinerPage = () => {
   };
 
   const handleImageUpload = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onload = (event) => {
@@ -325,6 +611,12 @@ const MagazinerPage = () => {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleResetCover = () => {
+    applyEditorialPreset(EDITORIAL_PRESETS[0]);
+    setBgImage(null);
+    setAssets([]);
   };
 
   const drawMagazine = useCallback(
@@ -374,7 +666,10 @@ const MagazinerPage = () => {
       if (bgImage && options.includeBgImage) {
         const imgRatio = bgImage.width / bgImage.height;
         const canvasRatio = width / height;
-        let dWidth, dHeight, dx, dy;
+        let dWidth;
+        let dHeight;
+        let dx;
+        let dy;
 
         if (imgRatio > canvasRatio) {
           dHeight = height;
@@ -390,7 +685,7 @@ const MagazinerPage = () => {
         ctx.drawImage(bgImage, dx, dy, dWidth, dHeight);
       }
 
-      // 2. Grid Layer (Structural Protocol)
+      // 2. Grid Layer
       if (gridOpacity > 0) {
         ctx.save();
         ctx.strokeStyle = accentColor.hex;
@@ -450,7 +745,7 @@ const MagazinerPage = () => {
               ctx.lineTo(x, y + size / 2);
               ctx.stroke();
               break;
-            case 4:
+            case 4: {
               const gSize = size / 4;
               for (let gx = 0; gx < 4; gx++) {
                 for (let gy = 0; gy < 4; gy++) {
@@ -458,6 +753,7 @@ const MagazinerPage = () => {
                 }
               }
               break;
+            }
             case 5:
               for (let j = 0; j < 5; j++) {
                 ctx.beginPath();
@@ -657,7 +953,7 @@ const MagazinerPage = () => {
       }
       ctx.restore();
 
-      // 4. Manual Assets (Structural Entities)
+      // 4. Manual Elements
       ctx.save();
       assets.forEach((asset) => {
         ctx.save();
@@ -671,7 +967,7 @@ const MagazinerPage = () => {
         ctx.globalAlpha = asset.opacity;
         ctx.fillStyle = accentColor.hex;
         ctx.strokeStyle = accentColor.hex;
-        ctx.lineWidth = 1 * scale;
+        ctx.lineWidth = 1.5 * scale;
 
         if (asset.type === 'line') {
           ctx.fillRect(-aw / 2, -ah / 2, aw, ah);
@@ -687,6 +983,7 @@ const MagazinerPage = () => {
         ctx.fillStyle = accentColor.hex;
         ctx.textBaseline = 'middle';
         Object.entries(inputs).forEach(([key, config]) => {
+          if (!config.text) return;
           ctx.save();
           ctx.font = `${style === 'brutalist' ? 'bold' : ''} ${config.size * scale}px "${config.font}"`;
           const x = (config.x / 100) * width;
@@ -714,8 +1011,9 @@ const MagazinerPage = () => {
         });
       }
 
-      // 4. Border
+      // 6. Frame Border
       if (borderWidth > 0) {
+        ctx.save();
         ctx.strokeStyle = accentColor.hex;
         ctx.lineWidth = borderWidth * scale;
         const bPadding = 30 * scale;
@@ -747,9 +1045,10 @@ const MagazinerPage = () => {
             height - bPadding * 2,
           );
         }
+        ctx.restore();
       }
 
-      // 5. Noise
+      // 7. Paper Grain / Noise
       if (noiseOpacity > 0) {
         const noiseSize = 256;
         const noiseCanvas = document.createElement('canvas');
@@ -766,8 +1065,8 @@ const MagazinerPage = () => {
         ctx.save();
         ctx.globalAlpha = noiseOpacity;
         ctx.globalCompositeOperation = 'overlay';
-        const pattern = ctx.createPattern(noiseCanvas, 'repeat');
-        ctx.fillStyle = pattern;
+        const grainPattern = ctx.createPattern(noiseCanvas, 'repeat');
+        ctx.fillStyle = grainPattern;
         ctx.fillRect(0, 0, width, height);
         ctx.restore();
       }
@@ -795,42 +1094,82 @@ const MagazinerPage = () => {
     const ctx = canvas.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    if (!rect.width || !rect.height) return;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawMagazine(ctx, rect.width, rect.height);
   }, [drawMagazine]);
 
-  const handleDownload = (mode = 'full') => {
+  const renderExportCanvas = (mode = 'full') => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     const W = 2480;
     const H = 3508;
     canvas.width = W;
     canvas.height = H;
-    const options = {
+    drawMagazine(ctx, W, H, {
       includeText: mode === 'full',
       includeBgImage: mode === 'full',
-    };
-    drawMagazine(ctx, W, H, options);
+    });
+    return canvas;
+  };
+
+  const handleDownload = (mode = 'full') => {
+    const canvas = renderExportCanvas(mode);
+    const slug = (inputs.title?.text || 'cover')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
     const link = document.createElement('a');
-    link.download = `magaziner-${mode}-${Date.now()}.png`;
+    link.download = `magaziner-${slug || 'cover'}-${mode}.png`;
     link.href = canvas.toDataURL('image/png', 1.0);
     link.click();
     addToast({
-      title: 'EXPORT_SUCCESS',
+      title: 'PNG exported',
       message:
         mode === 'full'
-          ? 'Magazine cover exported.'
-          : 'Background template exported.',
+          ? 'Saved print-ready A4 cover (2480 × 3508 px).'
+          : 'Saved background template without text or photo.',
     });
   };
 
+  const handleCopyPng = async () => {
+    try {
+      const canvas = renderExportCanvas('full');
+      const blob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, 'image/png'),
+      );
+      if (!blob || !navigator.clipboard || !window.ClipboardItem) {
+        throw new Error('Clipboard image copy unavailable');
+      }
+      await navigator.clipboard.write([
+        new window.ClipboardItem({ 'image/png': blob }),
+      ]);
+      setCopiedPng(true);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedPng(false), 1800);
+      addToast({
+        title: 'Copied to clipboard',
+        message: 'Cover PNG copied and ready to paste.',
+        duration: 2200,
+      });
+    } catch {
+      addToast({
+        title: 'Copy unavailable',
+        message: 'Use Export Cover PNG to download the file instead.',
+        type: 'info',
+      });
+    }
+  };
+
+  const currentSlotConfig = inputs[activeSlot];
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Magaziner | Fezcodex"
-        description="Generate high-end magazine covers with brutalist or posh aesthetics."
+        description="Generate high-end magazine covers with brutalist, editorial, or glassy aesthetics."
         keywords={[
           'Fezcodex',
           'magazine cover generator',
@@ -839,473 +1178,902 @@ const MagazinerPage = () => {
           'typography tool',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="Magaziner"
-                slug="magaziner"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Premium cover construction interface. Toggle between raw
-                brutalism and elite minimal aesthetics.
-              </p>
-            </div>
-
-            <div className="flex gap-4">
-              <button
-                onClick={() => setIsLoadDialogOpen(true)}
-                className="p-6 border border-white/10 text-emerald-500 hover:text-white hover:bg-white/5 transition-all rounded-sm"
-                title="Load Stored Preset"
-              >
-                <ArrowsClockwiseIcon weight="bold" size={24} />
-              </button>
-              <button
-                onClick={() => setIsSaveDialogOpen(true)}
-                className="p-6 border border-white/10 text-emerald-500 hover:text-white hover:bg-white/5 transition-all rounded-sm"
-                title="Save Current Preset"
-              >
-                <FloppyDiskBackIcon weight="bold" size={24} />
-              </button>
-              <button
-                onClick={() => setIsExportDialogOpen(true)}
-                className="group relative inline-flex items-center gap-4 px-10 py-6 bg-white text-black hover:bg-emerald-400 transition-all duration-300 font-mono uppercase tracking-widest text-sm font-black rounded-sm shrink-0"
-              >
-                <DownloadSimpleIcon weight="bold" size={24} />
-                <span>Export</span>
-              </button>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">DESIGN · COVER STUDIO</p>
+            <h1 className="std-title">Magaziner</h1>
+            <p className="std-intro">
+              Compose A4 magazine covers with editorial typography, structural
+              grids, custom accents, and crisp 300 DPI PNG export.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={handleLoadPreset}
+              disabled={!hasSavedDraft}
+              title="Restore saved browser draft"
+            >
+              <FolderOpenIcon weight="bold" size={16} aria-hidden="true" />
+              Load draft
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={handleSavePreset}
+              title="Save current layout to browser storage"
+            >
+              <FloppyDiskBackIcon weight="bold" size={16} aria-hidden="true" />
+              Save draft
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-main"
+              onClick={() => handleDownload('full')}
+            >
+              <DownloadSimpleIcon weight="bold" size={17} aria-hidden="true" />
+              Export PNG
+            </button>
           </div>
         </header>
 
-        <BrutalistDialog
-          isOpen={isSaveDialogOpen}
-          onClose={() => setIsSaveDialogOpen(false)}
-          onConfirm={() => {
-            handleSavePreset();
-            setIsSaveDialogOpen(false);
-          }}
-          title="MEMORY_COMMIT_PROTOCOL"
-          message="THIS ACTION WILL OVERWRITE YOUR PREVIOUSLY STORED CONFIGURATION IN THE LOCAL BROWSER ARCHIVE. DO YOU WISH TO COMMIT THESE ENTITIES?"
-          confirmText="COMMIT_TO_MEMORY"
-          cancelText="ABORT_SEQUENCE"
-        />
-
-        <BrutalistDialog
-          isOpen={isLoadDialogOpen}
-          onClose={() => setIsLoadDialogOpen(false)}
-          onConfirm={() => {
-            handleLoadPreset();
-            setIsLoadDialogOpen(false);
-          }}
-          title="DATA_RECOVERY_PROTOCOL"
-          message="THIS ACTION WILL OVERRIDE ALL CURRENT UNSAVED CHANGES WITH THE DATA STORED IN YOUR LOCAL ARCHIVE. DO YOU WISH TO PROCEED WITH RECOVERY?"
-          confirmText="EXECUTE_RECOVERY"
-          cancelText="ABORT_SEQUENCE"
-        />
-
-        <BrutalistDialog
-          isOpen={isExportDialogOpen}
-          onClose={() => setIsExportDialogOpen(false)}
-          title="EXPORT_MANAGER_v1.0"
-        >
-          <div className="space-y-6 font-mono text-sm uppercase tracking-wider">
-            <p className="text-gray-500 text-xs leading-relaxed">
-              SELECT EXPORT MODE FOR CURRENT ARCHIVE ENTITY:
-            </p>
-            <div className="flex flex-col gap-4">
+        <div className="mag-layout">
+          <aside className="mag-sidebar" aria-label="Cover controls">
+            <div className="sapp-tabs mag-tabs" role="tablist">
               <button
-                onClick={() => {
-                  handleDownload('full');
-                  setIsExportDialogOpen(false);
-                }}
-                className="w-full py-6 bg-white text-black hover:bg-emerald-500 transition-all font-black text-xs flex flex-col items-center gap-1"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'style'}
+                className={`sapp-tab${activeTab === 'style' ? ' is-active' : ''}`}
+                onClick={() => setActiveTab('style')}
               >
-                <span>EXPORT_COVER</span>
-                <span className="text-[9px] opacity-60">
-                  FULL COMPOSITION WITH TYPOGRAPHY & MEDIA
-                </span>
+                <PaletteIcon weight="bold" size={15} aria-hidden="true" />
+                Style
               </button>
               <button
-                onClick={() => {
-                  handleDownload('page');
-                  setIsExportDialogOpen(false);
-                }}
-                className="w-full py-6 border border-white/10 text-white hover:bg-white/5 transition-all font-black text-xs flex flex-col items-center gap-1"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'type'}
+                className={`sapp-tab${activeTab === 'type' ? ' is-active' : ''}`}
+                onClick={() => setActiveTab('type')}
               >
-                <span>EXPORT_PAGE</span>
-                <span className="text-[9px] text-gray-500">
-                  TEMPLATE ONLY // SHAPES + GRID + BORDER
-                </span>
+                <TextAaIcon weight="bold" size={15} aria-hidden="true" />
+                Type
               </button>
               <button
-                onClick={() => setIsExportDialogOpen(false)}
-                className="w-full py-3 text-red-500 hover:text-white transition-all font-mono text-[10px] uppercase tracking-[0.3em]"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'pattern'}
+                className={`sapp-tab${activeTab === 'pattern' ? ' is-active' : ''}`}
+                onClick={() => setActiveTab('pattern')}
               >
-                [ CLOSE_SESSION ]
+                <PaintBrushIcon weight="bold" size={15} aria-hidden="true" />
+                Pattern
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'elements'}
+                className={`sapp-tab${activeTab === 'elements' ? ' is-active' : ''}`}
+                onClick={() => setActiveTab('elements')}
+              >
+                <SquareIcon weight="bold" size={15} aria-hidden="true" />
+                Shapes
               </button>
             </div>
-          </div>
-        </BrutalistDialog>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-4 space-y-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-10">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2 border-b border-white/5 pb-6">
-                <SelectionIcon weight="fill" />
-                Aesthetic_Profile
-              </h3>
-              <div className="space-y-6">
-                <CustomDropdown
-                  label="Style Protocol"
-                  options={STYLES}
-                  value={style}
-                  onChange={setStyle}
-                  variant="brutalist"
-                  fullWidth
-                />
-                <div className="space-y-4">
-                  <label className="block font-mono text-[9px] uppercase text-gray-600">
-                    Background Image
-                  </label>
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleImageUpload}
-                    className="hidden"
-                    accept="image/*"
-                  />
-                  <button
-                    onClick={() => fileInputRef.current.click()}
-                    className="w-full py-3 border border-dashed border-white/20 text-gray-400 hover:text-white transition-all font-mono text-[10px] uppercase flex items-center justify-center gap-2"
-                  >
-                    <ImageIcon weight="bold" />{' '}
-                    {bgImage ? 'Replace Image' : 'Upload Backdrop'}
-                  </button>
-                  {bgImage && (
-                    <button
-                      onClick={() => setBgImage(null)}
-                      className="w-full text-[9px] font-mono text-red-500 uppercase text-center"
-                    >
-                      Clear Image
-                    </button>
-                  )}
-                </div>
-                <div className="space-y-6">
-                  <CustomColorPicker
-                    label="Base Chromatic"
-                    value={primaryColor.hex}
-                    onChange={(hex) => setPrimaryColor({ name: 'Custom', hex })}
-                  />
-
-                  <CustomColorPicker
-                    label="Accent Chromatic"
-                    value={accentColor.hex}
-                    onChange={(hex) => setAccentColor({ name: 'Custom', hex })}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-10">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2 border-b border-white/5 pb-6">
-                <SquareIcon weight="fill" />
-                Visual_Assets_Manager
-              </h3>
-
-              <div className="space-y-8">
-                <div className="grid grid-cols-2 gap-4">
-                  <button
-                    onClick={() => addAsset('line')}
-                    className="py-3 border border-white/10 text-[9px] font-mono uppercase tracking-widest hover:bg-emerald-500 hover:text-black transition-all flex items-center justify-center gap-2"
-                  >
-                    <PlusIcon weight="bold" /> Add_Line
-                  </button>
-                  <button
-                    onClick={() => addAsset('box')}
-                    className="py-3 border border-white/10 text-[9px] font-mono uppercase tracking-widest hover:bg-emerald-500 hover:text-black transition-all flex items-center justify-center gap-2"
-                  >
-                    <PlusIcon weight="bold" /> Add_Box
-                  </button>
-                </div>
-
-                <div className="space-y-12 overflow-y-auto max-h-[400px] pr-2 custom-scrollbar">
-                  {assets.map((asset) => (
-                    <div
-                      key={asset.id}
-                      className="p-4 border border-white/5 bg-white/[0.01] space-y-6"
-                    >
-                      <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                        <span className="text-[9px] font-mono text-gray-500 uppercase">
-                          {asset.type} {'//'} {asset.id.toString().slice(-4)}
-                        </span>
-                        <button
-                          onClick={() => removeAsset(asset.id)}
-                          className="text-red-500 hover:text-white transition-colors"
+            {activeTab === 'style' && (
+              <>
+                <section className="sapp-card" aria-labelledby="mag-presets-h">
+                  <div className="mag-section-title">
+                    <h2 id="mag-presets-h">Editorial presets</h2>
+                    <span className="sapp-chip sapp-chip-sage">
+                      <SparkleIcon weight="fill" size={13} aria-hidden="true" />
+                      {EDITORIAL_PRESETS.length} issues
+                    </span>
+                  </div>
+                  <div className="mag-presets-grid">
+                    {EDITORIAL_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className="mag-preset-btn"
+                        aria-pressed={activePresetId === preset.id}
+                        onClick={() => applyEditorialPreset(preset)}
+                      >
+                        <span
+                          className="mag-preset-swatch"
+                          style={{ backgroundColor: preset.primaryColor.hex }}
+                          aria-hidden="true"
                         >
-                          <TrashIcon weight="bold" size={14} />
+                          <span
+                            className="mag-preset-swatch-bar"
+                            style={{ backgroundColor: preset.accentColor.hex }}
+                          />
+                          <span
+                            className="mag-preset-swatch-line"
+                            style={{ backgroundColor: preset.accentColor.hex }}
+                          />
+                        </span>
+                        <span className="mag-preset-meta">
+                          <span className="mag-preset-name">{preset.name}</span>
+                          <span className="mag-preset-sub">{preset.sub}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="sapp-card" aria-labelledby="mag-aesthetic-h">
+                  <div className="mag-section-title">
+                    <h2 id="mag-aesthetic-h">Style & palette</h2>
+                  </div>
+
+                  <div>
+                    <span className="sapp-label">Treatment</span>
+                    <div className="mag-pill-row">
+                      {STYLES.map((item) => (
+                        <button
+                          key={item.value}
+                          type="button"
+                          className={`sapp-pill${style === item.value ? ' is-active' : ''}`}
+                          aria-pressed={style === item.value}
+                          onClick={() => handleStyleChange(item.value)}
+                        >
+                          {item.label}
                         </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mag-color-grid">
+                    <div className="mag-color-field">
+                      <label htmlFor="mag-bg-color" className="sapp-label">
+                        Paper / Base
+                      </label>
+                      <div className="mag-color-row">
+                        <input
+                          id="mag-bg-color"
+                          type="color"
+                          className="mag-color-input"
+                          value={primaryColor.hex}
+                          onChange={(e) => {
+                            setActivePresetId(null);
+                            setPrimaryColor({
+                              name: 'Custom',
+                              hex: e.target.value,
+                            });
+                          }}
+                        />
+                        <input
+                          type="text"
+                          aria-label="Base color hex"
+                          className="mag-color-hex"
+                          value={primaryColor.hex}
+                          onChange={(e) => {
+                            setActivePresetId(null);
+                            setPrimaryColor({
+                              name: 'Custom',
+                              hex: e.target.value,
+                            });
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mag-color-field">
+                      <label htmlFor="mag-accent-color" className="sapp-label">
+                        Ink / Accent
+                      </label>
+                      <div className="mag-color-row">
+                        <input
+                          id="mag-accent-color"
+                          type="color"
+                          className="mag-color-input"
+                          value={accentColor.hex}
+                          onChange={(e) => {
+                            setActivePresetId(null);
+                            setAccentColor({
+                              name: 'Custom',
+                              hex: e.target.value,
+                            });
+                          }}
+                        />
+                        <input
+                          type="text"
+                          aria-label="Accent color hex"
+                          className="mag-color-hex"
+                          value={accentColor.hex}
+                          onChange={(e) => {
+                            setActivePresetId(null);
+                            setAccentColor({
+                              name: 'Custom',
+                              hex: e.target.value,
+                            });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="sapp-label">Quick ink swatches</span>
+                    <div className="mag-swatches">
+                      {SWATCH_COLORS.map((swatch) => (
+                        <button
+                          key={swatch.hex}
+                          type="button"
+                          className="mag-swatch-dot"
+                          style={{ backgroundColor: swatch.hex }}
+                          title={`Set accent to ${swatch.name}`}
+                          aria-label={`Set accent color to ${swatch.name}`}
+                          aria-pressed={
+                            accentColor.hex.toLowerCase() ===
+                            swatch.hex.toLowerCase()
+                          }
+                          onClick={() => {
+                            setActivePresetId(null);
+                            setAccentColor(swatch);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mag-color-actions">
+                    <button
+                      type="button"
+                      className="sapp-btn-soft"
+                      onClick={handleRandomizeAccents}
+                    >
+                      <ShuffleIcon weight="bold" size={15} aria-hidden="true" />
+                      Randomize accents
+                    </button>
+                    <button
+                      type="button"
+                      className="sapp-btn-soft"
+                      onClick={handleSwapColors}
+                    >
+                      <ArrowsLeftRightIcon
+                        weight="bold"
+                        size={15}
+                        aria-hidden="true"
+                      />
+                      Swap
+                    </button>
+                  </div>
+
+                  <div className="mag-upload-box">
+                    <span className="sapp-label">Backdrop photography</span>
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleImageUpload}
+                      className="sapp-sr"
+                      accept="image/*"
+                    />
+                    <button
+                      type="button"
+                      className="mag-upload-btn"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <ImageIcon weight="bold" size={17} aria-hidden="true" />
+                      {bgImage ? 'Replace backdrop image' : 'Upload backdrop image'}
+                    </button>
+                    {bgImage && (
+                      <button
+                        type="button"
+                        className="sapp-btn-sm"
+                        onClick={() => setBgImage(null)}
+                      >
+                        <TrashIcon weight="bold" size={14} aria-hidden="true" />
+                        Remove backdrop
+                      </button>
+                    )}
+                  </div>
+                </section>
+              </>
+            )}
+
+            {activeTab === 'type' && (
+              <section className="sapp-card" aria-labelledby="mag-type-h">
+                <div className="mag-section-title">
+                  <h2 id="mag-type-h">Typography slots</h2>
+                  <span className="sapp-chip sapp-chip-neutral">10 fields</span>
+                </div>
+
+                <div className="mag-slot-pills">
+                  {Object.keys(inputs).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`sapp-pill${activeSlot === key ? ' is-active' : ''}`}
+                      aria-pressed={activeSlot === key}
+                      onClick={() => setActiveSlot(key)}
+                    >
+                      {SLOT_LABELS[key] || key}
+                    </button>
+                  ))}
+                </div>
+
+                {currentSlotConfig && (
+                  <div className="mag-slot-editor">
+                    <div>
+                      <label htmlFor="mag-slot-text" className="sapp-label">
+                        {SLOT_LABELS[activeSlot] || activeSlot} copy
+                      </label>
+                      <input
+                        id="mag-slot-text"
+                        type="text"
+                        className="sapp-input"
+                        value={currentSlotConfig.text}
+                        onChange={(e) =>
+                          handleInputChange(activeSlot, 'text', e.target.value)
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="mag-slot-font" className="sapp-label">
+                        Font family
+                      </label>
+                      <select
+                        id="mag-slot-font"
+                        className="sapp-select"
+                        value={currentSlotConfig.font}
+                        onChange={(e) =>
+                          handleInputChange(activeSlot, 'font', e.target.value)
+                        }
+                      >
+                        {FONTS.map((f) => (
+                          <option key={f.value} value={f.value}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="mag-slider-row">
+                      <div className="mag-slider-head">
+                        <label htmlFor="mag-slot-size">Type size</label>
+                        <span className="mag-slider-val">
+                          {currentSlotConfig.size}px
+                        </span>
+                      </div>
+                      <input
+                        id="mag-slot-size"
+                        type="range"
+                        className="sapp-range"
+                        min={5}
+                        max={200}
+                        value={currentSlotConfig.size}
+                        onChange={(e) =>
+                          handleInputChange(
+                            activeSlot,
+                            'size',
+                            Number(e.target.value),
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className="mag-slot-grid">
+                      <div className="mag-slider-row">
+                        <div className="mag-slider-head">
+                          <label htmlFor="mag-slot-x">X position</label>
+                          <span className="mag-slider-val">
+                            {currentSlotConfig.x}%
+                          </span>
+                        </div>
+                        <input
+                          id="mag-slot-x"
+                          type="range"
+                          className="sapp-range"
+                          min={0}
+                          max={100}
+                          value={currentSlotConfig.x}
+                          onChange={(e) =>
+                            handleInputChange(
+                              activeSlot,
+                              'x',
+                              Number(e.target.value),
+                            )
+                          }
+                        />
                       </div>
 
-                      <div className="space-y-4">
-                        <CustomSlider
-                          label="X Position"
+                      <div className="mag-slider-row">
+                        <div className="mag-slider-head">
+                          <label htmlFor="mag-slot-y">Y position</label>
+                          <span className="mag-slider-val">
+                            {currentSlotConfig.y}%
+                          </span>
+                        </div>
+                        <input
+                          id="mag-slot-y"
+                          type="range"
+                          className="sapp-range"
                           min={0}
                           max={100}
-                          value={asset.x}
-                          onChange={(val) => updateAsset(asset.id, 'x', val)}
-                        />
-                        <CustomSlider
-                          label="Y Position"
-                          min={0}
-                          max={100}
-                          value={asset.y}
-                          onChange={(val) => updateAsset(asset.id, 'y', val)}
-                        />
-                        <CustomSlider
-                          label="Width"
-                          min={0.1}
-                          max={100}
-                          step={0.1}
-                          value={asset.width}
-                          onChange={(val) =>
-                            updateAsset(asset.id, 'width', val)
-                          }
-                        />
-                        <CustomSlider
-                          label="Height / Thickness"
-                          min={0.1}
-                          max={100}
-                          step={0.1}
-                          value={asset.height}
-                          onChange={(val) =>
-                            updateAsset(asset.id, 'height', val)
-                          }
-                        />
-                        <CustomSlider
-                          label="Rotation"
-                          min={0}
-                          max={360}
-                          value={asset.rotation}
-                          onChange={(val) =>
-                            updateAsset(asset.id, 'rotation', val)
-                          }
-                        />
-                        <CustomSlider
-                          label="Opacity"
-                          min={0}
-                          max={1}
-                          step={0.01}
-                          value={asset.opacity}
-                          onChange={(val) =>
-                            updateAsset(asset.id, 'opacity', val)
+                          value={currentSlotConfig.y}
+                          onChange={(e) =>
+                            handleInputChange(
+                              activeSlot,
+                              'y',
+                              Number(e.target.value),
+                            )
                           }
                         />
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {Object.entries(inputs).map(([key, config]) => (
-              <div
-                key={key}
-                className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-10"
-              >
-                <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2 border-b border-white/5 pb-6">
-                  <TextAaIcon weight="fill" />
-                  {key
-                    .replace(/([A-Z])/g, ' $1')
-                    .trim()
-                    .toUpperCase()}
-                </h3>
-
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <label className="font-mono text-[9px] uppercase text-gray-500">
-                      Input String
-                    </label>
-                    <input
-                      type="text"
-                      value={config.text}
-                      onChange={(e) =>
-                        handleInputChange(key, 'text', e.target.value)
-                      }
-                      className="w-full bg-black/40 border border-white/10 p-3 font-mono text-[10px] uppercase tracking-widest focus:border-emerald-500 outline-none transition-all"
-                    />
                   </div>
+                )}
+              </section>
+            )}
 
-                  <div className="space-y-2">
-                    <CustomSlider
-                      label="Typographical Size"
-                      min={5}
-                      max={200}
-                      value={config.size}
-                      onChange={(val) => handleInputChange(key, 'size', val)}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <CustomDropdown
-                      label="Font Family"
-                      options={FONTS}
-                      value={config.font}
-                      onChange={(val) => handleInputChange(key, 'font', val)}
-                      variant="brutalist"
-                      fullWidth
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <CustomSlider
-                      label="X Axis Position"
-                      min={0}
-                      max={100}
-                      value={config.x}
-                      onChange={(val) => handleInputChange(key, 'x', val)}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <CustomSlider
-                      label="Y Axis Position"
-                      min={0}
-                      max={100}
-                      value={config.y}
-                      onChange={(val) => handleInputChange(key, 'y', val)}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-10">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2 border-b border-white/5 pb-6">
-                <PaintBrushIcon weight="fill" />
-                Structural_Noise
-              </h3>
-              <div className="space-y-8">
-                <CustomDropdown
-                  label="Background Pattern"
-                  options={PATTERNS}
-                  value={pattern}
-                  onChange={setPattern}
-                  variant="brutalist"
-                  fullWidth
-                />
-                <CustomSlider
-                  label="Shape Density"
-                  min={0}
-                  max={50}
-                  value={shapesCount}
-                  onChange={setShapesCount}
-                />
-                <CustomSlider
-                  label="Frame Thickness"
-                  min={0}
-                  max={100}
-                  value={borderWidth}
-                  onChange={setBorderWidth}
-                />
-                <CustomSlider
-                  label="Noise Entropy"
-                  min={0}
-                  max={0.5}
-                  step={0.01}
-                  value={noiseOpacity}
-                  onChange={setNoiseOpacity}
-                />
-                <CustomSlider
-                  label="Grid Structural"
-                  min={0}
-                  max={0.8}
-                  step={0.01}
-                  value={gridOpacity}
-                  onChange={setGridOpacity}
-                />
-                <CustomSlider
-                  label="Pattern Opacity"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={shapesOpacity}
-                  onChange={setShapesOpacity}
-                />
-                <button
-                  onClick={() => setSeed(Math.random())}
-                  className="w-full py-4 border border-white/10 text-gray-500 hover:text-white hover:bg-white/5 transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-center gap-2"
-                >
-                  <ArrowsClockwiseIcon weight="bold" /> Re-Seed Patterns
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-8">
-            <div
-              className={`${stickyPreview ? 'lg:sticky lg:top-24' : ''} transition-all duration-300`}
-            >
-              <div className="relative border border-white/10 bg-[#0a0a0a] rounded-sm overflow-hidden flex items-center justify-center shadow-2xl group min-h-[800px]">
-                <canvas
-                  ref={canvasRef}
-                  className="w-full max-w-[600px] aspect-[1/1.414] object-contain shadow-[0_0_100px_rgba(0,0,0,0.5)]"
-                  style={{ imageRendering: 'pixelated' }}
-                />
-                <div className="absolute top-8 right-8 z-30 flex flex-col items-end gap-2">
+            {activeTab === 'pattern' && (
+              <section className="sapp-card" aria-labelledby="mag-pattern-h">
+                <div className="mag-section-title">
+                  <h2 id="mag-pattern-h">Patterns & texture</h2>
                   <button
-                    onClick={() => setStickyPreview(!stickyPreview)}
-                    className={`flex items-center gap-2 px-4 py-2 backdrop-blur-md border border-white/10 text-[10px] font-mono uppercase tracking-widest transition-all ${stickyPreview ? 'bg-red-500 text-black border-red-500 font-black' : 'bg-black/60 text-red-400 hover:bg-red-500 hover:text-black'}`}
-                    title={stickyPreview ? 'Unstick Preview' : 'Stick Preview'}
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={() => setSeed(Math.random())}
                   >
-                    <PushPinIcon weight={stickyPreview ? 'fill' : 'bold'} />{' '}
+                    <ArrowsClockwiseIcon
+                      weight="bold"
+                      size={14}
+                      aria-hidden="true"
+                    />
+                    Re-seed
+                  </button>
+                </div>
+
+                <div>
+                  <label htmlFor="mag-pattern-select" className="sapp-label">
+                    Background motif
+                  </label>
+                  <select
+                    id="mag-pattern-select"
+                    className="sapp-select"
+                    value={pattern}
+                    onChange={(e) => {
+                      setActivePresetId(null);
+                      setPattern(e.target.value);
+                    }}
+                  >
+                    {PATTERNS.map((p) => (
+                      <option key={p.value} value={p.value}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="mag-slider-group">
+                  <div className="mag-slider-row">
+                    <div className="mag-slider-head">
+                      <label htmlFor="mag-shapes-count">Shape density</label>
+                      <span className="mag-slider-val">{shapesCount}</span>
+                    </div>
+                    <input
+                      id="mag-shapes-count"
+                      type="range"
+                      className="sapp-range"
+                      min={0}
+                      max={50}
+                      value={shapesCount}
+                      onChange={(e) => setShapesCount(Number(e.target.value))}
+                    />
+                  </div>
+
+                  <div className="mag-slider-row">
+                    <div className="mag-slider-head">
+                      <label htmlFor="mag-border-width">Frame thickness</label>
+                      <span className="mag-slider-val">{borderWidth}px</span>
+                    </div>
+                    <input
+                      id="mag-border-width"
+                      type="range"
+                      className="sapp-range"
+                      min={0}
+                      max={100}
+                      value={borderWidth}
+                      onChange={(e) => setBorderWidth(Number(e.target.value))}
+                    />
+                  </div>
+
+                  <div className="mag-slider-row">
+                    <div className="mag-slider-head">
+                      <label htmlFor="mag-shapes-opacity">Pattern opacity</label>
+                      <span className="mag-slider-val">
+                        {Math.round(shapesOpacity * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      id="mag-shapes-opacity"
+                      type="range"
+                      className="sapp-range"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={shapesOpacity}
+                      onChange={(e) => setShapesOpacity(Number(e.target.value))}
+                    />
+                  </div>
+
+                  <div className="mag-slider-row">
+                    <div className="mag-slider-head">
+                      <label htmlFor="mag-grid-opacity">Grid lines</label>
+                      <span className="mag-slider-val">
+                        {Math.round(gridOpacity * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      id="mag-grid-opacity"
+                      type="range"
+                      className="sapp-range"
+                      min={0}
+                      max={0.8}
+                      step={0.01}
+                      value={gridOpacity}
+                      onChange={(e) => setGridOpacity(Number(e.target.value))}
+                    />
+                  </div>
+
+                  <div className="mag-slider-row">
+                    <div className="mag-slider-head">
+                      <label htmlFor="mag-noise-opacity">Paper grain</label>
+                      <span className="mag-slider-val">
+                        {Math.round(noiseOpacity * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      id="mag-noise-opacity"
+                      type="range"
+                      className="sapp-range"
+                      min={0}
+                      max={0.5}
+                      step={0.01}
+                      value={noiseOpacity}
+                      onChange={(e) => setNoiseOpacity(Number(e.target.value))}
+                    />
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {activeTab === 'elements' && (
+              <section className="sapp-card" aria-labelledby="mag-elements-h">
+                <div className="mag-section-title">
+                  <h2 id="mag-elements-h">Graphic elements</h2>
+                  <span className="sapp-chip sapp-chip-neutral">
+                    {assets.length} placed
+                  </span>
+                </div>
+
+                <div className="mag-color-actions">
+                  <button
+                    type="button"
+                    className="sapp-btn-soft"
+                    onClick={() => addAsset('line')}
+                  >
+                    <PlusIcon weight="bold" size={15} aria-hidden="true" />
+                    Add rule line
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-soft"
+                    onClick={() => addAsset('box')}
+                  >
+                    <PlusIcon weight="bold" size={15} aria-hidden="true" />
+                    Add frame box
+                  </button>
+                </div>
+
+                {assets.length === 0 ? (
+                  <div className="mag-empty">
+                    Add divider lines or geometric boxes to frame headlines and
+                    pull quotes anywhere on the cover.
+                  </div>
+                ) : (
+                  <div className="mag-asset-list">
+                    {assets.map((asset, index) => (
+                      <div key={asset.id} className="mag-asset-card">
+                        <div className="mag-asset-head">
+                          <span className="mag-asset-name">
+                            {asset.type} #{index + 1}
+                          </span>
+                          <button
+                            type="button"
+                            className="mag-icon-btn"
+                            aria-label={`Remove ${asset.type} ${index + 1}`}
+                            onClick={() => removeAsset(asset.id)}
+                          >
+                            <TrashIcon weight="bold" size={14} aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        <div className="mag-slot-grid">
+                          <div className="mag-slider-row">
+                            <div className="mag-slider-head">
+                              <label>X</label>
+                              <span className="mag-slider-val">{asset.x}%</span>
+                            </div>
+                            <input
+                              type="range"
+                              className="sapp-range"
+                              min={0}
+                              max={100}
+                              value={asset.x}
+                              onChange={(e) =>
+                                updateAsset(asset.id, 'x', Number(e.target.value))
+                              }
+                            />
+                          </div>
+
+                          <div className="mag-slider-row">
+                            <div className="mag-slider-head">
+                              <label>Y</label>
+                              <span className="mag-slider-val">{asset.y}%</span>
+                            </div>
+                            <input
+                              type="range"
+                              className="sapp-range"
+                              min={0}
+                              max={100}
+                              value={asset.y}
+                              onChange={(e) =>
+                                updateAsset(asset.id, 'y', Number(e.target.value))
+                              }
+                            />
+                          </div>
+
+                          <div className="mag-slider-row">
+                            <div className="mag-slider-head">
+                              <label>Width</label>
+                              <span className="mag-slider-val">
+                                {asset.width}%
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              className="sapp-range"
+                              min={0.1}
+                              max={100}
+                              step={0.1}
+                              value={asset.width}
+                              onChange={(e) =>
+                                updateAsset(
+                                  asset.id,
+                                  'width',
+                                  Number(e.target.value),
+                                )
+                              }
+                            />
+                          </div>
+
+                          <div className="mag-slider-row">
+                            <div className="mag-slider-head">
+                              <label>Height</label>
+                              <span className="mag-slider-val">
+                                {asset.height}%
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              className="sapp-range"
+                              min={0.1}
+                              max={100}
+                              step={0.1}
+                              value={asset.height}
+                              onChange={(e) =>
+                                updateAsset(
+                                  asset.id,
+                                  'height',
+                                  Number(e.target.value),
+                                )
+                              }
+                            />
+                          </div>
+
+                          <div className="mag-slider-row">
+                            <div className="mag-slider-head">
+                              <label>Rotation</label>
+                              <span className="mag-slider-val">
+                                {asset.rotation}°
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              className="sapp-range"
+                              min={0}
+                              max={360}
+                              value={asset.rotation}
+                              onChange={(e) =>
+                                updateAsset(
+                                  asset.id,
+                                  'rotation',
+                                  Number(e.target.value),
+                                )
+                              }
+                            />
+                          </div>
+
+                          <div className="mag-slider-row">
+                            <div className="mag-slider-head">
+                              <label>Opacity</label>
+                              <span className="mag-slider-val">
+                                {Math.round(asset.opacity * 100)}%
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              className="sapp-range"
+                              min={0}
+                              max={1}
+                              step={0.01}
+                              value={asset.opacity}
+                              onChange={(e) =>
+                                updateAsset(
+                                  asset.id,
+                                  'opacity',
+                                  Number(e.target.value),
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+          </aside>
+
+          <div
+            className={`mag-preview-col${stickyPreview ? ' is-sticky' : ''}`}
+          >
+            <section
+              className="sapp-stage std-flow"
+              aria-labelledby="mag-stage-h"
+            >
+              <StudioFlow />
+              <StudioShapes />
+              <h2 id="mag-stage-h" className="sapp-sr">
+                Magazine cover preview
+              </h2>
+
+              <div className="mag-stage-bar">
+                <div className="mag-stage-chips">
+                  <span className="sapp-chip sapp-chip-sage">
+                    A4 · 2480 × 3508 px
+                  </span>
+                  <span className="sapp-chip sapp-chip-neutral">300 DPI</span>
+                </div>
+                <div className="mag-stage-actions">
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={handleRandomizeAccents}
+                  >
+                    <ShuffleIcon weight="bold" size={15} aria-hidden="true" />
+                    Randomize accents
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={() => setSeed(Math.random())}
+                  >
+                    <ArrowsClockwiseIcon
+                      weight="bold"
+                      size={15}
+                      aria-hidden="true"
+                    />
+                    Re-seed
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    aria-pressed={stickyPreview}
+                    onClick={() => setStickyPreview((prev) => !prev)}
+                  >
+                    <PushPinIcon
+                      weight={stickyPreview ? 'fill' : 'bold'}
+                      size={15}
+                      aria-hidden="true"
+                    />
                     {stickyPreview ? 'Pinned' : 'Pin'}
                   </button>
                   <button
-                    onClick={() => {
-                      setInputs(initialInputs);
-                      setSeed(Math.random());
-                      setBgImage(null);
-                    }}
-                    className="opacity-0 group-hover:opacity-100 flex items-center gap-2 px-4 py-2 bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-mono uppercase tracking-widest text-red-400 hover:bg-red-500 hover:text-black transition-all"
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={handleResetCover}
+                    title="Reset cover to default Daylight issue"
                   >
-                    <TrashIcon weight="bold" /> Reset
+                    <TrashIcon weight="bold" size={15} aria-hidden="true" />
+                    Reset
                   </button>
                 </div>
               </div>
-              <div className="mt-12 p-8 border border-white/10 bg-white/[0.01] rounded-sm flex items-start gap-6">
-                <InfoIcon size={32} className="text-gray-700 shrink-0 mt-1" />
-                <div className="space-y-4">
-                  <p className="text-sm font-mono uppercase tracking-[0.2em] leading-relaxed text-gray-500">
-                    MAGAZINER_PROTOCOL: High-fidelity rasterization active.
-                    Final render calibrated for A4 output at 300 DPI.
-                  </p>
-                  <div className="flex items-center gap-2 text-emerald-500 font-mono text-[10px] uppercase">
-                    <ArrowsOutIcon weight="bold" /> All elements are fully
-                    mappable on the 100x100 grid.
-                  </div>
+
+              <div className="mag-canvas-shell">
+                <canvas ref={canvasRef} className="mag-canvas" />
+              </div>
+
+              <div className="mag-stage-foot">
+                <div className="mag-export-row">
+                  <button
+                    type="button"
+                    className="sapp-btn-main"
+                    onClick={() => handleDownload('full')}
+                  >
+                    <DownloadSimpleIcon
+                      weight="bold"
+                      size={17}
+                      aria-hidden="true"
+                    />
+                    Export cover PNG
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={() => handleDownload('page')}
+                  >
+                    <DownloadSimpleIcon
+                      weight="bold"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                    Template only
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={handleCopyPng}
+                  >
+                    {copiedPng ? (
+                      <>
+                        <CheckIcon weight="bold" size={16} aria-hidden="true" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <CopySimpleIcon
+                          weight="bold"
+                          size={16}
+                          aria-hidden="true"
+                        />
+                        Copy PNG
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
-            </div>
+            </section>
+
+            <section className="sapp-card" aria-label="Print specifications">
+              <div className="mag-info-note">
+                <InfoIcon weight="fill" size={20} aria-hidden="true" />
+                <span>
+                  Exports render directly to a 2480 × 3508 px canvas (A4 at 300
+                  DPI). Use <strong>Template only</strong> to save the
+                  background, pattern, grid, and border without text or
+                  photography.
+                </span>
+              </div>
+            </section>
           </div>
         </div>
-
-        <footer className="mt-32 pt-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-gray-600 font-mono text-[10px] uppercase tracking-[0.3em]">
-          <span>Fezcodex_Magaziner_v1.0.0</span>
-          <span className="text-gray-800">DESIGN_STATUS // ELITE</span>
-        </footer>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
