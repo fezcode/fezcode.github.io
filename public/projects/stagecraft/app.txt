@@ -1,0 +1,347 @@
+{
+  "name": "Stagecraft",
+  "version": "0.1.1",
+  "tagline": "Write a demo as a script. Re-shoot it any time. Get a video that looks produced.",
+  "headline": [
+    "Write a demo as a script.",
+    "Re-shoot it any time.",
+    "Get a video that looks produced."
+  ],
+  "subtitle": "Scripted demo videos for Windows apps. A .stage script drives the real application, Stagecraft records only its window, and the renderer adds the zooms, cursor, captions and animated slides.",
+  "repo": "https://github.com/fezcode/Stagecraft",
+  "download": "https://github.com/fezcode/Stagecraft/releases/latest",
+  "platforms": ["Windows"],
+  "stack": [".NET 10", "UI Automation", "FFmpeg"],
+  "license": "MIT",
+  "video": {
+    "src": "/images/projects/stagecraft/demo.mp4",
+    "poster": "/images/projects/stagecraft/frame-0.webp",
+    "width": 720,
+    "height": 405,
+    "label": "The Stagecraft demo video, made with Stagecraft",
+    "caption": "Made with Stagecraft itself: a .stage script opened Stagecraft Studio, walked through a project, and the renderer added the slides, zooms, cursor and captions."
+  },
+  "room": {
+    "label": "The cutting room",
+    "title": "Script left. Stage right. Timeline under.",
+    "hint": "Play the video and the script follows it. Pick a cue on the timeline, or a highlighted line in the script, to jump straight to that moment.",
+    "stageLabel": "Stage",
+    "nowLabel": "On stage now"
+  },
+  "script": {
+    "name": "stagecraft-demo.stage",
+    "url": "https://github.com/fezcode/Stagecraft/blob/HEAD/docs/examples/stagecraft-demo.stage",
+    "linkLabel": "The whole script",
+    "blocks": [
+      {
+        "start": 1,
+        "lines": [
+          "# Stagecraft, filmed by Stagecraft: the Studio opens the Atelier demo project and walks through its script,",
+          "# the take it recorded and the render it produced. Settings go to a throwaway file, never the real one.",
+          "",
+          "title  \"Stagecraft — demos as code\"",
+          "output \"out/stagecraft-demo.mp4\"",
+          "canvas 1920x1080 fps 60",
+          "use preset \"screen-studio\"",
+          "theme \"midnight\"",
+          "cursor arrow-neon size 1.1 tilt on ripple on trail on"
+        ]
+      },
+      {
+        "start": 20,
+        "lines": [
+          "scene \"Intro\" {",
+          "  slide hero 3.2s transition zoom-blur {",
+          "    kicker \"Made with Stagecraft\"",
+          "    title \"Demos as code.\"",
+          "    subtitle \"Write the demo once. Re-shoot it whenever the app changes.\"",
+          "    background particles comets count 120",
+          "  }",
+          "  slide cards 4.4s transition push-left {",
+          "    kicker \"How it works\"",
+          "    title \"Script. Record. Render.\"",
+          "    background particles constellation",
+          "    group { icon lucide:\"file-code\" ; label \"Script\" ; title \"Write it\" ; body \"A .stage file drives the real app.\" }",
+          "    group { icon lucide:\"video\" ; label \"Record\" ; title \"Shoot it\" ; body \"Only the window, plus an exact event log.\" }",
+          "    group { icon lucide:\"sparkles\" ; label \"Render\" ; title \"Polish it\" ; body \"Zooms, cursor, captions and slides.\" }",
+          "  }",
+          "}",
+          "",
+          "scene \"Script\" transition fade 0.4s {",
+          "  effect click-pulse",
+          "  move to (55%, 40%) 0.9s",
+          "  together {",
+          "    caption \"The script drives Atelier, the real app\" 3.4s",
+          "    sequence {",
+          "      wait 500ms",
+          "      zoom punch (55%, 38%) 1.5x 0.35s hold 2s",
+          "    }",
+          "  }",
+          "  scroll (55%, 50%) down 6 1.2s",
+          "  wait 1.2s",
+          "}",
+          "",
+          "scene \"Takes\" transition fade 0.3s {",
+          "  together {",
+          "    caption \"Every run is a take: the raw window and an event log\" 3.4s",
+          "    sequence {",
+          "      click button:\"Takes\"",
+          "      wait 1.4s",
+          "      zoom pulse 1.06x",
+          "    }",
+          "  }",
+          "  wait 1.2s",
+          "}",
+          "",
+          "scene \"Renders\" transition fade 0.3s {",
+          "  together {",
+          "    caption \"Change the look and render again, no new recording\" 3.4s",
+          "    sequence {",
+          "      click button:\"Renders\"",
+          "      wait 1.6s",
+          "      zoom drift 1.08x 3s",
+          "    }",
+          "  }",
+          "  wait 1.6s",
+          "}",
+          "",
+          "scene \"Outro\" transition fade 0.4s {",
+          "  slide end 3.4s {",
+          "    title \"Stagecraft\"",
+          "    subtitle \"Scripted demo videos for Windows\"",
+          "    background particles burst",
+          "  }",
+          "}"
+        ]
+      }
+    ]
+  },
+  "timeline": {
+    "label": "Timeline",
+    "note": "Cue times are estimated from the durations written in the script, then scaled to the length of the video.",
+    "total": 27.3,
+    "legend": [
+      { "kind": "slide", "label": "slide" },
+      { "kind": "zoom", "label": "zoom" },
+      { "kind": "caption", "label": "caption" },
+      { "kind": "live", "label": "live action (move, scroll)" }
+    ],
+    "cues": [
+      {
+        "kind": "slide",
+        "label": "slide hero",
+        "scene": "Intro",
+        "start": 0,
+        "lines": [21, 26],
+        "note": "A hero slide on a comets particle background, entering with a zoom-blur transition."
+      },
+      {
+        "kind": "slide",
+        "label": "slide cards",
+        "scene": "Intro",
+        "start": 3.2,
+        "lines": [27, 34],
+        "note": "Three cards, Script, Record and Render, pushed in from the right over a constellation background."
+      },
+      {
+        "kind": "move",
+        "label": "move to",
+        "scene": "Script",
+        "start": 7.6,
+        "lines": [39, 39],
+        "note": "A live action: the runner glides the pointer to a point in the Studio window."
+      },
+      {
+        "kind": "caption",
+        "label": "caption",
+        "scene": "Script",
+        "start": 8.5,
+        "lines": [41, 41],
+        "note": "A caption the renderer draws over the footage for 3.4 seconds."
+      },
+      {
+        "kind": "zoom",
+        "label": "zoom punch",
+        "scene": "Script",
+        "start": 9,
+        "lines": [43, 44],
+        "note": "A snap zoom with a small overshoot: 1.5x, held for two seconds, then back out."
+      },
+      {
+        "kind": "scroll",
+        "label": "scroll down",
+        "scene": "Script",
+        "start": 11.9,
+        "lines": [47, 48],
+        "note": "A live action: six notches down the script, then a short wait."
+      },
+      {
+        "kind": "caption",
+        "label": "caption",
+        "scene": "Takes",
+        "start": 14.3,
+        "lines": [53, 56],
+        "note": "The caption runs while the runner clicks the Takes button, found by its UI Automation name."
+      },
+      {
+        "kind": "zoom",
+        "label": "zoom pulse",
+        "scene": "Takes",
+        "start": 16.3,
+        "lines": [57, 57],
+        "note": "A quick 1.06x zoom bump that returns by itself."
+      },
+      {
+        "kind": "caption",
+        "label": "caption",
+        "scene": "Renders",
+        "start": 18.9,
+        "lines": [65, 68],
+        "note": "The caption runs while the runner clicks the Renders button."
+      },
+      {
+        "kind": "zoom",
+        "label": "zoom drift",
+        "scene": "Renders",
+        "start": 21.1,
+        "lines": [69, 69],
+        "note": "A slow Ken Burns push to 1.08x over three seconds, while the script continues."
+      },
+      {
+        "kind": "slide",
+        "label": "slide end",
+        "scene": "Outro",
+        "start": 23.9,
+        "lines": [76, 80],
+        "note": "An end slide on a burst particle background."
+      }
+    ]
+  },
+  "renderer": {
+    "label": "What the renderer adds",
+    "title": "The take is raw. The render is the show.",
+    "intro": "The recording holds only the window and a frame-accurate log of every input and directive. Everything below is drawn afterwards, so you can change the look and render again without recording again.",
+    "items": [
+      {
+        "word": "Zooms",
+        "body": "Camera work: smooth zooms that land exactly on time, punch-ins with a little overshoot, slow Ken Burns drifts, click pulses, cursor following and automatic zooms around clusters of activity.",
+        "sample": "zoom punch (55%, 38%) 1.5x 0.35s hold 2s",
+        "image": "/images/projects/stagecraft/frame-1.webp",
+        "alt": "A frame of the demo zoomed in on the script editor in Stagecraft Studio, with a caption across the bottom.",
+        "caption": "A punch-in on the script editor."
+      },
+      {
+        "word": "Cursor",
+        "body": "A vector cursor that leans into its motion, with trails, click ripples and nineteen built-in styles. The OS cursor is never in the recording; the rendered cursor is drawn from the event log.",
+        "sample": "cursor arrow-neon size 1.1 tilt on ripple on trail on",
+        "image": "/images/projects/stagecraft/frame-3.webp",
+        "alt": "A frame of the demo showing the Renders view of Stagecraft Studio with the rendered cursor on the Renders button.",
+        "caption": "The rendered cursor, arriving on Renders."
+      },
+      {
+        "word": "Captions",
+        "body": "Captions, callouts, keycast pills, highlights, spotlights, annotations and confetti.",
+        "sample": "caption \"Every run is a take: the raw window and an event log\" 3.4s",
+        "image": "/images/projects/stagecraft/frame-2.webp",
+        "alt": "A frame of the demo showing Stagecraft Studio with the caption: Every run is a take: the raw window and an event log.",
+        "caption": "A caption over the Studio window."
+      },
+      {
+        "word": "Slides",
+        "body": "Animated slides between scenes or over the footage, with mesh, gradient and particle backgrounds: drift, warp, sparks, burst, constellation, comets.",
+        "sample": "slide hero 3.2s transition zoom-blur {",
+        "chipsLabel": "Slide layouts",
+        "chips": [
+          "hero",
+          "cards",
+          "feature",
+          "split",
+          "steps",
+          "grid",
+          "stats",
+          "code",
+          "quote",
+          "timeline",
+          "end"
+        ]
+      }
+    ],
+    "alsoLabel": "Also in the render",
+    "also": [
+      "Privacy redaction that follows the element it covers.",
+      "Transitions, cuts, speed ramps, chapters, themes and presets.",
+      "Export to MP4, WebM, GIF or APNG."
+    ]
+  },
+  "workflow": {
+    "label": "How a demo gets made",
+    "title": "Write. Shoot. Render.",
+    "intro": "Hand-made demo videos go stale the moment the app changes. Stagecraft turns a demo into a script you can run again.",
+    "beats": [
+      {
+        "title": "Write",
+        "body": "A .stage file describes the demo: launch the app, move, click, type, wait for the UI, and mark the moments that matter. Targets are found by UI Automation names, window coordinates or picked markers, so the script survives layout changes.",
+        "command": "stagecraft check demo.stage"
+      },
+      {
+        "title": "Shoot",
+        "body": "Stagecraft drives the real application and records only its window, with the OS cursor hidden, plus a frame-accurate log of every input and directive.",
+        "command": "stagecraft run demo.stage"
+      },
+      {
+        "title": "Render",
+        "body": "The renderer turns the raw take into the finished video. Change the look and render again; there is no need to record again.",
+        "command": "stagecraft render takes/<take> --out out/demo.mp4"
+      }
+    ]
+  },
+  "studio": {
+    "label": "Stagecraft Studio",
+    "title": "The same pipeline, with a window.",
+    "body": "The desktop app: start a project from a template, edit the script with live problems and quick fixes, follow the timeline (estimated from the script, or timed from a take), preview take frames, then dry-run, rehearse or record, and render from a queue.",
+    "note": "The Studio never drives input itself. Runs go through the stagecraft command, so the panic key and the window-only capture behave exactly as on the command line. It asks before the mouse moves and minimizes itself while a run is in progress.",
+    "image": "/images/projects/stagecraft/frame-0.webp",
+    "alt": "Stagecraft Studio with a .stage script open in the editor, a take preview on the right and the timeline of scenes, actions and effects along the bottom."
+  },
+  "install": {
+    "label": "Install",
+    "title": "One Setup. Then one command.",
+    "installer": "Stagecraft-Setup-<version>.exe",
+    "body": "Download the installer from the releases page. It installs the stagecraft command and Stagecraft Studio.",
+    "requirement": "Recording, rendering and previews need FFmpeg 6 or newer on the PATH; Setup does not download it.",
+    "downloadLabel": "Download for Windows",
+    "repoLabel": "Source on GitHub",
+    "quickstartLabel": "Quick start",
+    "quickstart": [
+      {
+        "cmd": "stagecraft check demo.stage",
+        "note": "problems, with positions, codes and suggested fixes"
+      },
+      {
+        "cmd": "stagecraft slides demo.stage --png",
+        "note": "preview every slide before recording anything"
+      },
+      {
+        "cmd": "stagecraft run demo.stage",
+        "note": "drive the app and record a take (asks before the mouse moves)"
+      },
+      {
+        "cmd": "stagecraft render takes/<take> --out out/demo.mp4",
+        "note": "turn the take into the finished video"
+      }
+    ],
+    "panicKeys": ["Ctrl", "Alt", "Pause"],
+    "panic": "Press it at any time during a run: inputs are released at once and the run stops.",
+    "referenceLabel": "Language reference",
+    "reference": "https://github.com/fezcode/Stagecraft/blob/HEAD/docs/language-reference.md"
+  },
+  "safety": {
+    "label": "Privacy and safety",
+    "items": [
+      "Only the declared window is recorded unless you ask for a monitor or a region, and those need confirmation.",
+      "The OS cursor is never in the recording; the rendered cursor is drawn from the event log.",
+      "redact blurs, pixelates or bars a region and follows its element as it moves; type … secret is never shown or logged.",
+      "Every run arms the panic key and stops processes it launched, never ones it did not start."
+    ]
+  }
+}

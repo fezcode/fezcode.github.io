@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Stagecraft">
+  <defs>
+    <radialGradient id="hot" cx="0.74" cy="-0.05" r="0.95">
+      <stop offset="0" stop-color="#ffb000" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#ff7a00" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#070606" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cool" cx="0" cy="1" r="0.7">
+      <stop offset="0" stop-color="#22d3ff" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#070606" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0.9" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#fff3cf" stop-opacity="0.5"/>
+      <stop offset="0.5" stop-color="#ffb000" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffb000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="stage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc21a"/>
+      <stop offset="0.55" stop-color="#ffb000"/>
+      <stop offset="1" stop-color="#ff8a00"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff3cf"/>
+      <stop offset="0.5" stop-color="#ffb000"/>
+      <stop offset="1" stop-color="#ff7a00"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="800" fill="#070606"/>
+  <rect width="1200" height="800" fill="url(#hot)"/>
+  <rect width="1200" height="800" fill="url(#cool)"/>
+  <polygon points="1010,0 1200,0 1200,150 640,800 250,800" fill="url(#beam)"/>
+
+  <!-- left pane: the script, as tinted lines -->
+  <g>
+    <rect x="72" y="72" width="420" height="388" fill="#100e0c" stroke="#ffffff" stroke-opacity="0.16"/>
+    <rect x="72" y="72" width="420" height="34" fill="#17140f"/>
+    <rect x="90" y="85" width="150" height="8" fill="#f6f1e7"/>
+    <g fill="#8d8676">
+      <rect x="92" y="130" width="14" height="6"/>
+      <rect x="92" y="158" width="14" height="6"/>
+      <rect x="92" y="186" width="14" height="6"/>
+      <rect x="92" y="214" width="14" height="6"/>
+      <rect x="92" y="242" width="14" height="6"/>
+      <rect x="92" y="270" width="14" height="6"/>
+      <rect x="92" y="298" width="14" height="6"/>
+      <rect x="92" y="326" width="14" height="6"/>
+      <rect x="92" y="354" width="14" height="6"/>
+      <rect x="92" y="382" width="14" height="6"/>
+      <rect x="92" y="410" width="14" height="6"/>
+    </g>
+    <rect x="124" y="127" width="56" height="12" fill="#ffb000"/>
+    <rect x="188" y="127" width="92" height="12" fill="#7fe3ff"/>
+    <rect x="146" y="155" width="48" height="12" fill="#ffb000"/>
+    <rect x="202" y="155" width="60" height="12" fill="#ded7c8"/>
+    <rect x="270" y="155" width="40" height="12" fill="#ffd27a"/>
+    <rect x="168" y="183" width="52" height="12" fill="#ffb000"/>
+    <rect x="228" y="183" width="170" height="12" fill="#7fe3ff"/>
+
+    <rect x="73" y="204" width="418" height="84" fill="#3a2b06"/>
+    <rect x="73" y="204" width="6" height="84" fill="#ffb000"/>
+    <rect x="146" y="211" width="44" height="12" fill="#ffb000"/>
+    <rect x="198" y="211" width="64" height="12" fill="#ffffff"/>
+    <rect x="270" y="211" width="96" height="12" fill="#ffd27a"/>
+    <rect x="168" y="239" width="70" height="12" fill="#ffb000"/>
+    <rect x="246" y="239" width="206" height="12" fill="#7fe3ff"/>
+    <rect x="168" y="267" width="38" height="12" fill="#ffb000"/>
+    <rect x="214" y="267" width="54" height="12" fill="#ffd27a"/>
+
+    <rect x="146" y="295" width="62" height="12" fill="#ffb000"/>
+    <rect x="216" y="295" width="88" height="12" fill="#ded7c8"/>
+    <rect x="312" y="295" width="34" height="12" fill="#ffd27a"/>
+    <rect x="146" y="323" width="40" height="12" fill="#ffb000"/>
+    <rect x="194" y="323" width="46" height="12" fill="#ffd27a"/>
+    <rect x="124" y="351" width="14" height="12" fill="#a39b8b"/>
+    <rect x="124" y="379" width="56" height="12" fill="#ffb000"/>
+    <rect x="188" y="379" width="76" height="12" fill="#7fe3ff"/>
+    <rect x="272" y="379" width="110" height="12" fill="#ded7c8"/>
+    <rect x="146" y="407" width="48" height="12" fill="#ffb000"/>
+    <rect x="202" y="407" width="128" height="12" fill="#7fe3ff"/>
+  </g>
+
+  <!-- right pane: the stage, a lit frame -->
+  <g>
+    <rect x="492" y="72" width="636" height="388" fill="#0a0908" stroke="#ffffff" stroke-opacity="0.16"/>
+    <rect x="492" y="72" width="636" height="34" fill="#17140f"/>
+    <rect x="510" y="85" width="64" height="8" fill="#f6f1e7"/>
+    <circle cx="1104" cy="89" r="5" fill="#ffb000"/>
+    <rect x="530" y="128" width="560" height="315" fill="url(#stage)"/>
+    <rect x="530" y="128" width="560" height="315" fill="url(#beam)"/>
+    <rect x="566" y="330" width="250" height="26" fill="#070606"/>
+    <rect x="566" y="366" width="150" height="14" fill="#070606" fill-opacity="0.75"/>
+    <rect x="566" y="164" width="92" height="10" fill="#070606"/>
+    <rect x="924" y="164" width="130" height="80" fill="none" stroke="#070606" stroke-width="5"/>
+  </g>
+
+  <!-- underneath: the timeline, split into cues -->
+  <g>
+    <rect x="72" y="460" width="1056" height="78" fill="#0b0a09" stroke="#ffffff" stroke-opacity="0.16"/>
+    <rect x="73" y="461" width="124" height="76" fill="#17140f"/>
+    <rect x="73" y="461" width="124" height="7" fill="#ffb000"/>
+    <rect x="199" y="461" width="170" height="76" fill="#17140f"/>
+    <rect x="199" y="461" width="170" height="7" fill="#ffb000"/>
+    <rect x="371" y="461" width="70" height="76" fill="#17140f"/>
+    <rect x="371" y="461" width="70" height="7" fill="#a39b8b"/>
+    <rect x="443" y="461" width="118" height="76" fill="#ffb000"/>
+    <rect x="443" y="461" width="118" height="7" fill="#070606"/>
+    <rect x="443" y="530" width="70" height="7" fill="#070606"/>
+    <rect x="563" y="461" width="112" height="76" fill="#17140f"/>
+    <rect x="563" y="461" width="112" height="7" fill="#22d3ff"/>
+    <rect x="677" y="461" width="92" height="76" fill="#17140f"/>
+    <rect x="677" y="461" width="92" height="7" fill="#f6f1e7"/>
+    <rect x="771" y="461" width="100" height="76" fill="#17140f"/>
+    <rect x="771" y="461" width="100" height="7" fill="#22d3ff"/>
+    <rect x="873" y="461" width="110" height="76" fill="#17140f"/>
+    <rect x="873" y="461" width="110" height="7" fill="#f6f1e7"/>
+    <rect x="985" y="461" width="142" height="76" fill="#17140f"/>
+    <rect x="985" y="461" width="142" height="7" fill="#ffb000"/>
+    <g fill="#b3ab9b">
+      <rect x="85" y="484" width="48" height="6"/>
+      <rect x="211" y="484" width="60" height="6"/>
+      <rect x="383" y="484" width="34" height="6"/>
+      <rect x="575" y="484" width="52" height="6"/>
+      <rect x="689" y="484" width="44" height="6"/>
+      <rect x="783" y="484" width="50" height="6"/>
+      <rect x="885" y="484" width="46" height="6"/>
+      <rect x="997" y="484" width="58" height="6"/>
+    </g>
+    <g fill="#f6f1e7">
+      <rect x="85" y="500" width="76" height="12"/>
+      <rect x="211" y="500" width="96" height="12"/>
+      <rect x="383" y="500" width="46" height="12"/>
+      <rect x="575" y="500" width="78" height="12"/>
+      <rect x="689" y="500" width="62" height="12"/>
+      <rect x="783" y="500" width="70" height="12"/>
+      <rect x="885" y="500" width="66" height="12"/>
+      <rect x="997" y="500" width="88" height="12"/>
+    </g>
+    <rect x="455" y="484" width="50" height="6" fill="#2e2100"/>
+    <rect x="455" y="500" width="84" height="12" fill="#070606"/>
+  </g>
+
+  <!-- the name -->
+  <text x="66" y="742" fill="url(#word)" font-family="'Barlow Condensed', Impact, Haettenschweiler, 'Arial Narrow Bold', 'Arial Narrow', sans-serif" font-weight="900" font-size="212" textLength="1068" lengthAdjust="spacingAndGlyphs">STAGECRAFT</text>
+  <rect x="72" y="764" width="1056" height="4" fill="#ffb000"/>
+</svg>

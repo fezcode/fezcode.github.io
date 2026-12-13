@@ -110,6 +110,9 @@ const TexticleProjectPage = lazy(
 const SunroomProjectPage = lazy(
   () => import('../pages/project-pages/SunroomProjectPage'),
 );
+const StagecraftProjectPage = lazy(
+  () => import('../pages/project-pages/StagecraftProjectPage'),
+);
 
 const ProjectRouteHandler = () => {
   const { slug } = useParams();
@@ -219,6 +222,7 @@ const ProjectRouteHandler = () => {
     lounge: LoungeProjectPage,
     hammeros: HammerOsProjectPage,
     beetle: BeetleProjectPage,
+    stagecraft: StagecraftProjectPage,
     sunroom: SunroomProjectPage,
     texticle: TexticleProjectPage,
     tug: TugProjectPage,

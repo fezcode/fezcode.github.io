@@ -64,8 +64,8 @@
   > (item)
     (slug) desktop-app
     (label) Desktop app
-    (count) 23
-    (projects) 23
+    (count) 24
+    (projects) 24
   > (item)
     (slug) gaming
     (label) Gaming
@@ -113,11 +113,33 @@
     (logs) 4
     (projects) 10
   > (item)
+    (slug) windows
+    (label) Windows
+    (count) 17
+    (projects) 17
+  > (item)
     (slug) algorithms
     (label) Algorithms
     (count) 16
     (posts) 15
     (projects) 1
+  > (item)
+    (slug) csharp
+    (label) C#
+    (count) 16
+    (projects) 16
+  > (item)
+    (slug) developer-tools
+    (label) Developer tools
+    (count) 16
+    (posts) 1
+    (logs) 4
+    (projects) 11
+  > (item)
+    (slug) dotnet
+    (label) .NET
+    (count) 16
+    (projects) 16
   > (item)
     (slug) horror
     (label) Horror
@@ -136,33 +158,11 @@
     (logs) 5
     (projects) 2
   > (item)
-    (slug) windows
-    (label) Windows
-    (count) 16
-    (projects) 16
-  > (item)
     (slug) animation
     (label) Animation
     (count) 15
     (posts) 1
     (logs) 14
-  > (item)
-    (slug) csharp
-    (label) C#
-    (count) 15
-    (projects) 15
-  > (item)
-    (slug) developer-tools
-    (label) Developer tools
-    (count) 15
-    (posts) 1
-    (logs) 4
-    (projects) 10
-  > (item)
-    (slug) dotnet
-    (label) .NET
-    (count) 15
-    (projects) 15
   > (item)
     (slug) python
     (label) Python
@@ -442,6 +442,12 @@
     (posts) 1
     (projects) 6
   > (item)
+    (slug) automation
+    (label) Automation
+    (count) 6
+    (posts) 2
+    (projects) 4
+  > (item)
     (slug) cs
     (label) Cs
     (count) 6
@@ -532,12 +538,6 @@
     (label) Alternate history
     (count) 5
     (logs) 5
-  > (item)
-    (slug) automation
-    (label) Automation
-    (count) 5
-    (posts) 2
-    (projects) 3
   > (item)
     (slug) c
     (label) C
@@ -646,6 +646,11 @@
     (label) Eli5
     (count) 4
     (posts) 4
+  > (item)
+    (slug) ffmpeg
+    (label) Ffmpeg
+    (count) 4
+    (projects) 4
   > (item)
     (slug) git
     (label) Git
@@ -855,11 +860,6 @@
     (label) Fezcodex
     (count) 3
     (posts) 3
-  > (item)
-    (slug) ffmpeg
-    (label) Ffmpeg
-    (count) 3
-    (projects) 3
   > (item)
     (slug) firefox
     (label) Firefox
@@ -1512,6 +1512,11 @@
     (label) Vampires
     (count) 2
     (logs) 2
+  > (item)
+    (slug) video
+    (label) Video
+    (count) 2
+    (projects) 2
   > (item)
     (slug) video-game-adaptation
     (label) Video game adaptation
@@ -3508,6 +3513,11 @@
     (count) 1
     (posts) 1
   > (item)
+    (slug) ui-automation
+    (label) Ui automation
+    (count) 1
+    (projects) 1
+  > (item)
     (slug) ui-components
     (label) Ui components
     (count) 1
@@ -3555,11 +3565,6 @@
   > (item)
     (slug) version-control
     (label) Version control
-    (count) 1
-    (projects) 1
-  > (item)
-    (slug) video
-    (label) Video
     (count) 1
     (projects) 1
   > (item)
@@ -3827,6 +3832,23 @@
       > dotnet
       > winui-3
       > windows-app-sdk
+  > (item)
+    (id) project/stagecraft
+    (type) project
+    (title) Stagecraft
+    (path) /projects/stagecraft
+    (date) 2026-12-13
+    (description) Scripted demo videos for Windows apps: a .stage script drives the real app, Stagecraft records the window and renders zooms, cursor, captions and animated slides.
+    (tags)
+      > desktop-app
+      > windows
+      > video
+      > automation
+      > developer-tools
+      > csharp
+      > dotnet
+      > ffmpeg
+      > ui-automation
   > (item)
     (id) project/sunroom
     (type) project

@@ -660,6 +660,31 @@
     (image) /images/projects/sunroom/cover.svg
 
   > (project)
+    (slug) stagecraft
+    (tags)
+      > desktop-app
+      > windows
+      > video
+      > automation
+      > developer-tools
+    (title) Stagecraft
+    (style) stagecraft
+    (version) 0.1.1
+    (size) 2
+    (repo_link) https://github.com/fezcode/Stagecraft
+    (demo_link) https://github.com/fezcode/Stagecraft/releases/latest
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > C#
+      > .NET 10
+      > FFmpeg
+      > UI Automation
+    (shortDescription) Scripted demo videos for Windows apps: a .stage script drives the real app, Stagecraft records the window and renders zooms, cursor, captions and animated slides.
+    (date) 2026-12-13
+    (image) /images/projects/stagecraft/cover.svg
+
+  > (project)
     (slug) go-piml
     (tags)
       > data-format
