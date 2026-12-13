@@ -2,8 +2,8 @@ import { escapeInject, dangerouslySkipEscape } from 'vike/server';
 
 const head = `
   <meta charset="utf-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/png" sizes="100x100" href="/favicon.png" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#000000" />
   <link rel="alternate" type="application/rss+xml" title="Fezcodex RSS Feed" href="/rss.xml" />

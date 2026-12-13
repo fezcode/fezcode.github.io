@@ -1,19 +1,16 @@
-<svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 100 100"
-  >
-    <g transform="translate(0, -2)">
-      <path
-        d="M 20 40 C 20 30, 80 30, 80 40 L 85 70 C 85 75, 15 75, 15 70 Z"
-        fill="white"
-        stroke="white"
-        strokeWidth="2"
-      />
-      <path
-        d="M 50 25 Q 60 15, 70 25"
-        stroke="white"
-        strokeWidth="2"
-        fill="none"
-      />
-    </g>
-  </svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"
+     viewBox="5.435 5.435 92.130 92.130" role="img" aria-labelledby="title">
+  <title id="title">FEZCODEX — Pocket Edition</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .crown { fill: #ed8b9c }
+      .binding, .tassel { fill: #f3e9e7 }
+      .cord { stroke: #f3e9e7 }
+    }
+  </style>
+  <path class="crown" fill="#97354B" d="M13 66 24 25Q45 18 66 19L78 57Q49 69 27 70Z"/>
+  <path class="binding" fill="#222530" d="M12 72Q28 81 79 63L82 74Q44 90 23 85Q13 83 10 79Z"/>
+  <path class="cord" fill="none" stroke="#222530" stroke-width="3.8" stroke-linecap="round"
+        stroke-linejoin="round" d="M51 25C65 16 76 18 82 24Q88 29 86 41"/>
+  <path class="tassel" fill="#222530" d="M83 39Q86 36 89 40L93 52 83 54Z"/>
+</svg>
