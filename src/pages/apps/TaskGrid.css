@@ -1,0 +1,489 @@
+/* Task Grid — Studio (Daylight) Eisenhower matrix styles */
+
+.tg-stage {
+  gap: 18px;
+}
+
+.tg-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tg-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tg-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tg-progress-pct {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.tg-progress-sub {
+  font-size: 0.9375rem;
+  color: #4a433c;
+  margin: 0;
+}
+
+.tg-progress-track {
+  height: 10px;
+  border-radius: 99px;
+  background: #ffffffb8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  overflow: hidden;
+}
+
+.tg-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--std-accent);
+  transition: width 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tg-stage-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.tg-stage-stats div {
+  background: #ffffffc8;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: inset 0 0 0 1px #16130f10;
+}
+
+.tg-stage-stats dt {
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.tg-stage-stats dd {
+  margin: 2px 0 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.tg-toolbar {
+  margin-top: 16px;
+}
+
+.tg-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 320px;
+}
+
+.tg-search-wrap {
+  position: relative;
+  flex: 1 1 200px;
+  max-width: 300px;
+}
+
+.tg-search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--std-muted);
+  pointer-events: none;
+}
+
+.tg-search-input {
+  padding: 9px 32px 9px 36px;
+  font-size: 0.875rem;
+  border-radius: 99px;
+}
+
+.tg-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--std-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tg-search-clear:hover {
+  background: #16130f12;
+  color: var(--std-fg);
+}
+
+.tg-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tg-confirm-banner {
+  margin-top: 12px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--std-terra-tint);
+  color: #6b2d17;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.tg-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 2x2 Eisenhower Priority Matrix */
+.tg-matrix {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.tg-quadrant {
+  background: var(--std-panel);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 280px;
+}
+
+.tg-quadrant-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tg-quadrant-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tg-quadrant-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tg-quadrant.is-do .tg-quadrant-dot {
+  background: var(--std-terra);
+}
+
+.tg-quadrant.is-schedule .tg-quadrant-dot {
+  background: var(--std-accent);
+}
+
+.tg-quadrant.is-delegate .tg-quadrant-dot {
+  background: var(--std-brass);
+}
+
+.tg-quadrant.is-later .tg-quadrant-dot {
+  background: var(--std-muted);
+}
+
+.tg-quadrant-title {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--std-fg);
+}
+
+.tg-quadrant-sub {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.tg-quick-form {
+  display: flex;
+  gap: 8px;
+}
+
+.tg-quick-input {
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  border-radius: 14px;
+}
+
+.tg-quick-add {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-fg);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    transform 120ms,
+    opacity 150ms;
+}
+
+.tg-quick-add:hover:not(:disabled) {
+  background: #38312a;
+}
+
+.tg-quick-add:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.tg-quick-add:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.tg-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+
+.tg-item:hover {
+  background: #ece8df;
+}
+
+.tg-item.is-active {
+  background: #f6e9cc;
+  box-shadow: inset 0 0 0 1px #e3b65b80;
+}
+
+.tg-item.is-resolved {
+  background: #f5f4f0;
+  opacity: 0.72;
+}
+
+.tg-status-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--std-muted);
+  box-shadow: inset 0 0 0 1.5px #16130f22;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+
+.tg-status-btn:hover {
+  box-shadow: inset 0 0 0 1.5px var(--std-fg);
+  color: var(--std-fg);
+}
+
+.tg-status-btn.is-active {
+  background: var(--std-brass);
+  color: var(--std-fg);
+  box-shadow: none;
+}
+
+.tg-status-btn.is-resolved {
+  background: var(--std-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.tg-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tg-item-text {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--std-fg);
+  word-break: break-word;
+}
+
+.tg-item.is-resolved .tg-item-text {
+  text-decoration: line-through;
+  color: var(--std-muted);
+}
+
+.tg-item-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6e4f12;
+}
+
+.tg-edit-input {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.tg-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.tg-move-select {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffffffb0;
+  color: var(--std-muted);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 96px;
+}
+
+.tg-move-select:hover,
+.tg-move-select:focus {
+  background: #fff;
+  color: var(--std-fg);
+  outline: none;
+}
+
+.tg-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--std-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 140ms,
+    color 140ms;
+}
+
+.tg-icon-btn:hover {
+  background: #ffffffc8;
+  color: var(--std-fg);
+}
+
+.tg-icon-btn.is-danger:hover {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.tg-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 12px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--std-rule);
+  color: var(--std-muted);
+  font-size: 0.875rem;
+}
+
+.tg-footer-note {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.84rem;
+  color: var(--std-muted);
+}
+
+.tg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.tg-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 960px) {
+  .tg-matrix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tg-stage-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

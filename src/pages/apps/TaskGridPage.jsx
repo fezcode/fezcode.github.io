@@ -1,315 +1,746 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeftIcon,
-  CheckSquareOffsetIcon,
   PlusIcon,
   TrashIcon,
-  ArrowsClockwiseIcon,
-  CheckCircleIcon,
-  DatabaseIcon,
-  WarningCircleIcon,
+  CheckIcon,
+  CopySimpleIcon,
+  DownloadSimpleIcon,
+  MagnifyingGlassIcon,
+  SparkleIcon,
+  PencilSimpleIcon,
+  XIcon,
+  ClockIcon,
+  ArrowCounterClockwiseIcon,
 } from '@phosphor-icons/react';
 import Seo from '../../components/Seo';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
 import { useToast } from '../../hooks/useToast';
-import GenerativeArt from '../../components/GenerativeArt';
 import usePersistentState from '../../hooks/usePersistentState';
-import BrutalistDialog from '../../components/BrutalistDialog';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import '../../styles/StudioApp.css';
+import './TaskGrid.css';
+
+const QUADRANTS = [
+  {
+    id: 'do',
+    title: 'Do first',
+    subtitle: 'Urgent and important',
+    chipClass: 'sapp-chip-terra',
+    placeholder: 'Add an urgent task…',
+  },
+  {
+    id: 'schedule',
+    title: 'Schedule',
+    subtitle: 'Important, not urgent',
+    chipClass: 'sapp-chip-sage',
+    placeholder: 'Plan something meaningful…',
+  },
+  {
+    id: 'delegate',
+    title: 'Delegate',
+    subtitle: 'Urgent, less important',
+    chipClass: 'sapp-chip-brass',
+    placeholder: 'Hand off or batch…',
+  },
+  {
+    id: 'later',
+    title: 'Later',
+    subtitle: 'Low urgency, nice to have',
+    chipClass: 'sapp-chip-neutral',
+    placeholder: 'Park an idea for later…',
+  },
+];
+
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'open', label: 'Open' },
+  { id: 'active', label: 'In progress' },
+  { id: 'resolved', label: 'Completed' },
+];
+
+const SAMPLE_TASKS = [
+  {
+    text: 'Ship release notes before Friday',
+    quadrant: 'do',
+    status: 'active',
+  },
+  {
+    text: 'Fix mobile layout spacing on settings page',
+    quadrant: 'do',
+    status: 'pending',
+  },
+  {
+    text: 'Outline next month’s project roadmap',
+    quadrant: 'schedule',
+    status: 'pending',
+  },
+  {
+    text: 'Review automated test coverage',
+    quadrant: 'schedule',
+    status: 'resolved',
+  },
+  {
+    text: 'Reply to vendor invoice email',
+    quadrant: 'delegate',
+    status: 'pending',
+  },
+  {
+    text: 'Tidy desktop screenshots folder',
+    quadrant: 'later',
+    status: 'pending',
+  },
+];
+
+const STATUS_LABELS = {
+  pending: 'To do',
+  active: 'In progress',
+  resolved: 'Completed',
+};
+
+const normalizeQuadrant = (q) =>
+  QUADRANTS.some((item) => item.id === q) ? q : 'do';
 
 const TaskGridPage = () => {
-  const appName = 'Task Grid';
-
   const { addToast } = useToast();
   const [tasks, setTasks] = usePersistentState('task-grid-data', []);
-  const [inputValue, setInputValue] = useState('');
-  const [isFlushDialogOpen, setIsFlushDialogOpen] = useState(false);
+  const [drafts, setDrafts] = useState({
+    do: '',
+    schedule: '',
+    delegate: '',
+    later: '',
+  });
+  const [filter, setFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [editingText, setEditingText] = useState('');
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [copiedMd, setCopiedMd] = useState(false);
 
-  const addTask = (e) => {
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+  const normalizedTasks = useMemo(
+    () =>
+      (Array.isArray(tasks) ? tasks : []).map((t) => ({
+        ...t,
+        quadrant: normalizeQuadrant(t.quadrant),
+        status: t.status || 'pending',
+      })),
+    [tasks],
+  );
+
+  const stats = useMemo(() => {
+    const total = normalizedTasks.length;
+    const active = normalizedTasks.filter((t) => t.status === 'active').length;
+    const resolved = normalizedTasks.filter(
+      (t) => t.status === 'resolved',
+    ).length;
+    const open = total - resolved;
+    const percent = total > 0 ? Math.round((resolved / total) * 100) : 0;
+    return { total, active, resolved, open, percent };
+  }, [normalizedTasks]);
+
+  const filteredTasks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return normalizedTasks.filter((task) => {
+      if (filter === 'open' && task.status === 'resolved') return false;
+      if (filter === 'active' && task.status !== 'active') return false;
+      if (filter === 'resolved' && task.status !== 'resolved') return false;
+      if (q && !task.text.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [normalizedTasks, filter, searchQuery]);
+
+  const addTaskToQuadrant = (quadrantId, e) => {
     e.preventDefault();
-    if (!inputValue.trim()) return;
+    const text = (drafts[quadrantId] || '').trim();
+    if (!text) return;
     const newTask = {
-      id: Date.now(),
-      text: inputValue.trim(),
-      status: 'pending', // pending, active, resolved
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      text,
+      quadrant: quadrantId,
+      status: 'pending',
       timestamp: new Date().toISOString(),
     };
-    setTasks([newTask, ...tasks]);
-    setInputValue('');
-    addToast({
-      title: 'Task Registered',
-      message: 'New objective mapped to the grid.',
-    });
+    setTasks([newTask, ...normalizedTasks]);
+    setDrafts((prev) => ({ ...prev, [quadrantId]: '' }));
+    setConfirmClearAll(false);
   };
 
-  const toggleStatus = (id) => {
+  const cycleStatus = (id) => {
     setTasks(
-      tasks.map((t) => {
-        if (t.id === id) {
-          const nextStatus =
-            t.status === 'pending'
-              ? 'active'
-              : t.status === 'active'
-                ? 'resolved'
-                : 'pending';
-          return { ...t, status: nextStatus };
-        }
-        return t;
+      normalizedTasks.map((t) => {
+        if (t.id !== id) return t;
+        const nextStatus =
+          t.status === 'pending'
+            ? 'active'
+            : t.status === 'active'
+              ? 'resolved'
+              : 'pending';
+        return { ...t, status: nextStatus };
       }),
     );
   };
 
+  const moveQuadrant = (id, quadrant) => {
+    setTasks(
+      normalizedTasks.map((t) => (t.id === id ? { ...t, quadrant } : t)),
+    );
+  };
+
   const removeTask = (id) => {
-    setTasks(tasks.filter((t) => t.id !== id));
+    setTasks(normalizedTasks.filter((t) => t.id !== id));
+    if (editingId === id) {
+      setEditingId(null);
+      setEditingText('');
+    }
+  };
+
+  const startEditing = (task) => {
+    setEditingId(task.id);
+    setEditingText(task.text);
+  };
+
+  const commitEdit = (id) => {
+    const next = editingText.trim();
+    if (!next) {
+      setEditingId(null);
+      return;
+    }
+    setTasks(
+      normalizedTasks.map((t) => (t.id === id ? { ...t, text: next } : t)),
+    );
+    setEditingId(null);
+    setEditingText('');
+  };
+
+  const loadSampleTasks = () => {
+    const base = Date.now();
+    const seeded = SAMPLE_TASKS.map((item, idx) => ({
+      id: base + idx,
+      text: item.text,
+      quadrant: item.quadrant,
+      status: item.status,
+      timestamp: new Date().toISOString(),
+    }));
+    setTasks([...seeded, ...normalizedTasks]);
     addToast({
-      title: 'Task Purged',
-      message: 'Objective removed from the sequence.',
+      title: 'Sample tasks added',
+      message: 'Loaded six example tasks across all four quadrants.',
     });
   };
 
-  const stats = {
-    total: tasks.length,
-    active: tasks.filter((t) => t.status === 'active').length,
-    resolved: tasks.filter((t) => t.status === 'resolved').length,
+  const clearCompleted = () => {
+    if (stats.resolved === 0) return;
+    setTasks(normalizedTasks.filter((t) => t.status !== 'resolved'));
+    addToast({
+      title: 'Completed cleared',
+      message: `Removed ${stats.resolved} finished ${stats.resolved === 1 ? 'task' : 'tasks'}.`,
+    });
+  };
+
+  const clearAll = () => {
+    setTasks([]);
+    setConfirmClearAll(false);
+    addToast({
+      title: 'Grid cleared',
+      message: 'All tasks have been removed.',
+    });
+  };
+
+  const buildMarkdown = () => {
+    const lines = ['# Task Grid', ''];
+    for (const q of QUADRANTS) {
+      const items = normalizedTasks.filter((t) => t.quadrant === q.id);
+      if (items.length === 0) continue;
+      lines.push(`## ${q.title} (${q.subtitle})`);
+      for (const task of items) {
+        const mark = task.status === 'resolved' ? 'x' : ' ';
+        const suffix = task.status === 'active' ? ' *(in progress)*' : '';
+        lines.push(`- [${mark}] ${task.text}${suffix}`);
+      }
+      lines.push('');
+    }
+    return lines.join('\n').trim() + '\n';
+  };
+
+  const handleCopyMarkdown = () => {
+    if (normalizedTasks.length === 0) return;
+    const md = buildMarkdown();
+    navigator.clipboard.writeText(md).then(
+      () => {
+        setCopiedMd(true);
+        clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(() => setCopiedMd(false), 1800);
+        addToast({
+          title: 'Markdown copied',
+          message: 'Checklist copied to your clipboard.',
+        });
+      },
+      () => {
+        addToast({
+          title: 'Copy failed',
+          message: 'Could not access clipboard.',
+          type: 'error',
+        });
+      },
+    );
+  };
+
+  const handleDownloadMarkdown = () => {
+    if (normalizedTasks.length === 0) return;
+    const md = buildMarkdown();
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `task-grid-${dateStamp}.md`;
+    link.click();
+    URL.revokeObjectURL(url);
+    addToast({
+      title: 'Markdown exported',
+      message: `Saved as task-grid-${dateStamp}.md.`,
+    });
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Task Grid | Fezcodex"
-        description="Minimal project mapper. Track your daily objectives within a high-contrast structural grid."
+        description="Organize your work in an Eisenhower priority matrix with local persistence, status cycling, and Markdown export."
         keywords={[
           'Fezcodex',
           'task manager',
           'to-do list',
-          'minimalist planner',
-          'grid tasks',
+          'eisenhower matrix',
+          'priority grid',
+          'markdown checklist',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon
-              weight="bold"
-              className="transition-transform group-hover:-translate-x-1"
-            />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="Task Grid"
-                slug="tg"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Objective mapping protocol. Organize systemic tasks within a
-                structured grid to track progress and neural throughput.
-              </p>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">PRODUCTIVITY · PRIORITY MATRIX</p>
+            <h1 className="std-title">Task grid</h1>
+            <p className="std-intro">
+              Sort your day across four priority quadrants. Click any check box
+              to cycle from to-do to in progress to done — everything saves
+              automatically in your browser.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            {normalizedTasks.length === 0 && (
+              <button
+                type="button"
+                className="sapp-btn-soft"
+                onClick={loadSampleTasks}
+              >
+                <SparkleIcon weight="bold" size={16} aria-hidden="true" />
+                Load sample week
+              </button>
+            )}
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={handleCopyMarkdown}
+              disabled={normalizedTasks.length === 0}
+            >
+              {copiedMd ? (
+                <>
+                  <CheckIcon weight="bold" size={16} aria-hidden="true" />
+                  Copied Markdown
+                </>
+              ) : (
+                <>
+                  <CopySimpleIcon weight="bold" size={16} aria-hidden="true" />
+                  Copy Markdown
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-main"
+              onClick={handleDownloadMarkdown}
+              disabled={normalizedTasks.length === 0}
+            >
+              <DownloadSimpleIcon weight="bold" size={16} aria-hidden="true" />
+              Export .md
+            </button>
           </div>
         </header>
 
-        {/* Local Storage Warning */}
-        <div className="mb-12 p-6 border border-amber-500/20 bg-amber-500/5 rounded-sm flex items-center gap-6">
-          <DatabaseIcon
-            size={32}
-            weight="fill"
-            className="text-amber-500 shrink-0"
-          />
-          <div className="space-y-1">
-            <h4 className="text-xs font-black uppercase tracking-widest text-amber-500">
-              Local Data Storage Active
-            </h4>
-            <p className="text-[11px] font-mono text-amber-500/60 uppercase tracking-widest">
-              All objectives are stored within your browser's local cache.
-              Clearing your browser data will erase this mapping sequence.
-            </p>
-          </div>
-        </div>
+        {/* Studio Overview Stage */}
+        <section
+          className="sapp-stage std-flow tg-stage"
+          aria-labelledby="tg-overview-title"
+        >
+          <StudioFlow />
+          <StudioShapes />
+          <h2 id="tg-overview-title" className="sapp-sr">
+            Progress overview
+          </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Input & List Area */}
-          <div className="lg:col-span-8 space-y-12">
-            {/* Entry Module */}
-            <form onSubmit={addTask} className="relative group">
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Insert new objective sequence..."
-                className="w-full bg-white/[0.02] border border-white/10 p-8 md:p-12 text-2xl font-light focus:bg-white/[0.05] focus:border-emerald-500/50 outline-none transition-all rounded-sm placeholder-gray-700 font-sans"
-              />
-              <button
-                type="submit"
-                className="absolute right-4 top-1/2 -translate-y-1/2 p-4 bg-white text-black hover:bg-emerald-400 transition-all rounded-sm"
+          <div className="tg-stage-top">
+            <div className="tg-progress-wrap" style={{ flex: '1 1 280px' }}>
+              <div className="tg-progress-meta">
+                <span className="tg-progress-pct">{stats.percent}%</span>
+                <p className="tg-progress-sub">
+                  {stats.total === 0
+                    ? 'Add a task in any quadrant below to begin.'
+                    : `${stats.resolved} of ${stats.total} ${stats.total === 1 ? 'task' : 'tasks'} completed`}
+                </p>
+              </div>
+              <div
+                className="tg-progress-track"
+                role="progressbar"
+                aria-valuenow={stats.percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Overall task completion"
               >
-                <PlusIcon weight="black" size={24} />
-              </button>
-            </form>
-
-            {/* Grid Map */}
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 md:p-12 rounded-sm overflow-hidden min-h-[400px]">
-              <div className="absolute inset-0 opacity-[0.03] pointer-events-none grayscale">
-                <GenerativeArt
-                  seed={appName + tasks.length}
-                  className="w-full h-full"
+                <div
+                  className="tg-progress-fill"
+                  style={{ width: `${stats.percent}%` }}
                 />
               </div>
+            </div>
+            <span className="sapp-chip sapp-chip-sage">
+              Saved in this browser
+            </span>
+          </div>
 
-              <div className="relative z-10 space-y-4">
-                <AnimatePresence initial={false}>
-                  {tasks.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-2">
-                      {tasks.map((task) => (
-                        <motion.div
-                          key={task.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: 20 }}
-                          className={`
-                            flex items-center justify-between p-6 border transition-all group
-                            ${
-                              task.status === 'resolved'
-                                ? 'border-emerald-500/20 bg-emerald-500/5 opacity-60'
-                                : task.status === 'active'
-                                  ? 'border-emerald-500 bg-emerald-500/10'
-                                  : 'border-white/5 bg-white/[0.01] hover:border-white/20'
-                            }
-                          `}
-                        >
-                          <div className="flex items-center gap-6 flex-1 min-w-0">
-                            <button
-                              onClick={() => toggleStatus(task.id)}
-                              className={`w-8 h-8 border-2 rounded-sm flex items-center justify-center transition-all ${task.status === 'resolved' ? 'bg-emerald-500 border-emerald-400' : 'border-white/20 hover:border-white/40'}`}
-                            >
-                              {task.status === 'resolved' && (
-                                <CheckCircleIcon
-                                  weight="fill"
-                                  size={20}
-                                  className="text-black"
-                                />
-                              )}
-                              {task.status === 'active' && (
-                                <div className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse" />
-                              )}
-                            </button>
-                            <span
-                              className={`text-lg transition-all truncate ${task.status === 'resolved' ? 'line-through text-gray-500' : 'text-white'}`}
-                            >
-                              {task.text}
-                            </span>
-                          </div>
+          <dl className="tg-stage-stats">
+            <div>
+              <dt>Total</dt>
+              <dd>{stats.total}</dd>
+            </div>
+            <div>
+              <dt>Open</dt>
+              <dd>{stats.open}</dd>
+            </div>
+            <div>
+              <dt>In progress</dt>
+              <dd>{stats.active}</dd>
+            </div>
+            <div>
+              <dt>Completed</dt>
+              <dd>{stats.resolved}</dd>
+            </div>
+          </dl>
+        </section>
 
-                          <div className="flex items-center gap-4 ml-4">
-                            <span className="font-mono text-[9px] text-gray-600 uppercase hidden md:block">
-                              {task.status}
-                            </span>
-                            <button
-                              onClick={() => removeTask(task.id)}
-                              className="p-2 text-gray-600 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
-                            >
-                              <TrashIcon size={20} />
-                            </button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="py-24 text-center">
-                      <p className="font-mono text-xs uppercase tracking-[0.3em] text-gray-600">
-                        No active sequences mapped.
-                      </p>
-                    </div>
-                  )}
-                </AnimatePresence>
-              </div>
+        {/* Filter & Utility Bar */}
+        <div className="sapp-bar tg-toolbar">
+          <div className="tg-toolbar-left">
+            <div
+              className="sapp-tabs"
+              role="group"
+              aria-label="Filter tasks by status"
+            >
+              {FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className="sapp-tab"
+                  aria-pressed={filter === f.id}
+                  onClick={() => setFilter(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="tg-search-wrap">
+              <MagnifyingGlassIcon
+                size={16}
+                weight="bold"
+                className="tg-search-icon"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter tasks…"
+                aria-label="Search tasks"
+                className="sapp-input tg-search-input"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="tg-search-clear"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                >
+                  <XIcon size={13} weight="bold" />
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Stats Column */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-10">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-10 flex items-center gap-2">
-                <CheckSquareOffsetIcon weight="fill" />
-                Sequence_Stats
-              </h3>
-
-              <div className="space-y-8">
-                <div className="flex justify-between items-end border-b border-white/5 pb-4">
-                  <span className="font-mono text-[10px] text-gray-600 uppercase tracking-widest">
-                    Mapped
-                  </span>
-                  <span className="text-3xl font-black">{stats.total}</span>
-                </div>
-                <div className="flex justify-between items-end border-b border-white/5 pb-4">
-                  <span className="font-mono text-[10px] text-gray-600 uppercase tracking-widest">
-                    Active
-                  </span>
-                  <span className="text-3xl font-black text-white">
-                    {stats.active}
-                  </span>
-                </div>
-                <div className="flex justify-between items-end border-b border-white/5 pb-4">
-                  <span className="font-mono text-[10px] text-emerald-500 uppercase tracking-widest">
-                    Resolved
-                  </span>
-                  <span className="text-3xl font-black text-emerald-500">
-                    {stats.resolved}
-                  </span>
-                </div>
-              </div>
-
+          <div className="tg-toolbar-actions">
+            {stats.resolved > 0 && (
               <button
-                onClick={() => setIsFlushDialogOpen(true)}
-                className="w-full py-4 border border-white/10 hover:bg-red-500 hover:text-black hover:border-red-400 transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-center gap-2"
+                type="button"
+                className="sapp-btn-sm"
+                onClick={clearCompleted}
               >
-                <ArrowsClockwiseIcon weight="bold" /> Flush Sequence
+                Clear completed ({stats.resolved})
               </button>
-            </div>
-
-            <div className="p-8 border border-white/10 bg-white/[0.01] rounded-sm flex items-start gap-4">
-              <WarningCircleIcon
-                size={24}
-                className="text-gray-700 shrink-0 mt-1"
+            )}
+            <button
+              type="button"
+              className="sapp-btn-sm"
+              onClick={() => setConfirmClearAll(true)}
+              disabled={normalizedTasks.length === 0}
+            >
+              <ArrowCounterClockwiseIcon
+                size={14}
+                weight="bold"
+                aria-hidden="true"
               />
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] leading-relaxed text-gray-500">
-                Data persistence is restricted to the local interface. For
-                cross-device synchronization, manual sequence export is
-                required.
-              </p>
-            </div>
+              Clear all
+            </button>
           </div>
         </div>
 
-        <footer className="mt-32 pt-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-gray-600 font-mono text-[10px] uppercase tracking-[0.3em]">
-          <span>Fezcodex_Objective_Loom_v0.6.1</span>
-          <span className="text-gray-800">MAPPING_CORE // PERSISTENT</span>
-        </footer>
-      </div>
+        {confirmClearAll && (
+          <div className="tg-confirm-banner" role="alert">
+            <span>
+              Clear all {stats.total} {stats.total === 1 ? 'task' : 'tasks'}{' '}
+              from your local browser storage? This cannot be undone.
+            </span>
+            <div className="tg-confirm-actions">
+              <button
+                type="button"
+                className="sapp-btn-sm"
+                onClick={() => setConfirmClearAll(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="sapp-btn-terra"
+                style={{ padding: '7px 14px', fontSize: '0.8125rem' }}
+                onClick={clearAll}
+              >
+                Yes, clear all
+              </button>
+            </div>
+          </div>
+        )}
 
-      <BrutalistDialog
-        isOpen={isFlushDialogOpen}
-        onClose={() => setIsFlushDialogOpen(false)}
-        onConfirm={() => {
-          setTasks([]);
-          setIsFlushDialogOpen(false);
-          addToast({
-            title: 'Grid Flushed',
-            message: 'All sequences have been erased.',
-          });
-        }}
-        title="FLUSH_GRID_SEQUENCE"
-        message="Attention: This operation will permanently erase all mapped objectives. This action is irreversible. Proceed?"
-        confirmText="EXECUTE_FLUSH"
-        cancelText="ABORT_OPERATION"
-      />
-    </div>
+        {/* 2x2 Priority Matrix */}
+        <div className="tg-matrix">
+          {QUADRANTS.map((quad) => {
+            const allInQuad = normalizedTasks.filter(
+              (t) => t.quadrant === quad.id,
+            );
+            const visibleInQuad = filteredTasks.filter(
+              (t) => t.quadrant === quad.id,
+            );
+            const doneCount = allInQuad.filter(
+              (t) => t.status === 'resolved',
+            ).length;
+
+            return (
+              <section
+                key={quad.id}
+                className={`tg-quadrant is-${quad.id}`}
+                aria-labelledby={`tg-q-${quad.id}`}
+              >
+                <div className="tg-quadrant-head">
+                  <div className="tg-quadrant-title-wrap">
+                    <span className="tg-quadrant-dot" aria-hidden="true" />
+                    <div>
+                      <h2 id={`tg-q-${quad.id}`} className="tg-quadrant-title">
+                        {quad.title}
+                      </h2>
+                      <p className="tg-quadrant-sub">{quad.subtitle}</p>
+                    </div>
+                  </div>
+                  <span className={`sapp-chip ${quad.chipClass}`}>
+                    {doneCount}/{allInQuad.length}
+                  </span>
+                </div>
+
+                <form
+                  className="tg-quick-form"
+                  onSubmit={(e) => addTaskToQuadrant(quad.id, e)}
+                >
+                  <input
+                    type="text"
+                    value={drafts[quad.id]}
+                    onChange={(e) =>
+                      setDrafts((prev) => ({
+                        ...prev,
+                        [quad.id]: e.target.value,
+                      }))
+                    }
+                    placeholder={quad.placeholder}
+                    aria-label={`Add a task to ${quad.title}`}
+                    className="sapp-input tg-quick-input"
+                  />
+                  <button
+                    type="submit"
+                    className="tg-quick-add"
+                    disabled={!drafts[quad.id].trim()}
+                    aria-label={`Add task to ${quad.title}`}
+                  >
+                    <PlusIcon weight="bold" size={18} aria-hidden="true" />
+                  </button>
+                </form>
+
+                {visibleInQuad.length > 0 ? (
+                  <ul className="tg-list">
+                    {visibleInQuad.map((task) => {
+                      const isEditing = editingId === task.id;
+                      return (
+                        <li
+                          key={task.id}
+                          className={`tg-item${task.status === 'active' ? ' is-active' : task.status === 'resolved' ? ' is-resolved' : ''}`}
+                        >
+                          <button
+                            type="button"
+                            className={`tg-status-btn${task.status === 'active' ? ' is-active' : task.status === 'resolved' ? ' is-resolved' : ''}`}
+                            onClick={() => cycleStatus(task.id)}
+                            title={`Status: ${STATUS_LABELS[task.status]} (click to cycle)`}
+                            aria-label={`Cycle status for "${task.text}" (currently ${STATUS_LABELS[task.status]})`}
+                          >
+                            {task.status === 'resolved' && (
+                              <CheckIcon
+                                size={15}
+                                weight="bold"
+                                aria-hidden="true"
+                              />
+                            )}
+                            {task.status === 'active' && (
+                              <ClockIcon
+                                size={15}
+                                weight="bold"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+
+                          <div className="tg-item-body">
+                            {isEditing ? (
+                              <input
+                                type="text"
+                                value={editingText}
+                                onChange={(e) => setEditingText(e.target.value)}
+                                onBlur={() => commitEdit(task.id)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') commitEdit(task.id);
+                                  if (e.key === 'Escape') {
+                                    setEditingId(null);
+                                    setEditingText('');
+                                  }
+                                }}
+                                autoFocus
+                                aria-label="Edit task text"
+                                className="sapp-input tg-edit-input"
+                              />
+                            ) : (
+                              <>
+                                <span
+                                  className="tg-item-text"
+                                  onDoubleClick={() => startEditing(task)}
+                                >
+                                  {task.text}
+                                </span>
+                                {task.status === 'active' && (
+                                  <span className="tg-item-badge">
+                                    In progress
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </div>
+
+                          <div className="tg-item-actions">
+                            <select
+                              value={task.quadrant}
+                              onChange={(e) =>
+                                moveQuadrant(task.id, e.target.value)
+                              }
+                              aria-label={`Move "${task.text}" to another quadrant`}
+                              className="tg-move-select"
+                            >
+                              {QUADRANTS.map((opt) => (
+                                <option key={opt.id} value={opt.id}>
+                                  {opt.title}
+                                </option>
+                              ))}
+                            </select>
+
+                            <button
+                              type="button"
+                              className="tg-icon-btn"
+                              onClick={() => startEditing(task)}
+                              aria-label={`Edit "${task.text}"`}
+                              title="Edit task"
+                            >
+                              <PencilSimpleIcon
+                                size={15}
+                                weight="bold"
+                                aria-hidden="true"
+                              />
+                            </button>
+
+                            <button
+                              type="button"
+                              className="tg-icon-btn is-danger"
+                              onClick={() => removeTask(task.id)}
+                              aria-label={`Delete "${task.text}"`}
+                              title="Delete task"
+                            >
+                              <TrashIcon
+                                size={15}
+                                weight="bold"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <div className="tg-empty">
+                    {allInQuad.length === 0
+                      ? 'Nothing here yet.'
+                      : 'No tasks match the current filter.'}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+
+        <div className="tg-footer-note">
+          <div className="tg-legend">
+            <span className="tg-legend-item">
+              Click status box to cycle: To do → In progress → Completed
+            </span>
+            <span className="tg-legend-item">Double-click a task to edit</span>
+          </div>
+          <span>
+            Tasks stay in localStorage on this device; export Markdown to back
+            up or share.
+          </span>
+        </div>
+      </div>
+    </StudioSurface>
   );
 };
 
