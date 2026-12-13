@@ -1,0 +1,446 @@
+/* Cipher Studio, Studio (Daylight) style. Tokens from Studio.css + StudioApp.css. */
+
+.cs-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.cs-shift-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.cs-shift-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 112px;
+}
+
+.cs-shift-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.cs-shift-num {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-accent);
+}
+
+.cs-shift-slider {
+  flex: 1;
+  min-width: 140px;
+}
+
+.cs-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-key-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.cs-key-input-wrap {
+  flex: 1;
+  min-width: 180px;
+  max-width: 300px;
+}
+
+.cs-key-input {
+  background: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.cs-io-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.cs-pane {
+  background: #ffffffd6;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-pane-output {
+  background: #fff;
+}
+
+.cs-pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-pane-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-textarea {
+  flex: 1;
+  min-height: 170px;
+  background: var(--std-sunken);
+  resize: vertical;
+}
+
+.cs-output-box {
+  flex: 1;
+  min-height: 170px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--std-fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: inset 0 0 0 1px #16130f0c;
+}
+
+.cs-output-box.is-empty {
+  color: var(--std-muted);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-style: italic;
+}
+
+.cs-swap-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-swap-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: #ffffffd8;
+  color: var(--std-fg);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px #16130f16,
+    0 8px 18px -12px #16130f55;
+  transition:
+    background 150ms,
+    transform 150ms;
+}
+
+.cs-swap-btn:hover:not(:disabled) {
+  background: var(--std-fg);
+  color: #fff;
+  transform: scale(1.06);
+}
+
+.cs-swap-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.cs-stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: #4a433c;
+}
+
+.cs-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* — Alphabet & shift preview — */
+.cs-lower {
+  margin-top: 16px;
+}
+
+.cs-alpha-grid {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cs-alpha-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.cs-alpha-cell.is-used {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.cs-alpha-in {
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.cs-alpha-cell.is-used .cs-alpha-in {
+  color: #28543d;
+  opacity: 0.75;
+}
+
+.cs-alpha-arrow {
+  font-size: 0.65rem;
+  opacity: 0.45;
+  margin: 1px 0;
+}
+
+.cs-alpha-out {
+  font-weight: 700;
+  color: var(--std-fg);
+}
+
+.cs-alpha-cell.is-used .cs-alpha-out {
+  color: #1f4632;
+}
+
+/* — Vigenère key pills & alignment — */
+.cs-vig-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cs-vig-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+.cs-vig-pill strong {
+  color: var(--std-fg);
+}
+
+.cs-vig-pill span {
+  color: var(--std-accent);
+  font-weight: 600;
+}
+
+.cs-vig-trace {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cs-vig-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 34px;
+  padding: 7px 6px;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+}
+
+.cs-vig-step-key {
+  font-size: 0.68rem;
+  color: var(--std-terra);
+  font-weight: 600;
+}
+
+.cs-vig-step-out {
+  font-weight: 700;
+  color: #28543d;
+}
+
+/* — Brute-force Caesar shifts — */
+.cs-brute-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.cs-brute-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms;
+}
+
+.cs-brute-row:hover {
+  background: #e7e2d8;
+}
+
+.cs-brute-row.is-active {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.cs-brute-shift {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 34px;
+  color: var(--std-muted);
+}
+
+.cs-brute-row.is-active .cs-brute-shift {
+  color: #28543d;
+}
+
+.cs-brute-text {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* — Frequency bars — */
+.cs-freq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-freq-row {
+  display: grid;
+  grid-template-columns: 24px 1fr 68px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8125rem;
+}
+
+.cs-freq-letter {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 700;
+  color: var(--std-fg);
+  text-align: center;
+}
+
+.cs-freq-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  overflow: hidden;
+}
+
+.cs-freq-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--std-accent);
+  transition: width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cs-freq-row:first-child .cs-freq-fill {
+  background: var(--std-terra);
+}
+
+.cs-freq-meta {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--std-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 860px) {
+  .cs-io-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-swap-btn {
+    transform: rotate(90deg);
+  }
+  .cs-swap-btn:hover:not(:disabled) {
+    transform: rotate(90deg) scale(1.06);
+  }
+  .cs-alpha-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
