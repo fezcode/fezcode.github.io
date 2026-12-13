@@ -1,0 +1,274 @@
+/* UUID Generator — Studio (Daylight) app styles. Extends StudioApp.css. */
+
+.uuid-stage {
+  margin-bottom: 16px;
+}
+
+.uuid-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.uuid-stage-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.uuid-hero-box {
+  background: #ffffffd9;
+  border-radius: 22px;
+  padding: clamp(20px, 3vw, 30px) clamp(18px, 3vw, 28px);
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 92px;
+}
+
+.uuid-hero-value {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: clamp(1.1rem, 2.5vw, 2rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  word-break: break-all;
+  color: var(--std-fg);
+  margin: 0;
+}
+
+.uuid-hero-hyphen {
+  color: var(--std-muted);
+  opacity: 0.65;
+}
+
+.uuid-hero-brace {
+  color: var(--std-copper);
+}
+
+.uuid-batch-panel {
+  background: #ffffffd9;
+  border-radius: 22px;
+  padding: 12px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.uuid-batch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.uuid-batch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--std-bg);
+  box-shadow: inset 0 0 0 1px #16130f0d;
+  transition: background 140ms;
+}
+
+.uuid-batch-row:hover {
+  background: #fff;
+}
+
+.uuid-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.uuid-row-idx {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+  width: 22px;
+  flex-shrink: 0;
+}
+
+.uuid-row-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--std-fg);
+  word-break: break-all;
+}
+
+.uuid-row-copy {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.uuid-row-copy:hover {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.uuid-row-copy.is-copied {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.uuid-stage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.uuid-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.uuid-hints {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: #4a433c;
+}
+
+.uuid-slider-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uuid-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.uuid-slider-head label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.uuid-slider-num {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.uuid-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.uuid-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uuid-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.uuid-toggle-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.uuid-toggle-sub {
+  font-size: 0.78rem;
+  color: var(--std-muted);
+}
+
+.uuid-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.uuid-history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+}
+
+.uuid-history-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--std-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uuid-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--std-accent-soft);
+  color: #28543d;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.uuid-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .uuid-hero-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

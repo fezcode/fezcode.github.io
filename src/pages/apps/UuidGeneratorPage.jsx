@@ -1,52 +1,194 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
-  CopySimpleIcon,
-  FingerprintIcon,
   ArrowsClockwiseIcon,
+  CopySimpleIcon,
+  CheckIcon,
+  DownloadSimpleIcon,
+  FingerprintIcon,
+  TrashIcon,
 } from '@phosphor-icons/react';
 import { useToast } from '../../hooks/useToast';
 import Seo from '../../components/Seo';
-import GenerativeArt from '../../components/GenerativeArt';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import '../../styles/StudioApp.css';
+import './UuidGenerator.css';
+
+const BATCH_PRESETS = [1, 5, 10, 25];
+
+function createRawUuidV4() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function formatUuid(raw, { uppercase, noHyphens, braces }) {
+  let out = noHyphens ? raw.replace(/-/g, '') : raw;
+  if (uppercase) out = out.toUpperCase();
+  if (braces) out = `{${out}}`;
+  return out;
+}
 
 function UuidGeneratorPage() {
-  const appName = 'UUID Generator';
-
-  const [uuid, setUuid] = useState('');
   const { addToast } = useToast();
 
-  const generateUuidV4 = () => {
-    try {
-      const uuidV4 = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(
-        /[xy]/g,
-        function (c) {
-          const r = crypto.getRandomValues(new Uint8Array(1))[0] % 16;
-          const v = c === 'x' ? r : (r & 0x3) | 0x8;
-          return v.toString(16);
-        },
-      );
-      setUuid(uuidV4);
-      addToast({ title: 'Generated', message: 'New unique sequence mapped.' });
-    } catch (error) {
-      addToast({
-        title: 'Error',
-        message: 'Entropy generation failed.',
-        type: 'error',
-      });
-    }
-  };
+  const [batchCount, setBatchCount] = useState(1);
+  const [uppercase, setUppercase] = useState(false);
+  const [noHyphens, setNoHyphens] = useState(false);
+  const [braces, setBraces] = useState(false);
 
-  const copyToClipboard = (text) => {
-    if (!text) return;
-    navigator.clipboard.writeText(text).then(() => {
-      addToast({ title: 'Success', message: 'Sequence stored in clipboard.' });
+  const [rawUuids, setRawUuids] = useState(() => [createRawUuidV4()]);
+  const [history, setHistory] = useState([]);
+  const [copiedTarget, setCopiedTarget] = useState(null);
+
+  const formatOptions = useMemo(
+    () => ({ uppercase, noHyphens, braces }),
+    [uppercase, noHyphens, braces],
+  );
+
+  const formattedUuids = useMemo(
+    () => rawUuids.map((id) => formatUuid(id, formatOptions)),
+    [rawUuids, formatOptions],
+  );
+
+  const markCopied = useCallback((target) => {
+    setCopiedTarget(target);
+    window.setTimeout(() => {
+      setCopiedTarget((current) => (current === target ? null : current));
+    }, 1800);
+  }, []);
+
+  const generateBatch = useCallback(
+    (count = batchCount) => {
+      try {
+        const next = Array.from({ length: count }, () => createRawUuidV4());
+        setRawUuids((prev) => {
+          if (prev.length > 0) {
+            const firstPrev = prev[0];
+            setHistory((h) =>
+              [firstPrev, ...h.filter((item) => item !== firstPrev)].slice(0, 8),
+            );
+          }
+          return next;
+        });
+        setCopiedTarget(null);
+      } catch (error) {
+        addToast({
+          title: 'Error',
+          message: 'Could not generate a new UUID.',
+          type: 'error',
+        });
+      }
+    },
+    [batchCount, addToast],
+  );
+
+  const handleBatchCountChange = (nextCount) => {
+    const clamped = Math.min(25, Math.max(1, Number(nextCount) || 1));
+    setBatchCount(clamped);
+    setRawUuids((prev) => {
+      if (prev.length === clamped) return prev;
+      if (prev.length > clamped) return prev.slice(0, clamped);
+      const extra = Array.from({ length: clamped - prev.length }, () =>
+        createRawUuidV4(),
+      );
+      return [...prev, ...extra];
     });
   };
 
+  const copyText = useCallback(
+    (text, targetKey, label = 'UUID') => {
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        markCopied(targetKey);
+        addToast({
+          title: 'Copied',
+          message: `${label} copied to clipboard.`,
+          duration: 1800,
+        });
+      });
+    },
+    [addToast, markCopied],
+  );
+
+  const copyAll = useCallback(() => {
+    if (formattedUuids.length === 0) return;
+    const payload = formattedUuids.join('\n');
+    const label =
+      formattedUuids.length === 1
+        ? 'UUID'
+        : `${formattedUuids.length} UUIDs`;
+    copyText(payload, 'all', label);
+  }, [formattedUuids, copyText]);
+
+  const downloadBatch = () => {
+    if (formattedUuids.length === 0) return;
+    const blob = new Blob([`${formattedUuids.join('\n')}\n`], {
+      type: 'text/plain;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `uuids-v4-${formattedUuids.length}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    addToast({
+      title: 'Downloaded',
+      message: `Saved ${formattedUuids.length} UUID${formattedUuids.length === 1 ? '' : 's'} as text.`,
+      duration: 1800,
+    });
+  };
+
+  // Space regenerates, C copies all.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      ) {
+        return;
+      }
+
+      if (e.code === 'Space' || e.key === ' ') {
+        if (tag === 'button' || tag === 'a') return;
+        e.preventDefault();
+        generateBatch();
+      } else if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        copyAll();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [generateBatch, copyAll]);
+
+  const charLength = formattedUuids[0]?.length ?? 36;
+  const isSingle = formattedUuids.length === 1;
+  const primaryFormatted = formattedUuids[0] || '';
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="UUID Generator | Fezcodex"
         description="Generate universally unique identifiers (UUIDs) version 4 for digital identification."
@@ -58,136 +200,359 @@ function UuidGeneratorPage() {
           'UUID v4',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon
-              weight="bold"
-              className="transition-transform group-hover:-translate-x-1"
-            />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="UUID Generator"
-                slug="uuid"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Unique identity generator. Extract high-entropy character
-                sequences for collision-free digital identification.
-              </p>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">GENERATORS · IDENTIFIERS</p>
+            <h1 className="std-title">UUID generator</h1>
+            <p className="std-intro">
+              Create RFC 4122 version 4 identifiers locally using your browser’s
+              cryptographic random generator. Format, batch up to 25 at once,
+              and copy in a single click.
+            </p>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Main Display Area */}
-          <div className="lg:col-span-8">
-            <div className="relative border border-white/10 bg-white/[0.02] p-12 md:p-24 rounded-sm overflow-hidden group flex flex-col items-center justify-center">
-              {/* Generative Background */}
-              <div className="absolute inset-0 opacity-[0.03] pointer-events-none grayscale">
-                <GenerativeArt
-                  seed={appName + uuid}
-                  className="w-full h-full"
-                />
-              </div>
+        <section
+          className="sapp-stage std-flow uuid-stage"
+          aria-labelledby="uuid-stage-title"
+        >
+          <StudioFlow />
+          <StudioShapes />
+          <h2 id="uuid-stage-title" className="sapp-sr">
+            Generated UUIDs
+          </h2>
 
-              <div className="relative z-10 w-full max-w-2xl space-y-12 text-center">
-                <div className="space-y-4">
-                  <span className="font-mono text-[10px] text-emerald-500 font-bold uppercase tracking-[0.3em]">
-                    {'//'} IDENTIFIER_V4
-                  </span>
-                  <div
-                    className={`text-2xl md:text-4xl lg:text-5xl font-black font-mono tracking-tighter break-all transition-all duration-500 ${uuid ? 'text-white' : 'text-gray-800'}`}
-                  >
-                    {uuid || '00000000-0000-0000-0000-000000000000'}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap justify-center gap-6">
-                  <button
-                    onClick={generateUuidV4}
-                    className="group relative inline-flex items-center gap-4 px-12 py-6 bg-white text-black hover:bg-emerald-400 transition-all duration-300 font-mono uppercase tracking-widest text-sm font-black rounded-sm shadow-[0_0_30px_rgba(255,255,255,0.05)]"
-                  >
-                    <ArrowsClockwiseIcon
-                      weight="bold"
-                      size={24}
-                      className="group-hover:rotate-180 transition-transform duration-500"
-                    />
-                    <span>Map New Identity</span>
-                  </button>
-
-                  <button
-                    onClick={() => copyToClipboard(uuid)}
-                    disabled={!uuid}
-                    className="group relative inline-flex items-center gap-4 px-12 py-6 border border-white/10 text-white hover:bg-white/5 transition-all duration-300 font-mono uppercase tracking-widest text-sm font-bold rounded-sm disabled:opacity-20 disabled:cursor-not-allowed"
-                  >
-                    <CopySimpleIcon weight="bold" size={24} />
-                    <span>Store Mapping</span>
-                  </button>
-                </div>
-              </div>
+          <div className="uuid-stage-top">
+            <div className="uuid-stage-badges">
+              <span className="sapp-chip sapp-chip-sage">
+                <FingerprintIcon weight="fill" size={15} aria-hidden="true" />
+                RFC 4122 · v4
+              </span>
+              <span className="sapp-chip sapp-chip-neutral">
+                {formattedUuids.length}{' '}
+                {formattedUuids.length === 1 ? 'identifier' : 'identifiers'}
+              </span>
             </div>
+            <span className="sapp-chip sapp-chip-brass">
+              {charLength} chars · 122 bits entropy
+            </span>
           </div>
 
-          {/* Info Column */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-10 flex items-center gap-2">
-                <FingerprintIcon weight="fill" />
-                Technical_Specifications
-              </h3>
+          {isSingle ? (
+            <div className="uuid-hero-box" aria-live="polite" aria-atomic="true">
+              <p className="uuid-hero-value">
+                {primaryFormatted.split('').map((ch, idx) => (
+                  <span
+                    key={idx}
+                    className={
+                      ch === '-'
+                        ? 'uuid-hero-hyphen'
+                        : ch === '{' || ch === '}'
+                          ? 'uuid-hero-brace'
+                          : undefined
+                    }
+                  >
+                    {ch}
+                  </span>
+                ))}
+              </p>
+              <button
+                type="button"
+                className={`uuid-row-copy${copiedTarget === 'row-0' ? ' is-copied' : ''}`}
+                onClick={() => copyText(primaryFormatted, 'row-0', 'UUID')}
+              >
+                {copiedTarget === 'row-0' ? (
+                  <>
+                    <CheckIcon weight="bold" size={15} aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <CopySimpleIcon
+                      weight="bold"
+                      size={15}
+                      aria-hidden="true"
+                    />
+                    Copy
+                  </>
+                )}
+              </button>
+            </div>
+          ) : (
+            <div className="uuid-batch-panel" aria-live="polite">
+              <ol className="uuid-batch-list">
+                {formattedUuids.map((id, idx) => {
+                  const rowKey = `row-${idx}`;
+                  const isRowCopied = copiedTarget === rowKey;
+                  return (
+                    <li key={`${rawUuids[idx]}-${idx}`} className="uuid-batch-row">
+                      <div className="uuid-row-left">
+                        <span className="uuid-row-idx">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="uuid-row-val">{id}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className={`uuid-row-copy${isRowCopied ? ' is-copied' : ''}`}
+                        onClick={() =>
+                          copyText(id, rowKey, `UUID #${idx + 1}`)
+                        }
+                      >
+                        {isRowCopied ? (
+                          <>
+                            <CheckIcon
+                              weight="bold"
+                              size={14}
+                              aria-hidden="true"
+                            />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <CopySimpleIcon
+                              weight="bold"
+                              size={14}
+                              aria-hidden="true"
+                            />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          )}
 
-              <div className="space-y-6">
-                <div className="space-y-2 pb-6 border-b border-white/5">
-                  <span className="font-mono text-[10px] text-gray-600 uppercase">
-                    Architecture
-                  </span>
-                  <p className="text-white font-black uppercase tracking-tight">
-                    RFC 4122 Version 4
-                  </p>
-                </div>
-                <div className="space-y-2 pb-6 border-b border-white/5">
-                  <span className="font-mono text-[10px] text-gray-600 uppercase">
-                    Source
-                  </span>
-                  <p className="text-white font-black uppercase tracking-tight">
-                    System CSPRNG
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <span className="font-mono text-[10px] text-gray-600 uppercase">
-                    Probability
-                  </span>
-                  <p className="text-white font-black uppercase tracking-tight">
-                    Collision-Free Matrix
-                  </p>
-                </div>
+          <div className="uuid-stage-footer">
+            <div className="uuid-stage-actions">
+              <button
+                type="button"
+                className="sapp-btn-main"
+                onClick={() => generateBatch()}
+              >
+                <ArrowsClockwiseIcon
+                  weight="bold"
+                  size={18}
+                  aria-hidden="true"
+                />
+                {isSingle ? 'Generate new' : `Generate ${batchCount} new`}
+              </button>
+
+              <button
+                type="button"
+                className="sapp-btn-glass"
+                onClick={copyAll}
+              >
+                {copiedTarget === 'all' ? (
+                  <>
+                    <CheckIcon weight="bold" size={18} aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <CopySimpleIcon
+                      weight="bold"
+                      size={18}
+                      aria-hidden="true"
+                    />
+                    {isSingle ? 'Copy UUID' : `Copy all (${formattedUuids.length})`}
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                className="sapp-btn-glass"
+                onClick={downloadBatch}
+              >
+                <DownloadSimpleIcon
+                  weight="bold"
+                  size={18}
+                  aria-hidden="true"
+                />
+                Download .txt
+              </button>
+            </div>
+
+            <p className="uuid-hints">
+              <span>
+                <kbd className="sapp-kbd">Space</kbd> Generate
+              </span>
+              <span>·</span>
+              <span>
+                <kbd className="sapp-kbd">C</kbd>{' '}
+                {isSingle ? 'Copy' : 'Copy all'}
+              </span>
+            </p>
+          </div>
+        </section>
+
+        <div className="sapp-grid">
+          <section className="sapp-card" aria-labelledby="uuid-options-title">
+            <h2 id="uuid-options-title">Batch &amp; formatting</h2>
+
+            <div className="uuid-slider-block">
+              <div className="uuid-slider-head">
+                <label htmlFor="uuid-batch-count">Batch size</label>
+                <span className="uuid-slider-num">{batchCount}</span>
+              </div>
+              <input
+                id="uuid-batch-count"
+                type="range"
+                min="1"
+                max="25"
+                value={batchCount}
+                onChange={(e) => handleBatchCountChange(e.target.value)}
+                className="sapp-range"
+              />
+              <div className="uuid-presets" role="group" aria-label="Quick batch sizes">
+                {BATCH_PRESETS.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className="sapp-pill"
+                    aria-pressed={batchCount === n}
+                    onClick={() => handleBatchCountChange(n)}
+                  >
+                    {n === 1 ? 'Single (1)' : `${n} UUIDs`}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="p-8 border border-white/10 bg-white/[0.01] rounded-sm">
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] leading-relaxed text-gray-500">
-                A UUID v4 is derived from random numbers. The probability of
-                finding a duplicate is mathematically negligible within the
-                current epoch.
-              </p>
+            <div className="uuid-toggles">
+              <button
+                type="button"
+                className="sapp-toggle"
+                aria-pressed={uppercase}
+                onClick={() => setUppercase((v) => !v)}
+              >
+                <span className="uuid-toggle-text">
+                  <span className="uuid-toggle-title">Uppercase</span>
+                  <span className="uuid-toggle-sub">
+                    Render hex letters in A–F instead of a–f
+                  </span>
+                </span>
+                <span className="sapp-switch" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="sapp-toggle"
+                aria-pressed={noHyphens}
+                onClick={() => setNoHyphens((v) => !v)}
+              >
+                <span className="uuid-toggle-text">
+                  <span className="uuid-toggle-title">Remove hyphens</span>
+                  <span className="uuid-toggle-sub">
+                    Compact 32-character hexadecimal string
+                  </span>
+                </span>
+                <span className="sapp-switch" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="sapp-toggle"
+                aria-pressed={braces}
+                onClick={() => setBraces((v) => !v)}
+              >
+                <span className="uuid-toggle-text">
+                  <span className="uuid-toggle-title">Wrap in braces</span>
+                  <span className="uuid-toggle-sub">
+                    Surround each value with {'{...}'} for Microsoft/GUID style
+                  </span>
+                </span>
+                <span className="sapp-switch" aria-hidden="true" />
+              </button>
             </div>
+          </section>
+
+          <div className="sapp-stack">
+            <section className="sapp-card" aria-labelledby="uuid-history-title">
+              <div className="sapp-card-head">
+                <h2 id="uuid-history-title">Recent identifiers</h2>
+                {history.length > 0 && (
+                  <button
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={() => setHistory([])}
+                  >
+                    <TrashIcon weight="bold" size={14} aria-hidden="true" />
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              {history.length > 0 ? (
+                <ul className="uuid-history">
+                  {history.map((raw, i) => {
+                    const display = formatUuid(raw, formatOptions);
+                    const histKey = `hist-${i}`;
+                    return (
+                      <li key={`${raw}-${i}`}>
+                        <span className="uuid-history-val">{display}</span>
+                        <button
+                          type="button"
+                          className={`uuid-row-copy${copiedTarget === histKey ? ' is-copied' : ''}`}
+                          onClick={() =>
+                            copyText(display, histKey, 'Previous UUID')
+                          }
+                        >
+                          {copiedTarget === histKey ? 'Copied' : 'Copy'}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p
+                  className="std-muted"
+                  style={{ margin: 0, fontSize: '0.9375rem' }}
+                >
+                  Previous UUIDs from this session appear here when you generate
+                  a new batch, styled with your active format options.
+                </p>
+              )}
+            </section>
+
+            <section className="sapp-card" aria-labelledby="uuid-specs-title">
+              <h2 id="uuid-specs-title">Specifications</h2>
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Standard</dt>
+                  <dd>RFC 4122 v4</dd>
+                </div>
+                <div>
+                  <dt>Random bits</dt>
+                  <dd>122</dd>
+                </div>
+                <div>
+                  <dt>Output length</dt>
+                  <dd>{charLength}</dd>
+                </div>
+              </dl>
+              <div className="uuid-note">
+                <FingerprintIcon weight="fill" size={18} aria-hidden="true" />
+                <span>
+                  Generated directly in your browser using the Web Crypto API.
+                  Version 4 UUIDs carry 122 random bits, making accidental
+                  collisions astronomically unlikely.
+                </span>
+              </div>
+            </section>
           </div>
         </div>
-
-        <footer className="mt-32 pt-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-gray-600 font-mono text-[10px] uppercase tracking-[0.3em]">
-          <span>Fezcodex_Identity_Core_v0.6.1</span>
-          <span className="text-gray-800">ENTROPY_STATUS // OPTIMAL</span>
-        </footer>
       </div>
-    </div>
+    </StudioSurface>
   );
 }
 
