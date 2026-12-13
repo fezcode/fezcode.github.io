@@ -1,0 +1,287 @@
+/* Whack-a-Bug — Studio (Daylight) app styles. Extends StudioApp.css & Studio.css (--std-*). */
+
+.wab-stage {
+  min-height: 560px;
+  justify-content: space-between;
+}
+
+.wab-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wab-hud-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wab-timer-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: #ffffffa8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  overflow: hidden;
+}
+
+.wab-timer-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--std-accent);
+  transition: width 300ms linear, background 200ms ease;
+}
+
+.wab-timer-fill.is-low {
+  background: var(--std-terra);
+}
+
+.wab-board-wrap {
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  margin: auto 0;
+}
+
+.wab-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: min(100%, 440px);
+  padding: 16px;
+  border-radius: 26px;
+  background: #ffffffc8;
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 24px 48px -32px #16130f55;
+}
+
+.wab-hole {
+  position: relative;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 20px;
+  background: var(--std-sunken);
+  box-shadow:
+    inset 0 0 0 1px #16130f12,
+    inset 0 4px 10px #16130f0c;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background 140ms ease,
+    box-shadow 140ms ease,
+    transform 100ms ease;
+}
+
+.wab-hole:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.wab-hole:disabled {
+  cursor: default;
+}
+
+.wab-hole.is-active {
+  background: var(--std-terra-tint);
+  box-shadow:
+    inset 0 0 0 2px var(--std-terra),
+    0 12px 24px -14px #c9644288;
+}
+
+.wab-hole.is-hit {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--std-accent);
+}
+
+.wab-hole.is-miss {
+  background: #f5e2d8;
+  box-shadow: inset 0 0 0 2px #c9644277;
+  animation: wab-shake 220ms ease-in-out;
+}
+
+@keyframes wab-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.wab-hole-key {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.wab-hole-nest {
+  position: absolute;
+  bottom: 14px;
+  width: 58%;
+  height: 12px;
+  border-radius: 50%;
+  background: #16130f12;
+  pointer-events: none;
+}
+
+.wab-bug {
+  position: relative;
+  z-index: 2;
+  color: var(--std-copper);
+  display: grid;
+  place-items: center;
+  animation: wab-pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes wab-pop {
+  0% {
+    transform: translateY(22px) scale(0.7);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.wab-pop-score {
+  position: absolute;
+  z-index: 3;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #28543d;
+  pointer-events: none;
+  animation: wab-float-up 380ms ease-out forwards;
+}
+
+@keyframes wab-float-up {
+  0% {
+    transform: translateY(4px) scale(0.9);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-20px) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.wab-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: 26px;
+  background: #fffffff0;
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px #16130f16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 14px;
+}
+
+.wab-overlay h3 {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+  color: var(--std-fg);
+}
+
+.wab-overlay-score {
+  margin: 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.8rem, 6vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.wab-overlay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.wab-stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wab-preset-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+}
+
+.wab-combo-ladder {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wab-combo-step {
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  text-align: center;
+  transition: background 150ms, color 150ms;
+}
+
+.wab-combo-step strong {
+  display: block;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.wab-combo-step span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--std-muted);
+}
+
+.wab-combo-step.is-current {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.wab-combo-step.is-current span {
+  color: #28543d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wab-bug,
+  .wab-pop-score,
+  .wab-hole.is-miss {
+    animation: none;
+  }
+  .wab-timer-fill {
+    transition: none;
+  }
+}

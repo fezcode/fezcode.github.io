@@ -1,280 +1,600 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeftIcon,
   BugIcon,
+  PlayIcon,
+  StopIcon,
   ArrowsClockwiseIcon,
-  TargetIcon,
+  FireIcon,
+  TimerIcon,
+  TrophyIcon,
 } from '@phosphor-icons/react';
 import Seo from '../../components/Seo';
-import GenerativeArt from '../../components/GenerativeArt';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import '../../styles/StudioApp.css';
+import './WhackABug.css';
 
 const HOLE_COUNT = 9;
 const GAME_DURATION = 30;
+const BEST_STORAGE_KEY = 'fez_whack_a_bug_best';
+
+const DIFFICULTIES = [
+  {
+    id: 'chill',
+    label: 'Chill',
+    minShow: 950,
+    maxShow: 1350,
+    minGap: 280,
+    maxGap: 520,
+    points: 10,
+    note: 'Generous timing windows, 10 pts base per hit.',
+  },
+  {
+    id: 'normal',
+    label: 'Normal',
+    minShow: 620,
+    maxShow: 980,
+    minGap: 180,
+    maxGap: 360,
+    points: 10,
+    note: 'Classic arcade rhythm, 10 pts base per hit.',
+  },
+  {
+    id: 'turbo',
+    label: 'Turbo',
+    minShow: 400,
+    maxShow: 660,
+    minGap: 90,
+    maxGap: 220,
+    points: 15,
+    note: 'Rapid pops with 15 pts base per hit.',
+  },
+];
+
+const COMBO_TIERS = [
+  { mult: 1, minStreak: 0, label: '0–2 hits' },
+  { mult: 2, minStreak: 3, label: '3–5 hits' },
+  { mult: 3, minStreak: 6, label: '6–9 hits' },
+  { mult: 4, minStreak: 10, label: '10+ hits' },
+];
+
+function getMultiplier(streak) {
+  if (streak >= 10) return 4;
+  if (streak >= 6) return 3;
+  if (streak >= 3) return 2;
+  return 1;
+}
+
+function loadHighScores() {
+  try {
+    const raw = localStorage.getItem(BEST_STORAGE_KEY);
+    if (!raw) return { chill: 0, normal: 0, turbo: 0 };
+    const parsed = JSON.parse(raw);
+    return {
+      chill: Number(parsed?.chill) || 0,
+      normal: Number(parsed?.normal) || 0,
+      turbo: Number(parsed?.turbo) || 0,
+    };
+  } catch {
+    return { chill: 0, normal: 0, turbo: 0 };
+  }
+}
+
+function saveHighScores(scores) {
+  try {
+    localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(scores));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 const WhackABugPage = () => {
-  const appName = 'Debugger';
-
+  const [difficultyId, setDifficultyId] = useState('normal');
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [activeHole, setActiveHole] = useState(null);
   const [gameActive, setGameActive] = useState(false);
+  const [roundEnded, setRoundEnded] = useState(false);
 
-  const timerRef = useRef(null);
-  const bugTimerRef = useRef(null);
+  const [streak, setStreak] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
+  const [hits, setHits] = useState(0);
+  const [misses, setMisses] = useState(0);
+  const [feedback, setFeedback] = useState(null); // { index, type: 'hit'|'miss', points? }
+  const [isNewBest, setIsNewBest] = useState(false);
+  const [highScores, setHighScores] = useState(loadHighScores);
+
+  const difficulty =
+    DIFFICULTIES.find((d) => d.id === difficultyId) || DIFFICULTIES[1];
+  const currentBest = highScores[difficulty.id] || 0;
+  const multiplier = getMultiplier(streak);
+
+  const activeRef = useRef(false);
+  const activeHoleRef = useRef(null);
   const lastHoleRef = useRef(null);
+  const scoreRef = useRef(0);
+  const streakRef = useRef(0);
+  const difficultyRef = useRef(difficulty);
+  const highScoresRef = useRef(highScores);
 
-  const endGame = useCallback(() => {
-    setGameActive(false);
-    clearInterval(timerRef.current);
-    clearTimeout(bugTimerRef.current);
-    setActiveHole(null);
+  const countdownRef = useRef(null);
+  const bugHideRef = useRef(null);
+  const nextSpawnRef = useRef(null);
+  const feedbackTimerRef = useRef(null);
+
+  useEffect(() => {
+    difficultyRef.current = difficulty;
+  }, [difficulty]);
+
+  useEffect(() => {
+    highScoresRef.current = highScores;
+  }, [highScores]);
+
+  const clearTimers = useCallback(() => {
+    clearInterval(countdownRef.current);
+    clearTimeout(bugHideRef.current);
+    clearTimeout(nextSpawnRef.current);
+    clearTimeout(feedbackTimerRef.current);
   }, []);
 
-  const startGame = () => {
-    setScore(0);
-    setTimeLeft(GAME_DURATION);
-    setGameActive(true);
-    lastHoleRef.current = null;
+  const endGame = useCallback(
+    (completed = true) => {
+      activeRef.current = false;
+      activeHoleRef.current = null;
+      clearTimers();
+      setGameActive(false);
+      setActiveHole(null);
 
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
+      if (completed) {
+        setRoundEnded(true);
+        const diffKey = difficultyRef.current.id;
+        const finalScore = scoreRef.current;
+        const prevBest = highScoresRef.current[diffKey] || 0;
+        if (finalScore > prevBest) {
+          const next = { ...highScoresRef.current, [diffKey]: finalScore };
+          setHighScores(next);
+          saveHighScores(next);
+          setIsNewBest(true);
+        }
+      }
+    },
+    [clearTimers],
+  );
+
+  const scheduleNextBug = useCallback((delayMs) => {
+    clearTimeout(nextSpawnRef.current);
+    nextSpawnRef.current = setTimeout(() => {
+      if (!activeRef.current) return;
+      const preset = difficultyRef.current;
+
+      let nextHole;
+      do {
+        nextHole = Math.floor(Math.random() * HOLE_COUNT);
+      } while (nextHole === lastHoleRef.current);
+
+      lastHoleRef.current = nextHole;
+      activeHoleRef.current = nextHole;
+      setActiveHole(nextHole);
+
+      const visibleMs =
+        Math.random() * (preset.maxShow - preset.minShow) + preset.minShow;
+
+      clearTimeout(bugHideRef.current);
+      bugHideRef.current = setTimeout(() => {
+        if (!activeRef.current) return;
+        // Bug escaped without being whacked -> break streak.
+        activeHoleRef.current = null;
+        setActiveHole(null);
+        streakRef.current = 0;
+        setStreak(0);
+        const gap =
+          Math.random() * (preset.maxGap - preset.minGap) + preset.minGap;
+        scheduleNextBug(gap);
+      }, visibleMs);
+    }, delayMs);
+  }, []);
+
+  const startGame = useCallback(() => {
+    clearTimers();
+    scoreRef.current = 0;
+    streakRef.current = 0;
+    lastHoleRef.current = null;
+    activeHoleRef.current = null;
+    activeRef.current = true;
+
+    setScore(0);
+    setStreak(0);
+    setBestCombo(0);
+    setHits(0);
+    setMisses(0);
+    setFeedback(null);
+    setIsNewBest(false);
+    setRoundEnded(false);
+    setTimeLeft(GAME_DURATION);
+    setActiveHole(null);
+    setGameActive(true);
+
+    scheduleNextBug(250);
+
+    countdownRef.current = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
-          endGame();
+          endGame(true);
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
+  }, [clearTimers, scheduleNextBug, endGame]);
+
+  const stopGame = useCallback(() => {
+    endGame(false);
+    setTimeLeft(GAME_DURATION);
+    setRoundEnded(false);
+    setFeedback(null);
+  }, [endGame]);
+
+  const handleDifficultyChange = (id) => {
+    if (gameActive) return;
+    setDifficultyId(id);
+    setRoundEnded(false);
+    setIsNewBest(false);
+    setTimeLeft(GAME_DURATION);
   };
 
-  const spawnBug = useCallback(() => {
-    if (!gameActive) return;
-
-    let nextHole;
-    do {
-      nextHole = Math.floor(Math.random() * HOLE_COUNT);
-    } while (nextHole === lastHoleRef.current);
-
-    lastHoleRef.current = nextHole;
-    setActiveHole(nextHole);
-
-    const time = Math.random() * (1000 - 600) + 600;
-    bugTimerRef.current = setTimeout(() => {
-      setActiveHole(null);
-      // Wait a bit before spawning next
-      setTimeout(spawnBug, Math.random() * 400 + 200);
-    }, time);
-  }, [gameActive]);
-
-  useEffect(() => {
-    if (gameActive) {
-      spawnBug();
-    }
-    return () => {
-      clearTimeout(bugTimerRef.current);
-    };
-  }, [gameActive, spawnBug]);
-
-  const handleWhack = (index) => {
-    if (!gameActive || index !== activeHole) return;
-    setScore((prev) => prev + 1);
-    setActiveHole(null);
-    clearTimeout(bugTimerRef.current);
-    // Spawn next one faster if whacked
-    setTimeout(spawnBug, 100);
-  };
-
-  useEffect(() => {
-    return () => {
-      clearInterval(timerRef.current);
-      clearTimeout(bugTimerRef.current);
-    };
+  const triggerFeedback = useCallback((payload) => {
+    clearTimeout(feedbackTimerRef.current);
+    setFeedback(payload);
+    feedbackTimerRef.current = setTimeout(() => {
+      setFeedback(null);
+    }, 340);
   }, []);
 
+  const handleHolePress = useCallback(
+    (index) => {
+      if (!activeRef.current) return;
+
+      if (index === activeHoleRef.current) {
+        const nextStreak = streakRef.current + 1;
+        const mult = getMultiplier(nextStreak);
+        const gained = difficultyRef.current.points * mult;
+
+        streakRef.current = nextStreak;
+        scoreRef.current += gained;
+        activeHoleRef.current = null;
+
+        setStreak(nextStreak);
+        setBestCombo((prev) => Math.max(prev, nextStreak));
+        setHits((prev) => prev + 1);
+        setScore(scoreRef.current);
+        setActiveHole(null);
+        clearTimeout(bugHideRef.current);
+
+        triggerFeedback({ index, type: 'hit', points: gained });
+        scheduleNextBug(110);
+      } else {
+        streakRef.current = 0;
+        setStreak(0);
+        setMisses((prev) => prev + 1);
+        triggerFeedback({ index, type: 'miss' });
+      }
+    },
+    [scheduleNextBug, triggerFeedback],
+  );
+
+  // Keyboard support: keys 1-9 whack holes, Space starts a round when idle.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      )
+        return;
+
+      if (activeRef.current && e.key >= '1' && e.key <= '9') {
+        e.preventDefault();
+        handleHolePress(Number(e.key) - 1);
+      } else if (!activeRef.current && (e.code === 'Space' || e.key === ' ')) {
+        if (tag === 'button' || tag === 'a') return;
+        e.preventDefault();
+        startGame();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [handleHolePress, startGame]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  const totalAttempts = hits + misses;
+  const accuracy =
+    totalAttempts > 0 ? Math.round((hits / totalAttempts) * 100) : 100;
+  const timePct = (timeLeft / GAME_DURATION) * 100;
+  const comboChipClass =
+    multiplier >= 4
+      ? 'sapp-chip-terra'
+      : multiplier === 3
+        ? 'sapp-chip-sage'
+        : multiplier === 2
+          ? 'sapp-chip-brass'
+          : 'sapp-chip-neutral';
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
-        title="Debugger | Fezcodex"
-        description="Protocol for real-time bug remediation and latency testing."
+        title="Whack-a-Bug | Fezcodex"
+        description="Test your reflexes by squashing bugs on a 3x3 board with Chill, Normal, and Turbo speeds plus combo multipliers."
         keywords={['Fezcodex', 'whack a bug', 'game', 'reflexes', 'fun']}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon
-              weight="bold"
-              className="transition-transform group-hover:-translate-x-1"
-            />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="Debugger"
-                slug="wab"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                System remediation protocol. Identify and neutralize structural
-                anomalies within the neural grid before system stability is
-                compromised.
-              </p>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">ARCADE · REFLEX</p>
+            <h1 className="std-title">Whack-a-bug</h1>
+            <p className="std-intro">
+              Squash bugs as they pop out of the board before the 30-second
+              clock runs out. Chain consecutive hits to raise your combo
+              multiplier up to 4×.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <div
+              className="sapp-tabs"
+              role="group"
+              aria-label="Difficulty speed"
+            >
+              {DIFFICULTIES.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="sapp-tab"
+                  aria-pressed={difficultyId === preset.id}
+                  disabled={gameActive}
+                  onClick={() => handleDifficultyChange(preset.id)}
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Dashboard */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-10">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                <TargetIcon weight="fill" />
-                Session_Stats
-              </h3>
+        <div className="sapp-grid">
+          <section
+            className="sapp-stage std-flow wab-stage"
+            aria-labelledby="wab-board-heading"
+          >
+            <StudioFlow />
+            <StudioShapes />
+            <h2 id="wab-board-heading" className="sapp-sr">
+              Game board
+            </h2>
 
-              <div className="space-y-8">
-                <div className="flex justify-between items-end border-b border-white/5 pb-4">
-                  <span className="font-mono text-[10px] text-gray-500 uppercase tracking-widest">
-                    Bugs_Neutralized
-                  </span>
-                  <span className="text-4xl font-black text-emerald-500">
-                    {score}
-                  </span>
-                </div>
-                <div className="flex justify-between items-end border-b border-white/5 pb-4">
-                  <span className="font-mono text-[10px] text-gray-500 uppercase tracking-widest">
-                    Temporal_Remaining
-                  </span>
-                  <span
-                    className={`text-4xl font-black ${timeLeft <= 5 ? 'text-red-500 animate-pulse' : 'text-white'}`}
-                  >
-                    {timeLeft}s
-                  </span>
-                </div>
+            <div className="wab-hud">
+              <div className="wab-hud-group">
+                <span className="sapp-chip sapp-chip-neutral">
+                  Score: {score}
+                </span>
+                <span className={`sapp-chip ${comboChipClass}`}>
+                  <FireIcon weight="fill" size={14} aria-hidden="true" />
+                  {multiplier}× combo{streak > 0 ? ` (${streak})` : ''}
+                </span>
               </div>
 
-              {!gameActive ? (
-                <button
-                  onClick={startGame}
-                  className="w-full py-6 bg-white text-black font-black uppercase tracking-widest text-sm hover:bg-emerald-500 transition-all rounded-sm shadow-[0_0_30px_rgba(255,255,255,0.05)] flex items-center justify-center gap-3"
-                >
-                  <ArrowsClockwiseIcon weight="bold" size={20} />
-                  {timeLeft === 0 ? 'Restart Session' : 'Initialize Protocol'}
-                </button>
-              ) : (
-                <div className="py-6 border border-emerald-500/20 bg-emerald-500/5 rounded-sm flex items-center justify-center gap-3">
-                  <div className="w-2 h-2 bg-emerald-500 rounded-full animate-ping" />
-                  <span className="font-mono text-[10px] text-emerald-500 font-black uppercase tracking-widest">
-                    System_Remediation_Active
-                  </span>
+              <span
+                className={`sapp-chip ${timeLeft <= 5 && gameActive ? 'sapp-chip-terra' : 'sapp-chip-neutral'}`}
+              >
+                <TimerIcon weight="bold" size={14} aria-hidden="true" />
+                {timeLeft}s
+              </span>
+            </div>
+
+            <div className="wab-timer-track" aria-hidden="true">
+              <div
+                className={`wab-timer-fill${timeLeft <= 5 && gameActive ? ' is-low' : ''}`}
+                style={{ width: `${timePct}%` }}
+              />
+            </div>
+
+            <div className="wab-board-wrap">
+              <div className="wab-board" role="group" aria-label="3 by 3 board">
+                {Array.from({ length: HOLE_COUNT }, (_, index) => {
+                  const hasBug = activeHole === index;
+                  const isHit =
+                    feedback?.index === index && feedback.type === 'hit';
+                  const isMiss =
+                    feedback?.index === index && feedback.type === 'miss';
+                  return (
+                    <button
+                      key={index}
+                      type="button"
+                      disabled={!gameActive}
+                      onPointerDown={(e) => {
+                        if (e.button === 0) handleHolePress(index);
+                      }}
+                      onKeyDown={(e) => {
+                        if (
+                          (e.key === 'Enter' || e.key === ' ') &&
+                          !e.repeat
+                        ) {
+                          e.preventDefault();
+                          handleHolePress(index);
+                        }
+                      }}
+                      aria-label={`Hole ${index + 1}${hasBug ? ', bug active' : ''}`}
+                      className={`wab-hole${hasBug ? ' is-active' : ''}${isHit ? ' is-hit' : ''}${isMiss ? ' is-miss' : ''}`}
+                    >
+                      <span className="wab-hole-key" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <span className="wab-hole-nest" aria-hidden="true" />
+                      {hasBug && (
+                        <span className="wab-bug" aria-hidden="true">
+                          <BugIcon size={46} weight="fill" />
+                        </span>
+                      )}
+                      {isHit && (
+                        <span className="wab-pop-score" aria-hidden="true">
+                          +{feedback.points}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {roundEnded && !gameActive && (
+                <div className="wab-overlay" role="status" aria-live="polite">
+                  {isNewBest && (
+                    <span className="sapp-chip sapp-chip-sage">
+                      <TrophyIcon weight="fill" size={14} aria-hidden="true" />
+                      New {difficulty.label} high score
+                    </span>
+                  )}
+                  <h3>Time&apos;s up</h3>
+                  <p className="wab-overlay-score">{score}</p>
+                  <div className="wab-overlay-meta">
+                    <span className="sapp-chip sapp-chip-neutral">
+                      {hits} squashed
+                    </span>
+                    <span className="sapp-chip sapp-chip-neutral">
+                      {accuracy}% accuracy
+                    </span>
+                    <span className="sapp-chip sapp-chip-brass">
+                      Best streak: {bestCombo}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="sapp-btn-main"
+                    onClick={startGame}
+                  >
+                    <ArrowsClockwiseIcon
+                      weight="bold"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                    Play again
+                  </button>
                 </div>
               )}
             </div>
 
-            <div className="p-8 border border-white/10 bg-white/[0.01] rounded-sm">
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] leading-relaxed text-gray-500">
-                Operational speed is critical. Bugs mutate rapidly within the
-                local environment. Failure to neutralize within the temporal
-                window results in system-wide latency.
-              </p>
+            <div className="wab-stage-foot">
+              <p className="wab-preset-note">{difficulty.note}</p>
+              {!gameActive ? (
+                <button
+                  type="button"
+                  className="sapp-btn-main"
+                  onClick={startGame}
+                >
+                  <PlayIcon weight="fill" size={16} aria-hidden="true" />
+                  {roundEnded ? 'Play again' : 'Start round'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="sapp-btn-glass"
+                  onClick={stopGame}
+                >
+                  <StopIcon weight="fill" size={15} aria-hidden="true" />
+                  End round
+                </button>
+              )}
             </div>
-          </div>
+          </section>
 
-          {/* Grid Area */}
-          <div className="lg:col-span-8">
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 md:p-12 rounded-sm overflow-hidden min-h-[600px] flex items-center justify-center">
-              <div className="absolute inset-0 opacity-[0.03] pointer-events-none grayscale">
-                <GenerativeArt
-                  seed={appName + gameActive + timeLeft}
-                  className="w-full h-full"
-                />
+          <div className="sapp-stack">
+            <section className="sapp-card" aria-labelledby="wab-stats-heading">
+              <div className="sapp-card-head">
+                <h2 id="wab-stats-heading">Session stats</h2>
+                <span className="sapp-chip sapp-chip-sage">
+                  <TrophyIcon weight="fill" size={14} aria-hidden="true" />
+                  Best ({difficulty.label}): {currentBest}
+                </span>
               </div>
 
-              <div className="relative z-10 grid grid-cols-3 gap-4 md:gap-8 max-w-2xl w-full">
-                {Array.from({ length: HOLE_COUNT }).map((_, index) => (
-                  <div
-                    key={index}
-                    onClick={() => handleWhack(index)}
-                    className={`
-                      aspect-square border-4 transition-all duration-200 flex items-center justify-center relative overflow-hidden
-                      ${activeHole === index ? 'border-emerald-500 bg-emerald-500/10 cursor-pointer shadow-[inset_0_0_30px_rgba(16,185,129,0.1)]' : 'border-white/5 bg-black/20 cursor-default'}
-                    `}
-                  >
-                    <AnimatePresence>
-                      {activeHole === index && (
-                        <motion.div
-                          initial={{ y: 50, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          exit={{ y: 50, opacity: 0 }}
-                          transition={{ type: 'spring', damping: 12 }}
-                          className="text-red-500"
-                        >
-                          <BugIcon
-                            size={64}
-                            weight="fill"
-                            className="drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]"
-                          />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Score</dt>
+                  <dd>{score}</dd>
+                </div>
+                <div>
+                  <dt>Squashed</dt>
+                  <dd>{hits}</dd>
+                </div>
+                <div>
+                  <dt>Best streak</dt>
+                  <dd>{bestCombo}</dd>
+                </div>
+                <div>
+                  <dt>Accuracy</dt>
+                  <dd>{totalAttempts > 0 ? `${accuracy}%` : '—'}</dd>
+                </div>
+              </dl>
 
-                    {/* Grid Pattern Background for Holes */}
-                    <div
-                      className="absolute inset-0 opacity-10 pointer-events-none"
-                      style={{
-                        backgroundImage:
-                          'radial-gradient(circle, white 1px, transparent 1px)',
-                        backgroundSize: '8px 8px',
-                      }}
-                    />
+              <div className="sapp-sunken">
+                <span className="sapp-label">High scores by speed</span>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '8px',
+                    marginTop: '6px',
+                  }}
+                >
+                  {DIFFICULTIES.map((preset) => (
+                    <span
+                      key={preset.id}
+                      className={`sapp-chip ${preset.id === difficultyId ? 'sapp-chip-brass' : 'sapp-chip-neutral'}`}
+                    >
+                      {preset.label}: {highScores[preset.id] || 0}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="sapp-card" aria-labelledby="wab-combo-heading">
+              <div className="sapp-card-head">
+                <h2 id="wab-combo-heading">Combo multiplier</h2>
+                <span className={`sapp-chip ${comboChipClass}`}>
+                  Current: {multiplier}×
+                </span>
+              </div>
+              <div className="wab-combo-ladder">
+                {COMBO_TIERS.map((tier) => (
+                  <div
+                    key={tier.mult}
+                    className={`wab-combo-step${multiplier === tier.mult ? ' is-current' : ''}`}
+                  >
+                    <strong>{tier.mult}×</strong>
+                    <span>{tier.label}</span>
                   </div>
                 ))}
               </div>
-
-              {!gameActive && timeLeft === 0 && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="absolute inset-0 z-20 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-12 text-center"
-                >
-                  <div className="space-y-6">
-                    <span className="font-mono text-xs text-red-500 font-bold uppercase tracking-[0.5em]">
-                      {'//'} SESSION_TERMINATED
-                    </span>
-                    <h2 className="text-6xl md:text-8xl font-black text-white uppercase tracking-tighter">
-                      Overload
-                    </h2>
-                    <div className="p-8 border border-white/10 bg-white/5 inline-block rounded-sm">
-                      <p className="font-mono text-gray-500 uppercase tracking-widest text-xs mb-2">
-                        Final_Mitigation_Count
-                      </p>
-                      <p className="text-5xl font-black text-emerald-500">
-                        {score}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </div>
+              <p className="wab-preset-note">
+                Missing a hole or letting a bug slip back down resets your
+                streak to 1×. Click directly or press keys{' '}
+                <kbd className="sapp-kbd">1</kbd>–
+                <kbd className="sapp-kbd">9</kbd> to whack.
+              </p>
+            </section>
           </div>
         </div>
-
-        <footer className="mt-32 pt-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-gray-600 font-mono text-[10px] uppercase tracking-[0.3em]">
-          <span>Fezcodex_Mitigation_Module_v0.6.1</span>
-          <span className="text-gray-800">
-            REMEDIATION_STATUS // {gameActive ? 'IN_PROGRESS' : 'STANDBY'}
-          </span>
-        </footer>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
