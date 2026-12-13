@@ -1,0 +1,152 @@
+/* JSON Generator — Studio (Daylight) app styles. Extends StudioApp.css. */
+
+.jgen-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.jgen-template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.jgen-template-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.jgen-template-btn:hover {
+  background: #eae6dd;
+}
+
+.jgen-template-btn[aria-pressed='true'] {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.jgen-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.jgen-slider-val {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.jgen-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.jgen-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.jgen-toggles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.jgen-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.jgen-stage-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.jgen-output-wrap {
+  background: #ffffffeb;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.jgen-output {
+  margin: 0;
+  padding: 20px 22px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.84rem;
+  line-height: 1.62;
+  color: var(--std-fg);
+  min-height: 400px;
+  max-height: 580px;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.jgen-stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.jgen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.jgen-hints {
+  font-size: 0.8125rem;
+  color: #4a433c;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 960px) {
+  .jgen-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .jgen-template-grid,
+  .jgen-field-grid,
+  .jgen-toggles-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
