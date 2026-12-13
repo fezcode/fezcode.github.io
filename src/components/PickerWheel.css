@@ -1,0 +1,343 @@
+/* Picker Wheel — Studio (Daylight) styles */
+
+.pwheel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.pwheel-stage {
+  align-items: center;
+  min-height: 580px;
+}
+
+.pwheel-stage-top {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pwheel-dial-wrap {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1 / 1;
+  margin: 6px auto 4px;
+  display: grid;
+  place-items: center;
+}
+
+.pwheel-pin {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 28px solid var(--std-terra);
+  filter: drop-shadow(0 4px 6px #16130f33);
+}
+
+.pwheel-pin::after {
+  content: '';
+  position: absolute;
+  top: -31px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--std-panel);
+  box-shadow: 0 0 0 2px var(--std-terra);
+}
+
+.pwheel-canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--std-panel);
+  box-shadow:
+    0 0 0 8px #ffffffd9,
+    0 24px 48px -26px #53331c55;
+  display: block;
+}
+
+.pwheel-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: var(--std-fg);
+  color: #fff;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 20;
+  box-shadow: 0 12px 26px -10px #16130f99;
+  transition:
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 160ms ease,
+    opacity 160ms ease;
+}
+
+.pwheel-hub:hover:not(:disabled) {
+  background: var(--std-terra);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.pwheel-hub:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.pwheel-hub:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pwheel-result {
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: #ffffffd6;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pwheel-result-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pwheel-result-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.pwheel-result-name {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--std-fg);
+  word-break: break-word;
+}
+
+.pwheel-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pwheel-stage-foot {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: #4a433c;
+}
+
+/* Controls & Options */
+.pwheel-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pwheel-add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.pwheel-add-row .sapp-input {
+  flex: 1;
+}
+
+.pwheel-entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 268px;
+  overflow-y: auto;
+}
+
+.pwheel-entry-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  min-width: 0;
+}
+
+.pwheel-entry-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--std-fg);
+}
+
+.pwheel-entry-label span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwheel-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #16130f22;
+}
+
+.pwheel-remove-btn {
+  border: 0;
+  background: transparent;
+  color: var(--std-muted);
+  padding: 4px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 140ms, color 140ms;
+}
+
+.pwheel-remove-btn:hover:not(:disabled) {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.pwheel-remove-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pwheel-bulk-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+}
+
+.pwheel-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* History */
+.pwheel-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.pwheel-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+}
+
+.pwheel-history-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pwheel-history-round {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  flex-shrink: 0;
+}
+
+.pwheel-history-winner {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--std-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwheel-history-time {
+  font-size: 0.78rem;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.pwheel-empty {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--std-muted);
+}
+
+@media (max-width: 960px) {
+  .pwheel-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pwheel-stage {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .pwheel-entry-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pwheel-hub {
+    width: 72px;
+    height: 72px;
+    font-size: 0.9rem;
+  }
+}
