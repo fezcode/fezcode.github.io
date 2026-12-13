@@ -113,6 +113,15 @@ const Layout = ({
     'lounge',
     'hammeros',
     'beetle',
+    'binder',
+    'whdm',
+    'tug',
+    'texticle',
+    'sunroom',
+    'stagecraft',
+    'xboard',
+    'piml.net',
+    'open-desktop-app',
   ].includes(projectSlug);
   const project = projectSlug
     ? projects.find((p) => p.slug === projectSlug)
