@@ -1,94 +1,278 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeftIcon,
   CopySimpleIcon,
+  CheckIcon,
+  DownloadSimpleIcon,
+  TrashIcon,
   CheckCircleIcon,
-  XCircleIcon,
-  BracketsCurlyIcon,
+  WarningCircleIcon,
+  SortAscendingIcon,
+  ArrowBendUpLeftIcon,
+  InfoIcon,
 } from '@phosphor-icons/react';
 import { useToast } from '../../hooks/useToast';
 import Seo from '../../components/Seo';
-import GenerativeArt from '../../components/GenerativeArt';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import '../../styles/StudioApp.css';
+import './JsonFormatter.css';
+
+const FORMAT_MODES = [
+  { id: '2', label: '2 spaces', indent: 2 },
+  { id: '4', label: '4 spaces', indent: 4 },
+  { id: 'tab', label: 'Tab', indent: '\t' },
+  { id: 'minify', label: 'Minify', indent: null },
+];
+
+const SAMPLES = [
+  {
+    id: 'api',
+    label: 'API response',
+    raw: '{"status":"ok","timestamp":"2025-12-21T14:30:00Z","meta":{"page":1,"total":2,"cached":false},"users":[{"id":102,"name":"Clara","roles":["editor","reviewer"],"active":true},{"id":101,"name":"Soren","roles":["admin"],"active":true}]}',
+  },
+  {
+    id: 'manifest',
+    label: 'Package',
+    raw: JSON.stringify(
+      {
+        name: 'fezcodex-studio',
+        version: '2.4.0',
+        private: true,
+        scripts: {
+          dev: 'vite',
+          build: 'vite build',
+          lint: 'eslint src',
+        },
+        keywords: ['studio', 'daylight', 'json', 'tools'],
+      },
+      null,
+      2,
+    ),
+  },
+  {
+    id: 'nested',
+    label: 'Nested config',
+    raw: JSON.stringify(
+      {
+        theme: {
+          name: 'Daylight',
+          palette: {
+            paper: '#faf9f6',
+            ink: '#16130f',
+            sage: '#3f7a5c',
+            terracotta: '#c96442',
+          },
+          typography: {
+            display: 'Studio Display',
+            body: 'Studio Inter',
+            scale: [14, 16, 20, 28, 44],
+          },
+        },
+        flags: {
+          reduceMotion: false,
+          shortcuts: true,
+          beta: null,
+        },
+      },
+      null,
+      2,
+    ),
+  },
+];
+
+function sortKeysDeep(value) {
+  if (Array.isArray(value)) {
+    return value.map(sortKeysDeep);
+  }
+  if (value !== null && typeof value === 'object') {
+    return Object.keys(value)
+      .sort((a, b) => a.localeCompare(b))
+      .reduce((acc, key) => {
+        acc[key] = sortKeysDeep(value[key]);
+        return acc;
+      }, {});
+  }
+  return value;
+}
+
+function inspectJson(value) {
+  let keys = 0;
+  let maxDepth = 0;
+
+  const walk = (node, depth) => {
+    if (depth > maxDepth) maxDepth = depth;
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        walk(item, depth + 1);
+      }
+    } else if (node !== null && typeof node === 'object') {
+      const entries = Object.entries(node);
+      keys += entries.length;
+      for (const [, v] of entries) {
+        walk(v, depth + 1);
+      }
+    }
+  };
+
+  walk(value, 1);
+
+  const rootType = Array.isArray(value)
+    ? `Array (${value.length})`
+    : value === null
+      ? 'Null'
+      : typeof value === 'object'
+        ? `Object (${Object.keys(value).length})`
+        : typeof value;
+
+  return { keys, depth: maxDepth, rootType };
+}
+
+function getErrorLocation(raw, message) {
+  const posMatch = /position\s+(\d+)/i.exec(message || '');
+  if (!posMatch) return null;
+  const pos = Number(posMatch[1]);
+  if (!Number.isFinite(pos) || pos < 0 || pos > raw.length) return null;
+  const slice = raw.slice(0, pos);
+  const lines = slice.split('\n');
+  return {
+    line: lines.length,
+    column: lines[lines.length - 1].length + 1,
+  };
+}
+
+function formatBytes(str) {
+  if (!str) return '0 B';
+  const bytes = new Blob([str]).size;
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+function countLines(str) {
+  if (!str) return 0;
+  return str.split(/\r?\n/).length;
+}
 
 const JsonFormatterPage = () => {
-  const appName = 'JSON Formatter';
-
   const { addToast } = useToast();
-  const [jsonInput, setJsonInput] = useState('');
-  const [jsonOutput, setJsonOutput] = useState('');
-  const [validationMessage, setValidationMessage] = useState('');
-  const [isValid, setIsValid] = useState(null);
+  const [jsonInput, setJsonInput] = useState(SAMPLES[0].raw);
+  const [formatMode, setFormatMode] = useState('2');
+  const [sortKeys, setSortKeys] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
 
-  const formatJson = useCallback(() => {
-    setValidationMessage('');
-    setIsValid(null);
-    if (!jsonInput.trim()) {
-      setJsonOutput('');
-      addToast({
-        title: 'Info',
-        message: 'Insert JSON sequence for processing.',
-      });
-      return;
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+  const analysis = useMemo(() => {
+    const trimmed = jsonInput.trim();
+    if (!trimmed) {
+      return {
+        status: 'empty',
+        output: '',
+        error: null,
+        location: null,
+        stats: { keys: 0, depth: 0, rootType: '—' },
+      };
     }
+
     try {
       const parsed = JSON.parse(jsonInput);
-      setJsonOutput(JSON.stringify(parsed, null, 2));
-      setIsValid(true);
-      addToast({ title: 'Success', message: 'Data structure optimized.' });
-    } catch (error) {
-      setJsonOutput('');
-      setIsValid(false);
-      setValidationMessage(error.message);
-      addToast({
-        title: 'Error',
-        message: 'Structural corruption detected.',
-        type: 'error',
-      });
-    }
-  }, [jsonInput, addToast]);
+      const prepared = sortKeys ? sortKeysDeep(parsed) : parsed;
+      const modeObj =
+        FORMAT_MODES.find((m) => m.id === formatMode) || FORMAT_MODES[0];
+      const output =
+        modeObj.indent === null
+          ? JSON.stringify(prepared)
+          : JSON.stringify(prepared, null, modeObj.indent);
 
-  const validateJson = useCallback(() => {
-    setJsonOutput('');
-    if (!jsonInput.trim()) {
-      setIsValid(null);
-      addToast({
-        title: 'Info',
-        message: 'Insert JSON sequence for validation.',
-      });
-      return;
+      return {
+        status: 'valid',
+        output,
+        error: null,
+        location: null,
+        stats: inspectJson(prepared),
+      };
+    } catch (err) {
+      const msg = err?.message || 'Invalid JSON syntax.';
+      return {
+        status: 'error',
+        output: '',
+        error: msg,
+        location: getErrorLocation(jsonInput, msg),
+        stats: { keys: 0, depth: 0, rootType: '—' },
+      };
     }
-    try {
-      JSON.parse(jsonInput);
-      setIsValid(true);
-      setValidationMessage('Sequence verified. No errors found.');
-      addToast({ title: 'Verified', message: 'JSON integrity confirmed.' });
-    } catch (error) {
-      setIsValid(false);
-      setValidationMessage(error.message);
-      addToast({
-        title: 'Error',
-        message: 'Validation failed.',
-        type: 'error',
-      });
-    }
-  }, [jsonInput, addToast]);
+  }, [jsonInput, formatMode, sortKeys]);
 
-  const copyToClipboard = useCallback(() => {
-    const textToCopy = jsonOutput || jsonInput;
-    if (textToCopy.trim()) {
-      navigator.clipboard.writeText(textToCopy);
-      addToast({ title: 'Copied', message: 'Data stored in clipboard.' });
-    }
-  }, [jsonInput, jsonOutput, addToast]);
+  const handleLoadSample = (sample) => {
+    setJsonInput(sample.raw);
+    addToast({
+      title: 'Sample loaded',
+      message: `Loaded "${sample.label}" JSON.`,
+      duration: 1800,
+    });
+  };
+
+  const handleApplyToInput = useCallback(() => {
+    if (!analysis.output) return;
+    setJsonInput(analysis.output);
+    addToast({
+      title: 'Editor updated',
+      message: 'Replaced input with the formatted JSON.',
+      duration: 1800,
+    });
+  }, [analysis.output, addToast]);
+
+  const handleClear = () => {
+    setJsonInput('');
+  };
+
+  const handleCopy = useCallback(() => {
+    const text = analysis.output || jsonInput;
+    if (!text.trim()) return;
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
+      addToast({
+        title: 'Copied',
+        message: 'Formatted JSON copied to clipboard.',
+        duration: 2000,
+      });
+    });
+  }, [analysis.output, jsonInput, addToast]);
+
+  const handleDownload = useCallback(() => {
+    if (!analysis.output) return;
+    const blob = new Blob([analysis.output], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = formatMode === 'minify' ? 'data.min.json' : 'formatted.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    addToast({
+      title: 'Downloaded',
+      message: `Saved ${formatMode === 'minify' ? 'data.min.json' : 'formatted.json'}.`,
+      duration: 2000,
+    });
+  }, [analysis.output, formatMode, addToast]);
+
+  const inLines = countLines(jsonInput);
+  const outLines = countLines(analysis.output);
+  const outBytesLabel = formatBytes(analysis.output || jsonInput);
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="JSON Formatter | Fezcodex"
-        description="Protocol for structural validation and visual optimization of JSON data sequences."
+        description="Format, minify, sort keys, and validate JSON right in your browser with live depth and size stats."
         keywords={[
           'Fezcodex',
           'JSON formatter',
@@ -97,170 +281,258 @@ const JsonFormatterPage = () => {
           'JSON tool',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon
-              weight="bold"
-              className="transition-transform group-hover:-translate-x-1"
-            />
-            <span>Applications</span>
-          </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="JSON Formatter"
-                slug="jf"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Structural mapping protocol. Verify data integrity and optimize
-                visual hierarchy within JSON sequences.
-              </p>
-            </div>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
+
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">DATA · FORMATTING &amp; VALIDATION</p>
+            <h1 className="std-title">JSON formatter</h1>
+            <p className="std-intro">
+              Beautify, minify, sort object keys, and catch syntax issues
+              instantly. Everything stays local in your browser.
+            </p>
+          </div>
+
+          <div className="sapp-head-actions">
+            {analysis.status === 'valid' && (
+              <span className="sapp-chip sapp-chip-sage" role="status">
+                <CheckCircleIcon weight="fill" size={15} aria-hidden="true" />
+                Valid JSON · {analysis.stats.rootType}
+              </span>
+            )}
+            {analysis.status === 'error' && (
+              <span className="sapp-chip sapp-chip-terra" role="status">
+                <WarningCircleIcon weight="fill" size={15} aria-hidden="true" />
+                Invalid JSON
+              </span>
+            )}
+            {analysis.status === 'empty' && (
+              <span className="sapp-chip sapp-chip-neutral" role="status">
+                Waiting for JSON
+              </span>
+            )}
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Editor Column */}
-          <div className="lg:col-span-8 space-y-12">
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 md:p-12 rounded-sm overflow-hidden group">
-              <div className="absolute inset-0 opacity-[0.03] pointer-events-none grayscale">
-                <GenerativeArt
-                  seed={appName + jsonInput.length}
-                  className="w-full h-full"
-                />
+        <section
+          className="sapp-stage std-flow"
+          aria-label="Formatting options and JSON statistics"
+        >
+          <StudioFlow />
+          <StudioShapes />
+
+          <div className="jf-stage-top">
+            <div className="jf-stage-controls">
+              <div className="sapp-tabs" role="group" aria-label="Indent style">
+                {FORMAT_MODES.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className="sapp-tab"
+                    aria-pressed={formatMode === m.id}
+                    onClick={() => setFormatMode(m.id)}
+                  >
+                    {m.label}
+                  </button>
+                ))}
               </div>
 
-              <div className="relative z-10 space-y-8">
-                <div className="space-y-4">
-                  <label className="font-mono text-[10px] text-gray-500 uppercase tracking-widest flex items-center gap-2">
-                    <span className="h-px w-4 bg-gray-800" /> Data_Input_Stream
-                  </label>
-                  <textarea
-                    rows="12"
-                    className="w-full p-8 bg-black/40 border border-white/5 rounded-sm font-mono text-sm leading-relaxed focus:border-emerald-500/50 focus:ring-0 transition-all resize-none shadow-inner"
-                    value={jsonInput}
-                    onChange={(e) => setJsonInput(e.target.value)}
-                    placeholder="Enter your JSON sequence here..."
-                  />
-                </div>
-
-                <div className="flex flex-wrap gap-4">
-                  <button
-                    onClick={formatJson}
-                    className="px-8 py-4 bg-white text-black hover:bg-emerald-500 transition-all font-mono uppercase tracking-widest text-xs font-black rounded-sm"
-                  >
-                    Format Sequence
-                  </button>
-                  <button
-                    onClick={validateJson}
-                    className="px-8 py-4 border border-white/10 hover:bg-white/[0.05] transition-all font-mono uppercase tracking-widest text-xs font-bold rounded-sm"
-                  >
-                    Verify Integrity
-                  </button>
-                </div>
-              </div>
+              <button
+                type="button"
+                className="jf-sort-pill"
+                aria-pressed={sortKeys}
+                onClick={() => setSortKeys((v) => !v)}
+              >
+                <SortAscendingIcon weight="bold" size={16} aria-hidden="true" />
+                Sort keys {sortKeys ? 'on' : 'off'}
+              </button>
             </div>
 
-            <AnimatePresence>
-              {(jsonOutput || isValid !== null) && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  className="space-y-8"
+            <div className="jf-presets" aria-label="Sample JSON presets">
+              <span className="jf-presets-label">Samples</span>
+              {SAMPLES.map((sample) => (
+                <button
+                  key={sample.id}
+                  type="button"
+                  className="sapp-btn-glass"
+                  onClick={() => handleLoadSample(sample)}
                 >
-                  {isValid !== null && (
-                    <div
-                      className={`p-6 border rounded-sm flex items-center gap-4 ${isValid ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}
-                    >
-                      {isValid ? (
-                        <CheckCircleIcon size={24} weight="fill" />
-                      ) : (
-                        <XCircleIcon size={24} weight="fill" />
-                      )}
-                      <span className="font-mono text-xs uppercase tracking-widest font-black">
-                        {isValid
-                          ? 'Structure Verified'
-                          : `Corruption Detected: ${validationMessage}`}
-                      </span>
-                    </div>
-                  )}
-
-                  {jsonOutput && (
-                    <div className="relative group border border-emerald-500/20 bg-emerald-500/[0.02] p-8 md:p-12 rounded-sm overflow-hidden">
-                      <div className="flex justify-between items-center mb-6">
-                        <label className="font-mono text-[10px] text-emerald-500 uppercase tracking-widest font-black flex items-center gap-2">
-                          <span className="h-px w-4 bg-emerald-500/20" />{' '}
-                          Optimized_Output
-                        </label>
-                        <button
-                          onClick={copyToClipboard}
-                          className="text-emerald-500 hover:text-white transition-colors"
-                          title="Copy to Clipboard"
-                        >
-                          <CopySimpleIcon size={24} weight="bold" />
-                        </button>
-                      </div>
-                      <textarea
-                        rows="12"
-                        className="w-full p-0 bg-transparent border-none font-mono text-sm leading-relaxed text-emerald-400 focus:ring-0 resize-none"
-                        value={jsonOutput}
-                        readOnly
-                      />
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Sidebar Column */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-8 flex items-center gap-2">
-                <BracketsCurlyIcon weight="fill" />
-                Processing_Notes
-              </h3>
-              <div className="space-y-6">
-                <p className="text-[10px] font-mono uppercase tracking-[0.2em] leading-relaxed text-gray-500">
-                  All structural modifications are executed client-side. No data
-                  fragments leave your local environment.
-                </p>
-                <div className="pt-6 border-t border-white/5 space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[10px] font-mono text-gray-600 uppercase">
-                      Privacy
-                    </span>
-                    <span className="text-[10px] font-mono text-emerald-500 uppercase font-black">
-                      Encrypted_Local
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[10px] font-mono text-gray-600 uppercase">
-                      Engine
-                    </span>
-                    <span className="text-[10px] font-mono text-white uppercase font-black">
-                      JSON_V8
-                    </span>
-                  </div>
-                </div>
-              </div>
+                  {sample.label}
+                </button>
+              ))}
             </div>
           </div>
+
+          <dl className="jf-stage-stats">
+            <div>
+              <dt>Keys</dt>
+              <dd>{analysis.status === 'valid' ? analysis.stats.keys : '—'}</dd>
+            </div>
+            <div>
+              <dt>Max depth</dt>
+              <dd>
+                {analysis.status === 'valid' ? analysis.stats.depth : '—'}
+              </dd>
+            </div>
+            <div>
+              <dt>Output size</dt>
+              <dd>{analysis.status === 'valid' ? outBytesLabel : '—'}</dd>
+            </div>
+            <div>
+              <dt>Lines</dt>
+              <dd>{analysis.status === 'valid' ? outLines : '—'}</dd>
+            </div>
+          </dl>
+        </section>
+
+        {analysis.error && (
+          <div className="jf-error-banner" role="alert">
+            <WarningCircleIcon weight="fill" size={20} aria-hidden="true" />
+            <div>
+              <p className="jf-error-title">
+                JSON syntax error
+                {analysis.location
+                  ? ` near line ${analysis.location.line}, column ${analysis.location.column}`
+                  : ''}
+              </p>
+              <p className="jf-error-detail">{analysis.error}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="sapp-grid-even jf-workspace">
+          <section className="sapp-card jf-editor-card">
+            <div className="sapp-card-head">
+              <h2>Raw input</h2>
+              <div className="jf-card-actions">
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={handleApplyToInput}
+                  disabled={!analysis.output}
+                  title="Replace the input with the formatted output"
+                >
+                  <ArrowBendUpLeftIcon
+                    weight="bold"
+                    size={14}
+                    aria-hidden="true"
+                  />
+                  Apply formatted
+                </button>
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={handleClear}
+                  disabled={!jsonInput}
+                >
+                  <TrashIcon weight="bold" size={14} aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              value={jsonInput}
+              onChange={(e) => setJsonInput(e.target.value)}
+              className="sapp-textarea is-mono jf-textarea"
+              spellCheck={false}
+              aria-label="Raw JSON input"
+              placeholder='Paste JSON here, e.g. {"hello": "world"}'
+            />
+
+            <div className="jf-card-foot">
+              <span>
+                {inLines} {inLines === 1 ? 'line' : 'lines'} ·{' '}
+                {formatBytes(jsonInput)}
+              </span>
+              <span>Validates automatically</span>
+            </div>
+          </section>
+
+          <section className="sapp-card jf-editor-card">
+            <div className="sapp-card-head">
+              <h2>Formatted output</h2>
+              <div className="jf-card-actions">
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={handleCopy}
+                  disabled={!analysis.output}
+                >
+                  {copied ? (
+                    <>
+                      <CheckIcon weight="bold" size={14} aria-hidden="true" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <CopySimpleIcon
+                        weight="bold"
+                        size={14}
+                        aria-hidden="true"
+                      />
+                      Copy
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={handleDownload}
+                  disabled={!analysis.output}
+                >
+                  <DownloadSimpleIcon
+                    weight="bold"
+                    size={14}
+                    aria-hidden="true"
+                  />
+                  Download
+                </button>
+              </div>
+            </div>
+
+            <pre
+              className={`jf-output${analysis.output ? '' : ' is-empty'}${formatMode === 'minify' ? ' is-minified' : ''}`}
+              aria-live="polite"
+            >
+              {analysis.output ||
+                (analysis.error
+                  ? 'Fix the syntax error on the left to preview the formatted JSON.'
+                  : 'Your formatted JSON will appear here.')}
+            </pre>
+
+            <div className="jf-card-foot">
+              <span>
+                {outLines} {outLines === 1 ? 'line' : 'lines'} ·{' '}
+                {formatBytes(analysis.output)}
+              </span>
+              <span>
+                {FORMAT_MODES.find((m) => m.id === formatMode)?.label}
+                {sortKeys ? ' · keys sorted' : ''}
+              </span>
+            </div>
+          </section>
         </div>
 
-        <footer className="mt-32 pt-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-gray-600 font-mono text-[10px] uppercase tracking-[0.3em]">
-          <span>Fezcodex_Data_Loom_v0.6.1</span>
-          <span className="text-gray-800">SCHEMA_VERIFIED // STABLE</span>
-        </footer>
+        <div className="sapp-bar jf-note-bar">
+          <p className="jf-note-text">
+            <InfoIcon
+              weight="bold"
+              size={16}
+              aria-hidden="true"
+              style={{ verticalAlign: '-3px', marginRight: '8px' }}
+            />
+            All parsing, sorting, and formatting runs directly inside your
+            browser using native JSON APIs. No payload is uploaded anywhere.
+          </p>
+          <span className="sapp-chip sapp-chip-neutral">Client-side only</span>
+        </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 

@@ -1,0 +1,203 @@
+/* App-specific layout extensions for JSON Formatter (Studio Daylight) */
+
+.jf-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.jf-stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.jf-sort-pill {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: #ffffffc8;
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  transition:
+    background 160ms,
+    color 160ms;
+}
+
+.jf-sort-pill:hover {
+  background: #fff;
+}
+
+.jf-sort-pill[aria-pressed='true'] {
+  background: var(--std-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.jf-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.jf-presets-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  margin-right: 2px;
+}
+
+.jf-stage-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.jf-stage-stats > div {
+  background: #ffffffc8;
+  border-radius: 16px;
+  padding: 12px 15px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.jf-stage-stats dt {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--std-muted);
+}
+
+.jf-stage-stats dd {
+  margin: 2px 0 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.jf-error-banner {
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+  box-shadow: inset 0 0 0 1px #c9644233;
+}
+
+.jf-error-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.jf-error-title {
+  margin: 0 0 2px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.jf-error-detail {
+  margin: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.jf-workspace {
+  margin-top: 16px;
+}
+
+.jf-editor-card {
+  min-height: 480px;
+}
+
+.jf-textarea {
+  flex: 1 1 auto;
+  min-height: 340px;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.jf-output {
+  flex: 1 1 auto;
+  min-height: 340px;
+  margin: 0;
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 2;
+  box-shadow: inset 0 0 0 1px #16130f10;
+}
+
+.jf-output.is-minified {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.jf-output.is-empty {
+  color: var(--std-muted);
+  white-space: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px;
+  font-family: 'Studio Inter', system-ui, sans-serif;
+}
+
+.jf-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.jf-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.jf-note-bar {
+  margin-top: 16px;
+}
+
+.jf-note-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 720px) {
+  .jf-stage-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
