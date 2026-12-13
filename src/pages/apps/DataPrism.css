@@ -1,0 +1,336 @@
+/* Data Prism — app-specific layout & chart surface styles on top of StudioApp.css */
+
+.dp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-bottom: 18px;
+}
+
+.dp-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dp-toolbar-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  margin-right: 4px;
+}
+
+.dp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 350px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.dp-layout.is-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dp-stage {
+  position: relative;
+  gap: 18px;
+}
+
+.dp-stage-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dp-chart-frame {
+  position: relative;
+  z-index: 2;
+  border-radius: 24px;
+  padding: clamp(14px, 2vw, 24px);
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px #16130f12,
+    0 24px 48px -32px #16130f38;
+  transition:
+    background 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.dp-chart-frame.is-ink {
+  background: #181512;
+  box-shadow:
+    inset 0 0 0 1px #ffffff14,
+    0 28px 54px -28px #16130f77;
+}
+
+.dp-chart-canvas {
+  width: 100%;
+  aspect-ratio: 800 / 420;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dp-chart-canvas svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dp-stage-stats {
+  position: relative;
+  z-index: 2;
+}
+
+.dp-stage-stats > div {
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.dp-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dp-palette-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+
+.dp-palette-btn:hover {
+  background: #eae6dd;
+}
+
+.dp-palette-btn[aria-pressed='true'] {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.dp-swatches {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dp-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px #16130f1f;
+}
+
+.dp-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dp-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.dp-slider-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--std-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-color-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dp-color-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.dp-color-input {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.dp-color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.dp-color-input::-webkit-color-swatch {
+  border: 1.5px solid #16130f22;
+  border-radius: 99px;
+}
+
+.dp-node-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.dp-node-card {
+  background: var(--std-sunken);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 0 0 1px #16130f0d;
+}
+
+.dp-node-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dp-node-name {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.dp-node-name:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+
+.dp-icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--std-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.dp-icon-btn:hover:not(:disabled) {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.dp-icon-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.dp-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dp-metric-span {
+  grid-column: span 2;
+}
+
+.dp-metric-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dp-metric-field label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.dp-metric-input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.dp-metric-input.is-accent {
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+  color: #28543d;
+  font-weight: 600;
+}
+
+.dp-metric-input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+
+.dp-divider {
+  height: 1px;
+  background: var(--std-rule);
+  border: 0;
+  margin: 2px 0;
+}
+
+@media (max-width: 980px) {
+  .dp-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
