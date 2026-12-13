@@ -4,221 +4,528 @@ import {
   ArrowLeftIcon,
   DownloadSimpleIcon,
   ArrowsClockwiseIcon,
-  TextTIcon,
-  SelectionIcon,
+  ShuffleIcon,
   PushPinIcon,
   FloppyDiskBackIcon,
-  PlusIcon,
-  MusicNoteIcon,
+  FolderOpenIcon,
   CameraIcon,
-  IdentificationBadgeIcon,
+  TrashIcon,
+  XIcon,
+  PlusIcon,
 } from '@phosphor-icons/react';
 import Seo from '../../components/Seo';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
 import { useToast } from '../../hooks/useToast';
-import CustomDropdown from '../../components/CustomDropdown';
-import CustomSlider from '../../components/CustomSlider';
-import BrutalistDialog from '../../components/BrutalistDialog';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import '../../styles/StudioApp.css';
+import './AlbumCover.css';
 
 const STYLES = [
-  { value: 'brutalist', label: 'BRUTALIST_CHAOS' },
-  { value: 'elite', label: 'ELITE_MINIMAL' },
-  { value: 'glassy', label: 'GLASSY_FLUX' },
-  { value: 'detective', label: 'CONSPIRACY_NOIR' },
-  { value: 'cassette', label: 'CASSETTE_TAPE' },
-  { value: 'vaporwave', label: 'VAPORWAVE_SUNSET' },
-  { value: 'punkZine', label: 'PUNK_ZINE' },
-  { value: 'lofi', label: 'LO_FI_VINYL' },
+  { value: 'studioEditorial', label: 'Studio editorial' },
+  { value: 'elite', label: 'Minimal print' },
+  { value: 'lofi', label: 'Lo-fi vinyl' },
+  { value: 'cassette', label: 'Cassette deck' },
+  { value: 'glassy', label: 'Glassy flux' },
+  { value: 'detective', label: 'Archival noir' },
+  { value: 'punkZine', label: 'Punk zine' },
+  { value: 'vaporwave', label: 'Vaporwave dusk' },
+  { value: 'brutalist', label: 'Technical grid' },
 ];
 
 const BG_MODES = [
-  { value: 'color', label: 'SOLID_COLOR' },
-  { value: 'generative', label: 'GENERATIVE_ART' },
-  { value: 'waves', label: 'ABSTRACT_WAVES' },
-  { value: 'topo', label: 'TOPOGRAPHIC_SCAN' },
-  { value: 'glass', label: 'GLASSY_GRADIENT' },
-  { value: 'cassetteBg', label: 'CASSETTE_DECK' },
-  { value: 'sunsetGrad', label: 'SUNSET_GRADIENT' },
-  { value: 'halftone', label: 'HALFTONE_DOTS' },
-  { value: 'vinyl', label: 'VINYL_GROOVES' },
+  { value: 'editorialArch', label: 'Editorial arch' },
+  { value: 'color', label: 'Solid paper' },
+  { value: 'waves', label: 'Abstract waves' },
+  { value: 'topo', label: 'Topographic rings' },
+  { value: 'vinyl', label: 'Vinyl grooves' },
+  { value: 'halftone', label: 'Halftone dots' },
+  { value: 'cassetteBg', label: 'Cassette window' },
+  { value: 'glass', label: 'Iridescent blur' },
+  { value: 'sunsetGrad', label: 'Sunset horizon' },
+  { value: 'generative', label: 'Geometric blocks' },
 ];
 
 const FONTS = [
-  { value: 'JetBrains Mono', label: 'JETBRAINS_MONO' },
-  { value: 'Space Mono', label: 'SPACE_MONO' },
-  { value: 'Playfair Display', label: 'PLAYFAIR_DISPLAY' },
-  { value: 'Arvo', label: 'ARVO_SERIF' },
-  { value: 'Inter', label: 'INTER_SANS' },
+  { value: 'Playfair Display', label: 'Playfair Display' },
+  { value: 'Inter', label: 'Inter Sans' },
+  { value: 'Arvo', label: 'Arvo Serif' },
+  { value: 'Space Mono', label: 'Space Mono' },
+  { value: 'JetBrains Mono', label: 'JetBrains Mono' },
 ];
 
-const initialInputs = {
+const ALIGN_OPTIONS = [
+  { value: 'left', label: 'Left' },
+  { value: 'center', label: 'Center' },
+  { value: 'right', label: 'Right' },
+  { value: 'vertical', label: 'Vertical' },
+];
+
+const EXPORT_SIZES = [
+  { value: 1500, label: '1500 px' },
+  { value: 3000, label: '3000 px' },
+  { value: 4000, label: '4000 px' },
+];
+
+const FIELD_META = [
+  { key: 'albumTitle', label: 'Album title' },
+  { key: 'artistName', label: 'Artist name' },
+  { key: 'labelName', label: 'Label credit' },
+  { key: 'catalogNo', label: 'Catalog no.' },
+];
+
+const ASSET_LABELS = {
+  barcode: 'Barcode',
+  polaroid: 'Polaroid frame',
+  sticker: 'Vinyl sticker',
+  frame: 'Corner frame',
+};
+
+const STYLE_DEFAULTS = {
+  studioEditorial: {
+    bgMode: 'editorialArch',
+    primaryColor: '#faf7f0',
+    accentColor: '#3f7a5c',
+    titleFont: 'Playfair Display',
+    titleSize: 74,
+    artistFont: 'Inter',
+    artistSize: 22,
+    gridOpacity: 0.04,
+  },
+  elite: {
+    bgMode: 'color',
+    primaryColor: '#f5f2eb',
+    accentColor: '#16130f',
+    titleFont: 'Playfair Display',
+    titleSize: 80,
+    artistFont: 'Inter',
+    artistSize: 20,
+    gridOpacity: 0.04,
+  },
+  lofi: {
+    bgMode: 'vinyl',
+    primaryColor: '#1c1916',
+    accentColor: '#e3b65b',
+    titleFont: 'Playfair Display',
+    titleSize: 66,
+    artistFont: 'Inter',
+    artistSize: 18,
+    gridOpacity: 0.03,
+  },
+  cassette: {
+    bgMode: 'cassetteBg',
+    primaryColor: '#1a1816',
+    accentColor: '#e8d5b7',
+    titleFont: 'Space Mono',
+    titleSize: 54,
+    artistFont: 'Space Mono',
+    artistSize: 18,
+    gridOpacity: 0.05,
+  },
+  glassy: {
+    bgMode: 'glass',
+    primaryColor: '#4f46e5',
+    accentColor: '#ffffff',
+    titleFont: 'Playfair Display',
+    titleSize: 72,
+    artistFont: 'Arvo',
+    artistSize: 22,
+    gridOpacity: 0.06,
+  },
+  detective: {
+    bgMode: 'topo',
+    primaryColor: '#2b1d12',
+    accentColor: '#d2a679',
+    titleFont: 'Arvo',
+    titleSize: 54,
+    artistFont: 'Space Mono',
+    artistSize: 20,
+    gridOpacity: 0.08,
+  },
+  punkZine: {
+    bgMode: 'halftone',
+    primaryColor: '#f5f0e1',
+    accentColor: '#c9362b',
+    titleFont: 'Arvo',
+    titleSize: 70,
+    artistFont: 'JetBrains Mono',
+    artistSize: 22,
+    gridOpacity: 0.06,
+  },
+  vaporwave: {
+    bgMode: 'sunsetGrad',
+    primaryColor: '#1a0533',
+    accentColor: '#ff71ce',
+    titleFont: 'Playfair Display',
+    titleSize: 74,
+    artistFont: 'Inter',
+    artistSize: 20,
+    gridOpacity: 0.04,
+  },
+  brutalist: {
+    bgMode: 'generative',
+    primaryColor: '#16130f',
+    accentColor: '#3f7a5c',
+    titleFont: 'JetBrains Mono',
+    titleSize: 58,
+    artistFont: 'JetBrains Mono',
+    artistSize: 22,
+    gridOpacity: 0.1,
+  },
+};
+
+const CURATED_PRESETS = [
+  {
+    id: 'daylight-press',
+    name: 'Daylight press',
+    style: 'studioEditorial',
+    bgMode: 'editorialArch',
+    primaryColor: '#faf7f0',
+    accentColor: '#3f7a5c',
+    noiseOpacity: 0.06,
+    gridOpacity: 0.04,
+    titleFont: 'Playfair Display',
+    titleSize: 74,
+    artistFont: 'Inter',
+    artistSize: 22,
+  },
+  {
+    id: 'terracotta-note',
+    name: 'Terracotta note',
+    style: 'studioEditorial',
+    bgMode: 'waves',
+    primaryColor: '#f6efe5',
+    accentColor: '#c96442',
+    noiseOpacity: 0.07,
+    gridOpacity: 0.03,
+    titleFont: 'Arvo',
+    titleSize: 68,
+    artistFont: 'Space Mono',
+    artistSize: 20,
+  },
+  {
+    id: 'botanical-sleeve',
+    name: 'Botanical sleeve',
+    style: 'lofi',
+    bgMode: 'topo',
+    primaryColor: '#1d3126',
+    accentColor: '#e6dfd3',
+    noiseOpacity: 0.06,
+    gridOpacity: 0.03,
+    titleFont: 'Playfair Display',
+    titleSize: 72,
+    artistFont: 'Inter',
+    artistSize: 20,
+  },
+  {
+    id: 'brass-evening',
+    name: 'Brass evening',
+    style: 'lofi',
+    bgMode: 'vinyl',
+    primaryColor: '#1c1916',
+    accentColor: '#e3b65b',
+    noiseOpacity: 0.05,
+    gridOpacity: 0.02,
+    titleFont: 'Playfair Display',
+    titleSize: 66,
+    artistFont: 'Inter',
+    artistSize: 18,
+  },
+  {
+    id: 'cassette-demo',
+    name: 'Cassette demo',
+    style: 'cassette',
+    bgMode: 'cassetteBg',
+    primaryColor: '#1a1816',
+    accentColor: '#e8d5b7',
+    noiseOpacity: 0.08,
+    gridOpacity: 0.04,
+    titleFont: 'Space Mono',
+    titleSize: 54,
+    artistFont: 'Space Mono',
+    artistSize: 18,
+  },
+  {
+    id: 'zine-issue',
+    name: 'Zine issue',
+    style: 'punkZine',
+    bgMode: 'halftone',
+    primaryColor: '#f5f0e1',
+    accentColor: '#c9362b',
+    noiseOpacity: 0.09,
+    gridOpacity: 0.05,
+    titleFont: 'Arvo',
+    titleSize: 70,
+    artistFont: 'JetBrains Mono',
+    artistSize: 22,
+  },
+  {
+    id: 'prism-dusk',
+    name: 'Prism dusk',
+    style: 'vaporwave',
+    bgMode: 'sunsetGrad',
+    primaryColor: '#1a0533',
+    accentColor: '#ff71ce',
+    noiseOpacity: 0.05,
+    gridOpacity: 0.04,
+    titleFont: 'Playfair Display',
+    titleSize: 74,
+    artistFont: 'Inter',
+    artistSize: 20,
+  },
+  {
+    id: 'glass-horizon',
+    name: 'Glass horizon',
+    style: 'glassy',
+    bgMode: 'glass',
+    primaryColor: '#4f46e5',
+    accentColor: '#ffffff',
+    noiseOpacity: 0.04,
+    gridOpacity: 0.05,
+    titleFont: 'Playfair Display',
+    titleSize: 72,
+    artistFont: 'Arvo',
+    artistSize: 22,
+  },
+];
+
+const RANDOM_PALETTES = [
+  ['#faf7f0', '#3f7a5c'],
+  ['#f6efe5', '#c96442'],
+  ['#f5f2eb', '#16130f'],
+  ['#1d3126', '#e6dfd3'],
+  ['#1c1916', '#e3b65b'],
+  ['#2b1d12', '#d2a679'],
+  ['#f5f0e1', '#c9362b'],
+  ['#1e293b', '#e2e8f0'],
+  ['#231f20', '#c96442'],
+  ['#ede9e0', '#365c97'],
+];
+
+const INITIAL_INPUTS = {
   albumTitle: {
-    text: 'NEURAL_NETWORK_SYMPHONY',
+    text: 'MORNING LIGHT',
     x: 50,
-    y: 40,
-    size: 60,
-    font: 'JetBrains Mono',
+    y: 41,
+    size: 74,
+    font: 'Playfair Display',
     align: 'center',
   },
   artistName: {
-    text: 'FEZCODE_EXTRACT',
+    text: 'FEZCODE ENSEMBLE',
     x: 50,
-    y: 50,
-    size: 24,
-    font: 'JetBrains Mono',
+    y: 51,
+    size: 22,
+    font: 'Inter',
     align: 'center',
   },
   labelName: {
-    text: '© 2025 FEZCODEX RECORDS',
+    text: '© 2026 FEZCODEX STUDIO PRESS',
     x: 50,
-    y: 92,
-    size: 10,
-    font: 'JetBrains Mono',
+    y: 91,
+    size: 12,
+    font: 'Space Mono',
     align: 'center',
   },
   catalogNo: {
     text: 'FCX-049-LP',
     x: 92,
     y: 50,
-    size: 10,
-    font: 'JetBrains Mono',
+    size: 11,
+    font: 'Space Mono',
     align: 'vertical',
   },
 };
 
 const AlbumCoverPage = () => {
-  const appName = 'Album Constructor';
-
   const { addToast } = useToast();
   const canvasRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  // System State
-  const [style, setStyle] = useState('brutalist');
-  const [bgMode, setBgMode] = useState('generative');
-  const [primaryColor, setPrimaryColor] = useState('#050505');
-  const [accentColor, setAccentColor] = useState('#10b981');
-  const [bgImage, setBgImage] = useState(null);
-  const [seed, setSeed] = useState(Math.random());
-  const [noiseOpacity] = useState(0.05);
-  const [gridOpacity] = useState(0.1);
-  const [inputs, setInputs] = useState(initialInputs);
-  const [assets, setAssets] = useState([]);
-  const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
-  const [isLoadDialogOpen, setIsLoadDialogOpen] = useState(false);
-  const [stickyPreview, setStickyPreview] = useState(true);
+  const [activePreset, setActivePreset] = useState('daylight-press');
+  const [activeTab, setActiveTab] = useState('style');
+  const [activeField, setActiveField] = useState('albumTitle');
 
-  // Style Automation Protocol
+  const [style, setStyle] = useState('studioEditorial');
+  const [bgMode, setBgMode] = useState('editorialArch');
+  const [primaryColor, setPrimaryColor] = useState('#faf7f0');
+  const [accentColor, setAccentColor] = useState('#3f7a5c');
+  const [bgImage, setBgImage] = useState(null);
+  const [seed, setSeed] = useState(0.42);
+  const [noiseOpacity, setNoiseOpacity] = useState(0.06);
+  const [gridOpacity, setGridOpacity] = useState(0.04);
+  const [inputs, setInputs] = useState(INITIAL_INPUTS);
+  const [assets, setAssets] = useState([]);
+  const [exportSize, setExportSize] = useState(3000);
+  const [stickyPreview, setStickyPreview] = useState(true);
+  const [dialogMode, setDialogMode] = useState(null); // 'save' | 'load' | null
+
   useEffect(() => {
-    if (style === 'brutalist') {
-      setBgMode('generative');
-      setPrimaryColor('#050505');
-      setAccentColor('#10b981');
-      setInputs((prev) => ({
-        ...prev,
-        albumTitle: { ...prev.albumTitle, font: 'JetBrains Mono', size: 60 },
-        artistName: { ...prev.artistName, font: 'JetBrains Mono', size: 24 },
-      }));
-    } else if (style === 'elite') {
-      setBgMode('color');
-      setPrimaryColor('#F5F5F5');
-      setAccentColor('#050505');
-      setInputs((prev) => ({
-        ...prev,
-        albumTitle: { ...prev.albumTitle, font: 'Playfair Display', size: 80 },
-        artistName: { ...prev.artistName, font: 'Inter', size: 18 },
-      }));
-    } else if (style === 'glassy') {
-      setBgMode('glass');
-      setAccentColor('#FFFFFF');
-      setInputs((prev) => ({
-        ...prev,
-        albumTitle: { ...prev.albumTitle, font: 'Playfair Display', size: 70 },
-        artistName: { ...prev.artistName, font: 'Arvo', size: 22 },
-      }));
-    } else if (style === 'detective') {
-      setBgMode('topo');
-      setPrimaryColor('#2b1d12');
-      setAccentColor('#d2a679');
-      setInputs((prev) => ({
-        ...prev,
-        albumTitle: { ...prev.albumTitle, font: 'Arvo', size: 50 },
-        artistName: { ...prev.artistName, font: 'Space Mono', size: 20 },
-      }));
-    } else if (style === 'cassette') {
-      setBgMode('cassetteBg');
-      setPrimaryColor('#1a1a1a');
-      setAccentColor('#e8d5b7');
-      setInputs((prev) => ({
-        ...prev,
-        albumTitle: { ...prev.albumTitle, font: 'Space Mono', size: 55 },
-        artistName: { ...prev.artistName, font: 'Space Mono', size: 18 },
-      }));
-    } else if (style === 'vaporwave') {
-      setBgMode('sunsetGrad');
-      setPrimaryColor('#1a0533');
-      setAccentColor('#ff71ce');
-      setInputs((prev) => ({
-        ...prev,
-        albumTitle: { ...prev.albumTitle, font: 'Playfair Display', size: 75 },
-        artistName: { ...prev.artistName, font: 'Inter', size: 20 },
-      }));
-    } else if (style === 'punkZine') {
-      setBgMode('halftone');
-      setPrimaryColor('#f5f0e1');
-      setAccentColor('#d41920');
-      setInputs((prev) => ({
-        ...prev,
-        albumTitle: { ...prev.albumTitle, font: 'Arvo', size: 70 },
-        artistName: { ...prev.artistName, font: 'JetBrains Mono', size: 22 },
-      }));
-    } else if (style === 'lofi') {
-      setBgMode('vinyl');
-      setPrimaryColor('#1c1c1c');
-      setAccentColor('#c9a96e');
-      setInputs((prev) => ({
-        ...prev,
-        albumTitle: { ...prev.albumTitle, font: 'Playfair Display', size: 65 },
-        artistName: { ...prev.artistName, font: 'Inter', size: 16 },
-      }));
-    }
-  }, [style]);
+    if (!dialogMode) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setDialogMode(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dialogMode]);
+
+  const applyPreset = (preset) => {
+    setActivePreset(preset.id);
+    setStyle(preset.style);
+    setBgMode(preset.bgMode);
+    setPrimaryColor(preset.primaryColor);
+    setAccentColor(preset.accentColor);
+    setNoiseOpacity(preset.noiseOpacity);
+    setGridOpacity(preset.gridOpacity);
+    setInputs((prev) => ({
+      ...prev,
+      albumTitle: {
+        ...prev.albumTitle,
+        font: preset.titleFont,
+        size: preset.titleSize,
+      },
+      artistName: {
+        ...prev.artistName,
+        font: preset.artistFont,
+        size: preset.artistSize,
+      },
+    }));
+  };
+
+  const handleStyleChange = (nextStyle) => {
+    setActivePreset(null);
+    setStyle(nextStyle);
+    const defaults = STYLE_DEFAULTS[nextStyle];
+    if (!defaults) return;
+    setBgMode(defaults.bgMode);
+    setPrimaryColor(defaults.primaryColor);
+    setAccentColor(defaults.accentColor);
+    setGridOpacity(defaults.gridOpacity);
+    setInputs((prev) => ({
+      ...prev,
+      albumTitle: {
+        ...prev.albumTitle,
+        font: defaults.titleFont,
+        size: defaults.titleSize,
+      },
+      artistName: {
+        ...prev.artistName,
+        font: defaults.artistFont,
+        size: defaults.artistSize,
+      },
+    }));
+  };
+
+  const handleRandomizeCover = () => {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const nextStyle = pick(STYLES).value;
+    const nextBg = pick(BG_MODES).value;
+    const [nextPrimary, nextAccent] = pick(RANDOM_PALETTES);
+    const titleFont = pick(FONTS).value;
+    const artistFont = pick(FONTS).value;
+
+    setActivePreset(null);
+    setStyle(nextStyle);
+    setBgMode(nextBg);
+    setPrimaryColor(nextPrimary);
+    setAccentColor(nextBg === 'glass' ? '#ffffff' : nextAccent);
+    setSeed(Math.random());
+    setNoiseOpacity(Number((0.03 + Math.random() * 0.08).toFixed(2)));
+    setGridOpacity(Number((Math.random() * 0.09).toFixed(2)));
+    setInputs((prev) => ({
+      ...prev,
+      albumTitle: {
+        ...prev.albumTitle,
+        font: titleFont,
+        size: 56 + Math.floor(Math.random() * 26),
+      },
+      artistName: {
+        ...prev.artistName,
+        font: artistFont,
+        size: 16 + Math.floor(Math.random() * 10),
+      },
+    }));
+  };
 
   const handleInputChange = (key, field, value) => {
-    setInputs((prev) => ({ ...prev, [key]: { ...prev[key], [field]: value } }));
+    setInputs((prev) => ({
+      ...prev,
+      [key]: { ...prev[key], [field]: value },
+    }));
   };
 
   const addAsset = (type) => {
     const newAsset = {
-      id: Date.now(),
+      id: Date.now() + Math.floor(Math.random() * 1000),
       type,
-      x: 50,
-      y: 50,
-      width: 20,
-      height: 20,
-      rotation: 0,
+      x: type === 'barcode' ? 22 : type === 'sticker' ? 80 : 50,
+      y: type === 'barcode' ? 84 : type === 'sticker' ? 20 : 50,
+      width: type === 'barcode' ? 24 : type === 'frame' ? 76 : 22,
+      height: type === 'barcode' ? 12 : type === 'frame' ? 76 : 22,
+      rotation: type === 'polaroid' ? -4 : 0,
       opacity: 1,
     };
-    setAssets([...assets, newAsset]);
+    setAssets((prev) => [...prev, newAsset]);
+  };
+
+  const updateAsset = (id, patch) => {
+    setAssets((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    );
   };
 
   const drawAlbum = useCallback(
     (ctx, width, height) => {
       const scale = width / 1000;
       const rng = (s) => {
-        let v = s * 12345.678;
+        let v = (s + 0.137) * 12345.678;
         return () => {
           v = (v * 987.654) % 1;
-          return v;
+          return Math.abs(v);
         };
       };
       const getRand = rng(seed);
 
-      // 1. Background Logic
+      // 1. Background Layer
       ctx.fillStyle = primaryColor;
       ctx.fillRect(0, 0, width, height);
 
-      if (bgMode === 'glass') {
+      if (bgMode === 'editorialArch') {
+        // Warm Studio modernist arch & sunlit horizon motif
+        ctx.save();
+        const archW = width * 0.56;
+        const archH = height * 0.62;
+        const archX = (width - archW) / 2;
+        const archY = height * 0.19;
+        const radius = archW / 2;
+
+        ctx.fillStyle = accentColor;
+        ctx.globalAlpha = 0.12;
+        ctx.beginPath();
+        ctx.arc(width / 2, archY + radius, radius, Math.PI, 0, false);
+        ctx.lineTo(archX + archW, archY + archH);
+        ctx.lineTo(archX, archY + archH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sun / brass disc
+        ctx.globalAlpha = 0.2;
+        const discX = width * (0.28 + getRand() * 0.44);
+        const discY = height * (0.26 + getRand() * 0.18);
+        ctx.beginPath();
+        ctx.arc(discX, discY, 110 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle horizontal rule lines
+        ctx.strokeStyle = accentColor;
+        ctx.globalAlpha = 0.18;
+        ctx.lineWidth = 1.5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(width * 0.12, height * 0.81);
+        ctx.lineTo(width * 0.88, height * 0.81);
+        ctx.stroke();
+        ctx.restore();
+      } else if (bgMode === 'glass') {
         const bgGradient = ctx.createLinearGradient(0, 0, width, height);
         bgGradient.addColorStop(0, '#6366f1');
         bgGradient.addColorStop(0.5, '#a855f7');
@@ -230,23 +537,25 @@ const AlbumCoverPage = () => {
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
           ctx.fillStyle = color;
-          ctx.filter = 'blur(80px)';
-          ctx.globalAlpha = 0.4;
+          ctx.filter = `blur(${Math.round(80 * scale)}px)`;
+          ctx.globalAlpha = 0.42;
           ctx.fill();
           ctx.restore();
         };
         drawBlob(width * 0.2, height * 0.2, 300 * scale, '#c084fc');
-        drawBlob(width * 0.8, height * 0.1, 250 * scale, '#facc15');
+        drawBlob(width * 0.8, height * 0.12, 250 * scale, '#facc15');
       } else if (bgMode === 'waves') {
         ctx.save();
         ctx.strokeStyle = accentColor;
-        ctx.lineWidth = 1 * scale;
-        for (let i = 0; i < 50; i++) {
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1.4 * scale;
+        for (let i = 0; i < 48; i++) {
           ctx.beginPath();
-          ctx.moveTo(0, height * (i / 50));
-          for (let x = 0; x < width; x += 10) {
+          ctx.moveTo(0, height * (i / 48));
+          for (let x = 0; x <= width; x += 10 * scale) {
             const y =
-              height * (i / 50) + Math.sin(x * 0.01 + i + seed) * 50 * scale;
+              height * (i / 48) +
+              Math.sin((x / scale) * 0.01 + i + seed * 8) * 44 * scale;
             ctx.lineTo(x, y);
           }
           ctx.stroke();
@@ -255,13 +564,14 @@ const AlbumCoverPage = () => {
       } else if (bgMode === 'topo') {
         ctx.save();
         ctx.strokeStyle = accentColor;
-        ctx.globalAlpha = 0.3;
+        ctx.lineWidth = 1.5 * scale;
+        ctx.globalAlpha = 0.26;
         for (let i = 0; i < 20; i++) {
           ctx.beginPath();
           ctx.arc(
             width / 2,
             height / 2,
-            (i * 50 + seed * 100) * scale,
+            (i * 48 + seed * 90) * scale,
             0,
             Math.PI * 2,
           );
@@ -271,26 +581,26 @@ const AlbumCoverPage = () => {
       } else if (bgMode === 'generative') {
         ctx.save();
         ctx.strokeStyle = accentColor;
-        ctx.globalAlpha = 0.2;
-        for (let i = 0; i < 10; i++) {
+        ctx.lineWidth = 2 * scale;
+        ctx.globalAlpha = 0.22;
+        for (let i = 0; i < 12; i++) {
+          const size = (120 + getRand() * 180) * scale;
           ctx.strokeRect(
-            getRand() * width,
-            getRand() * height,
-            200 * scale,
-            200 * scale,
+            getRand() * (width - size),
+            getRand() * (height - size),
+            size,
+            size,
           );
         }
         ctx.restore();
       } else if (bgMode === 'cassetteBg') {
-        // Cassette deck: tape window with reels, label area
         ctx.save();
-        // Subtle warm gradient
         const cGrad = ctx.createLinearGradient(0, 0, 0, height);
         cGrad.addColorStop(0, '#2a2420');
         cGrad.addColorStop(1, '#0e0c0a');
         ctx.fillStyle = cGrad;
         ctx.fillRect(0, 0, width, height);
-        // Tape window
+
         const winY = height * 0.58;
         const winH = height * 0.28;
         const winX = width * 0.15;
@@ -305,13 +615,13 @@ const AlbumCoverPage = () => {
         ctx.beginPath();
         ctx.roundRect(winX, winY, winW, winH, 40 * scale);
         ctx.stroke();
-        // Reels
+
         const reelR = 55 * scale;
         const reelCY = winY + winH / 2;
         const r1x = winX + winW * 0.28;
         const r2x = winX + winW * 0.72;
         [r1x, r2x].forEach((rx) => {
-          ctx.globalAlpha = 0.2;
+          ctx.globalAlpha = 0.22;
           ctx.strokeStyle = accentColor;
           ctx.lineWidth = 2 * scale;
           ctx.beginPath();
@@ -320,34 +630,41 @@ const AlbumCoverPage = () => {
           ctx.beginPath();
           ctx.arc(rx, reelCY, 18 * scale, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.globalAlpha = 0.08;
+          ctx.globalAlpha = 0.1;
           for (let s = 0; s < 3; s++) {
             const a = (s * Math.PI * 2) / 3;
             ctx.beginPath();
-            ctx.moveTo(rx + Math.cos(a) * 18 * scale, reelCY + Math.sin(a) * 18 * scale);
-            ctx.lineTo(rx + Math.cos(a) * reelR, reelCY + Math.sin(a) * reelR);
+            ctx.moveTo(
+              rx + Math.cos(a) * 18 * scale,
+              reelCY + Math.sin(a) * 18 * scale,
+            );
+            ctx.lineTo(
+              rx + Math.cos(a) * reelR,
+              reelCY + Math.sin(a) * reelR,
+            );
             ctx.stroke();
           }
         });
-        // Tape line
-        ctx.globalAlpha = 0.06;
+        ctx.globalAlpha = 0.08;
         ctx.lineWidth = 1 * scale;
         ctx.beginPath();
         ctx.moveTo(r1x + reelR, reelCY);
         ctx.lineTo(r2x - reelR, reelCY);
         ctx.stroke();
-        // Spec text below window
-        ctx.globalAlpha = 0.15;
+
+        ctx.globalAlpha = 0.2;
         ctx.fillStyle = accentColor;
         ctx.font = `500 ${12 * scale}px "Space Mono", monospace`;
         ctx.textAlign = 'center';
-        ctx.fillText('SIDE A  \u00B7  TYPE II  \u00B7  CrO\u2082  \u00B7  DOLBY NR', width / 2, winY + winH + 22 * scale);
-        // Label stripe at top
-        ctx.globalAlpha = 0.08;
+        ctx.fillText(
+          'SIDE A  ·  TYPE II  ·  CrO₂  ·  DOLBY NR',
+          width / 2,
+          winY + winH + 22 * scale,
+        );
+        ctx.globalAlpha = 0.1;
         ctx.fillRect(width * 0.1, height * 0.06, width * 0.8, 4 * scale);
         ctx.restore();
       } else if (bgMode === 'sunsetGrad') {
-        // Vaporwave sunset gradient
         const sGrad = ctx.createLinearGradient(0, 0, 0, height);
         sGrad.addColorStop(0, '#0d0221');
         sGrad.addColorStop(0.3, '#261447');
@@ -357,11 +674,18 @@ const AlbumCoverPage = () => {
         sGrad.addColorStop(1, '#f9dc5c');
         ctx.fillStyle = sGrad;
         ctx.fillRect(0, 0, width, height);
-        // Sun circle
+
         ctx.save();
         const sunY = height * 0.52;
         const sunR = 140 * scale;
-        const sunGrad = ctx.createRadialGradient(width / 2, sunY, 0, width / 2, sunY, sunR);
+        const sunGrad = ctx.createRadialGradient(
+          width / 2,
+          sunY,
+          0,
+          width / 2,
+          sunY,
+          sunR,
+        );
         sunGrad.addColorStop(0, '#ff6ec7');
         sunGrad.addColorStop(1, 'transparent');
         ctx.fillStyle = sunGrad;
@@ -370,22 +694,21 @@ const AlbumCoverPage = () => {
         ctx.arc(width / 2, sunY, sunR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-        // Horizontal scan lines through sun
+
         ctx.save();
-        ctx.globalAlpha = 0.15;
+        ctx.globalAlpha = 0.16;
         for (let i = 0; i < 8; i++) {
-          const ly = sunY - sunR + i * (sunR * 2) / 8;
+          const ly = sunY - sunR + (i * (sunR * 2)) / 8;
           ctx.fillStyle = '#0d0221';
           ctx.fillRect(0, ly, width, 3 * scale);
         }
         ctx.restore();
-        // Grid floor (perspective)
+
         ctx.save();
         ctx.strokeStyle = '#ff71ce';
-        ctx.globalAlpha = 0.15;
+        ctx.globalAlpha = 0.18;
         ctx.lineWidth = 1 * scale;
         const horizon = height * 0.7;
-        // Horizontal lines
         for (let i = 0; i < 15; i++) {
           const t = i / 15;
           const ly = horizon + t * t * (height - horizon);
@@ -394,7 +717,6 @@ const AlbumCoverPage = () => {
           ctx.lineTo(width, ly);
           ctx.stroke();
         }
-        // Vertical lines (converging)
         for (let i = -8; i <= 8; i++) {
           const bx = width / 2 + i * (width / 8);
           ctx.beginPath();
@@ -404,15 +726,15 @@ const AlbumCoverPage = () => {
         }
         ctx.restore();
       } else if (bgMode === 'halftone') {
-        // Punk zine halftone dots
         ctx.save();
         const dotSpacing = 18 * scale;
         const maxDotR = 6 * scale;
         ctx.fillStyle = accentColor;
-        ctx.globalAlpha = 0.12;
+        ctx.globalAlpha = 0.14;
         for (let x = 0; x < width; x += dotSpacing) {
           for (let y = 0; y < height; y += dotSpacing) {
-            const dist = Math.hypot(x - width / 2, y - height / 2) / (width * 0.7);
+            const dist =
+              Math.hypot(x - width / 2, y - height / 2) / (width * 0.7);
             const r = maxDotR * (1 - dist * 0.7);
             if (r > 0.5) {
               ctx.beginPath();
@@ -422,10 +744,10 @@ const AlbumCoverPage = () => {
           }
         }
         ctx.restore();
-        // Rough diagonal lines
+
         ctx.save();
         ctx.strokeStyle = accentColor;
-        ctx.globalAlpha = 0.05;
+        ctx.globalAlpha = 0.06;
         ctx.lineWidth = 1 * scale;
         for (let i = -20; i < 40; i++) {
           ctx.beginPath();
@@ -435,7 +757,6 @@ const AlbumCoverPage = () => {
         }
         ctx.restore();
       } else if (bgMode === 'vinyl') {
-        // Vinyl grooves - concentric rings
         ctx.save();
         ctx.strokeStyle = accentColor;
         const cx = width / 2;
@@ -443,26 +764,23 @@ const AlbumCoverPage = () => {
         const maxR = width * 0.48;
         for (let i = 0; i < 80; i++) {
           const r = 30 * scale + (i / 80) * maxR;
-          ctx.globalAlpha = 0.03 + (i % 4 === 0 ? 0.04 : 0);
+          ctx.globalAlpha = 0.04 + (i % 4 === 0 ? 0.05 : 0);
           ctx.lineWidth = (0.5 + (i % 3) * 0.3) * scale;
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);
           ctx.stroke();
         }
-        // Center label circle
-        ctx.globalAlpha = 0.1;
+        ctx.globalAlpha = 0.12;
         ctx.fillStyle = accentColor;
         ctx.beginPath();
         ctx.arc(cx, cy, 60 * scale, 0, Math.PI * 2);
         ctx.fill();
-        // Spindle hole
-        ctx.globalAlpha = 0.2;
+        ctx.globalAlpha = 0.24;
         ctx.fillStyle = primaryColor;
         ctx.beginPath();
         ctx.arc(cx, cy, 8 * scale, 0, Math.PI * 2);
         ctx.fill();
-        // Highlight reflection
-        ctx.globalAlpha = 0.03;
+        ctx.globalAlpha = 0.04;
         const refGrad = ctx.createLinearGradient(0, 0, width, height);
         refGrad.addColorStop(0, 'transparent');
         refGrad.addColorStop(0.45, '#ffffff');
@@ -475,12 +793,16 @@ const AlbumCoverPage = () => {
 
       if (bgImage) {
         ctx.save();
-        ctx.globalAlpha = style === 'detective' ? 0.8 : 1;
-        if (style === 'detective')
+        ctx.globalAlpha = style === 'detective' ? 0.82 : 1;
+        if (style === 'detective') {
           ctx.filter = 'grayscale(100%) sepia(50%) contrast(150%)';
+        }
         const imgRatio = bgImage.width / bgImage.height;
         const canvasRatio = width / height;
-        let dw, dh, dx, dy;
+        let dw;
+        let dh;
+        let dx;
+        let dy;
         if (imgRatio > canvasRatio) {
           dh = height;
           dw = height * imgRatio;
@@ -501,6 +823,7 @@ const AlbumCoverPage = () => {
         ctx.save();
         ctx.strokeStyle = accentColor;
         ctx.globalAlpha = gridOpacity;
+        ctx.lineWidth = 1 * scale;
         const gridSize = 50 * scale;
         ctx.beginPath();
         for (let x = 0; x <= width; x += gridSize) {
@@ -515,7 +838,7 @@ const AlbumCoverPage = () => {
         ctx.restore();
       }
 
-      // 3. Assets
+      // 3. Assets Layer
       assets.forEach((asset) => {
         ctx.save();
         const ax = (asset.x / 100) * width;
@@ -529,35 +852,34 @@ const AlbumCoverPage = () => {
         ctx.strokeStyle = accentColor;
 
         if (asset.type === 'barcode') {
-          // Realistic Barcode with variable line widths
-          ctx.fillStyle = 'white';
+          ctx.fillStyle = '#ffffff';
           ctx.fillRect(-aw / 2, -ah / 2, aw, ah);
-          ctx.fillStyle = 'black';
+          ctx.fillStyle = '#16130f';
           let bx = -aw / 2 + 5 * scale;
           while (bx < aw / 2 - 5 * scale) {
             const w = (1 + Math.floor(getRand() * 4)) * scale;
-            if (getRand() > 0.3)
-              ctx.fillRect(bx, -ah / 2 + 5 * scale, w, ah - 15 * scale);
+            if (getRand() > 0.3) {
+              ctx.fillRect(bx, -ah / 2 + 5 * scale, w, ah - 18 * scale);
+            }
             bx += w + (1 + getRand() * 2) * scale;
           }
-          ctx.font = `${ah / 8}px "JetBrains Mono"`;
+          ctx.font = `${Math.max(8 * scale, ah / 8)}px "JetBrains Mono", monospace`;
           ctx.textAlign = 'center';
           ctx.fillText(
-            Math.floor(getRand() * 1000000000).toString(),
+            String(Math.floor(100000000 + getRand() * 899999999)),
             0,
-            ah / 2 - 2 * scale,
+            ah / 2 - 3 * scale,
           );
         } else if (asset.type === 'polaroid') {
-          // Sophisticated Polaroid with shadow and depth
           ctx.fillStyle = '#fefefe';
           ctx.shadowBlur = 20 * scale;
-          ctx.shadowColor = 'rgba(0,0,0,0.5)';
+          ctx.shadowColor = 'rgba(0,0,0,0.35)';
           ctx.fillRect(-aw / 2, -ah / 2, aw, ah);
           ctx.shadowBlur = 0;
 
-          ctx.fillStyle = '#111';
+          ctx.fillStyle = '#181512';
           const innerW = aw * 0.85;
-          const innerH = ah * 0.75;
+          const innerH = ah * 0.74;
           ctx.fillRect(
             -innerW / 2,
             -ah / 2 + (aw - innerW) / 2,
@@ -565,50 +887,46 @@ const AlbumCoverPage = () => {
             innerH,
           );
 
-          // Add a "handwritten" look note area
-          ctx.strokeStyle = '#eee';
-          ctx.lineWidth = 1 * scale;
+          ctx.strokeStyle = '#e5e2dc';
+          ctx.lineWidth = 1.2 * scale;
           ctx.beginPath();
-          ctx.moveTo(-innerW / 2, ah / 2 - 15 * scale);
-          ctx.lineTo(innerW / 2, ah / 2 - 15 * scale);
+          ctx.moveTo(-innerW / 2, ah / 2 - 14 * scale);
+          ctx.lineTo(innerW / 2, ah / 2 - 14 * scale);
           ctx.stroke();
         } else if (asset.type === 'sticker') {
-          // holographic/circle sticker
           const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, aw / 2);
-          grad.addColorStop(0, '#fff');
+          grad.addColorStop(0, '#ffffff');
           grad.addColorStop(0.5, accentColor);
           grad.addColorStop(1, primaryColor);
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(0, 0, aw / 2, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)';
           ctx.lineWidth = 2 * scale;
           ctx.stroke();
         } else if (asset.type === 'frame') {
-          // technical corner frame
           ctx.strokeStyle = accentColor;
-          ctx.lineWidth = 2 * scale;
+          ctx.lineWidth = 2.5 * scale;
           const s = aw / 4;
-          // Top Left
           ctx.beginPath();
           ctx.moveTo(-aw / 2, -ah / 2 + s);
           ctx.lineTo(-aw / 2, -ah / 2);
           ctx.lineTo(-aw / 2 + s, -ah / 2);
           ctx.stroke();
-          // Top Right
+
           ctx.beginPath();
           ctx.moveTo(aw / 2 - s, -ah / 2);
           ctx.lineTo(aw / 2, -ah / 2);
           ctx.lineTo(aw / 2, -ah / 2 + s);
           ctx.stroke();
-          // Bottom Left
+
           ctx.beginPath();
           ctx.moveTo(-aw / 2, ah / 2 - s);
           ctx.lineTo(-aw / 2, ah / 2);
           ctx.lineTo(-aw / 2 + s, ah / 2);
           ctx.stroke();
-          // Bottom Right
+
           ctx.beginPath();
           ctx.moveTo(aw / 2 - s, ah / 2);
           ctx.lineTo(aw / 2, ah / 2);
@@ -618,12 +936,13 @@ const AlbumCoverPage = () => {
         ctx.restore();
       });
 
-      // 4. Typography
-      Object.entries(inputs).forEach(([key, config]) => {
+      // 4. Typography Layer
+      Object.entries(inputs).forEach(([, config]) => {
         ctx.save();
-        ctx.fillStyle = accentColor;
-        if (style === 'glassy') ctx.fillStyle = 'white';
-        ctx.font = `${style === 'brutalist' ? 'bold' : ''} ${config.size * scale}px "${config.font}"`;
+        ctx.fillStyle = style === 'glassy' ? '#ffffff' : accentColor;
+        const weight =
+          style === 'brutalist' || style === 'studioEditorial' ? '700' : '500';
+        ctx.font = `${weight} ${config.size * scale}px "${config.font}", serif`;
         const x = (config.x / 100) * width;
         const y = (config.y / 100) * height;
 
@@ -639,38 +958,52 @@ const AlbumCoverPage = () => {
         ctx.restore();
       });
 
-      // 5. Noise Layer
+      // 5. Film / Paper Grain Layer
       if (noiseOpacity > 0) {
-        const noiseSize = 256;
+        const noiseSize = 200;
         const noiseCanvas = document.createElement('canvas');
         noiseCanvas.width = noiseSize;
         noiseCanvas.height = noiseSize;
         const nCtx = noiseCanvas.getContext('2d');
         const nData = nCtx.createImageData(noiseSize, noiseSize);
         for (let i = 0; i < nData.data.length; i += 4) {
-          const v = Math.random() * 255;
-          nData.data[i] = nData.data[i + 1] = nData.data[i + 2] = v;
+          const v = Math.floor(getRand() * 255);
+          nData.data[i] = v;
+          nData.data[i + 1] = v;
+          nData.data[i + 2] = v;
           nData.data[i + 3] = 255;
         }
         nCtx.putImageData(nData, 0, 0);
         ctx.save();
         ctx.globalAlpha = noiseOpacity;
         ctx.globalCompositeOperation = 'overlay';
-        const p = ctx.createPattern(noiseCanvas, 'repeat');
-        ctx.fillStyle = p;
+        const pattern = ctx.createPattern(noiseCanvas, 'repeat');
+        ctx.fillStyle = pattern;
         ctx.fillRect(0, 0, width, height);
         ctx.restore();
       }
 
-      // 6. Global Style Overlays (Frames)
+      // 6. Frame Overlays
       ctx.save();
       ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 10 * scale;
-      const fPad = 40 * scale;
+      ctx.lineWidth = 8 * scale;
+      const fPad = 42 * scale;
       const fw = width - fPad * 2;
       const fh = height - fPad * 2;
 
-      if (style === 'glassy') {
+      if (style === 'studioEditorial') {
+        ctx.lineWidth = 2.5 * scale;
+        ctx.globalAlpha = 0.55;
+        ctx.strokeRect(fPad, fPad, fw, fh);
+        ctx.lineWidth = 1 * scale;
+        ctx.globalAlpha = 0.25;
+        ctx.strokeRect(
+          fPad + 10 * scale,
+          fPad + 10 * scale,
+          fw - 20 * scale,
+          fh - 20 * scale,
+        );
+      } else if (style === 'glassy') {
         const r = 60 * scale;
         ctx.beginPath();
         ctx.moveTo(fPad + r, fPad);
@@ -685,7 +1018,6 @@ const AlbumCoverPage = () => {
         ctx.stroke();
       } else if (style === 'brutalist') {
         ctx.strokeRect(fPad, fPad, fw, fh);
-        // Technical crosshairs
         ctx.lineWidth = 2 * scale;
         ctx.beginPath();
         ctx.moveTo(width / 2, 0);
@@ -702,13 +1034,11 @@ const AlbumCoverPage = () => {
         ctx.setLineDash([20 * scale, 10 * scale]);
         ctx.strokeRect(fPad, fPad, fw, fh);
       } else if (style === 'cassette') {
-        // Rounded cassette shell border with screw holes
         ctx.lineWidth = 3 * scale;
-        ctx.globalAlpha = 0.25;
+        ctx.globalAlpha = 0.28;
         ctx.beginPath();
         ctx.roundRect(fPad, fPad, fw, fh, 12 * scale);
         ctx.stroke();
-        // Screw holes in corners
         const screwOff = 28 * scale;
         const screwR = 6 * scale;
         [
@@ -726,7 +1056,6 @@ const AlbumCoverPage = () => {
           ctx.stroke();
         });
       } else if (style === 'vaporwave') {
-        // Double-line neon border with glow
         ctx.save();
         ctx.shadowBlur = 20 * scale;
         ctx.shadowColor = accentColor;
@@ -735,11 +1064,15 @@ const AlbumCoverPage = () => {
         ctx.restore();
         ctx.lineWidth = 1 * scale;
         ctx.globalAlpha = 0.4;
-        ctx.strokeRect(fPad + 10 * scale, fPad + 10 * scale, fw - 20 * scale, fh - 20 * scale);
+        ctx.strokeRect(
+          fPad + 10 * scale,
+          fPad + 10 * scale,
+          fw - 20 * scale,
+          fh - 20 * scale,
+        );
       } else if (style === 'punkZine') {
-        // Rough, uneven hand-drawn border (jagged)
         ctx.lineWidth = 4 * scale;
-        ctx.globalAlpha = 0.8;
+        ctx.globalAlpha = 0.82;
         const jag = 4 * scale;
         ctx.beginPath();
         ctx.moveTo(fPad, fPad);
@@ -758,15 +1091,26 @@ const AlbumCoverPage = () => {
         ctx.closePath();
         ctx.stroke();
       } else if (style === 'lofi') {
-        // Thin elegant circle frame (vinyl edge)
         ctx.lineWidth = 2 * scale;
-        ctx.globalAlpha = 0.15;
+        ctx.globalAlpha = 0.2;
         ctx.beginPath();
-        ctx.arc(width / 2, height / 2, Math.min(fw, fh) / 2 + 5 * scale, 0, Math.PI * 2);
+        ctx.arc(
+          width / 2,
+          height / 2,
+          Math.min(fw, fh) / 2 + 5 * scale,
+          0,
+          Math.PI * 2,
+        );
         ctx.stroke();
-        ctx.globalAlpha = 0.06;
+        ctx.globalAlpha = 0.08;
         ctx.beginPath();
-        ctx.arc(width / 2, height / 2, Math.min(fw, fh) / 2 - 10 * scale, 0, Math.PI * 2);
+        ctx.arc(
+          width / 2,
+          height / 2,
+          Math.min(fw, fh) / 2 - 10 * scale,
+          0,
+          Math.PI * 2,
+        );
         ctx.stroke();
       }
       ctx.restore();
@@ -789,438 +1133,852 @@ const AlbumCoverPage = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.width * dpr;
-    ctx.scale(dpr, dpr);
-    drawAlbum(ctx, rect.width, rect.width);
+    const previewSize = 1000;
+    canvas.width = previewSize;
+    canvas.height = previewSize;
+    drawAlbum(ctx, previewSize, previewSize);
   }, [drawAlbum]);
 
   const handleDownload = () => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    const S = 3000;
-    canvas.width = S;
-    canvas.height = S;
-    drawAlbum(ctx, S, S);
+    canvas.width = exportSize;
+    canvas.height = exportSize;
+    drawAlbum(ctx, exportSize, exportSize);
+
+    const slug = (inputs.albumTitle.text || 'album-cover')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
     const link = document.createElement('a');
-    link.download = `album-${Date.now()}.png`;
+    link.download = `${slug || 'album-cover'}-${exportSize}px.png`;
     link.href = canvas.toDataURL('image/png', 1.0);
     link.click();
     addToast({
-      title: 'MASTER_EXPORT_SUCCESS',
-      message: 'High-fidelity 3000x3000px asset generated.',
+      title: 'Cover exported',
+      message: `Saved ${exportSize}×${exportSize} px PNG artwork.`,
+      type: 'success',
     });
   };
 
-  const glassCard =
-    'bg-white/10 backdrop-blur-xl border border-white/20 rounded-sm shadow-2xl';
-  const glassInput =
-    'bg-white/5 border border-white/10 p-3 font-mono text-xs text-white focus:border-emerald-500 outline-none w-full uppercase';
+  const handleConfirmSave = () => {
+    try {
+      localStorage.setItem(
+        'album_preset',
+        JSON.stringify({
+          style,
+          bgMode,
+          primaryColor,
+          accentColor,
+          noiseOpacity,
+          gridOpacity,
+          seed,
+          inputs,
+          assets,
+        }),
+      );
+      setDialogMode(null);
+      addToast({
+        title: 'Preset saved',
+        message: 'Stored your current cover layout locally.',
+        type: 'success',
+      });
+    } catch {
+      setDialogMode(null);
+      addToast({
+        title: 'Save failed',
+        message: 'Browser storage is unavailable.',
+        type: 'error',
+      });
+    }
+  };
+
+  const handleConfirmLoad = () => {
+    try {
+      const raw = localStorage.getItem('album_preset');
+      if (!raw) {
+        setDialogMode(null);
+        addToast({
+          title: 'Nothing saved yet',
+          message: 'Save a cover layout first before restoring.',
+          type: 'info',
+        });
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      setActivePreset(null);
+      if (parsed.style) setStyle(parsed.style);
+      if (parsed.bgMode) setBgMode(parsed.bgMode);
+      if (parsed.primaryColor) setPrimaryColor(parsed.primaryColor);
+      if (parsed.accentColor) setAccentColor(parsed.accentColor);
+      if (typeof parsed.noiseOpacity === 'number') {
+        setNoiseOpacity(parsed.noiseOpacity);
+      }
+      if (typeof parsed.gridOpacity === 'number') {
+        setGridOpacity(parsed.gridOpacity);
+      }
+      if (typeof parsed.seed === 'number') setSeed(parsed.seed);
+      if (parsed.inputs) setInputs(parsed.inputs);
+      if (Array.isArray(parsed.assets)) setAssets(parsed.assets);
+      setDialogMode(null);
+      addToast({
+        title: 'Preset restored',
+        message: 'Loaded your saved cover layout.',
+        type: 'success',
+      });
+    } catch {
+      setDialogMode(null);
+      addToast({
+        title: 'Load failed',
+        message: 'Saved preset could not be read.',
+        type: 'error',
+      });
+    }
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => setBgImage(img);
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const currentFieldConfig = inputs[activeField] || inputs.albumTitle;
+  const activeStyleLabel =
+    STYLES.find((s) => s.value === style)?.label || 'Custom';
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
-        title={`${appName} | Fezcodex`}
-        description="The ultimate high-fidelity album cover generation protocol."
+        title="Album Cover Studio | Fezcodex"
+        description="Design square-format album covers with curated editorial presets, layered textures, and high-resolution PNG export."
         keywords={[
           'album cover',
-          'generator',
-          'design tool',
+          'cover art',
+          'design studio',
           'music art',
           'fezcodex',
         ]}
       />
-      <div className="mx-auto max-w-[1600px] px-6 py-24 md:px-12 relative z-10">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="Album Constructor"
-                slug="album"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Synthesis protocol. Merging aesthetics from across the Fezcodex
-                ecosystem into a unified square-format master.
-              </p>
-            </div>
-            <div className="flex gap-4">
-              <button
-                onClick={() => setIsLoadDialogOpen(true)}
-                className="p-6 border border-white/10 text-emerald-500 hover:text-white hover:bg-white/5 transition-all rounded-sm"
-              >
-                <ArrowsClockwiseIcon weight="bold" size={24} />
-              </button>
-              <button
-                onClick={() => setIsSaveDialogOpen(true)}
-                className="p-6 border border-white/10 text-emerald-500 hover:text-white hover:bg-white/5 transition-all rounded-sm"
-              >
-                <FloppyDiskBackIcon weight="bold" size={24} />
-              </button>
-              <button
-                onClick={handleDownload}
-                className="group relative inline-flex items-center gap-4 px-10 py-6 bg-white text-black hover:bg-emerald-400 transition-all font-mono uppercase tracking-widest text-sm font-black rounded-sm shrink-0"
-              >
-                <DownloadSimpleIcon weight="bold" size={24} />{' '}
-                <span>Export Master</span>
-              </button>
-            </div>
+
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
+
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">DESIGN · COVER STUDIO</p>
+            <h1 className="std-title">Album cover studio</h1>
+            <p className="std-intro">
+              Compose square-format sleeve artwork with curated Studio presets,
+              layered textures, and streaming-ready high-resolution PNG export.
+            </p>
+          </div>
+
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={handleRandomizeCover}
+            >
+              <ShuffleIcon weight="bold" size={16} aria-hidden="true" />
+              Randomize
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={() => setDialogMode('load')}
+            >
+              <FolderOpenIcon weight="bold" size={16} aria-hidden="true" />
+              Load
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={() => setDialogMode('save')}
+            >
+              <FloppyDiskBackIcon weight="bold" size={16} aria-hidden="true" />
+              Save
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-main"
+              onClick={handleDownload}
+            >
+              <DownloadSimpleIcon weight="bold" size={16} aria-hidden="true" />
+              Export PNG
+            </button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-3 space-y-8">
-            {/* Aesthetics */}
-            <div className={glassCard + ' p-8 space-y-6'}>
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2 border-b border-white/5 pb-4">
-                <SelectionIcon weight="fill" /> Aesthetic_Profile
-              </h3>
-              <CustomDropdown
-                label="Global Style"
-                options={STYLES}
-                value={style}
-                onChange={setStyle}
-                variant="brutalist"
-                fullWidth
-              />
-              <CustomDropdown
-                label="Background Mode"
-                options={BG_MODES}
-                value={bgMode}
-                onChange={setBgMode}
-                variant="brutalist"
-                fullWidth
-              />
-              <div className="grid grid-cols-2 gap-4 pt-4">
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-500">
-                    Base_Color
-                  </label>
-                  <input
-                    type="color"
-                    value={primaryColor}
-                    onChange={(e) => setPrimaryColor(e.target.value)}
-                    className="w-full h-10 bg-transparent border border-white/10 cursor-pointer"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-500">
-                    Accent_Color
-                  </label>
-                  <input
-                    type="color"
-                    value={accentColor}
-                    onChange={(e) => setAccentColor(e.target.value)}
-                    className="w-full h-10 bg-transparent border border-white/10 cursor-pointer"
-                  />
-                </div>
-              </div>
-              <button
-                onClick={() => fileInputRef.current.click()}
-                className="w-full py-3 border border-dashed border-white/20 text-[9px] font-mono uppercase hover:border-white/40 transition-all flex items-center justify-center gap-2"
-              >
-                <CameraIcon weight="bold" />{' '}
-                {bgImage ? 'Replace Media' : 'Upload Texture'}
-              </button>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={(e) => {
-                  const f = e.target.files[0];
-                  if (f) {
-                    const r = new FileReader();
-                    r.onload = (ev) => {
-                      const img = new Image();
-                      img.onload = () => setBgImage(img);
-                      img.src = ev.target.result;
-                    };
-                    r.readAsDataURL(f);
-                  }
-                }}
-                className="hidden"
-                accept="image/*"
-              />
-            </div>
+        <div
+          className="sapp-bar ac-presets-bar"
+          role="group"
+          aria-label="Curated cover presets"
+        >
+          <span className="ac-presets-label">Curated presets</span>
+          {CURATED_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className="ac-preset-pill"
+              aria-pressed={activePreset === preset.id}
+              onClick={() => applyPreset(preset)}
+            >
+              <span className="ac-swatch-pair" aria-hidden="true">
+                <span
+                  className="ac-swatch-half"
+                  style={{ background: preset.primaryColor }}
+                />
+                <span
+                  className="ac-swatch-half"
+                  style={{ background: preset.accentColor }}
+                />
+              </span>
+              {preset.name}
+            </button>
+          ))}
+        </div>
 
-            {/* Assets */}
-            <div className={glassCard + ' p-8 space-y-6'}>
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2 border-b border-white/5 pb-4">
-                <PlusIcon weight="fill" /> Asset_Injection
-              </h3>
-              <div className="grid grid-cols-2 gap-2">
+        <div className="ac-layout">
+          <aside className="ac-sidebar" aria-label="Cover controls">
+            <section className="sapp-card">
+              <div
+                className="sapp-tabs ac-tabs-full"
+                role="tablist"
+                aria-label="Control sections"
+              >
                 <button
-                  onClick={() => addAsset('barcode')}
-                  className="py-2 border border-white/10 text-[8px] font-mono uppercase hover:bg-emerald-500 hover:text-black transition-all"
+                  type="button"
+                  role="tab"
+                  className={`sapp-tab${activeTab === 'style' ? ' is-active' : ''}`}
+                  aria-selected={activeTab === 'style'}
+                  onClick={() => setActiveTab('style')}
                 >
-                  Barcode
+                  Style
                 </button>
                 <button
-                  onClick={() => addAsset('polaroid')}
-                  className="py-2 border border-white/10 text-[8px] font-mono uppercase hover:bg-emerald-500 hover:text-black transition-all"
+                  type="button"
+                  role="tab"
+                  className={`sapp-tab${activeTab === 'type' ? ' is-active' : ''}`}
+                  aria-selected={activeTab === 'type'}
+                  onClick={() => setActiveTab('type')}
                 >
-                  Polaroid_Photo
+                  Type
                 </button>
                 <button
-                  onClick={() => addAsset('sticker')}
-                  className="py-2 border border-white/10 text-[8px] font-mono uppercase hover:bg-emerald-500 hover:text-black transition-all"
+                  type="button"
+                  role="tab"
+                  className={`sapp-tab${activeTab === 'assets' ? ' is-active' : ''}`}
+                  aria-selected={activeTab === 'assets'}
+                  onClick={() => setActiveTab('assets')}
                 >
-                  Vinyl_Sticker
-                </button>
-                <button
-                  onClick={() => addAsset('frame')}
-                  className="py-2 border border-white/10 text-[8px] font-mono uppercase hover:bg-emerald-500 hover:text-black transition-all"
-                >
-                  Tech_Frame
+                  Assets{assets.length > 0 ? ` (${assets.length})` : ''}
                 </button>
               </div>
-              <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                {assets.map((a) => (
-                  <div
-                    key={a.id}
-                    className="p-4 border border-white/5 bg-black/20 space-y-4"
-                  >
-                    <div className="flex justify-between items-center text-[8px] font-mono text-gray-500 uppercase">
-                      <span>
-                        {a.type} {'//'} {a.id.toString().slice(-4)}
+
+              {activeTab === 'style' && (
+                <div className="ac-section">
+                  <div>
+                    <label htmlFor="ac-style" className="sapp-label">
+                      Frame &amp; aesthetic
+                    </label>
+                    <select
+                      id="ac-style"
+                      className="sapp-select"
+                      value={style}
+                      onChange={(e) => handleStyleChange(e.target.value)}
+                    >
+                      {STYLES.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="ac-bg-mode" className="sapp-label">
+                      Background pattern
+                    </label>
+                    <select
+                      id="ac-bg-mode"
+                      className="sapp-select"
+                      value={bgMode}
+                      onChange={(e) => {
+                        setActivePreset(null);
+                        setBgMode(e.target.value);
+                      }}
+                    >
+                      {BG_MODES.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="ac-color-grid">
+                    <label className="ac-color-box">
+                      <span className="ac-color-meta">
+                        <span className="ac-color-name">Base</span>
+                        <span className="ac-color-hex">{primaryColor}</span>
                       </span>
-                      <button
-                        onClick={() =>
-                          setAssets(assets.filter((it) => it.id !== a.id))
-                        }
-                        className="text-red-500"
-                      >
-                        Purge
-                      </button>
+                      <input
+                        type="color"
+                        className="ac-color-input"
+                        value={primaryColor}
+                        onChange={(e) => {
+                          setActivePreset(null);
+                          setPrimaryColor(e.target.value);
+                        }}
+                      />
+                    </label>
+                    <label className="ac-color-box">
+                      <span className="ac-color-meta">
+                        <span className="ac-color-name">Ink / Accent</span>
+                        <span className="ac-color-hex">{accentColor}</span>
+                      </span>
+                      <input
+                        type="color"
+                        className="ac-color-input"
+                        value={accentColor}
+                        onChange={(e) => {
+                          setActivePreset(null);
+                          setAccentColor(e.target.value);
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  <hr className="ac-divider" />
+
+                  <div className="ac-slider-field">
+                    <div className="ac-slider-head">
+                      <label htmlFor="ac-grain">Paper grain</label>
+                      <span className="ac-slider-val">
+                        {Math.round(noiseOpacity * 100)}%
+                      </span>
                     </div>
-                    <CustomSlider
-                      label="X"
+                    <input
+                      id="ac-grain"
+                      type="range"
+                      className="sapp-range"
                       min={0}
-                      max={100}
-                      value={a.x}
-                      onChange={(v) =>
-                        setAssets(
-                          assets.map((it) =>
-                            it.id === a.id ? { ...it, x: v } : it,
-                          ),
-                        )
-                      }
-                    />
-                    <CustomSlider
-                      label="Y"
-                      min={0}
-                      max={100}
-                      value={a.y}
-                      onChange={(v) =>
-                        setAssets(
-                          assets.map((it) =>
-                            it.id === a.id ? { ...it, y: v } : it,
-                          ),
-                        )
-                      }
-                    />
-                    <CustomSlider
-                      label="Size"
-                      min={1}
-                      max={100}
-                      value={a.width}
-                      onChange={(v) =>
-                        setAssets(
-                          assets.map((it) =>
-                            it.id === a.id
-                              ? {
-                                  ...it,
-                                  width: v,
-                                  height: a.type === 'barcode' ? v * 0.5 : v,
-                                }
-                              : it,
-                          ),
-                        )
-                      }
-                    />
-                    <CustomSlider
-                      label="Rotate"
-                      min={0}
-                      max={360}
-                      value={a.rotation}
-                      onChange={(v) =>
-                        setAssets(
-                          assets.map((it) =>
-                            it.id === a.id ? { ...it, rotation: v } : it,
-                          ),
-                        )
-                      }
-                    />
-                    <CustomSlider
-                      label="Opacity"
-                      min={0}
-                      max={1}
+                      max={0.25}
                       step={0.01}
-                      value={a.opacity}
-                      onChange={(v) =>
-                        setAssets(
-                          assets.map((it) =>
-                            it.id === a.id ? { ...it, opacity: v } : it,
-                          ),
-                        )
-                      }
+                      value={noiseOpacity}
+                      onChange={(e) => setNoiseOpacity(Number(e.target.value))}
                     />
                   </div>
-                ))}
-              </div>
-            </div>
 
-            {/* Typography */}
-            {Object.entries(inputs).map(([key, config]) => (
-              <div key={key} className={glassCard + ' p-8 space-y-6'}>
-                <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2 border-b border-white/5 pb-4">
-                  <TextTIcon weight="fill" />{' '}
-                  {key
-                    .replace(/([A-Z])/g, ' $1')
-                    .trim()
-                    .toUpperCase()}
-                </h3>
-                <div className="space-y-4">
-                  <input
-                    type="text"
-                    value={config.text}
-                    onChange={(e) =>
-                      handleInputChange(key, 'text', e.target.value)
-                    }
-                    className={glassInput}
-                  />
-                  <CustomSlider
-                    label="Size"
-                    min={5}
-                    max={200}
-                    value={config.size}
-                    onChange={(v) => handleInputChange(key, 'size', v)}
-                  />
-                  <CustomDropdown
-                    label="Font"
-                    options={FONTS}
-                    value={config.font}
-                    onChange={(v) => handleInputChange(key, 'font', v)}
-                    variant="brutalist"
-                    fullWidth
-                  />
-                  <CustomSlider
-                    label="X"
-                    min={0}
-                    max={100}
-                    value={config.x}
-                    onChange={(v) => handleInputChange(key, 'x', v)}
-                  />
-                  <CustomSlider
-                    label="Y"
-                    min={0}
-                    max={100}
-                    value={config.y}
-                    onChange={(v) => handleInputChange(key, 'y', v)}
-                  />
+                  <div className="ac-slider-field">
+                    <div className="ac-slider-head">
+                      <label htmlFor="ac-grid">Grid overlay</label>
+                      <span className="ac-slider-val">
+                        {Math.round(gridOpacity * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      id="ac-grid"
+                      type="range"
+                      className="sapp-range"
+                      min={0}
+                      max={0.3}
+                      step={0.01}
+                      value={gridOpacity}
+                      onChange={(e) => setGridOpacity(Number(e.target.value))}
+                    />
+                  </div>
+
+                  <hr className="ac-divider" />
+
+                  <div className="ac-upload-row">
+                    <button
+                      type="button"
+                      className="sapp-btn-soft"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <CameraIcon weight="bold" size={16} aria-hidden="true" />
+                      {bgImage ? 'Replace photo' : 'Upload background photo'}
+                    </button>
+                    {bgImage && (
+                      <button
+                        type="button"
+                        className="sapp-btn-soft"
+                        aria-label="Remove background photo"
+                        onClick={() => {
+                          setBgImage(null);
+                          if (fileInputRef.current) {
+                            fileInputRef.current.value = '';
+                          }
+                        }}
+                      >
+                        <XIcon weight="bold" size={16} />
+                      </button>
+                    )}
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleImageUpload}
+                      className="ac-hidden-input"
+                      accept="image/*"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'type' && (
+                <div className="ac-section">
+                  <div
+                    className="ac-field-tabs"
+                    role="group"
+                    aria-label="Text layer"
+                  >
+                    {FIELD_META.map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        className="sapp-pill"
+                        aria-pressed={activeField === item.key}
+                        onClick={() => setActiveField(item.key)}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="ac-subcard">
+                    <div>
+                      <label htmlFor="ac-text-val" className="sapp-label">
+                        Text content
+                      </label>
+                      <input
+                        id="ac-text-val"
+                        type="text"
+                        className="sapp-input"
+                        value={currentFieldConfig.text}
+                        onChange={(e) =>
+                          handleInputChange(activeField, 'text', e.target.value)
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="ac-text-font" className="sapp-label">
+                        Typeface
+                      </label>
+                      <select
+                        id="ac-text-font"
+                        className="sapp-select"
+                        value={currentFieldConfig.font}
+                        onChange={(e) =>
+                          handleInputChange(activeField, 'font', e.target.value)
+                        }
+                      >
+                        {FONTS.map((f) => (
+                          <option key={f.value} value={f.value}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <span className="sapp-label">Alignment</span>
+                      <div className="ac-align-row">
+                        {ALIGN_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            className="sapp-pill"
+                            aria-pressed={currentFieldConfig.align === opt.value}
+                            onClick={() =>
+                              handleInputChange(activeField, 'align', opt.value)
+                            }
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="ac-slider-field">
+                      <div className="ac-slider-head">
+                        <label htmlFor="ac-text-size">Type size</label>
+                        <span className="ac-slider-val">
+                          {currentFieldConfig.size}px
+                        </span>
+                      </div>
+                      <input
+                        id="ac-text-size"
+                        type="range"
+                        className="sapp-range"
+                        min={8}
+                        max={160}
+                        value={currentFieldConfig.size}
+                        onChange={(e) =>
+                          handleInputChange(
+                            activeField,
+                            'size',
+                            Number(e.target.value),
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className="ac-slider-pair">
+                      <div className="ac-slider-field">
+                        <div className="ac-slider-head">
+                          <label htmlFor="ac-text-x">X position</label>
+                          <span className="ac-slider-val">
+                            {currentFieldConfig.x}%
+                          </span>
+                        </div>
+                        <input
+                          id="ac-text-x"
+                          type="range"
+                          className="sapp-range"
+                          min={0}
+                          max={100}
+                          value={currentFieldConfig.x}
+                          onChange={(e) =>
+                            handleInputChange(
+                              activeField,
+                              'x',
+                              Number(e.target.value),
+                            )
+                          }
+                        />
+                      </div>
+                      <div className="ac-slider-field">
+                        <div className="ac-slider-head">
+                          <label htmlFor="ac-text-y">Y position</label>
+                          <span className="ac-slider-val">
+                            {currentFieldConfig.y}%
+                          </span>
+                        </div>
+                        <input
+                          id="ac-text-y"
+                          type="range"
+                          className="sapp-range"
+                          min={0}
+                          max={100}
+                          value={currentFieldConfig.y}
+                          onChange={(e) =>
+                            handleInputChange(
+                              activeField,
+                              'y',
+                              Number(e.target.value),
+                            )
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'assets' && (
+                <div className="ac-section">
+                  <div>
+                    <span className="sapp-label">Add graphic element</span>
+                    <div className="ac-asset-actions">
+                      {Object.entries(ASSET_LABELS).map(([type, label]) => (
+                        <button
+                          key={type}
+                          type="button"
+                          className="sapp-btn-soft"
+                          onClick={() => addAsset(type)}
+                        >
+                          <PlusIcon weight="bold" size={14} aria-hidden="true" />
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {assets.length === 0 ? (
+                    <div className="ac-empty">
+                      No graphic stickers or frames added yet. Pick an element
+                      above to layer it onto the sleeve.
+                    </div>
+                  ) : (
+                    <div className="ac-list-scroll">
+                      {assets.map((asset, index) => (
+                        <div key={asset.id} className="ac-subcard">
+                          <div className="ac-subcard-head">
+                            <span className="ac-subcard-title">
+                              {ASSET_LABELS[asset.type] || asset.type} #
+                              {index + 1}
+                            </span>
+                            <button
+                              type="button"
+                              className="ac-remove-btn"
+                              onClick={() =>
+                                setAssets((prev) =>
+                                  prev.filter((item) => item.id !== asset.id),
+                                )
+                              }
+                            >
+                              <TrashIcon size={13} weight="bold" />
+                              Remove
+                            </button>
+                          </div>
+
+                          <div className="ac-slider-pair">
+                            <div className="ac-slider-field">
+                              <div className="ac-slider-head">
+                                <span>X</span>
+                                <span className="ac-slider-val">{asset.x}%</span>
+                              </div>
+                              <input
+                                type="range"
+                                className="sapp-range"
+                                min={0}
+                                max={100}
+                                value={asset.x}
+                                onChange={(e) =>
+                                  updateAsset(asset.id, {
+                                    x: Number(e.target.value),
+                                  })
+                                }
+                              />
+                            </div>
+                            <div className="ac-slider-field">
+                              <div className="ac-slider-head">
+                                <span>Y</span>
+                                <span className="ac-slider-val">{asset.y}%</span>
+                              </div>
+                              <input
+                                type="range"
+                                className="sapp-range"
+                                min={0}
+                                max={100}
+                                value={asset.y}
+                                onChange={(e) =>
+                                  updateAsset(asset.id, {
+                                    y: Number(e.target.value),
+                                  })
+                                }
+                              />
+                            </div>
+                          </div>
+
+                          <div className="ac-slider-pair">
+                            <div className="ac-slider-field">
+                              <div className="ac-slider-head">
+                                <span>Size</span>
+                                <span className="ac-slider-val">
+                                  {asset.width}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                className="sapp-range"
+                                min={4}
+                                max={96}
+                                value={asset.width}
+                                onChange={(e) => {
+                                  const nextW = Number(e.target.value);
+                                  updateAsset(asset.id, {
+                                    width: nextW,
+                                    height:
+                                      asset.type === 'barcode'
+                                        ? nextW * 0.5
+                                        : nextW,
+                                  });
+                                }}
+                              />
+                            </div>
+                            <div className="ac-slider-field">
+                              <div className="ac-slider-head">
+                                <span>Rotate</span>
+                                <span className="ac-slider-val">
+                                  {asset.rotation}°
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                className="sapp-range"
+                                min={-180}
+                                max={180}
+                                value={asset.rotation}
+                                onChange={(e) =>
+                                  updateAsset(asset.id, {
+                                    rotation: Number(e.target.value),
+                                  })
+                                }
+                              />
+                            </div>
+                          </div>
+
+                          <div className="ac-slider-field">
+                            <div className="ac-slider-head">
+                              <span>Opacity</span>
+                              <span className="ac-slider-val">
+                                {Math.round(asset.opacity * 100)}%
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              className="sapp-range"
+                              min={0.05}
+                              max={1}
+                              step={0.05}
+                              value={asset.opacity}
+                              onChange={(e) =>
+                                updateAsset(asset.id, {
+                                  opacity: Number(e.target.value),
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+          </aside>
+
+          <div className={`ac-stage-wrap${stickyPreview ? ' is-sticky' : ''}`}>
+            <section
+              className="sapp-stage std-flow ac-stage"
+              aria-label="Album cover preview"
+            >
+              <StudioFlow />
+              <StudioShapes />
+
+              <div className="ac-stage-bar">
+                <span className="sapp-chip sapp-chip-sage">
+                  {activeStyleLabel}
+                </span>
+                <div className="ac-stage-actions">
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={() => setSeed(Math.random())}
+                  >
+                    <ArrowsClockwiseIcon
+                      weight="bold"
+                      size={15}
+                      aria-hidden="true"
+                    />
+                    Shuffle pattern
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    aria-pressed={stickyPreview}
+                    onClick={() => setStickyPreview((prev) => !prev)}
+                  >
+                    <PushPinIcon
+                      weight={stickyPreview ? 'fill' : 'bold'}
+                      size={15}
+                      aria-hidden="true"
+                    />
+                    {stickyPreview ? 'Pinned' : 'Pin preview'}
+                  </button>
                 </div>
               </div>
-            ))}
-          </div>
 
-          <div className="lg:col-span-9">
-            <div
-              className={`${stickyPreview ? 'lg:sticky lg:top-24 h-fit' : ''} transition-all`}
-            >
-              <div className="relative group bg-[#0a0a0a] border border-white/10 rounded-sm overflow-hidden flex items-center justify-center shadow-2xl min-h-[800px]">
+              <div className="ac-canvas-mat">
                 <canvas
                   ref={canvasRef}
-                  className="w-full max-w-[800px] aspect-square object-contain shadow-[0_0_100px_rgba(0,0,0,0.5)]"
+                  className="ac-canvas"
+                  aria-label={`Album cover preview for ${inputs.albumTitle.text}`}
                 />
-                <div className="absolute top-8 right-8 z-30 flex flex-col items-end gap-2">
-                  <button
-                    onClick={() => setStickyPreview(!stickyPreview)}
-                    className={`px-4 py-2 border text-[10px] font-mono uppercase transition-all ${stickyPreview ? 'bg-red-500 border-red-500 text-black' : 'bg-black/60 border-white/10 text-red-400'}`}
-                  >
-                    <PushPinIcon weight={stickyPreview ? 'fill' : 'bold'} />{' '}
-                    {stickyPreview ? 'Pinned' : 'Pin'}
-                  </button>
-                  <button
-                    onClick={() => setSeed(Math.random())}
-                    className="px-4 py-2 bg-black/60 border border-white/10 text-[10px] font-mono uppercase text-emerald-500 hover:bg-emerald-500 hover:text-black transition-all"
-                  >
-                    <ArrowsClockwiseIcon weight="bold" /> Mutate
-                  </button>
-                </div>
               </div>
-              <div className="mt-12 p-8 border border-white/10 bg-white/[0.01] rounded-sm flex items-start gap-6">
-                <MusicNoteIcon size={32} className="text-gray-700 mt-1" />
-                <div className="space-y-4">
-                  <p className="text-sm font-mono uppercase tracking-[0.2em] leading-relaxed text-gray-500">
-                    ALBUM_CONSTRUCTOR: High-fidelity rasterization. 3000px
-                    square output calibrated for all streaming platforms.
-                  </p>
-                  <div className="flex items-center gap-2 text-emerald-500 font-mono text-[10px] uppercase">
-                    <IdentificationBadgeIcon weight="bold" /> All metadata is
-                    injectable.
-                  </div>
+
+              <div className="ac-export-bar">
+                <div
+                  className="ac-res-group"
+                  role="group"
+                  aria-label="Export resolution"
+                >
+                  <span className="ac-presets-label">PNG master</span>
+                  {EXPORT_SIZES.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className="sapp-pill"
+                      aria-pressed={exportSize === opt.value}
+                      onClick={() => setExportSize(opt.value)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
+
+                <button
+                  type="button"
+                  className="sapp-btn-main"
+                  onClick={handleDownload}
+                >
+                  <DownloadSimpleIcon
+                    weight="bold"
+                    size={16}
+                    aria-hidden="true"
+                  />
+                  Download {exportSize}×{exportSize}
+                </button>
               </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      {dialogMode && (
+        <div
+          className="ac-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ac-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDialogMode(null);
+          }}
+        >
+          <div className="ac-modal">
+            <h2 id="ac-modal-title">
+              {dialogMode === 'save'
+                ? 'Save cover preset?'
+                : 'Restore saved preset?'}
+            </h2>
+            <p>
+              {dialogMode === 'save'
+                ? 'This stores your current style, typography, and layered assets in browser storage, replacing any previously saved cover.'
+                : 'This replaces your current artwork settings with the cover layout previously saved in browser storage.'}
+            </p>
+            <div className="ac-modal-actions">
+              <button
+                type="button"
+                className="sapp-btn-soft"
+                onClick={() => setDialogMode(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="sapp-btn-main"
+                onClick={
+                  dialogMode === 'save' ? handleConfirmSave : handleConfirmLoad
+                }
+              >
+                {dialogMode === 'save' ? 'Save preset' : 'Restore preset'}
+              </button>
             </div>
           </div>
         </div>
-
-        <footer className="mt-32 pt-12 border-t border-white/10 flex justify-between text-gray-600 font-mono text-[10px] uppercase tracking-[0.3em]">
-          <span>Fezcodex_Album_v1.0.0</span>
-          <span>SYSTEM_STATUS // SYNTHESIZED</span>
-        </footer>
-      </div>
-
-      <BrutalistDialog
-        isOpen={isSaveDialogOpen}
-        onClose={() => setIsSaveDialogOpen(false)}
-        onConfirm={() => {
-          localStorage.setItem(
-            'album_preset',
-            JSON.stringify({
-              style,
-              bgMode,
-              primaryColor,
-              accentColor,
-              inputs,
-              assets,
-            }),
-          );
-          setIsSaveDialogOpen(false);
-          addToast({ title: 'SAVED', message: 'Album preset committed.' });
-        }}
-        title="MEMORY_COMMIT"
-        message="Overwrite stored album configuration?"
-      />
-      <BrutalistDialog
-        isOpen={isLoadDialogOpen}
-        onClose={() => setIsLoadDialogOpen(false)}
-        onConfirm={() => {
-          const s = localStorage.getItem('album_preset');
-          if (s) {
-            const p = JSON.parse(s);
-            setStyle(p.style);
-            setBgMode(p.bgMode);
-            setPrimaryColor(p.primaryColor);
-            setAccentColor(p.accentColor);
-            setInputs(p.inputs);
-            setAssets(p.assets);
-          }
-          setIsLoadDialogOpen(false);
-          addToast({ title: 'LOADED', message: 'Album recovery successful.' });
-        }}
-        title="DATA_RECOVERY"
-        message="Restore previously stored album entity?"
-      />
-    </div>
+      )}
+    </StudioSurface>
   );
 };
 
