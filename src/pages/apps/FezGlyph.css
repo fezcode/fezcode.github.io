@@ -1,0 +1,283 @@
+/* FezGlyph — Studio (Daylight) symbolic specimen & cipher styles */
+
+.fg-stage {
+  gap: 20px;
+}
+
+.fg-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fg-specimen {
+  min-height: 220px;
+  border-radius: 22px;
+  padding: clamp(24px, 3.5vw, 40px) clamp(20px, 3vw, 36px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.fg-specimen.is-transparent {
+  background:
+    repeating-conic-gradient(#ece9e2 0% 25%, #f7f5f0 0% 50%) 50% / 18px 18px;
+}
+
+.fg-glyph-display {
+  margin: 0;
+  max-width: 100%;
+  line-height: 1.38;
+  word-break: break-word;
+  white-space: pre-wrap;
+  font-family:
+    'Noto Sans Canadian Aboriginal', 'Euphemia UCAS', 'Segoe UI Symbol',
+    'Studio Inter', system-ui, sans-serif;
+  font-weight: 500;
+  transition:
+    font-size 140ms ease,
+    letter-spacing 140ms ease,
+    color 140ms ease;
+}
+
+.fg-glyph-placeholder {
+  font-size: 1.125rem;
+  color: var(--std-muted);
+  margin: 0;
+}
+
+.fg-specimen-caption {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+  max-width: 54ch;
+  word-break: break-word;
+}
+
+.fg-stage-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #ffffffd4;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.fg-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fg-control-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.fg-control-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--std-fg);
+}
+
+.fg-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fg-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px #16130f26;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform 120ms,
+    box-shadow 120ms;
+}
+
+.fg-swatch:hover {
+  transform: scale(1.08);
+}
+
+.fg-swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--std-fg);
+}
+
+.fg-swatch.is-transparent-chip {
+  background:
+    repeating-conic-gradient(#d8d3c9 0% 25%, #fff 0% 50%) 50% / 10px 10px;
+}
+
+.fg-color-picker {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  background: transparent;
+}
+
+.fg-color-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.fg-color-picker::-webkit-color-swatch {
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #16130f26;
+}
+
+.fg-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fg-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fg-samples-bar {
+  margin-top: 16px;
+}
+
+.fg-samples-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fg-samples-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  margin-right: 4px;
+}
+
+.fg-translator {
+  margin-top: 16px;
+}
+
+.fg-textarea-glyphs {
+  font-family:
+    'Noto Sans Canadian Aboriginal', 'Euphemia UCAS', 'Segoe UI Symbol',
+    'Studio Inter', system-ui, sans-serif;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+.fg-card-section {
+  margin-top: 16px;
+}
+
+.fg-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+
+.fg-chart-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  cursor: pointer;
+  transition:
+    background 140ms,
+    transform 110ms,
+    box-shadow 140ms;
+}
+
+.fg-chart-tile:hover {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1px #3f7a5c40;
+  transform: translateY(-1px);
+}
+
+.fg-chart-tile:active {
+  transform: scale(0.97);
+}
+
+.fg-chart-symbol {
+  font-family:
+    'Noto Sans Canadian Aboriginal', 'Euphemia UCAS', 'Segoe UI Symbol',
+    'Studio Inter', system-ui, sans-serif;
+  font-size: 1.65rem;
+  line-height: 1.1;
+  color: var(--std-fg);
+}
+
+.fg-chart-key {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.fg-about-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #4a433c;
+  font-size: 0.95rem;
+  line-height: 1.68;
+}
+
+.fg-about-body p {
+  margin: 0;
+}
+
+.fg-about-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fg-about-list strong {
+  color: var(--std-fg);
+}
+
+@media (max-width: 960px) {
+  .fg-stage-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
