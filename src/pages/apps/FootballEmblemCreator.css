@@ -1,0 +1,467 @@
+/* Football Emblem Creator — Studio (Daylight) styles.
+   Extends StudioApp.css (.sapp-*) and Studio.css (--std-*). */
+
+.fec-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fec-presets-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  margin-right: 4px;
+}
+
+.fec-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+
+.fec-preset-btn:hover {
+  background: #e7e2d8;
+}
+
+.fec-preset-btn.is-active {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  box-shadow: inset 0 0 0 1px #3f7a5c33;
+}
+
+.fec-swatch-duo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.fec-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #16130f26;
+}
+
+.fec-swatch-dot + .fec-swatch-dot {
+  margin-left: -4px;
+}
+
+/* Main two-column workspace */
+.fec-layout {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* Preview Stage */
+.fec-stage {
+  align-items: center;
+  text-align: center;
+  position: sticky;
+  top: 24px;
+}
+
+.fec-stage-top {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fec-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.fec-stage-badge-muted {
+  color: var(--std-muted);
+  font-weight: 500;
+}
+
+.fec-mat-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 99px;
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.fec-mat-btn {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--std-muted);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.fec-mat-btn:hover {
+  color: var(--std-fg);
+}
+
+.fec-mat-btn.is-active {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.fec-preview-mat {
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1;
+  border-radius: 28px;
+  padding: 28px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 24px 48px -28px #16130f55;
+  transition: background 200ms;
+}
+
+.fec-preview-mat.mat-light {
+  background: #ffffff;
+}
+
+.fec-preview-mat.mat-warm {
+  background: #f2f0eb;
+}
+
+.fec-preview-mat.mat-pitch {
+  background: linear-gradient(155deg, #2d5a43 0%, #234735 100%);
+}
+
+.fec-preview-mat.mat-dark {
+  background: #1c1917;
+}
+
+.fec-preview-mat.mat-checker {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #e9e6df 25%, transparent 25%),
+    linear-gradient(-45deg, #e9e6df 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e9e6df 75%),
+    linear-gradient(-45deg, transparent 75%, #e9e6df 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+}
+
+.fec-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 290px;
+  max-height: 290px;
+  filter: drop-shadow(0 14px 24px rgba(22, 19, 15, 0.22));
+}
+
+.fec-stage-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.fec-stage-meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #4a433c;
+}
+
+/* Controls Panel */
+.fec-field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr);
+  gap: 12px;
+}
+
+.fec-shape-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fec-shape-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-muted);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+
+.fec-shape-btn:hover {
+  background: #eae6dd;
+  color: var(--std-fg);
+}
+
+.fec-shape-btn.is-active {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.fec-shape-btn svg {
+  width: 30px;
+  height: 30px;
+}
+
+.fec-pattern-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.fec-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fec-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fec-slider-val {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Colors Tab */
+.fec-color-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fec-color-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+}
+
+.fec-color-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fec-color-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.fec-color-hex {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--std-muted);
+  text-transform: uppercase;
+}
+
+.fec-color-input {
+  width: 100%;
+  height: 40px;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #16130f1a;
+  cursor: pointer;
+}
+
+.fec-color-input::-webkit-color-swatch-wrapper {
+  padding: 2px;
+}
+
+.fec-color-input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 7px;
+}
+
+.fec-swap-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fec-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fec-palette-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms;
+}
+
+.fec-palette-btn:hover {
+  background: #eae6dd;
+}
+
+.fec-palette-swatches {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.fec-palette-swatches span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #16130f22;
+}
+
+/* Icons Tab */
+.fec-icon-search {
+  position: relative;
+}
+
+.fec-icon-search-ico {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--std-muted);
+  pointer-events: none;
+}
+
+.fec-icon-search .sapp-input {
+  padding-left: 40px;
+}
+
+.fec-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fec-icon-btn {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  color: var(--std-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background 140ms,
+    color 140ms,
+    transform 120ms;
+}
+
+.fec-icon-btn:hover {
+  background: #eae6dd;
+  color: var(--std-fg);
+}
+
+.fec-icon-btn.is-active {
+  background: var(--std-fg);
+  color: #fff;
+  transform: scale(1.04);
+}
+
+.fec-empty {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  color: var(--std-muted);
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 960px) {
+  .fec-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fec-stage {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .fec-field-grid,
+  .fec-color-grid,
+  .fec-palette-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fec-shape-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fec-icon-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
