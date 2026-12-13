@@ -2,322 +2,244 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
-  DownloadSimpleIcon,
-  ShuffleIcon,
-  PaletteIcon,
   ArrowsClockwiseIcon,
-  FrameCornersIcon,
+  ShuffleIcon,
+  DownloadSimpleIcon,
   ImageSquareIcon,
-  ShapesIcon,
-  CircleIcon,
-  CaretDownIcon,
+  CopySimpleIcon,
+  CheckIcon,
+  CodeIcon,
+  GridFourIcon,
+  FrameCornersIcon,
 } from '@phosphor-icons/react';
 import Seo from '../../components/Seo';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
 import { useToast } from '../../hooks/useToast';
-import CustomColorPicker from '../../components/CustomColorPicker';
+import '../../styles/StudioApp.css';
+import './PatternGenerator.css';
 
-// ─── WORKBENCH :: calm modern dev-tool aesthetic (dark) ────────────────
-const W = {
-  bg: '#0F0F10',
-  bgSoft: '#141415',
-  surface: '#17171A',
-  surface2: '#1E1E22',
-  hair: 'rgba(239,236,228,0.08)',
-  hairHi: 'rgba(239,236,228,0.16)',
-  ink: '#EFECE4',
-  inkSoft: '#A8A49B',
-  inkDim: '#6E6B64',
-  accent: '#C4643A',
-  accentSoft: 'rgba(196,100,58,0.14)',
-  accentRing: 'rgba(196,100,58,0.28)',
+// ---------------------------------------------------------------------------
+// Pattern Generator, Studio (Daylight) style: six geometric SVG generators
+// with Studio Daylight + classic curated palettes, tile scale & stroke
+// controls, seamless tile repeat preview, R keyboard randomize, Copy CSS
+// background, and 4K SVG / PNG export.
+// ---------------------------------------------------------------------------
+
+const PALETTE_PRESETS = [
+  {
+    id: 'daylight',
+    name: 'Studio Daylight',
+    colors: ['#16130f', '#c96442', '#3f7a5c', '#e3b65b', '#faf9f6'],
+  },
+  {
+    id: 'terracotta',
+    name: 'Warm Clay',
+    colors: ['#a4462a', '#c96442', '#e3b65b', '#f7dfd3', '#faf9f6'],
+  },
+  {
+    id: 'botanical',
+    name: 'Sage Garden',
+    colors: ['#1f3d2e', '#3f7a5c', '#88b39a', '#dcebe1', '#f2f0eb'],
+  },
+  {
+    id: 'coastal',
+    name: 'Coastal Bauhaus',
+    colors: ['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51'],
+  },
+  {
+    id: 'pastel',
+    name: 'Soft Pastel',
+    colors: ['#cdb4db', '#ffc8dd', '#ffafcc', '#bde0fe', '#a2d2ff'],
+  },
+  {
+    id: 'primary',
+    name: 'Primary Print',
+    colors: ['#003049', '#d62828', '#f77f00', '#fcbf49', '#eae2b7'],
+  },
+  {
+    id: 'olive',
+    name: 'Forest Earth',
+    colors: ['#606c38', '#283618', '#fefae0', '#dda15e', '#bc6c25'],
+  },
+  {
+    id: 'slate',
+    name: 'Crimson Slate',
+    colors: ['#2b2d42', '#8d99ae', '#edf2f4', '#ef233c', '#d90429'],
+  },
+  {
+    id: 'noir',
+    name: 'Noir Amber',
+    colors: ['#000000', '#14213d', '#fca311', '#e5e5e5', '#ffffff'],
+  },
+  {
+    id: 'plum',
+    name: 'Plum Ochre',
+    colors: ['#5f0f40', '#9a031e', '#fb8b24', '#e36414', '#0f4c5c'],
+  },
+];
+
+const STROKE_SWATCHES = [
+  { label: 'Studio Ink', hex: '#16130f' },
+  { label: 'Warm Paper', hex: '#faf9f6' },
+  { label: 'Terracotta', hex: '#c96442' },
+  { label: 'Studio Sage', hex: '#3f7a5c' },
+];
+
+const SHAPES = [
+  'square',
+  'circle',
+  'triangle-tl',
+  'triangle-tr',
+  'triangle-bl',
+  'triangle-br',
+  'quarter-tl',
+  'quarter-tr',
+  'quarter-bl',
+  'quarter-br',
+  'half-t',
+  'half-b',
+  'half-l',
+  'half-r',
+];
+
+const PATTERN_TYPES = [
+  { value: 'bauhaus', label: 'Bauhaus Shapes', sub: 'Arcs & halves' },
+  { value: 'mosaic', label: 'Mosaic Triangles', sub: 'Split diagonals' },
+  { value: 'rings', label: 'Concentric Rings', sub: 'Nested circles' },
+  { value: 'stripes', label: 'Directions', sub: '4-way bands' },
+  { value: 'pyramids', label: 'Pyramids', sub: '4-facet tiles' },
+  { value: 'cubist', label: 'Cubist Blocks', sub: 'Shifted cubes' },
+];
+
+const RESOLUTIONS = {
+  square: { w: 3840, h: 3840 },
+  landscape: { w: 3840, h: 2160 },
+  portrait: { w: 2160, h: 3840 },
 };
 
+const ASPECT_OPTIONS = [
+  { value: 'square', label: 'Square', sub: '1:1' },
+  { value: 'landscape', label: 'Wide', sub: '16:9' },
+  { value: 'portrait', label: 'Tall', sub: '9:16' },
+];
+
 const randomHex = () =>
-  '#' +
-  Math.floor(Math.random() * 0xFFFFFF)
+  `#${Math.floor(Math.random() * 0xffffff)
     .toString(16)
-    .padStart(6, '0');
+    .padStart(6, '0')}`;
 
-// ─── Workbench widgets (local copies, drive off CSS vars) ───────────────
-const WB_CSS = `
-  .wb-label {
-    font-family: 'JetBrains Mono', 'Space Mono', monospace;
-    font-size: 10px; letter-spacing: 0.08em;
-    color: var(--wb-ink-soft); text-transform: lowercase;
-  }
-  .wb-value {
-    font-family: 'Instrument Sans', system-ui, sans-serif;
-    font-size: 13px; color: var(--wb-ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .wb-card {
-    background: var(--wb-surface);
-    border: 1px solid var(--wb-hair);
-    border-radius: 14px;
-    padding: 20px;
-  }
-  .wb-section-head {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
-    color: var(--wb-ink-soft);
-    display: flex; align-items: center; gap: 8px;
-    margin-bottom: 16px; padding-bottom: 12px;
-    border-bottom: 1px solid var(--wb-hair);
-  }
-  .wb-slider {
-    -webkit-appearance: none; appearance: none;
-    background: transparent; height: 20px; width: 100%;
-    outline: none; cursor: pointer;
-  }
-  .wb-slider::-webkit-slider-runnable-track {
-    height: 3px; border-radius: 2px;
-    background: linear-gradient(to right,
-      var(--wb-accent) var(--wb-pct, 0%),
-      rgba(25,23,22,0.12) var(--wb-pct, 0%));
-  }
-  .wb-slider::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none;
-    height: 14px; width: 14px; border-radius: 50%;
-    background: var(--wb-bg);
-    border: 2px solid var(--wb-accent);
-    margin-top: -5.5px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-    transition: transform .12s ease;
-  }
-  .wb-slider::-webkit-slider-thumb:hover { transform: scale(1.18); }
-  .wb-slider::-moz-range-track { height: 3px; background: rgba(25,23,22,0.12); border-radius: 2px; }
-  .wb-slider::-moz-range-progress { height: 3px; background: var(--wb-accent); border-radius: 2px; }
-  .wb-slider::-moz-range-thumb {
-    height: 14px; width: 14px; border-radius: 50%;
-    background: var(--wb-bg); border: 2px solid var(--wb-accent); cursor: pointer;
-  }
-  .wb-select {
-    width: 100%; appearance: none; -webkit-appearance: none;
-    background: var(--wb-surface);
-    border: 1px solid var(--wb-hair);
-    border-radius: 10px;
-    padding: 10px 36px 10px 12px;
-    font-family: 'Instrument Sans', system-ui, sans-serif;
-    font-size: 14px; color: var(--wb-ink);
-    outline: none; cursor: pointer;
-    transition: border-color .15s ease, box-shadow .15s ease;
-  }
-  .wb-select:hover { border-color: var(--wb-hair-hi); }
-  .wb-select:focus {
-    border-color: var(--wb-accent);
-    box-shadow: 0 0 0 3px var(--wb-accent-ring);
-  }
-  .wb-input {
-    width: 100%;
-    background: var(--wb-surface);
-    border: 1px solid var(--wb-hair);
-    border-radius: 10px;
-    padding: 6px 10px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px; color: var(--wb-ink);
-    outline: none;
-    transition: border-color .15s ease, box-shadow .15s ease;
-  }
-  .wb-input:focus {
-    border-color: var(--wb-accent);
-    box-shadow: 0 0 0 3px var(--wb-accent-ring);
-  }
-  .wb-swatch {
-    width: 40px; height: 40px; border-radius: 10px;
-    box-shadow: inset 0 0 0 1px rgba(25,23,22,0.18), 0 1px 2px rgba(0,0,0,0.04);
-    cursor: pointer; transition: transform .15s ease; flex-shrink: 0;
-    overflow: hidden; position: relative;
-  }
-  .wb-swatch:hover { transform: scale(1.06); }
-  .wb-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 8px 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px; letter-spacing: 0.08em;
-    background: var(--wb-surface);
-    color: var(--wb-ink);
-    border: 1px solid var(--wb-hair);
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all .15s ease;
-  }
-  .wb-btn:hover {
-    background: var(--wb-accent);
-    color: var(--wb-bg);
-    border-color: var(--wb-accent);
-  }
-  .wb-btn--primary {
-    background: var(--wb-accent);
-    color: var(--wb-bg);
-    border-color: var(--wb-accent);
-  }
-  .wb-btn--primary:hover {
-    background: #A85430;
-    border-color: #A85430;
-  }
-  .wb-micro-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px;
-    border-radius: 6px;
-    background: transparent;
-    border: none;
-    color: var(--wb-ink-soft);
-    cursor: pointer;
-    transition: background .15s ease, color .15s ease;
-  }
-  .wb-micro-btn:hover {
-    background: var(--wb-accent-soft);
-    color: var(--wb-accent);
-  }
-  .wb-kbd {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 6px; border-radius: 5px;
-    background: var(--wb-surface);
-    border: 1px solid var(--wb-hair);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px; color: var(--wb-ink-soft);
-  }
-  .wb-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border-radius: 999px;
-    border: 1px solid var(--wb-hair);
-    background: var(--wb-surface);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px; letter-spacing: 0.12em;
-    color: var(--wb-ink-soft);
-  }
-  .wb-display {
-    font-family: 'Fraunces', 'EB Garamond', serif;
-    font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0;
-  }
-  .wb-mono { font-family: 'JetBrains Mono', 'Space Mono', monospace; }
-  @keyframes wb-reveal {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .wb-reveal { animation: wb-reveal .5s cubic-bezier(.2,.7,.2,1) both; }
-  :root {
-    --wb-bg: ${W.bg}; --wb-surface: ${W.surface}; --wb-surface-2: ${W.surface2};
-    --wb-hair: ${W.hair}; --wb-hair-hi: ${W.hairHi};
-    --wb-ink: ${W.ink}; --wb-ink-soft: ${W.inkSoft}; --wb-ink-dim: ${W.inkDim};
-    --wb-accent: ${W.accent}; --wb-accent-soft: ${W.accentSoft}; --wb-accent-ring: ${W.accentRing};
-  }
-  .wb-page *:focus-visible {
-    outline: 2px solid var(--wb-accent);
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
-  .wb-page::before {
-    content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background-image: radial-gradient(circle at 30% 30%, rgba(25,23,22,0.025) 1px, transparent 1px);
-    background-size: 3px 3px; opacity: 0.6;
-  }
-  .wb-page::after {
-    content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background: radial-gradient(60% 30% at 50% 0%, rgba(196,100,58,0.06), transparent 70%);
-  }
-`;
+const encodeSvgForCss = (svgMarkup) => {
+  const cleaned = svgMarkup
+    .replace(/\s+/g, ' ')
+    .replace(/>\s+</g, '><')
+    .trim();
+  const encoded = encodeURIComponent(cleaned)
+    .replace(/'/g, '%27')
+    .replace(/%20/g, ' ')
+    .replace(/%3D/g, '=')
+    .replace(/%3A/g, ':')
+    .replace(/%2F/g, '/')
+    .replace(/%22/g, "'");
+  return `data:image/svg+xml,${encoded}`;
+};
 
-const WbSlider = ({ label, value, min, max, step = 1, onChange, format }) => {
-  const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
-  const display =
-    format ? format(value)
-    : typeof value === 'number' && !Number.isInteger(value) ? value.toFixed(2)
-    : value;
+const ColorRow = ({ index, color, onChange, onRandomize }) => {
+  const [draft, setDraft] = useState(color);
+
+  useEffect(() => {
+    setDraft(color);
+  }, [color]);
+
+  const handleHexChange = (e) => {
+    const val = e.target.value;
+    setDraft(val);
+    const normalized = val.startsWith('#') ? val : `#${val}`;
+    if (/^#[0-9a-fA-F]{6}$/.test(normalized)) {
+      onChange(normalized.toLowerCase());
+    }
+  };
+
   return (
-    <div>
-      <div className="flex items-baseline justify-between mb-2">
-        <span className="wb-label">{label}</span>
-        <span className="wb-value">{display}</span>
-      </div>
+    <div className="pg-color-row">
       <input
-        type="range" min={min} max={max} step={step} value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="wb-slider"
-        style={{ '--wb-pct': `${pct}%` }}
+        type="color"
+        className="pg-color-input"
+        value={color}
+        aria-label={`Color ${index + 1} picker`}
+        onChange={(e) => onChange(e.target.value)}
       />
+      <input
+        type="text"
+        className="sapp-input is-mono pg-hex-input"
+        value={draft.toUpperCase()}
+        aria-label={`Color ${index + 1} hex code`}
+        maxLength={7}
+        onChange={handleHexChange}
+        onBlur={() => setDraft(color)}
+      />
+      <button
+        type="button"
+        className="pg-icon-pill"
+        onClick={onRandomize}
+        title={`Randomize color ${index + 1}`}
+        aria-label={`Randomize color ${index + 1}`}
+      >
+        <ShuffleIcon weight="bold" size={14} aria-hidden="true" />
+      </button>
     </div>
   );
 };
 
-const WbDropdown = ({ label, options, value, onChange, icon: Icon }) => (
-  <div>
-    {label && (
-      <div className="wb-label mb-2 flex items-center gap-2">
-        {Icon && <Icon size={12} />}
-        <span>{label}</span>
-      </div>
-    )}
-    <div className="relative">
-      <select
-        value={value} onChange={(e) => onChange(e.target.value)}
-        className="wb-select"
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
-        ))}
-      </select>
-      <CaretDownIcon
-        size={14}
-        className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-        style={{ color: W.inkSoft }}
-      />
-    </div>
-  </div>
-);
-
-// ─── data ─────────────────────────────────────────────────────────────
-const PREDEFINED_PALETTES = [
-  ['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51'],
-  ['#cdb4db', '#ffc8dd', '#ffafcc', '#bde0fe', '#a2d2ff'],
-  ['#003049', '#d62828', '#f77f00', '#fcbf49', '#eae2b7'],
-  ['#606c38', '#283618', '#fefae0', '#dda15e', '#bc6c25'],
-  ['#2b2d42', '#8d99ae', '#edf2f4', '#ef233c', '#d90429'],
-  ['#000000', '#14213d', '#fca311', '#e5e5e5', '#ffffff'],
-  ['#5f0f40', '#9a031e', '#fb8b24', '#e36414', '#0f4c5c'],
-];
-
-const SHAPES = [
-  'square','circle','triangle-tl','triangle-tr','triangle-bl','triangle-br',
-  'quarter-tl','quarter-tr','quarter-bl','quarter-br','half-t','half-b','half-l','half-r',
-];
-
-const PATTERN_TYPES = [
-  { value: 'bauhaus', label: 'Bauhaus Shapes' },
-  { value: 'mosaic',  label: 'Mosaic Triangles' },
-  { value: 'rings',   label: 'Concentric Rings' },
-  { value: 'stripes', label: 'Directions' },
-  { value: 'pyramids',label: 'Pyramids' },
-  { value: 'cubist',  label: 'Cubist Blocks' },
-];
-
-const RESOLUTIONS = {
-  square:    { w: 3840, h: 3840 },
-  landscape: { w: 3840, h: 2160 },
-  portrait:  { w: 2160, h: 3840 },
-};
-
-const ASPECT_OPTIONS = [
-  { value: 'square',    label: 'Square (1:1)' },
-  { value: 'landscape', label: 'Landscape (16:9)' },
-  { value: 'portrait',  label: 'Portrait (9:16)' },
-];
-
 const PatternGeneratorPage = () => {
   const { addToast } = useToast();
   const svgRef = useRef(null);
+  const copyTimerRef = useRef(null);
 
-  const [palette, setPalette] = useState(PREDEFINED_PALETTES[0]);
+  const [palette, setPalette] = useState(PALETTE_PRESETS[0].colors);
   const [aspectRatio, setAspectRatio] = useState('square');
   const [patternType, setPatternType] = useState('bauhaus');
   const [density, setDensity] = useState(10);
+  const [tileScale, setTileScale] = useState(240);
+  const [strokeWidth, setStrokeWidth] = useState(0);
+  const [strokeColor, setStrokeColor] = useState('#16130f');
+  const [previewMode, setPreviewMode] = useState('artwork');
   const [patternData, setPatternData] = useState([]);
   const [seed, setSeed] = useState(0);
+  const [svgDataUrl, setSvgDataUrl] = useState('');
+  const [svgBytes, setSvgBytes] = useState(0);
+  const [copiedState, setCopiedState] = useState(null);
+
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
 
   const targetRes = RESOLUTIONS[aspectRatio];
   const gridCols = density;
   const cellSize = targetRes.w / gridCols;
   const gridRows = Math.ceil(targetRes.h / cellSize);
+
+  const tileWidthPx =
+    aspectRatio === 'portrait'
+      ? Math.round(tileScale * (targetRes.w / targetRes.h))
+      : tileScale;
+  const tileHeightPx =
+    aspectRatio === 'landscape'
+      ? Math.round(tileScale * (targetRes.h / targetRes.w))
+      : tileScale;
+
+  const computedStroke =
+    strokeWidth > 0 ? Math.max(1, (strokeWidth / 100) * cellSize) : 0;
+
+  const activePatternObj =
+    PATTERN_TYPES.find((p) => p.value === patternType) || PATTERN_TYPES[0];
+
+  const activePreset = PALETTE_PRESETS.find(
+    (preset) =>
+      preset.colors.length === palette.length &&
+      preset.colors.every(
+        (c, i) => c.toLowerCase() === palette[i].toLowerCase(),
+      ),
+  );
 
   const generatePattern = useCallback(() => {
     const newPattern = [];
@@ -367,16 +289,120 @@ const PatternGeneratorPage = () => {
     setPatternData(newPattern);
   }, [gridCols, gridRows, patternType]);
 
-  useEffect(() => { generatePattern(); }, [generatePattern, seed]);
+  useEffect(() => {
+    generatePattern();
+  }, [generatePattern, seed]);
+
+  const regenerate = useCallback(() => {
+    setSeed((prev) => prev + 1);
+  }, []);
+
+  // Keyboard shortcut: press R anywhere outside inputs to randomize the pattern.
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      ) {
+        return;
+      }
+      if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        regenerate();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [regenerate]);
+
+  // Keep live SVG data URI in sync for seamless tile previews & CSS export.
+  useEffect(() => {
+    if (!svgRef.current || patternData.length === 0) return;
+    const rawSvg = new XMLSerializer().serializeToString(svgRef.current);
+    setSvgBytes(new Blob([rawSvg]).size);
+    setSvgDataUrl(encodeSvgForCss(rawSvg));
+  }, [patternData, palette, aspectRatio, strokeWidth, strokeColor]);
 
   const randomizePalette = () => {
-    const p = PREDEFINED_PALETTES[Math.floor(Math.random() * PREDEFINED_PALETTES.length)];
-    setPalette(p);
+    const others = PALETTE_PRESETS.filter((p) => p.id !== activePreset?.id);
+    const pool = others.length ? others : PALETTE_PRESETS;
+    const next = pool[Math.floor(Math.random() * pool.length)];
+    setPalette([...next.colors]);
   };
+
+  const shufflePaletteOrder = () => {
+    setPalette((prev) => {
+      const next = [...prev];
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return next;
+    });
+  };
+
   const updateColor = (index, newColor) => {
-    const p = [...palette]; p[index] = newColor; setPalette(p);
+    setPalette((prev) => {
+      const next = [...prev];
+      next[index] = newColor;
+      return next;
+    });
   };
-  const regenerate = () => setSeed(Math.random());
+
+  const markCopied = (kind) => {
+    setCopiedState(kind);
+    clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopiedState(null), 1800);
+  };
+
+  const handleCopyCss = async () => {
+    if (!svgDataUrl) return;
+    const cssRule = [
+      `background-image: url("${svgDataUrl}");`,
+      'background-repeat: repeat;',
+      `background-size: ${tileWidthPx}px ${tileHeightPx}px;`,
+    ].join('\n');
+
+    try {
+      await navigator.clipboard.writeText(cssRule);
+      markCopied('css');
+      addToast({
+        title: 'CSS copied',
+        message: `Seamless ${tileWidthPx}×${tileHeightPx}px background rule copied.`,
+        duration: 2800,
+      });
+    } catch {
+      addToast({
+        title: 'Copy failed',
+        message: 'Could not access clipboard.',
+        type: 'error',
+      });
+    }
+  };
+
+  const handleCopySvg = async () => {
+    if (!svgRef.current) return;
+    const svgData = new XMLSerializer().serializeToString(svgRef.current);
+    try {
+      await navigator.clipboard.writeText(svgData);
+      markCopied('svg');
+      addToast({
+        title: 'SVG copied',
+        message: 'Inline vector markup copied to clipboard.',
+        duration: 2800,
+      });
+    } catch {
+      addToast({
+        title: 'Copy failed',
+        message: 'Could not access clipboard.',
+        type: 'error',
+      });
+    }
+  };
 
   const handleDownloadSvg = () => {
     if (!svgRef.current) return;
@@ -389,6 +415,7 @@ const PatternGeneratorPage = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     addToast({ title: 'Downloaded', message: 'SVG saved.', duration: 3000 });
   };
 
@@ -401,8 +428,11 @@ const PatternGeneratorPage = () => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     const img = new Image();
-    canvas.width = w; canvas.height = h;
-    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    canvas.width = w;
+    canvas.height = h;
+    const svgBlob = new Blob([svgData], {
+      type: 'image/svg+xml;charset=utf-8',
+    });
     const url = URL.createObjectURL(svgBlob);
     img.onload = () => {
       ctx.clearRect(0, 0, w, h);
@@ -415,59 +445,223 @@ const PatternGeneratorPage = () => {
       dl.click();
       document.body.removeChild(dl);
       URL.revokeObjectURL(url);
-      addToast({ title: 'Downloaded', message: `${label} PNG saved.`, duration: 3000 });
+      addToast({
+        title: 'Downloaded',
+        message: `${label} PNG saved.`,
+        duration: 3000,
+      });
     };
     img.src = url;
   };
-  const handleDownloadPng1080p = () => handleDownloadPng(targetRes.w / 2, targetRes.h / 2, '1080p');
 
-  // ── Renderers (unchanged pattern logic) ──
+  const handleDownloadPng1080p = () =>
+    handleDownloadPng(targetRes.w / 2, targetRes.h / 2, '1080p');
+
+  // ── Shared stroke attributes for crisp geometric outlines ──
+  const strokeProps =
+    computedStroke > 0
+      ? {
+          stroke: strokeColor,
+          strokeWidth: computedStroke,
+          strokeLinejoin: 'round',
+        }
+      : {};
+
+  // ── Renderers (all 6 geometric pattern generators preserved) ──
   const renderBauhaus = (cell, x, y, size) => {
     const { bgIndex, fgIndex, shape } = cell;
     if (bgIndex === undefined || fgIndex === undefined || !shape) return null;
-    const bg = palette[bgIndex] || '#000';
-    const fg = palette[fgIndex] || '#fff';
-    const bgRect = <rect x={x} y={y} width={size} height={size} fill={bg} />;
+    const bg = palette[bgIndex] || '#16130f';
+    const fg = palette[fgIndex] || '#faf9f6';
+    const bgRect = (
+      <rect x={x} y={y} width={size} height={size} fill={bg} {...strokeProps} />
+    );
     let fgShape = null;
     const cx = x + size / 2;
     const cy = y + size / 2;
     const r = size / 2;
     switch (shape) {
-      case 'square':      fgShape = <rect x={x} y={y} width={size} height={size} fill={fg} />; break;
-      case 'circle':      fgShape = <circle cx={cx} cy={cy} r={r} fill={fg} />; break;
-      case 'triangle-tl': fgShape = <path d={`M${x},${y} L${x+size},${y} L${x},${y+size} Z`} fill={fg} />; break;
-      case 'triangle-tr': fgShape = <path d={`M${x},${y} L${x+size},${y} L${x+size},${y+size} Z`} fill={fg} />; break;
-      case 'triangle-bl': fgShape = <path d={`M${x},${y} L${x},${y+size} L${x+size},${y+size} Z`} fill={fg} />; break;
-      case 'triangle-br': fgShape = <path d={`M${x+size},${y} L${x+size},${y+size} L${x},${y+size} Z`} fill={fg} />; break;
-      case 'quarter-tl':  fgShape = <path d={`M${x},${y} L${x+size},${y} A${size},${size} 0 0 1 ${x},${y+size} Z`} fill={fg} />; break;
-      case 'quarter-tr':  fgShape = <path d={`M${x+size},${y} L${x+size},${y+size} A${size},${size} 0 0 1 ${x},${y} Z`} fill={fg} />; break;
-      case 'quarter-bl':  fgShape = <path d={`M${x},${y+size} L${x},${y} A${size},${size} 0 0 1 ${x+size},${y+size} Z`} fill={fg} />; break;
-      case 'quarter-br':  fgShape = <path d={`M${x+size},${y+size} L${x},${y+size} A${size},${size} 0 0 1 ${x+size},${y} Z`} fill={fg} />; break;
-      case 'half-t':      fgShape = <rect x={x} y={y} width={size} height={size/2} fill={fg} />; break;
-      case 'half-b':      fgShape = <rect x={x} y={y+size/2} width={size} height={size/2} fill={fg} />; break;
-      case 'half-l':      fgShape = <rect x={x} y={y} width={size/2} height={size} fill={fg} />; break;
-      case 'half-r':      fgShape = <rect x={x+size/2} y={y} width={size/2} height={size} fill={fg} />; break;
-      default: break;
+      case 'square':
+        fgShape = (
+          <rect
+            x={x}
+            y={y}
+            width={size}
+            height={size}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'circle':
+        fgShape = (
+          <circle cx={cx} cy={cy} r={r} fill={fg} {...strokeProps} />
+        );
+        break;
+      case 'triangle-tl':
+        fgShape = (
+          <path
+            d={`M${x},${y} L${x + size},${y} L${x},${y + size} Z`}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'triangle-tr':
+        fgShape = (
+          <path
+            d={`M${x},${y} L${x + size},${y} L${x + size},${y + size} Z`}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'triangle-bl':
+        fgShape = (
+          <path
+            d={`M${x},${y} L${x},${y + size} L${x + size},${y + size} Z`}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'triangle-br':
+        fgShape = (
+          <path
+            d={`M${x + size},${y} L${x + size},${y + size} L${x},${y + size} Z`}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'quarter-tl':
+        fgShape = (
+          <path
+            d={`M${x},${y} L${x + size},${y} A${size},${size} 0 0 1 ${x},${y + size} Z`}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'quarter-tr':
+        fgShape = (
+          <path
+            d={`M${x + size},${y} L${x + size},${y + size} A${size},${size} 0 0 1 ${x},${y} Z`}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'quarter-bl':
+        fgShape = (
+          <path
+            d={`M${x},${y + size} L${x},${y} A${size},${size} 0 0 1 ${x + size},${y + size} Z`}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'quarter-br':
+        fgShape = (
+          <path
+            d={`M${x + size},${y + size} L${x},${y + size} A${size},${size} 0 0 1 ${x + size},${y} Z`}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'half-t':
+        fgShape = (
+          <rect
+            x={x}
+            y={y}
+            width={size}
+            height={size / 2}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'half-b':
+        fgShape = (
+          <rect
+            x={x}
+            y={y + size / 2}
+            width={size}
+            height={size / 2}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'half-l':
+        fgShape = (
+          <rect
+            x={x}
+            y={y}
+            width={size / 2}
+            height={size}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      case 'half-r':
+        fgShape = (
+          <rect
+            x={x + size / 2}
+            y={y}
+            width={size / 2}
+            height={size}
+            fill={fg}
+            {...strokeProps}
+          />
+        );
+        break;
+      default:
+        break;
     }
-    return <g key={`${x}-${y}`}>{bgRect}{fgShape}</g>;
+    return (
+      <g key={`${x}-${y}`}>
+        {bgRect}
+        {fgShape}
+      </g>
+    );
   };
 
   const renderMosaic = (cell, x, y, size) => {
     const { c1, c2, type } = cell;
     if (c1 === undefined || c2 === undefined) return null;
-    const col1 = palette[c1]; const col2 = palette[c2];
+    const col1 = palette[c1];
+    const col2 = palette[c2];
     if (type === 'backslash') {
       return (
         <g key={`${x}-${y}`}>
-          <path d={`M${x},${y} L${x+size},${y} L${x+size},${y+size} Z`} fill={col1} />
-          <path d={`M${x},${y} L${x+size},${y+size} L${x},${y+size} Z`} fill={col2} />
+          <path
+            d={`M${x},${y} L${x + size},${y} L${x + size},${y + size} Z`}
+            fill={col1}
+            {...strokeProps}
+          />
+          <path
+            d={`M${x},${y} L${x + size},${y + size} L${x},${y + size} Z`}
+            fill={col2}
+            {...strokeProps}
+          />
         </g>
       );
     }
     return (
       <g key={`${x}-${y}`}>
-        <path d={`M${x+size},${y} L${x+size},${y+size} L${x},${y+size} Z`} fill={col1} />
-        <path d={`M${x},${y} L${x+size},${y} L${x},${y+size} Z`} fill={col2} />
+        <path
+          d={`M${x + size},${y} L${x + size},${y + size} L${x},${y + size} Z`}
+          fill={col1}
+          {...strokeProps}
+        />
+        <path
+          d={`M${x},${y} L${x + size},${y} L${x},${y + size} Z`}
+          fill={col2}
+          {...strokeProps}
+        />
       </g>
     );
   };
@@ -475,12 +669,22 @@ const PatternGeneratorPage = () => {
   const renderRings = (cell, x, y, size) => {
     const { indices } = cell;
     if (!indices) return null;
-    const cx = x + size / 2; const cy = y + size / 2;
+    const cx = x + size / 2;
+    const cy = y + size / 2;
     return (
       <g key={`${x}-${y}`}>
         {indices.map((i, k) => {
           const r = (size / 2) * (1 - k / indices.length);
-          return <circle key={k} cx={cx} cy={cy} r={r} fill={palette[i]} />;
+          return (
+            <circle
+              key={k}
+              cx={cx}
+              cy={cy}
+              r={r}
+              fill={palette[i]}
+              {...strokeProps}
+            />
+          );
         })}
       </g>
     );
@@ -489,25 +693,27 @@ const PatternGeneratorPage = () => {
   const renderStripes = (cell, x, y, size) => {
     const { c1, c2, direction } = cell;
     if (c1 === undefined || c2 === undefined) return null;
-    const col1 = palette[c1]; const col2 = palette[c2];
-    let d1, d2;
+    const col1 = palette[c1];
+    const col2 = palette[c2];
+    let d1;
+    let d2;
     if (direction === 0) {
-      d1 = `M${x},${y} L${x+size},${y} L${x+size},${y+size/2} L${x},${y+size/2} Z`;
-      d2 = `M${x},${y+size/2} L${x+size},${y+size/2} L${x+size},${y+size} L${x},${y+size} Z`;
+      d1 = `M${x},${y} L${x + size},${y} L${x + size},${y + size / 2} L${x},${y + size / 2} Z`;
+      d2 = `M${x},${y + size / 2} L${x + size},${y + size / 2} L${x + size},${y + size} L${x},${y + size} Z`;
     } else if (direction === 1) {
-      d1 = `M${x},${y} L${x+size/2},${y} L${x+size/2},${y+size} L${x},${y+size} Z`;
-      d2 = `M${x+size/2},${y} L${x+size},${y} L${x+size},${y+size} L${x+size/2},${y+size} Z`;
+      d1 = `M${x},${y} L${x + size / 2},${y} L${x + size / 2},${y + size} L${x},${y + size} Z`;
+      d2 = `M${x + size / 2},${y} L${x + size},${y} L${x + size},${y + size} L${x + size / 2},${y + size} Z`;
     } else if (direction === 2) {
-      d1 = `M${x},${y} L${x+size},${y} L${x},${y+size} Z`;
-      d2 = `M${x+size},${y} L${x+size},${y+size} L${x},${y+size} Z`;
+      d1 = `M${x},${y} L${x + size},${y} L${x},${y + size} Z`;
+      d2 = `M${x + size},${y} L${x + size},${y + size} L${x},${y + size} Z`;
     } else {
-      d1 = `M${x},${y} L${x+size},${y} L${x+size},${y+size} Z`;
-      d2 = `M${x},${y} L${x},${y+size} L${x+size},${y+size} Z`;
+      d1 = `M${x},${y} L${x + size},${y} L${x + size},${y + size} Z`;
+      d2 = `M${x},${y} L${x},${y + size} L${x + size},${y + size} Z`;
     }
     return (
       <g key={`${x}-${y}`}>
-        <path d={d1} fill={col1} />
-        <path d={d2} fill={col2} />
+        <path d={d1} fill={col1} {...strokeProps} />
+        <path d={d2} fill={col2} {...strokeProps} />
       </g>
     );
   };
@@ -515,14 +721,31 @@ const PatternGeneratorPage = () => {
   const renderPyramids = (cell, x, y, size) => {
     const { indices } = cell;
     if (!indices || indices.length < 4) return null;
-    const cx = x + size / 2; const cy = y + size / 2;
+    const cx = x + size / 2;
+    const cy = y + size / 2;
     const [c1, c2, c3, c4] = indices.map((i) => palette[i]);
     return (
       <g key={`${x}-${y}`}>
-        <path d={`M${x},${y} L${x+size},${y} L${cx},${cy} Z`} fill={c1} />
-        <path d={`M${x+size},${y} L${x+size},${y+size} L${cx},${cy} Z`} fill={c2} />
-        <path d={`M${x+size},${y+size} L${x},${y+size} L${cx},${cy} Z`} fill={c3} />
-        <path d={`M${x},${y+size} L${x},${y} L${cx},${cy} Z`} fill={c4} />
+        <path
+          d={`M${x},${y} L${x + size},${y} L${cx},${cy} Z`}
+          fill={c1}
+          {...strokeProps}
+        />
+        <path
+          d={`M${x + size},${y} L${x + size},${y + size} L${cx},${cy} Z`}
+          fill={c2}
+          {...strokeProps}
+        />
+        <path
+          d={`M${x + size},${y + size} L${x},${y + size} L${cx},${cy} Z`}
+          fill={c3}
+          {...strokeProps}
+        />
+        <path
+          d={`M${x},${y + size} L${x},${y} L${cx},${cy} Z`}
+          fill={c4}
+          {...strokeProps}
+        />
       </g>
     );
   };
@@ -540,276 +763,622 @@ const PatternGeneratorPage = () => {
     const fy = y + space * (0.5 + shiftY / 2);
     return (
       <g key={`${x}-${y}`}>
-        <rect x={x} y={y} width={size} height={size} fill={cBack} />
-        <path d={`M${x},${y} L${x+size},${y} L${fx+innerSize},${fy} L${fx},${fy} Z`} fill={cSide1} />
-        <path d={`M${x},${y+size} L${x+size},${y+size} L${fx+innerSize},${fy+innerSize} L${fx},${fy+innerSize} Z`} fill={cSide1} />
-        <path d={`M${x},${y} L${x},${y+size} L${fx},${fy+innerSize} L${fx},${fy} Z`} fill={cSide2} />
-        <path d={`M${x+size},${y} L${x+size},${y+size} L${fx+innerSize},${fy+innerSize} L${fx+innerSize},${fy} Z`} fill={cSide2} />
-        <rect x={fx} y={fy} width={innerSize} height={innerSize} fill={cFront} />
+        <rect
+          x={x}
+          y={y}
+          width={size}
+          height={size}
+          fill={cBack}
+          {...strokeProps}
+        />
+        <path
+          d={`M${x},${y} L${x + size},${y} L${fx + innerSize},${fy} L${fx},${fy} Z`}
+          fill={cSide1}
+          {...strokeProps}
+        />
+        <path
+          d={`M${x},${y + size} L${x + size},${y + size} L${fx + innerSize},${fy + innerSize} L${fx},${fy + innerSize} Z`}
+          fill={cSide1}
+          {...strokeProps}
+        />
+        <path
+          d={`M${x},${y} L${x},${y + size} L${fx},${fy + innerSize} L${fx},${fy} Z`}
+          fill={cSide2}
+          {...strokeProps}
+        />
+        <path
+          d={`M${x + size},${y} L${x + size},${y + size} L${fx + innerSize},${fy + innerSize} L${fx + innerSize},${fy} Z`}
+          fill={cSide2}
+          {...strokeProps}
+        />
+        <rect
+          x={fx}
+          y={fy}
+          width={innerSize}
+          height={innerSize}
+          fill={cFront}
+          {...strokeProps}
+        />
       </g>
     );
   };
 
   const renderCellDispatch = (cell, rIndex, cIndex) => {
-    const x = cIndex * cellSize; const y = rIndex * cellSize;
+    const x = cIndex * cellSize;
+    const y = rIndex * cellSize;
     switch (patternType) {
-      case 'bauhaus':  return renderBauhaus(cell, x, y, cellSize);
-      case 'mosaic':   return renderMosaic(cell, x, y, cellSize);
-      case 'rings':    return renderRings(cell, x, y, cellSize);
-      case 'stripes':  return renderStripes(cell, x, y, cellSize);
-      case 'pyramids': return renderPyramids(cell, x, y, cellSize);
-      case 'cubist':   return renderCubist(cell, x, y, cellSize);
-      default: return null;
+      case 'bauhaus':
+        return renderBauhaus(cell, x, y, cellSize);
+      case 'mosaic':
+        return renderMosaic(cell, x, y, cellSize);
+      case 'rings':
+        return renderRings(cell, x, y, cellSize);
+      case 'stripes':
+        return renderStripes(cell, x, y, cellSize);
+      case 'pyramids':
+        return renderPyramids(cell, x, y, cellSize);
+      case 'cubist':
+        return renderCubist(cell, x, y, cellSize);
+      default:
+        return null;
     }
   };
 
-  return (
-    <div className="wb-page min-h-screen relative" style={{ background: W.bg, color: W.ink, fontFamily: "'Instrument Sans', system-ui, sans-serif" }}>
-      <style>{WB_CSS}</style>
+  const cssPreviewText = [
+    `background-image: url("${svgDataUrl.slice(0, 62)}...");`,
+    'background-repeat: repeat;',
+    `background-size: ${tileWidthPx}px ${tileHeightPx}px;`,
+  ].join('\n');
 
+  const sizeKb = (svgBytes / 1024).toFixed(1);
+
+  return (
+    <StudioSurface>
       <Seo
-        title="Pattern Generator — Fezcodex"
+        title="Pattern Generator | Fezcodex"
         description="Generate seamless geometric vector patterns in 4K resolution."
-        keywords={['pattern','generator','svg','geometric','design','4k','wallpaper']}
+        keywords={[
+          'pattern',
+          'generator',
+          'svg',
+          'geometric',
+          'design',
+          '4k',
+          'wallpaper',
+        ]}
       />
 
-      {/* ─── Top bar ─────────────────────────────────────────────── */}
-      <div
-        className="sticky top-0 z-30 relative"
-        style={{
-          background: `${W.bg}E8`,
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          borderBottom: `1px solid ${W.hair}`,
-        }}
-      >
-        <div className="mx-auto max-w-[1600px] px-6 md:px-10 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-5">
-            <Link to="/apps" className="flex items-center gap-2 transition-opacity hover:opacity-70" style={{ color: W.inkSoft }}>
-              <ArrowLeftIcon size={13} />
-              <span className="wb-mono text-[11px] tracking-[0.08em]">apps</span>
-            </Link>
-            <span className="h-4 w-px" style={{ background: W.hairHi }} />
-            <div className="flex items-center gap-2">
-              <CircleIcon size={6} weight="fill" style={{ color: W.accent }} />
-              <span className="wb-mono text-[11px]" style={{ color: W.ink }}>pattern</span>
-              <span className="wb-mono text-[11px]" style={{ color: W.inkDim }}>/ generator</span>
-            </div>
-          </div>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="hidden md:flex items-center gap-5">
-            <span className="wb-mono text-[10px]" style={{ color: W.inkDim }}>{targetRes.w}×{targetRes.h}</span>
-            <span className="h-4 w-px" style={{ background: W.hairHi }} />
-            <span className="wb-mono text-[10px]" style={{ color: W.inkDim }}>v2026.1</span>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">DESIGN · GEOMETRIC PATTERNS</p>
+            <h1 className="std-title">Pattern generator</h1>
+            <p className="std-intro">
+              Compose crisp geometric tiles across six generative styles. Tune
+              grid density, tile scale, stroke outlines, and warm Studio
+              palettes, then copy CSS backgrounds or export 4K SVG and PNG
+              artwork.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-btn-main"
+              onClick={regenerate}
+            >
+              <ArrowsClockwiseIcon weight="bold" size={16} aria-hidden="true" />
+              Randomize
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={handleCopyCss}
+            >
+              {copiedState === 'css' ? (
+                <>
+                  <CheckIcon weight="bold" size={16} aria-hidden="true" />
+                  CSS copied
+                </>
+              ) : (
+                <>
+                  <CodeIcon weight="bold" size={16} aria-hidden="true" />
+                  Copy CSS
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={handleDownloadSvg}
+            >
+              <DownloadSimpleIcon weight="bold" size={16} aria-hidden="true" />
+              SVG
+            </button>
+          </div>
+        </header>
+
+        <div className="pg-layout">
+          {/* ─── Left Controls Sidebar ─── */}
+          <aside className="pg-sidebar" aria-label="Pattern controls">
+            <section className="sapp-card" aria-labelledby="pg-geometry-h">
+              <div className="pg-section-head">
+                <h2 id="pg-geometry-h">Pattern &amp; geometry</h2>
+                <span className="sapp-chip sapp-chip-neutral">
+                  {PATTERN_TYPES.length} styles
+                </span>
+              </div>
+
+              <div>
+                <span className="sapp-label">Generator style</span>
+                <div
+                  className="pg-style-grid"
+                  role="group"
+                  aria-label="Pattern styles"
+                >
+                  {PATTERN_TYPES.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className="pg-choice-btn"
+                      aria-pressed={patternType === opt.value}
+                      onClick={() => setPatternType(opt.value)}
+                    >
+                      <span>{opt.label}</span>
+                      <span className="pg-choice-sub">{opt.sub}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="sapp-label">Aspect ratio</span>
+                <div
+                  className="pg-aspect-grid"
+                  role="group"
+                  aria-label="Canvas aspect ratio"
+                >
+                  {ASPECT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className="pg-choice-btn"
+                      aria-pressed={aspectRatio === opt.value}
+                      onClick={() => setAspectRatio(opt.value)}
+                    >
+                      <span>{opt.label}</span>
+                      <span className="pg-choice-sub">{opt.sub}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pg-slider-group">
+                <div className="pg-slider-row">
+                  <div className="pg-slider-head">
+                    <label htmlFor="pg-density">Grid density</label>
+                    <span className="pg-slider-val">
+                      {gridCols} × {gridRows}
+                    </span>
+                  </div>
+                  <input
+                    id="pg-density"
+                    type="range"
+                    className="sapp-range"
+                    min={4}
+                    max={40}
+                    step={2}
+                    value={density}
+                    onChange={(e) => setDensity(Number(e.target.value))}
+                  />
+                </div>
+
+                <div className="pg-slider-row">
+                  <div className="pg-slider-head">
+                    <label htmlFor="pg-tile-scale">Tile scale</label>
+                    <span className="pg-slider-val">
+                      {tileWidthPx} × {tileHeightPx} px
+                    </span>
+                  </div>
+                  <input
+                    id="pg-tile-scale"
+                    type="range"
+                    className="sapp-range"
+                    min={80}
+                    max={480}
+                    step={16}
+                    value={tileScale}
+                    onChange={(e) => setTileScale(Number(e.target.value))}
+                  />
+                </div>
+
+                <div className="pg-slider-row">
+                  <div className="pg-slider-head">
+                    <label htmlFor="pg-stroke-width">Stroke outline</label>
+                    <span className="pg-slider-val">
+                      {strokeWidth === 0 ? 'Off' : `${strokeWidth}%`}
+                    </span>
+                  </div>
+                  <input
+                    id="pg-stroke-width"
+                    type="range"
+                    className="sapp-range"
+                    min={0}
+                    max={12}
+                    step={1}
+                    value={strokeWidth}
+                    onChange={(e) => setStrokeWidth(Number(e.target.value))}
+                  />
+                </div>
+              </div>
+
+              {strokeWidth > 0 && (
+                <div className="pg-stroke-row">
+                  <span className="pg-stroke-label">Stroke color</span>
+                  <div className="pg-stroke-swatches">
+                    {STROKE_SWATCHES.map((swatch) => (
+                      <button
+                        key={swatch.hex}
+                        type="button"
+                        className="pg-dot-swatch"
+                        style={{ backgroundColor: swatch.hex }}
+                        title={swatch.label}
+                        aria-label={`Set stroke color to ${swatch.label}`}
+                        aria-pressed={
+                          strokeColor.toLowerCase() === swatch.hex.toLowerCase()
+                        }
+                        onClick={() => setStrokeColor(swatch.hex)}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      className="pg-color-mini"
+                      value={strokeColor}
+                      aria-label="Custom stroke color"
+                      title="Custom stroke color"
+                      onChange={(e) => setStrokeColor(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <section className="sapp-card" aria-labelledby="pg-palette-h">
+              <div className="pg-section-head">
+                <h2 id="pg-palette-h">Color palette</h2>
+                <div className="pg-head-btns">
+                  <button
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={shufflePaletteOrder}
+                    title="Shuffle current color order"
+                  >
+                    <ArrowsClockwiseIcon
+                      weight="bold"
+                      size={13}
+                      aria-hidden="true"
+                    />
+                    Swap
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={randomizePalette}
+                    title="Pick a random palette preset"
+                  >
+                    <ShuffleIcon weight="bold" size={13} aria-hidden="true" />
+                    Preset
+                  </button>
+                </div>
+              </div>
+
+              <div
+                className="pg-palettes"
+                role="group"
+                aria-label="Color palette presets"
+              >
+                {PALETTE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className="pg-palette-btn"
+                    aria-pressed={activePreset?.id === preset.id}
+                    onClick={() => setPalette([...preset.colors])}
+                  >
+                    <span className="pg-swatch-strip" aria-hidden="true">
+                      {preset.colors.map((c, idx) => (
+                        <span key={idx} style={{ backgroundColor: c }} />
+                      ))}
+                    </span>
+                    <span className="pg-palette-name">{preset.name}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                <span className="sapp-label">Active swatches</span>
+                <div className="pg-swatch-list">
+                  {palette.map((color, i) => (
+                    <ColorRow
+                      key={i}
+                      index={i}
+                      color={color}
+                      onChange={(newColor) => updateColor(i, newColor)}
+                      onRandomize={() => updateColor(i, randomHex())}
+                    />
+                  ))}
+                </div>
+              </div>
+            </section>
+          </aside>
+
+          {/* ─── Right Stage & Exports ─── */}
+          <div className="pg-stage-col">
+            <section
+              className="sapp-stage std-flow"
+              aria-labelledby="pg-stage-h"
+            >
+              <StudioFlow />
+              <StudioShapes />
+              <h2 id="pg-stage-h" className="sapp-sr">
+                Live pattern preview
+              </h2>
+
+              <div className="pg-stage-bar">
+                <div className="pg-stage-chips">
+                  <span className="sapp-chip sapp-chip-sage">
+                    {activePatternObj.label}
+                  </span>
+                  <span className="sapp-chip sapp-chip-neutral">
+                    {targetRes.w} × {targetRes.h}
+                  </span>
+                  <span className="sapp-chip sapp-chip-brass">
+                    {gridCols} × {gridRows} cells
+                  </span>
+                </div>
+
+                <div
+                  className="sapp-tabs"
+                  role="group"
+                  aria-label="Preview mode"
+                >
+                  <button
+                    type="button"
+                    className={`sapp-tab${previewMode === 'artwork' ? ' is-active' : ''}`}
+                    aria-pressed={previewMode === 'artwork'}
+                    onClick={() => setPreviewMode('artwork')}
+                  >
+                    <FrameCornersIcon
+                      weight="bold"
+                      size={14}
+                      aria-hidden="true"
+                    />
+                    Artwork
+                  </button>
+                  <button
+                    type="button"
+                    className={`sapp-tab${previewMode === 'tile' ? ' is-active' : ''}`}
+                    aria-pressed={previewMode === 'tile'}
+                    onClick={() => setPreviewMode('tile')}
+                  >
+                    <GridFourIcon weight="bold" size={14} aria-hidden="true" />
+                    Tiled wall
+                  </button>
+                </div>
+              </div>
+
+              <div className="pg-canvas-shell">
+                <div
+                  className={
+                    previewMode === 'artwork'
+                      ? `pg-artwork-frame is-${aspectRatio}`
+                      : 'pg-svg-hidden'
+                  }
+                  style={
+                    previewMode === 'artwork'
+                      ? { aspectRatio: `${targetRes.w} / ${targetRes.h}` }
+                      : undefined
+                  }
+                >
+                  <svg
+                    ref={svgRef}
+                    xmlns="http://www.w3.org/2000/svg"
+                    width={targetRes.w}
+                    height={targetRes.h}
+                    viewBox={`0 0 ${targetRes.w} ${targetRes.h}`}
+                    className="pg-artwork-svg"
+                  >
+                    {patternData.map((row, rIndex) =>
+                      row.map((cell, cIndex) =>
+                        renderCellDispatch(cell, rIndex, cIndex),
+                      ),
+                    )}
+                  </svg>
+                </div>
+
+                {previewMode === 'tile' && (
+                  <div
+                    className="pg-tile-wall"
+                    role="img"
+                    aria-label={`Seamless repeating ${activePatternObj.label} pattern at ${tileWidthPx} by ${tileHeightPx} pixels`}
+                    style={{
+                      backgroundImage: svgDataUrl
+                        ? `url("${svgDataUrl}")`
+                        : undefined,
+                      backgroundRepeat: 'repeat',
+                      backgroundSize: `${tileWidthPx}px ${tileHeightPx}px`,
+                    }}
+                  />
+                )}
+              </div>
+
+              <div className="pg-stage-foot">
+                <div className="pg-actions">
+                  <button
+                    type="button"
+                    className="sapp-btn-main"
+                    onClick={regenerate}
+                  >
+                    <ArrowsClockwiseIcon
+                      weight="bold"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                    Randomize
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={handleDownloadSvg}
+                  >
+                    <DownloadSimpleIcon
+                      weight="bold"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                    SVG · 4K
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={() => handleDownloadPng(null, null, '4K')}
+                  >
+                    <ImageSquareIcon
+                      weight="bold"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                    PNG · 4K
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={handleDownloadPng1080p}
+                  >
+                    <ImageSquareIcon
+                      weight="bold"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                    PNG · 1080p
+                  </button>
+                </div>
+
+                <span className="pg-hint">
+                  Press <kbd className="sapp-kbd">R</kbd> to randomize
+                </span>
+              </div>
+            </section>
+
+            {/* ─── Seamless Tile Strip & CSS Background Snippet ─── */}
+            <section className="sapp-card" aria-labelledby="pg-css-h">
+              <div className="sapp-card-head">
+                <div>
+                  <h2 id="pg-css-h">Seamless tile &amp; CSS</h2>
+                </div>
+                <div className="pg-head-btns">
+                  <button
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={handleCopySvg}
+                  >
+                    {copiedState === 'svg' ? (
+                      <>
+                        <CheckIcon weight="bold" size={14} aria-hidden="true" />
+                        SVG copied
+                      </>
+                    ) : (
+                      <>
+                        <CopySimpleIcon
+                          weight="bold"
+                          size={14}
+                          aria-hidden="true"
+                        />
+                        Copy SVG
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={handleCopyCss}
+                  >
+                    {copiedState === 'css' ? (
+                      <>
+                        <CheckIcon weight="bold" size={14} aria-hidden="true" />
+                        CSS copied
+                      </>
+                    ) : (
+                      <>
+                        <CodeIcon weight="bold" size={14} aria-hidden="true" />
+                        Copy CSS
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="pg-mini-tile"
+                onClick={() =>
+                  setPreviewMode((m) => (m === 'tile' ? 'artwork' : 'tile'))
+                }
+                title="Toggle full-stage tiled preview"
+                aria-label="Toggle full-stage tiled preview"
+                style={{
+                  backgroundImage: svgDataUrl
+                    ? `url("${svgDataUrl}")`
+                    : undefined,
+                  backgroundRepeat: 'repeat',
+                  backgroundSize: `${tileWidthPx}px ${tileHeightPx}px`,
+                }}
+              >
+                <span className="pg-mini-tile-badge">
+                  {previewMode === 'tile'
+                    ? 'Back to artwork'
+                    : `Expand tile (${tileWidthPx}×${tileHeightPx}px)`}
+                </span>
+              </button>
+
+              <pre className="sapp-code">{cssPreviewText}</pre>
+
+              <div className="pg-css-meta">
+                <span>
+                  Inline vector tile · {sizeKb} KB · scales sharply at any zoom
+                </span>
+                <span>Palette: {activePreset ? activePreset.name : 'Custom'}</span>
+              </div>
+            </section>
+
+            {/* ─── Quick Metrics ─── */}
+            <section className="sapp-card" aria-label="Pattern summary">
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Generator</dt>
+                  <dd>{activePatternObj.label}</dd>
+                </div>
+                <div>
+                  <dt>Cells</dt>
+                  <dd>{gridCols * gridRows}</dd>
+                </div>
+                <div>
+                  <dt>Tile repeat</dt>
+                  <dd>{tileWidthPx}px</dd>
+                </div>
+                <div>
+                  <dt>Stroke</dt>
+                  <dd>{strokeWidth === 0 ? 'Off' : `${strokeWidth}%`}</dd>
+                </div>
+              </dl>
+            </section>
           </div>
         </div>
       </div>
-
-      {/* ─── Header ─────────────────────────────────────────────── */}
-      <header className="wb-reveal relative z-10 mx-auto max-w-[1600px] px-6 md:px-10 pt-10 md:pt-14 pb-8">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div className="max-w-2xl">
-            <div className="wb-mono text-[11px] mb-3 flex items-center gap-2" style={{ color: W.inkSoft, letterSpacing: '0.08em' }}>
-              <ShapesIcon size={12} style={{ color: W.accent }} />
-              <span>pattern · generator</span>
-            </div>
-            <h1 className="wb-display leading-[1.05] tracking-[-0.01em]" style={{ fontSize: 'clamp(40px, 5vw, 64px)', color: W.ink, fontWeight: 400 }}>
-              Compose a pattern.
-            </h1>
-            <p className="mt-3 text-[15px] md:text-[16px] max-w-xl leading-relaxed" style={{ color: W.inkSoft }}>
-              Six generative styles, seven curated palettes, vector output at 4K.
-              Re-seed and export as SVG for infinite scaling, or rasterize to PNG.
-            </p>
-          </div>
-
-          {/* Action cluster */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button onClick={regenerate} className="wb-btn wb-btn--primary">
-              <ArrowsClockwiseIcon size={13} />
-              <span>re-seed</span>
-            </button>
-            <button onClick={handleDownloadSvg} className="wb-btn">
-              <DownloadSimpleIcon size={13} />
-              <span>SVG · 4K</span>
-            </button>
-            <button onClick={() => handleDownloadPng(null, null, '4K')} className="wb-btn">
-              <ImageSquareIcon size={13} />
-              <span>PNG · 4K</span>
-            </button>
-            <button onClick={handleDownloadPng1080p} className="wb-btn">
-              <ImageSquareIcon size={13} />
-              <span>PNG · 1080p</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-10 relative" style={{ height: 1 }}>
-          <div className="absolute inset-0" style={{ background: W.hair }} />
-          <div className="absolute left-0 top-0 bottom-0" style={{ width: 40, background: W.accent }} />
-        </div>
-      </header>
-
-      {/* ─── Workspace ───────────────────────────────────────────── */}
-      <main className="wb-reveal relative z-10 mx-auto max-w-[1600px] px-6 md:px-10 pb-16" style={{ animationDelay: '.08s' }}>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-
-          {/* Preview left, larger, sticky */}
-          <div className="lg:col-span-8 order-1">
-            <div className="lg:sticky lg:top-20 space-y-4">
-              {/* meta row */}
-              <div className="flex items-center justify-between text-[11px]">
-                <div className="flex items-center gap-4 wb-mono" style={{ letterSpacing: '0.08em' }}>
-                  <span style={{ color: W.inkSoft }}>preview</span>
-                  <span style={{ color: W.inkDim }}>·</span>
-                  <span style={{ color: W.inkDim }}>{targetRes.w} × {targetRes.h}</span>
-                </div>
-                <div className="flex items-center gap-3 wb-mono" style={{ letterSpacing: '0.08em' }}>
-                  <span style={{ color: W.inkDim }}>{gridCols} × {gridRows}</span>
-                  <span style={{ color: W.inkDim }}>·</span>
-                  <span style={{ color: W.inkDim }}>{patternType}</span>
-                </div>
-              </div>
-
-              <div
-                className="flex items-center justify-center p-4 md:p-6 overflow-hidden"
-                style={{
-                  background: W.surface,
-                  border: `1px solid ${W.hair}`,
-                  borderRadius: 14,
-                  minHeight: 400,
-                }}
-              >
-                <svg
-                  ref={svgRef}
-                  width={targetRes.w}
-                  height={targetRes.h}
-                  viewBox={`0 0 ${targetRes.w} ${targetRes.h}`}
-                  style={{
-                    maxHeight: '70vh',
-                    maxWidth: '100%',
-                    aspectRatio: `${targetRes.w}/${targetRes.h}`,
-                    display: 'block',
-                  }}
-                >
-                  {patternData.map((row, rIndex) =>
-                    row.map((cell, cIndex) => renderCellDispatch(cell, rIndex, cIndex)),
-                  )}
-                </svg>
-              </div>
-
-              {/* note */}
-              <div
-                className="flex items-start gap-3 p-4"
-                style={{
-                  background: W.accentSoft,
-                  border: `1px solid rgba(196,100,58,0.18)`,
-                  borderRadius: 10,
-                }}
-              >
-                <CircleIcon size={8} weight="fill" style={{ color: W.accent, marginTop: 4, flexShrink: 0 }} />
-                <p className="wb-mono text-[11px]" style={{ color: W.ink, letterSpacing: '0.02em' }}>
-                  Output renders at {targetRes.w}×{targetRes.h}. Vector patterns
-                  scale infinitely — export to SVG for design work, PNG for
-                  quick posts.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Controls right */}
-          <div className="lg:col-span-4 order-2 space-y-4">
-
-            <div className="wb-card space-y-4">
-              <h3 className="wb-section-head">
-                <FrameCornersIcon size={12} />
-                Canvas Setup
-              </h3>
-              <WbDropdown
-                label="Pattern style"
-                options={PATTERN_TYPES}
-                value={patternType}
-                onChange={setPatternType}
-                icon={ShapesIcon}
-              />
-              <WbDropdown
-                label="Aspect ratio"
-                options={ASPECT_OPTIONS}
-                value={aspectRatio}
-                onChange={setAspectRatio}
-              />
-              <WbSlider
-                label="Grid density"
-                value={density}
-                min={4} max={40} step={2}
-                onChange={setDensity}
-                format={(v) => `${v} cols · ${Math.ceil(targetRes.h / (targetRes.w / v))} rows`}
-              />
-            </div>
-
-            <div className="wb-card">
-              <div className="flex items-center justify-between mb-4 pb-3" style={{ borderBottom: `1px solid ${W.hair}` }}>
-                <h3 className="wb-mono text-[10px] uppercase" style={{ color: W.inkSoft, letterSpacing: '0.16em', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <PaletteIcon size={12} />
-                  Color Palette
-                </h3>
-                <button
-                  onClick={randomizePalette}
-                  className="p-1.5 rounded-md transition-colors"
-                  style={{ color: W.accent }}
-                  title="Shuffle palette"
-                  onMouseEnter={(e) => (e.currentTarget.style.background = W.accentSoft)}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <ShuffleIcon size={14} />
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {palette.map((color, i) => (
-                  <div key={i} className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="wb-label">Color {i + 1}</span>
-                      <button
-                        onClick={() => updateColor(i, randomHex())}
-                        className="wb-micro-btn"
-                        title="Randomize this color"
-                        aria-label="Randomize this color"
-                      >
-                        <ShuffleIcon size={11} />
-                      </button>
-                    </div>
-                    <CustomColorPicker
-                      value={color}
-                      onChange={(newColor) => updateColor(i, newColor)}
-                      variant="brutalist"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </main>
-
-      {/* ─── Footer ──────────────────────────────────────────────── */}
-      <footer
-        className="relative z-10 mx-auto max-w-[1600px] px-6 md:px-10 py-8 flex flex-col md:flex-row items-center justify-between gap-3"
-        style={{ borderTop: `1px solid ${W.hair}` }}
-      >
-        <div className="flex items-center gap-2">
-          <CircleIcon size={6} weight="fill" style={{ color: W.accent }} />
-          <span className="wb-mono text-[10px]" style={{ color: W.inkDim, letterSpacing: '0.1em' }}>
-            fezcodex / pattern
-          </span>
-        </div>
-        <span className="wb-display text-[14px]" style={{ color: W.inkSoft }}>
-          shapes speak in sequence.
-        </span>
-        <span className="wb-mono text-[10px]" style={{ color: W.inkDim, letterSpacing: '0.1em' }}>
-          vector · 4k · svg
-        </span>
-      </footer>
-    </div>
+    </StudioSurface>
   );
 };
 
