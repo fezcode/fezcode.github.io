@@ -1,0 +1,765 @@
+/* Roguelike Adventure — Studio (Daylight) styles.
+   Inherits --std-* tokens from Studio.css and shared primitives from StudioApp.css. */
+
+.rl-app {
+  display: flex;
+  flex-direction: column;
+}
+
+.rl-head-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.rl-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* — Top HUD Strip — */
+.rl-hud-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.rl-hud-card {
+  background: var(--std-panel);
+  border-radius: 22px;
+  padding: 16px 18px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rl-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rl-hud-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.rl-hud-label svg {
+  width: 15px;
+  height: 15px;
+}
+
+.rl-hud-value {
+  margin: 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.65rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.rl-hud-sub {
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rl-meter {
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  overflow: hidden;
+}
+
+.rl-meter-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background 220ms;
+}
+
+.rl-meter-fill.is-sage {
+  background: var(--std-accent);
+}
+
+.rl-meter-fill.is-brass {
+  background: var(--std-brass);
+}
+
+.rl-meter-fill.is-terra {
+  background: var(--std-terra);
+}
+
+/* — Main Workspace — */
+.rl-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* — Dungeon Stage — */
+.rl-stage {
+  position: relative;
+  padding: clamp(18px, 2.4vw, 28px);
+  gap: 16px;
+}
+
+.rl-stage-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rl-stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rl-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #ffffffd6;
+  color: var(--std-fg);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #16130f14;
+}
+
+.rl-status-pill.is-danger {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.rl-status-pill.is-boss {
+  background: #f6e9cc;
+  color: #6e4f12;
+}
+
+.rl-torch-btn {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: #ffffffc8;
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f16;
+  transition: background 150ms, color 150ms;
+}
+
+.rl-torch-btn:hover {
+  background: #fff;
+}
+
+.rl-torch-btn[aria-pressed='true'] {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+/* — Dungeon Viewport — */
+.rl-viewport-wrap {
+  position: relative;
+  z-index: 2;
+  border-radius: 22px;
+  padding: 10px;
+  background: #14120f;
+  box-shadow:
+    0 22px 46px -28px #16130fc8,
+    inset 0 0 0 1px #ffffff16;
+  transition: box-shadow 180ms;
+}
+
+.rl-viewport-wrap.is-hit {
+  box-shadow:
+    0 22px 46px -28px #c96442cc,
+    inset 0 0 0 2px #e07655;
+}
+
+.rl-grid {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.rl-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1.25vw, 0.92rem);
+  line-height: 1;
+  transition: background 110ms, transform 110ms, opacity 140ms;
+}
+
+.rl-tile.is-clickable {
+  cursor: pointer;
+}
+
+.rl-tile.is-clickable:hover {
+  box-shadow: inset 0 0 0 1.5px #ffffff66;
+}
+
+.rl-tile.is-unseen {
+  background: #0d0b09;
+  color: transparent;
+}
+
+.rl-tile.is-wall {
+  background: #302a24;
+  color: #5c5247;
+  box-shadow: inset 0 1px 0 #ffffff12;
+}
+
+.rl-tile.is-wall.is-dim {
+  background: #1e1a16;
+  color: #342e28;
+  box-shadow: none;
+}
+
+.rl-tile.is-floor {
+  background: #1d1a16;
+  color: #4b443c;
+}
+
+.rl-tile.is-floor.is-dim {
+  background: #151310;
+  color: #292520;
+}
+
+.rl-tile.is-player {
+  background: #3f7a5c;
+  color: #ffffff;
+  box-shadow:
+    0 0 0 2px #86d3aa66,
+    0 4px 12px -2px #3f7a5c99;
+  z-index: 2;
+}
+
+.rl-tile.is-exit {
+  background: #224638;
+  color: #a4f0c7;
+  box-shadow: inset 0 0 0 1.5px #57b585;
+}
+
+.rl-tile.is-exit.is-dim {
+  background: #192d25;
+  color: #55866d;
+  box-shadow: inset 0 0 0 1px #365c49;
+}
+
+.rl-tile.is-enemy-goblin {
+  background: #b84b2c;
+  color: #fff6f2;
+  box-shadow: inset 0 0 0 1px #f39a7d66;
+}
+
+.rl-tile.is-enemy-stalker {
+  background: #b56c1f;
+  color: #fffaf0;
+  box-shadow: inset 0 0 0 1px #f5cb7866;
+}
+
+.rl-tile.is-enemy-warden {
+  background: #8e3552;
+  color: #fff2f6;
+  box-shadow: inset 0 0 0 1px #ea97b266;
+}
+
+.rl-tile.is-enemy-boss {
+  background: #7c2424;
+  color: #ffe299;
+  box-shadow:
+    inset 0 0 0 1.5px #e3b65b,
+    0 0 10px -2px #e3b65b88;
+}
+
+.rl-tile.is-item-gold {
+  background: #352b18;
+  color: #f3c865;
+  box-shadow: inset 0 0 0 1px #e3b65b55;
+}
+
+.rl-tile.is-item-potion {
+  background: #3d1f23;
+  color: #ff949c;
+  box-shadow: inset 0 0 0 1px #e56b7755;
+}
+
+.rl-tile.is-item-gear {
+  background: #202d3b;
+  color: #9ed4ff;
+  box-shadow: inset 0 0 0 1px #72b6ee55;
+}
+
+.rl-tile.is-item-scroll {
+  background: #2f243a;
+  color: #d9b6ff;
+  box-shadow: inset 0 0 0 1px #b68be655;
+}
+
+.rl-enemy-hp {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 99px;
+  background: #00000070;
+  overflow: hidden;
+}
+
+.rl-enemy-hp span {
+  display: block;
+  height: 100%;
+  background: #ffd37a;
+}
+
+/* — Game Over Overlay inside Viewport — */
+.rl-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 22px;
+  background: #14120fd9;
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.rl-overlay-card {
+  width: min(100%, 360px);
+  background: var(--std-panel);
+  color: var(--std-fg);
+  border-radius: 24px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 24px 48px -20px #00000080;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.rl-overlay-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+  display: grid;
+  place-items: center;
+}
+
+.rl-overlay-card h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.rl-overlay-card p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--std-muted);
+}
+
+.rl-overlay-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 2px 0;
+}
+
+.rl-overlay-stats div {
+  background: var(--std-sunken);
+  border-radius: 14px;
+  padding: 10px 8px;
+}
+
+.rl-overlay-stats dt {
+  font-size: 0.75rem;
+  color: var(--std-muted);
+}
+
+.rl-overlay-stats dd {
+  margin: 2px 0 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rl-record-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* — Legend Strip — */
+.rl-legend {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+}
+
+.rl-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--std-fg);
+}
+
+.rl-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.rl-swatch-player {
+  background: #3f7a5c;
+  color: #fff;
+}
+.rl-swatch-enemy {
+  background: #b84b2c;
+  color: #fff;
+}
+.rl-swatch-boss {
+  background: #7c2424;
+  color: #ffe299;
+  box-shadow: inset 0 0 0 1px #e3b65b;
+}
+.rl-swatch-exit {
+  background: #224638;
+  color: #a4f0c7;
+  box-shadow: inset 0 0 0 1px #57b585;
+}
+.rl-swatch-gold {
+  background: #352b18;
+  color: #f3c865;
+}
+.rl-swatch-potion {
+  background: #3d1f23;
+  color: #ff949c;
+}
+.rl-swatch-gear {
+  background: #202d3b;
+  color: #9ed4ff;
+}
+.rl-swatch-scroll {
+  background: #2f243a;
+  color: #d9b6ff;
+}
+
+/* — Controls & D-Pad Card — */
+.rl-controls-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.rl-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 6px;
+}
+
+.rl-dpad-btn {
+  border: 0;
+  border-radius: 15px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px #16130f12,
+    0 2px 0 #16130f12;
+  transition:
+    background 140ms,
+    transform 100ms,
+    color 140ms;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.rl-dpad-btn:hover:not(:disabled) {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.rl-dpad-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+}
+
+.rl-dpad-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rl-dpad-wait {
+  background: #f6e9cc;
+  color: #6e4f12;
+}
+
+.rl-dpad-wait:hover:not(:disabled) {
+  background: #edd7a6;
+  color: #553b0b;
+}
+
+.rl-dpad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+.rl-dpad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.rl-dpad-center {
+  grid-column: 2;
+  grid-row: 2;
+}
+.rl-dpad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+.rl-dpad-down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.rl-quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rl-action-btn {
+  width: 100%;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 150ms, color 150ms, opacity 150ms;
+}
+
+.rl-action-btn:hover:not(:disabled) {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.rl-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rl-action-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rl-action-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rl-kbd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+/* — Satchel / Gear Card — */
+.rl-gear-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rl-gear-slot {
+  background: var(--std-sunken);
+  border-radius: 14px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rl-gear-slot span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rl-gear-slot strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+/* — Adventure Log Card — */
+.rl-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 205px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rl-log-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.rl-log-item.tone-sage {
+  background: var(--std-accent-soft);
+  color: #214532;
+}
+
+.rl-log-item.tone-brass {
+  background: #f6e9cc;
+  color: #5e420e;
+}
+
+.rl-log-item.tone-terra {
+  background: var(--std-terra-tint);
+  color: #7c351c;
+}
+
+.rl-log-turn {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.72;
+  padding-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* — Records Footer inside Sidebar — */
+.rl-records-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* — Responsive — */
+@media (max-width: 1080px) {
+  .rl-hud-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rl-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .rl-hud-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rl-controls-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .rl-quick-actions {
+    width: 100%;
+  }
+  .rl-gear-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rl-tile {
+    border-radius: 3px;
+    font-size: 0.62rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-meter-fill,
+  .rl-tile,
+  .rl-dpad-btn {
+    transition: none;
+  }
+}
