@@ -567,6 +567,30 @@
     (image) /images/projects/whdm/cover.svg
 
   > (project)
+    (slug) binder
+    (tags)
+      > desktop-app
+      > windows
+      > file-manager
+      > productivity
+    (title) Binder
+    (style) binder
+    (version) 0.1.15
+    (size) 2
+    (repo_link) https://github.com/fezcode/Binder
+    (demo_link) https://github.com/fezcode/Binder/releases/latest
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > C#
+      > .NET 10
+      > WinUI 3
+      > Windows App SDK
+    (shortDescription) A calm, Finder-style file manager for Windows 11. Native WinUI 3 with List, Icons, Columns and Gallery views, Quick Look, colour tags, tabs, search, full undo, and a one-switch replacement for File Explorer.
+    (date) 2026-12-13
+    (image) /images/projects/binder/cover.svg
+
+  > (project)
     (slug) go-piml
     (tags)
       > data-format

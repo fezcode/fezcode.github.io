@@ -98,6 +98,9 @@ const BeetleProjectPage = lazy(
 const WhdmProjectPage = lazy(
   () => import('../pages/project-pages/WhdmProjectPage'),
 );
+const BinderProjectPage = lazy(
+  () => import('../pages/project-pages/BinderProjectPage'),
+);
 
 const ProjectRouteHandler = () => {
   const { slug } = useParams();
@@ -207,6 +210,7 @@ const ProjectRouteHandler = () => {
     lounge: LoungeProjectPage,
     hammeros: HammerOsProjectPage,
     beetle: BeetleProjectPage,
+    binder: BinderProjectPage,
     whdm: WhdmProjectPage,
     eaves: EavesProjectPage,
     panes: PanesProjectPage,

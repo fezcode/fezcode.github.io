@@ -1,0 +1,471 @@
+{
+  "name": "Binder",
+  "version": "0.1.15",
+  "kicker": "A file manager for Windows 11",
+  "tagline": "A calm, Finder-style file manager for Windows 11.",
+  "subtitle": "Native, fast, and built to replace File Explorer.",
+  "intro": "Binder brings the quiet, rounded look of the Mac Finder to Windows without pretending Windows is a Mac. Folders open in place, every view shares the same selection and shortcuts, and all copying, moving and deleting is done by Windows itself, exactly as Explorer does it.",
+  "repo": "https://github.com/fezcode/Binder",
+  "download": "https://github.com/fezcode/Binder/releases/latest",
+  "icon": "/images/projects/binder/icon.webp",
+  "platforms": ["Windows 11", "x64"],
+  "stack": ["C#", ".NET 10", "WinUI 3", "Windows App SDK 1.8"],
+  "license": "MIT",
+  "browser": {
+    "title": "Browse Binder the way Binder browses folders.",
+    "lead": "Pick a section, pick an item, read the preview. The arrow keys move within and between the columns, and the path bar underneath jumps back up."
+  },
+  "sections": [
+    {
+      "id": "views",
+      "name": "Views",
+      "tint": "#1273E6",
+      "items": [
+        {
+          "id": "list",
+          "name": "List",
+          "kind": "View",
+          "shot": {
+            "src": "/images/projects/binder/list.webp",
+            "alt": "Binder in List view with a Markdown file selected and the preview pane open",
+            "width": 1386,
+            "height": 853
+          },
+          "body": "Folders expand in place. Click the arrow beside a folder, or select it and press Right, and its contents appear indented underneath; Left folds it away. Hold Alt while clicking the arrow to open three levels at once. Double-click a folder, or press Enter, to step into it.",
+          "keys": [
+            { "action": "List view", "combos": ["Ctrl+1"] },
+            { "action": "Expand / collapse a folder", "combos": ["Right", "Left"] },
+            { "action": "Open the selected item", "combos": ["Enter"] }
+          ]
+        },
+        {
+          "id": "icons",
+          "name": "Icons",
+          "kind": "View",
+          "shot": {
+            "src": "/images/projects/binder/icons.webp",
+            "alt": "Icons view with picture thumbnails",
+            "width": 1386,
+            "height": 853
+          },
+          "body": "Icons, with real thumbnails. Drag a selection box from empty space and hold Ctrl to add to the selection; the button at the bottom right lets the box start on top of items too. Type the start of a name to jump to it.",
+          "keys": [{ "action": "Icons view", "combos": ["Ctrl+2"] }]
+        },
+        {
+          "id": "columns",
+          "name": "Columns",
+          "kind": "View",
+          "shot": {
+            "src": "/images/projects/binder/columns.webp",
+            "alt": "Columns view showing a project folder",
+            "width": 1386,
+            "height": 853
+          },
+          "body": "Columns shows the folders above you side by side. This page borrows the idea: sections, then items, then a preview.",
+          "keys": [{ "action": "Columns view", "combos": ["Ctrl+3"] }]
+        },
+        {
+          "id": "gallery",
+          "name": "Gallery",
+          "kind": "View",
+          "shot": {
+            "src": "/images/projects/binder/gallery.webp",
+            "alt": "Gallery view with a large picture and a filmstrip",
+            "width": 1386,
+            "height": 853
+          },
+          "body": "A large picture and a filmstrip. Like Icons, Gallery shows real thumbnails.",
+          "keys": [{ "action": "Gallery view", "combos": ["Ctrl+4"] }]
+        },
+        {
+          "id": "sort-and-group",
+          "name": "Sort and group",
+          "kind": "List columns",
+          "pull": "Each folder remembers its own view, sort and grouping.",
+          "body": "Click a column heading to sort, and again to reverse. Drag the lines between headings to resize, and right-click them to choose from fifteen columns. Group by kind, date or size, keep folders on top, or calculate every folder's size.",
+          "chips": [
+            "Date Modified",
+            "Created",
+            "Accessed",
+            "Size",
+            "Kind",
+            "Extension",
+            "Tags",
+            "Dimensions",
+            "Length",
+            "Authors",
+            "Comments",
+            "Owner",
+            "Attributes",
+            "Where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "name": "Preview",
+      "tint": "#F2700C",
+      "items": [
+        {
+          "id": "quick-look",
+          "name": "Quick Look",
+          "kind": "Preview",
+          "shot": {
+            "src": "/images/projects/binder/quicklook.webp",
+            "alt": "Quick Look previewing a picture",
+            "width": 1386,
+            "height": 853
+          },
+          "body": "Press Space to preview pictures and text without opening them. The arrow keys move through the folder while it is open.",
+          "keys": [{ "action": "Quick Look", "combos": ["Space"] }]
+        },
+        {
+          "id": "preview-pane",
+          "name": "Preview pane",
+          "kind": "Preview",
+          "shot": {
+            "src": "/images/projects/binder/list.webp",
+            "alt": "Binder in List view with a Markdown file selected and the preview pane open",
+            "width": 1386,
+            "height": 853
+          },
+          "body": "The preview pane shows pictures, PDF pages, audio and video, text, and details.",
+          "keys": [{ "action": "Preview pane", "combos": ["Ctrl+Shift+P"] }]
+        },
+        {
+          "id": "get-info",
+          "name": "Get Info",
+          "kind": "Details",
+          "pull": "Details, comments, Locked and Hidden.",
+          "body": "Get Info is in the right-click menu, next to Share and Properties.",
+          "keys": [{ "action": "Get Info", "combos": ["Ctrl+I"] }]
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "name": "Files",
+      "tint": "#1FA34A",
+      "items": [
+        {
+          "id": "copy-and-move",
+          "name": "Copy and move",
+          "kind": "File operations",
+          "pull": "Copy, cut and paste work with Explorer in both directions.",
+          "body": "Duplicate an item, or put the whole selection in a new folder. Drag items onto folders, sidebar places or parts of the path, or out to other apps. Long operations show progress with Cancel.",
+          "keys": [
+            { "action": "Copy / cut / paste", "combos": ["Ctrl+C", "Ctrl+X", "Ctrl+V"] },
+            { "action": "Duplicate", "combos": ["Ctrl+D"] },
+            { "action": "New folder", "combos": ["Ctrl+Shift+N"] },
+            { "action": "New folder with selection", "combos": ["Ctrl+Alt+N"] }
+          ]
+        },
+        {
+          "id": "rename-many",
+          "name": "Rename many",
+          "kind": "File operations",
+          "pull": "Select several items, press F2, rename them all at once.",
+          "body": "Replace text, add text, or number them, previewed first. Batch renames go through temporary names with a journal, so swaps and chains can't collide, and anything a crash interrupts is put back on the next start.",
+          "chips": ["Replace text", "Add text", "Number"],
+          "keys": [{ "action": "Rename (several selected: rename them all)", "combos": ["F2"] }]
+        },
+        {
+          "id": "name-conflicts",
+          "name": "Name conflicts",
+          "kind": "File operations",
+          "pull": "When a name is already taken, Binder asks.",
+          "body": "Replace, Keep Both or Skip (folders can Merge), with \"Apply to all\". Only items you chose to Replace are replaced.",
+          "chips": ["Replace", "Keep Both", "Skip", "Merge", "Apply to all"]
+        },
+        {
+          "id": "undo",
+          "name": "Undo everything",
+          "kind": "File operations",
+          "pull": "Copies, moves, renames, new folders and deletes all undo.",
+          "body": "Undo never overwrites something that has since taken an item's old place. Delete moves items to the Recycle Bin, which has Put Back; Shift+Delete deletes permanently after asking.",
+          "keys": [
+            { "action": "Undo / redo", "combos": ["Ctrl+Z", "Ctrl+Y"] },
+            { "action": "Move to Recycle Bin", "combos": ["Delete"] },
+            { "action": "Delete permanently", "combos": ["Shift+Delete"] }
+          ]
+        },
+        {
+          "id": "right-click-menu",
+          "name": "Right-click menu",
+          "kind": "Menu",
+          "pull": "More options opens the full Windows menu, with every shell extension you have installed.",
+          "body": "The right-click menu adds Compress (ZIP, 7z, tar.gz), Extract All (ZIP, 7z, RAR, tar), Quick Actions for pictures (rotate losslessly, make a PDF), Get Info, Share and Properties.",
+          "chips": ["Compress", "Extract All", "Quick Actions", "Get Info", "Share", "Properties", "More options"]
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "name": "Places",
+      "tint": "#7A3FD0",
+      "items": [
+        {
+          "id": "sidebar",
+          "name": "Sidebar",
+          "kind": "Places",
+          "pull": "ZIP files open like folders.",
+          "body": "The sidebar holds Pinned folders, Favorites, Locations, saved searches and Tags. Drives appear and disappear as you plug them in, and removable drives can be ejected. Recents, Shared, This PC, Network and the Recycle Bin are places too.",
+          "chips": ["Pinned", "Favorites", "Locations", "Saved searches", "Tags", "Recents", "Shared", "This PC", "Network", "Recycle Bin"]
+        },
+        {
+          "id": "search",
+          "name": "Live search",
+          "kind": "Search",
+          "pull": "Searches everything below the current folder as you type.",
+          "body": "Add filters such as `kind:image`, `size:>10MB`, `date:thisweek` or `content:` words; indexed folders answer from Windows Search. Save a search to keep it in the sidebar.",
+          "chips": ["kind:image", "size:>10MB", "date:thisweek", "content:"],
+          "monoChips": true,
+          "keys": [{ "action": "Search", "combos": ["Ctrl+F"] }]
+        },
+        {
+          "id": "colour-tags",
+          "name": "Colour tags",
+          "kind": "Tags",
+          "pull": "Finder-style tags, stored with the file on NTFS.",
+          "body": "Every colour gets its own place in the sidebar, and Tags is one of the columns List view can show."
+        },
+        {
+          "id": "tabs",
+          "name": "Tabs",
+          "kind": "Navigation",
+          "pull": "Tabs with their own history.",
+          "body": "Each tab keeps its own history. Right-click a part of the path to open it in a new tab.",
+          "keys": [
+            { "action": "New tab / close tab / next tab", "combos": ["Ctrl+T", "Ctrl+W", "Ctrl+Tab"] },
+            { "action": "Back / forward", "combos": ["Alt+Left", "Alt+Right", "Backspace"], "note": "or the mouse side buttons" },
+            { "action": "Enclosing folder", "combos": ["Alt+Up"] }
+          ]
+        },
+        {
+          "id": "path-bar",
+          "name": "Path bar",
+          "kind": "Navigation",
+          "pull": "The path bar at the bottom shows where you are.",
+          "body": "Click any part to jump there, click the arrow after a part to pick a folder inside it, or right-click a part for more. The bar under this window is a small version of it: click a part to jump back.",
+          "chips": ["Open in New Tab", "Copy Path", "Open in Terminal", "Pin to Sidebar"],
+          "keys": [{ "action": "Go to a folder by path", "combos": ["Ctrl+L"] }]
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "name": "Appearance",
+      "tint": "#E0A100",
+      "items": [
+        {
+          "id": "themes",
+          "name": "Themes",
+          "kind": "Appearance",
+          "shot": {
+            "src": "/images/projects/binder/light.webp",
+            "alt": "Binder in the light theme",
+            "width": 1386,
+            "height": 853
+          },
+          "body": "Dark, light or automatic themes, an accent colour, acrylic transparency you can tune, and Mac-style or Windows-style window buttons."
+        },
+        {
+          "id": "settings",
+          "name": "Settings",
+          "kind": "Preferences",
+          "shot": {
+            "src": "/images/projects/binder/settings.webp",
+            "alt": "Settings laid out like System Preferences",
+            "width": 1386,
+            "height": 853
+          },
+          "body": "Settings is laid out like the classic macOS System Preferences: search, back and forward, and a pane for each area.",
+          "keys": [{ "action": "Settings", "combos": ["Ctrl+,"] }],
+          "rowsTitle": "Panes",
+          "rows": [
+            { "label": "General", "value": "Default view, preview pane, box select on items" },
+            { "label": "Appearance", "value": "Dark, light or automatic theme, accent colour, transparency, window buttons" },
+            { "label": "Sidebar", "value": "Which pins, favorites, places, drives and tags the sidebar shows" },
+            { "label": "Views", "value": "List columns, icon size, folder sizes" },
+            { "label": "Files & Folders", "value": "Filename extensions, hidden files" },
+            { "label": "Network", "value": "Network in the sidebar, Map and Disconnect Network Drive" },
+            { "label": "Terminal", "value": "Which terminal opens, and the `binder` command on PATH" },
+            { "label": "Menubar", "value": "Binder's menus in the Hisashi menubar, when it's running" },
+            { "label": "Keyboard", "value": "Every shortcut" },
+            { "label": "Replace Explorer", "value": "Open folders, drives and Win+E with Binder, and put Explorer back" },
+            { "label": "About", "value": "Version, build and the technology Binder is made with" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "tint": "#E5484D",
+      "items": [
+        {
+          "id": "replace-explorer",
+          "name": "Replace Explorer",
+          "kind": "Integration",
+          "pull": "One switch makes folders, drives and Win+E open in Binder.",
+          "body": "Turning it off, or uninstalling, puts Explorer back exactly as it was. Only your own user's settings change, and Binder records exactly what it replaced."
+        },
+        {
+          "id": "native",
+          "name": "Native app",
+          "kind": "Integration",
+          "pull": "No web view, no Electron, no runtime to install.",
+          "body": "Binder is a native WinUI 3 app, and the installer is self-contained: .NET and the Windows App SDK are included.",
+          "rowsTitle": "Built with",
+          "rows": [
+            { "label": "Language", "value": "C# on .NET 10, published self-contained for win-x64" },
+            { "label": "UI", "value": "WinUI 3 on the Windows App SDK 1.8, unpackaged" },
+            { "label": "Shell", "value": "`IFileOperation`, `IShellItemImageFactory`, `IContextMenu`, Windows Search" },
+            { "label": "Archives", "value": "System.IO.Compression (ZIP, tar.gz) and Windows' bsdtar (7z, RAR)" },
+            { "label": "Typeface", "value": "Inter" },
+            { "label": "Installer", "value": "Forge" }
+          ]
+        },
+        {
+          "id": "terminal",
+          "name": "Terminal",
+          "kind": "Integration",
+          "pull": "`binder .` opens the current folder.",
+          "body": "Open in Terminal uses Windows Terminal, PowerShell 7, Windows PowerShell, Command Prompt or a custom command, chosen in Settings along with the `binder` command on PATH. Terminal commands are built argument by argument, programs are found by full path, and folder names never reach shell code.",
+          "chips": ["Windows Terminal", "PowerShell 7", "Windows PowerShell", "Command Prompt", "Custom command"]
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "name": "Safety",
+      "tint": "#B8327A",
+      "items": [
+        {
+          "id": "windows-does-the-work",
+          "name": "Windows does the work",
+          "kind": "How Binder treats your files",
+          "pull": "Binder never moves bytes itself.",
+          "body": "Every copy, move, rename and delete goes through the Windows Shell's `IFileOperation`, the same engine Explorer uses."
+        },
+        {
+          "id": "nothing-overwritten",
+          "name": "Nothing overwritten silently",
+          "kind": "How Binder treats your files",
+          "pull": "Only items you chose to Replace are replaced.",
+          "body": "Undo never overwrites something that has since taken an item's old place."
+        },
+        {
+          "id": "crash-safe-renames",
+          "name": "Crash-safe renames",
+          "kind": "How Binder treats your files",
+          "pull": "Renaming many items is crash-safe.",
+          "body": "Batch renames go through temporary names with a journal, so swaps and chains can't collide, and anything a crash interrupts is put back on the next start."
+        },
+        {
+          "id": "lossless-rotation",
+          "name": "Lossless rotation",
+          "kind": "How Binder treats your files",
+          "pull": "Rotating JPEGs is lossless.",
+          "body": "Binder changes the EXIF orientation instead of re-encoding the image."
+        },
+        {
+          "id": "folders-stay-renameable",
+          "name": "Folders stay renameable",
+          "kind": "How Binder treats your files",
+          "pull": "USB sticks still eject.",
+          "body": "Binder watches drives without holding handles inside your folders, so other programs can still rename or move them."
+        },
+        {
+          "id": "safe-terminal",
+          "name": "Safe terminal commands",
+          "kind": "How Binder treats your files",
+          "pull": "Open in Terminal can't be hijacked by a folder name.",
+          "body": "Terminal commands are built argument by argument, programs are found by full path, and folder names never reach shell code."
+        },
+        {
+          "id": "reversible",
+          "name": "Reversible replacement",
+          "kind": "How Binder treats your files",
+          "pull": "Replacing Explorer is reversible.",
+          "body": "Only your own user's settings change, and Binder records exactly what it replaced. Uninstalling always restores File Explorer."
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "name": "Keyboard",
+      "tint": "#0B8F8A",
+      "items": [
+        {
+          "id": "keys-navigate",
+          "name": "Getting around",
+          "kind": "Shortcuts",
+          "pull": "Every view shares the same selection and shortcuts.",
+          "keys": [
+            { "action": "Open the selected item", "combos": ["Enter"] },
+            { "action": "Expand / collapse a folder", "combos": ["Right", "Left"] },
+            { "action": "Back / forward", "combos": ["Alt+Left", "Alt+Right", "Backspace"], "note": "or the mouse side buttons" },
+            { "action": "Enclosing folder", "combos": ["Alt+Up"] },
+            { "action": "Go to a folder by path", "combos": ["Ctrl+L"] },
+            { "action": "Search", "combos": ["Ctrl+F"] },
+            { "action": "Refresh", "combos": ["F5"] }
+          ]
+        },
+        {
+          "id": "keys-views",
+          "name": "Views and tabs",
+          "kind": "Shortcuts",
+          "pull": "Switch views with Ctrl+1 to Ctrl+4.",
+          "keys": [
+            { "action": "List / Icons / Columns / Gallery", "combos": ["Ctrl+1", "Ctrl+2", "Ctrl+3", "Ctrl+4"] },
+            { "action": "Quick Look", "combos": ["Space"] },
+            { "action": "Preview pane", "combos": ["Ctrl+Shift+P"] },
+            { "action": "New tab / close tab / next tab", "combos": ["Ctrl+T", "Ctrl+W", "Ctrl+Tab"] },
+            { "action": "Show hidden files", "combos": ["Ctrl+Shift+."] },
+            { "action": "Settings", "combos": ["Ctrl+,"] }
+          ]
+        },
+        {
+          "id": "keys-files",
+          "name": "Working with files",
+          "kind": "Shortcuts",
+          "pull": "Type the start of a name to jump to it.",
+          "keys": [
+            { "action": "Copy / cut / paste", "combos": ["Ctrl+C", "Ctrl+X", "Ctrl+V"] },
+            { "action": "Duplicate", "combos": ["Ctrl+D"] },
+            { "action": "Rename (several selected: rename them all)", "combos": ["F2"] },
+            { "action": "New folder / new folder with selection", "combos": ["Ctrl+Shift+N", "Ctrl+Alt+N"] },
+            { "action": "Get Info", "combos": ["Ctrl+I"] },
+            { "action": "Move to Recycle Bin / delete permanently", "combos": ["Delete", "Shift+Delete"] },
+            { "action": "Undo / redo", "combos": ["Ctrl+Z", "Ctrl+Y"] },
+            { "action": "Select all / invert selection", "combos": ["Ctrl+A", "Ctrl+Shift+I"] }
+          ]
+        }
+      ]
+    }
+  ],
+  "install": {
+    "title": "Install it in a minute.",
+    "steps": [
+      {
+        "title": "Download",
+        "body": "Get `Binder-Setup-{version}.exe` from the latest release."
+      },
+      {
+        "title": "Run it",
+        "body": "Binder installs for your user only, with no administrator rights, into `%LOCALAPPDATA%\\Programs\\Binder`, with optional Start menu and desktop shortcuts."
+      },
+      {
+        "title": "Replace Explorer, if you like",
+        "body": "To use Binder instead of File Explorer, open Settings (Ctrl+,) and choose Replace Explorer."
+      }
+    ],
+    "notes": [
+      "Requirements: Windows 11, x64. The installer is self-contained: .NET and the Windows App SDK are included.",
+      "Uninstall from Settings > Apps like any other app; uninstalling always restores File Explorer.",
+      "Your preferences live in `%APPDATA%\\fezcode\\Binder` and are kept unless you ask the uninstaller to remove them."
+    ]
+  }
+}

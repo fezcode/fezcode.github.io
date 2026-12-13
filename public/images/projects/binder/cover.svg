@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="bn-cover-title">
+  <title id="bn-cover-title">Binder, a calm, Finder-style file manager for Windows 11</title>
+  <defs>
+    <radialGradient id="glowA" cx="0.92" cy="0" r="0.9">
+      <stop offset="0" stop-color="#B8327A" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#B8327A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0.2" r="0.7">
+      <stop offset="0" stop-color="#F2700C" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#F2700C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="slab" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C93A87"/>
+      <stop offset="1" stop-color="#9C2466"/>
+    </linearGradient>
+    <filter id="lift" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="26" stdDeviation="28" flood-color="#8C1F59" flood-opacity="0.3"/>
+    </filter>
+    <clipPath id="frame">
+      <rect width="1200" height="800"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="800" fill="#FAF3E7"/>
+    <rect width="1200" height="800" fill="url(#glowA)"/>
+    <rect width="1200" height="800" fill="url(#glowB)"/>
+
+    <!-- Three columns, each stepping deeper, running off the right edge -->
+    <g filter="url(#lift)">
+      <rect x="560" y="92" width="232" height="560" rx="22" fill="#F4E8D8" stroke="#D8C4B3" stroke-width="1.5"/>
+      <rect x="812" y="148" width="232" height="560" rx="22" fill="#FFFDF9" stroke="#D8C4B3" stroke-width="1.5"/>
+      <rect x="1064" y="204" width="232" height="560" rx="22" fill="url(#slab)"/>
+    </g>
+
+    <!-- Column one: tagged rows -->
+    <g>
+      <rect x="578" y="184" width="196" height="46" rx="11" fill="#F5D3E4"/>
+      <g>
+        <circle cx="602" cy="151" r="7" fill="#1273E6"/>
+        <circle cx="602" cy="207" r="7" fill="#B8327A"/>
+        <circle cx="602" cy="263" r="7" fill="#1FA34A"/>
+        <circle cx="602" cy="319" r="7" fill="#7A3FD0"/>
+        <circle cx="602" cy="375" r="7" fill="#E0A100"/>
+        <circle cx="602" cy="431" r="7" fill="#E5484D"/>
+        <circle cx="602" cy="487" r="7" fill="#F2700C"/>
+        <circle cx="602" cy="543" r="7" fill="#0B8F8A"/>
+      </g>
+      <g fill="#2A1721">
+        <rect x="622" y="145" width="96" height="12" rx="6" opacity="0.26"/>
+        <rect x="622" y="201" width="124" height="12" rx="6" opacity="0.82"/>
+        <rect x="622" y="257" width="78" height="12" rx="6" opacity="0.26"/>
+        <rect x="622" y="313" width="110" height="12" rx="6" opacity="0.26"/>
+        <rect x="622" y="369" width="88" height="12" rx="6" opacity="0.26"/>
+        <rect x="622" y="425" width="118" height="12" rx="6" opacity="0.26"/>
+        <rect x="622" y="481" width="70" height="12" rx="6" opacity="0.26"/>
+        <rect x="622" y="537" width="102" height="12" rx="6" opacity="0.26"/>
+      </g>
+    </g>
+
+    <!-- Column two: the selection at full strength -->
+    <g>
+      <rect x="830" y="296" width="196" height="46" rx="11" fill="#B8327A"/>
+      <g fill="#2A1721">
+        <rect x="850" y="201" width="120" height="12" rx="6" opacity="0.26"/>
+        <rect x="850" y="257" width="92" height="12" rx="6" opacity="0.26"/>
+        <rect x="850" y="369" width="134" height="12" rx="6" opacity="0.26"/>
+        <rect x="850" y="425" width="84" height="12" rx="6" opacity="0.26"/>
+        <rect x="850" y="481" width="112" height="12" rx="6" opacity="0.26"/>
+      </g>
+      <rect x="850" y="313" width="106" height="12" rx="6" fill="#FFFFFF"/>
+    </g>
+
+    <!-- Column three: the preview, cut by the edge -->
+    <g fill="#FFFFFF">
+      <rect x="1086" y="230" width="150" height="132" rx="14" opacity="0.2"/>
+      <rect x="1086" y="388" width="96" height="14" rx="7" opacity="0.92"/>
+      <rect x="1086" y="420" width="140" height="10" rx="5" opacity="0.5"/>
+      <rect x="1086" y="444" width="118" height="10" rx="5" opacity="0.5"/>
+      <rect x="1086" y="468" width="132" height="10" rx="5" opacity="0.5"/>
+    </g>
+
+    <!-- Path line stepping through the three columns -->
+    <path d="M676 652 V700 Q676 730 706 730 H900 Q928 730 928 742 V800" fill="none" stroke="#B8327A" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11"/>
+
+    <!-- Name -->
+    <text x="74" y="118" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="3.4" fill="#8C1F59">FILE MANAGER FOR WINDOWS 11</text>
+    <text x="66" y="560" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="164" letter-spacing="-6" fill="#2A1721">Binder</text>
+    <rect x="74" y="602" width="92" height="6" rx="3" fill="#B8327A"/>
+    <text x="74" y="664" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="32" fill="#2A1721">Calm, Finder-style, native.</text>
+    <text x="74" y="712" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="21" fill="#6A5260">Four views · Quick Look · Colour tags · Undo</text>
+  </g>
+</svg>

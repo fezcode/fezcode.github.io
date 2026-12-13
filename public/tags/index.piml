@@ -74,6 +74,11 @@
     (count) 22
     (logs) 22
   > (item)
+    (slug) desktop-app
+    (label) Desktop app
+    (count) 21
+    (projects) 21
+  > (item)
     (slug) dev
     (label) Dev
     (count) 21
@@ -96,11 +101,6 @@
     (count) 21
     (logs) 21
   > (item)
-    (slug) desktop-app
-    (label) Desktop app
-    (count) 20
-    (projects) 20
-  > (item)
     (slug) dark-comedy
     (label) Dark comedy
     (count) 19
@@ -108,10 +108,10 @@
   > (item)
     (slug) productivity
     (label) Productivity
-    (count) 17
+    (count) 18
     (posts) 5
     (logs) 4
-    (projects) 8
+    (projects) 9
   > (item)
     (slug) algorithms
     (label) Algorithms
@@ -154,6 +154,16 @@
     (count) 15
     (posts) 15
   > (item)
+    (slug) csharp
+    (label) C#
+    (count) 14
+    (projects) 14
+  > (item)
+    (slug) dotnet
+    (label) .NET
+    (count) 14
+    (projects) 14
+  > (item)
     (slug) mystery
     (label) Mystery
     (count) 14
@@ -174,10 +184,10 @@
     (count) 14
     (logs) 14
   > (item)
-    (slug) csharp
-    (label) C#
-    (count) 13
-    (projects) 13
+    (slug) windows
+    (label) Windows
+    (count) 14
+    (projects) 14
   > (item)
     (slug) design
     (label) Design
@@ -185,11 +195,6 @@
     (posts) 3
     (logs) 6
     (projects) 4
-  > (item)
-    (slug) dotnet
-    (label) .NET
-    (count) 13
-    (projects) 13
   > (item)
     (slug) fantasy
     (label) Fantasy
@@ -225,11 +230,6 @@
     (posts) 1
     (logs) 11
     (projects) 1
-  > (item)
-    (slug) windows
-    (label) Windows
-    (count) 13
-    (projects) 13
   > (item)
     (slug) british
     (label) British
@@ -1523,6 +1523,11 @@
     (count) 2
     (logs) 2
   > (item)
+    (slug) winui-3
+    (label) Winui 3
+    (count) 2
+    (projects) 2
+  > (item)
     (slug) workflow
     (label) Workflow
     (count) 2
@@ -2177,6 +2182,11 @@
     (label) Fifa
     (count) 1
     (posts) 1
+  > (item)
+    (slug) file-manager
+    (label) File manager
+    (count) 1
+    (projects) 1
   > (item)
     (slug) filesystems
     (label) Filesystems
@@ -3613,8 +3623,8 @@
     (count) 1
     (projects) 1
   > (item)
-    (slug) winui-3
-    (label) Winui 3
+    (slug) windows-app-sdk
+    (label) Windows app sdk
     (count) 1
     (projects) 1
   > (item)
@@ -3776,6 +3786,22 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) project/binder
+    (type) project
+    (title) Binder
+    (path) /projects/binder
+    (date) 2026-12-13
+    (description) A calm, Finder-style file manager for Windows 11. Native WinUI 3 with List, Icons, Columns and Gallery views, Quick Look, colour tags, tabs, search, full undo, and a one-switch re…
+    (tags)
+      > desktop-app
+      > windows
+      > file-manager
+      > productivity
+      > csharp
+      > dotnet
+      > winui-3
+      > windows-app-sdk
   > (item)
     (id) project/whdm
     (type) project
