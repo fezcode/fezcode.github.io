@@ -1,22 +1,32 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
   CopySimpleIcon,
+  CheckIcon,
   DiceFiveIcon,
-  MaskHappyIcon,
-  GearSixIcon,
-  EyeIcon,
-  ClipboardIcon,
+  StarIcon,
+  TrashIcon,
+  ClockCounterClockwiseIcon,
+  BookmarkSimpleIcon,
 } from '@phosphor-icons/react';
-import { motion, AnimatePresence } from 'framer-motion';
 import Seo from '../../components/Seo';
-import { ToastContext } from '../../context/ToastContext';
-import CustomDropdown from '../../components/CustomDropdown';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
-import GenerativeArt from '../../components/GenerativeArt';
+import { useToast } from '../../hooks/useToast';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import '../../styles/StudioApp.css';
+import './ExcuseGenerator.css';
 
-const excuses = {
+// ---------------------------------------------------------------------------
+// Excuse Generator, Studio (Daylight) style: category filter pills, playful
+// believability & tone scoring, session history, localStorage favorites,
+// one-click copy, and Space / C / F keyboard shortcuts.
+// ---------------------------------------------------------------------------
+
+const STORAGE_KEY = 'fezcodex_excuse_favorites';
+
+const EXCUSES = {
   late: [
     'My cat achieved sentience and demanded a philosophical debate on the nature of time.',
     'I was abducted by aliens, but they returned me after realizing I had no marketable skills.',
@@ -109,201 +119,597 @@ const excuses = {
   ],
 };
 
+const CATEGORIES = [
+  { id: 'all', label: 'All' },
+  { id: 'late', label: 'Late' },
+  { id: 'work', label: 'Work' },
+  { id: 'school', label: 'School' },
+  { id: 'partner', label: 'Partner' },
+  { id: 'general', label: 'General' },
+];
+
+const ALL_ENTRIES = Object.entries(EXCUSES).flatMap(([category, list]) =>
+  list.map((text) => ({ text, category })),
+);
+
+const CATEGORY_LABELS = {
+  late: 'Late',
+  work: 'Work',
+  school: 'School',
+  partner: 'Partner',
+  general: 'General',
+};
+
+function rateExcuse(text, category) {
+  const lower = text.toLowerCase();
+  if (
+    /alien|dimension|unicorn|time loop|quantum|invisibility|parallel universe|dragon|swapped bodies/.test(
+      lower,
+    )
+  ) {
+    return {
+      score: 6,
+      label: 'Pure fiction',
+      tone: 'Cosmic',
+      chip: 'terra',
+    };
+  }
+  if (
+    /sentience|sentient|union|combusted|witness protection|cryptocurrency|pigeons|geese|squirrel|goldfish|rubber duck/.test(
+      lower,
+    )
+  ) {
+    return {
+      score: 16,
+      label: 'Zero chance',
+      tone: 'Absurd',
+      chip: 'terra',
+    };
+  }
+  if (
+    /amazingness|love you|compliments|romantic|cuddle|thinking about you/.test(
+      lower,
+    )
+  ) {
+    return {
+      score: 48,
+      label: 'Sweet talk',
+      tone: 'Charming',
+      chip: 'sage',
+    };
+  }
+  if (
+    /wi-fi|coffee|alarm|overslept|remote control|spreadsheet|blank document|sock drawer|traffic|dog ate|procrastination|battery/.test(
+      lower,
+    )
+  ) {
+    return {
+      score: 54,
+      label: 'Plausible-ish',
+      tone: 'Deadpan',
+      chip: 'sage',
+    };
+  }
+  if (category === 'partner') {
+    return {
+      score: 36,
+      label: 'Suspicious',
+      tone: 'Playful',
+      chip: 'brass',
+    };
+  }
+  return {
+    score: 28,
+    label: 'Unlikely',
+    tone: 'Whimsical',
+    chip: 'brass',
+  };
+}
+
+function pickExcuse(category, avoidText = '') {
+  const pool =
+    category === 'all'
+      ? ALL_ENTRIES
+      : (EXCUSES[category] || EXCUSES.general).map((text) => ({
+          text,
+          category,
+        }));
+  const filtered =
+    pool.length > 1 ? pool.filter((item) => item.text !== avoidText) : pool;
+  return filtered[Math.floor(Math.random() * filtered.length)];
+}
+
+function loadFavorites() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 const ExcuseGeneratorPage = () => {
-  const appName = 'Excuse Generator';
+  const { addToast } = useToast();
 
-  const { addToast } = useContext(ToastContext);
-  const [currentExcuse, setCurrentExcuse] = useState(
-    'SYSTEM_IDLE: Awaiting generation sequence.',
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [current, setCurrent] = useState(() => pickExcuse('all'));
+  const [history, setHistory] = useState(() => []);
+  const [favorites, setFavorites] = useState(loadFavorites);
+  const [copiedKey, setCopiedKey] = useState('');
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+    } catch {
+      // Ignore storage quota errors.
+    }
+  }, [favorites]);
+
+  const favoriteSet = useMemo(
+    () => new Set(favorites.map((item) => item.text)),
+    [favorites],
   );
-  const [selectedCategory, setSelectedCategory] = useState('general');
-  const [isGenerating, setIsGenerating] = useState(false);
 
-  const generateExcuse = () => {
-    setIsGenerating(true);
-    setTimeout(() => {
-      const categoryExcuses = excuses[selectedCategory];
-      const randomIndex = Math.floor(Math.random() * categoryExcuses.length);
-      setCurrentExcuse(categoryExcuses[randomIndex]);
-      setIsGenerating(false);
-      addToast({ message: 'LOGIC_BYPASS_SUCCESSFUL', type: 'success' });
-    }, 400);
+  const generateExcuse = useCallback(
+    (categoryOverride) => {
+      const targetCat = categoryOverride ?? selectedCategory;
+      const next = pickExcuse(targetCat, current?.text || '');
+      if (current) {
+        setHistory((prev) =>
+          [current, ...prev.filter((item) => item.text !== current.text)].slice(
+            0,
+            12,
+          ),
+        );
+      }
+      setCurrent(next);
+    },
+    [selectedCategory, current],
+  );
+
+  const handleCategoryChange = (catId) => {
+    setSelectedCategory(catId);
+    generateExcuse(catId);
   };
 
-  const copyToClipboard = () => {
-    navigator.clipboard
-      .writeText(currentExcuse)
-      .then(() => {
-        addToast({ message: 'PAYLOAD_COPIED_TO_CLIPBOARD', type: 'info' });
-      })
-      .catch((err) => {
-        console.error('Failed to copy: ', err);
-        addToast({ message: 'CLIPBOARD_ACCESS_DENIED', type: 'error' });
-      });
-  };
+  const copyExcuse = useCallback(
+    async (text, key = 'main', label = 'Excuse') => {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        setCopiedKey(key);
+        setTimeout(() => setCopiedKey(''), 1600);
+        addToast({
+          title: 'Copied',
+          message: `${label} copied to clipboard.`,
+          duration: 2000,
+        });
+      } catch {
+        addToast({
+          title: 'Copy failed',
+          message: 'Clipboard access was blocked by the browser.',
+          type: 'error',
+        });
+      }
+    },
+    [addToast],
+  );
+
+  const toggleFavorite = useCallback((entry) => {
+    if (!entry) return;
+    setFavorites((prev) => {
+      const exists = prev.some((item) => item.text === entry.text);
+      if (exists) {
+        return prev.filter((item) => item.text !== entry.text);
+      }
+      return [entry, ...prev];
+    });
+  }, []);
+
+  // Keyboard shortcuts: Space rolls a new excuse, C copies, F bookmarks.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      )
+        return;
+
+      if (e.code === 'Space' || e.key === ' ') {
+        if (tag === 'button' || tag === 'a') return;
+        e.preventDefault();
+        generateExcuse();
+      } else if (e.key === 'c' || e.key === 'C') {
+        if (!current) return;
+        e.preventDefault();
+        copyExcuse(current.text, 'main', 'Excuse');
+      } else if (e.key === 'f' || e.key === 'F') {
+        if (!current) return;
+        e.preventDefault();
+        toggleFavorite(current);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [generateExcuse, copyExcuse, toggleFavorite, current]);
+
+  const rating = useMemo(
+    () =>
+      current
+        ? rateExcuse(current.text, current.category)
+        : { score: 0, label: 'Unknown', tone: 'Dry', chip: 'neutral' },
+    [current],
+  );
+
+  const isCurrentFavorite = current ? favoriteSet.has(current.text) : false;
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Excuse Generator | Fezcodex"
-        description="Generate funny and absurd excuses for any situation in a brutalist workspace."
+        description="Generate funny, absurd, and playfully questionable excuses for any situation with category filters, believability ratings, and saved favorites."
         keywords={[
           'Fezcodex',
           'excuse generator',
           'funny excuses',
           'absurd excuses',
           'humor',
-          'brutalist',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        {/* Header Section */}
-        <header className="mb-20">
-          <Link
-            to="/apps"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
-          <BreadcrumbTitle title={appName} slug="excuse" variant="brutalist" />
+      <div className="std-page sapp ex">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div>
-              <p className="text-gray-400 font-mono text-sm max-w-md uppercase tracking-widest leading-relaxed">
-                Automated responsibility avoidance engine. Synthesize{' '}
-                <span className="text-emerald-400 font-bold">
-                  absurd justifications
-                </span>{' '}
-                for any systemic failure.
-              </p>
-            </div>
-
-            <div className="flex gap-12 font-mono">
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Category
-                </span>
-                <span className="text-3xl font-black text-emerald-500 uppercase">
-                  {selectedCategory}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Engine_State
-                </span>
-                <span
-                  className={`text-3xl font-black ${isGenerating ? 'text-white' : 'text-emerald-500'}`}
-                >
-                  {isGenerating ? 'SYNTHESIZING' : 'STABLE'}
-                </span>
-              </div>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">HUMOR · GENERATORS</p>
+            <h1 className="std-title">Excuse generator</h1>
+            <p className="std-intro">
+              Roll a lighthearted, wildly questionable excuse for running late,
+              skipping chores, or dodging a meeting. Filter by situation and
+              keep your favorites close.
+            </p>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Controls Column */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="relative border border-white/10 bg-white/[0.02] backdrop-blur-sm p-8 rounded-sm overflow-hidden group">
-              <div className="absolute inset-0 opacity-5 pointer-events-none">
-                <GenerativeArt seed={appName} className="w-full h-full" />
+        <section
+          className="sapp-stage std-flow ex-stage"
+          aria-labelledby="ex-stage-title"
+        >
+          <StudioFlow />
+          <StudioShapes />
+          <h2 id="ex-stage-title" className="sapp-sr">
+            Generated excuse
+          </h2>
+
+          <div className="ex-stage-top">
+            <div className="ex-pills" role="group" aria-label="Category filter">
+              {CATEGORIES.map((cat) => {
+                const count =
+                  cat.id === 'all'
+                    ? ALL_ENTRIES.length
+                    : EXCUSES[cat.id].length;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className="sapp-pill"
+                    aria-pressed={selectedCategory === cat.id}
+                    onClick={() => handleCategoryChange(cat.id)}
+                  >
+                    {cat.label}
+                    <span className="ex-pill-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <span className={`sapp-chip sapp-chip-${rating.chip}`}>
+              {rating.label} · {rating.tone}
+            </span>
+          </div>
+
+          <div className="ex-display" aria-live="polite" aria-atomic="true">
+            <div className="ex-badges">
+              <span className="sapp-chip sapp-chip-neutral">
+                {CATEGORY_LABELS[current?.category] || 'General'}
+              </span>
+            </div>
+            <p className="ex-quote">“{current?.text}”</p>
+          </div>
+
+          <div className="ex-meter-row">
+            <div className="ex-meter-wrap">
+              <div className="ex-meter-track" aria-hidden="true">
+                <div
+                  className={`ex-meter-fill is-${rating.chip}`}
+                  style={{ width: `${rating.score}%` }}
+                />
               </div>
-              <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-emerald-500 transition-all duration-500" />
-
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-8 flex items-center gap-2">
-                <GearSixIcon weight="fill" />
-                Synthesis_Parameters
-              </h3>
-
-              <div className="space-y-8 relative z-10">
-                <div className="space-y-4">
-                  <label className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">
-                    Context_Domain
-                  </label>
-                  <CustomDropdown
-                    fullWidth
-                    options={Object.keys(excuses).map((category) => ({
-                      label: category.toUpperCase(),
-                      value: category,
-                    }))}
-                    value={selectedCategory}
-                    onChange={setSelectedCategory}
-                    variant="brutalist"
-                  />
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                  <button
-                    onClick={generateExcuse}
-                    disabled={isGenerating}
-                    className="flex-1 py-4 bg-white text-black font-black uppercase tracking-[0.3em] hover:bg-emerald-400 transition-all text-xs flex items-center justify-center gap-3"
-                  >
-                    <DiceFiveIcon weight="bold" size={18} />
-                    Generate
-                  </button>
-                  <button
-                    onClick={copyToClipboard}
-                    className="flex-1 py-4 border border-white/10 text-gray-500 hover:text-white hover:bg-white/5 transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-center gap-3"
-                  >
-                    <CopySimpleIcon weight="bold" size={16} />
-                    Copy_String
-                  </button>
-                </div>
+              <div className="ex-meter-meta">
+                <span>Believability: {rating.score}%</span>
+                <span>Tone: {rating.tone}</span>
               </div>
             </div>
 
-            <div className="bg-white/5 border border-white/10 p-6 rounded-sm">
-              <div className="flex items-center gap-3 mb-4 text-emerald-500">
-                <MaskHappyIcon size={20} weight="bold" />
-                <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest">
-                  Ethical_Override
-                </h4>
-              </div>
-              <p className="text-xs font-mono text-gray-500 uppercase tracking-wider leading-relaxed">
-                This utility provides non-linear explanations for temporal
-                discrepancies. Use with extreme caution in high-stakes social
-                environments.
-              </p>
+            <div className="ex-actions">
+              <button
+                type="button"
+                className="sapp-btn-main"
+                onClick={() => generateExcuse()}
+              >
+                <DiceFiveIcon weight="bold" size={18} aria-hidden="true" />
+                New excuse
+              </button>
+              <button
+                type="button"
+                className="sapp-btn-glass"
+                onClick={() => toggleFavorite(current)}
+                aria-pressed={isCurrentFavorite}
+              >
+                <StarIcon
+                  weight={isCurrentFavorite ? 'fill' : 'bold'}
+                  size={18}
+                  aria-hidden="true"
+                />
+                {isCurrentFavorite ? 'Saved' : 'Save'}
+              </button>
+              <button
+                type="button"
+                className="sapp-btn-sage"
+                onClick={() => copyExcuse(current?.text, 'main', 'Excuse')}
+              >
+                {copiedKey === 'main' ? (
+                  <>
+                    <CheckIcon weight="bold" size={18} aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <CopySimpleIcon weight="bold" size={18} aria-hidden="true" />
+                    Copy
+                  </>
+                )}
+              </button>
             </div>
           </div>
 
-          {/* Output Column */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2 px-2">
-              <EyeIcon weight="fill" className="text-emerald-500" />
-              Generated_Output
-            </h3>
+          <p className="ex-hints">
+            <span>
+              <kbd className="sapp-kbd">Space</kbd> New excuse ·{' '}
+              <kbd className="sapp-kbd">C</kbd> Copy ·{' '}
+              <kbd className="sapp-kbd">F</kbd> Save
+            </span>
+            <span>Use responsibly in low-stakes social situations.</span>
+          </p>
+        </section>
 
-            <div className="flex-grow border border-white/10 bg-white/[0.01] rounded-sm p-12 flex items-center justify-center relative overflow-hidden min-h-[300px]">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentExcuse}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
-                  className="w-full text-center space-y-8"
-                >
-                  <div className="h-px w-12 bg-emerald-500 mx-auto" />
-                  <p className="text-2xl md:text-4xl font-light italic text-white leading-tight">
-                    "{currentExcuse}"
-                  </p>
-                  <div className="h-px w-12 bg-emerald-500 mx-auto" />
-                </motion.div>
-              </AnimatePresence>
-
-              <div className="absolute bottom-8 left-8 right-8 flex justify-between items-center opacity-20 font-mono text-[8px] uppercase tracking-[0.5em] text-gray-500">
-                <span className="flex items-center gap-2">
-                  <ClipboardIcon /> LOCAL_BUFFER_SYNCED
+        <div className="sapp-grid ex-lower">
+          <section className="sapp-card" aria-labelledby="ex-history-title">
+            <div className="sapp-card-head">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <h2 id="ex-history-title">Recent excuses</h2>
+                <span className="sapp-chip sapp-chip-neutral">
+                  {history.length}
                 </span>
-                <span>EG_v1.2.0</span>
               </div>
+              {history.length > 0 && (
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={() => setHistory([])}
+                >
+                  <TrashIcon weight="bold" size={14} aria-hidden="true" />
+                  Clear
+                </button>
+              )}
             </div>
-          </div>
+
+            {history.length > 0 ? (
+              <ul className="ex-list">
+                {history.map((item) => {
+                  const itemRating = rateExcuse(item.text, item.category);
+                  const isStarred = favoriteSet.has(item.text);
+                  const isActive = current?.text === item.text;
+                  return (
+                    <li
+                      key={item.text}
+                      className={`ex-item${isActive ? ' is-active' : ''}`}
+                    >
+                      <button
+                        type="button"
+                        className="ex-item-body"
+                        onClick={() => setCurrent(item)}
+                      >
+                        <span className="ex-item-text">“{item.text}”</span>
+                        <span className="ex-item-meta">
+                          <span className="ex-item-tag">
+                            {CATEGORY_LABELS[item.category] || item.category}
+                          </span>
+                          <span>
+                            {itemRating.label} · {itemRating.score}%
+                          </span>
+                        </span>
+                      </button>
+                      <div className="ex-item-actions">
+                        <button
+                          type="button"
+                          className={`ex-icon-btn${isStarred ? ' is-starred' : ''}`}
+                          onClick={() => toggleFavorite(item)}
+                          aria-label={
+                            isStarred
+                              ? 'Remove excuse from favorites'
+                              : 'Save excuse to favorites'
+                          }
+                          title={isStarred ? 'Remove favorite' : 'Favorite'}
+                        >
+                          <StarIcon
+                            weight={isStarred ? 'fill' : 'bold'}
+                            size={15}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          className="ex-icon-btn"
+                          onClick={() =>
+                            copyExcuse(
+                              item.text,
+                              `hist-${item.text}`,
+                              'Excuse',
+                            )
+                          }
+                          aria-label="Copy excuse"
+                          title="Copy"
+                        >
+                          {copiedKey === `hist-${item.text}` ? (
+                            <CheckIcon weight="bold" size={15} aria-hidden="true" />
+                          ) : (
+                            <CopySimpleIcon
+                              weight="bold"
+                              size={15}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="ex-empty">
+                <ClockCounterClockwiseIcon size={24} aria-hidden="true" />
+                <p>
+                  Previous excuses you roll during this session show up here in
+                  case you click past a great one.
+                </p>
+              </div>
+            )}
+          </section>
+
+          <section className="sapp-card" aria-labelledby="ex-fav-title">
+            <div className="sapp-card-head">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <h2 id="ex-fav-title">Favorite excuses</h2>
+                <span className="sapp-chip sapp-chip-neutral">
+                  {favorites.length}
+                </span>
+              </div>
+              {favorites.length > 0 && (
+                <div className="ex-card-actions">
+                  <button
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={() =>
+                      copyExcuse(
+                        favorites.map((item) => item.text).join('\n'),
+                        'fav-all',
+                        'Favorite excuses',
+                      )
+                    }
+                  >
+                    {copiedKey === 'fav-all' ? (
+                      <>
+                        <CheckIcon weight="bold" size={14} aria-hidden="true" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <CopySimpleIcon weight="bold" size={14} aria-hidden="true" />
+                        Copy all
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={() => setFavorites([])}
+                  >
+                    <TrashIcon weight="bold" size={14} aria-hidden="true" />
+                    Clear
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {favorites.length > 0 ? (
+              <ul className="ex-list">
+                {favorites.map((item) => {
+                  const itemRating = rateExcuse(item.text, item.category);
+                  return (
+                    <li key={item.text} className="ex-item">
+                      <button
+                        type="button"
+                        className="ex-item-body"
+                        onClick={() => setCurrent(item)}
+                      >
+                        <span className="ex-item-text">“{item.text}”</span>
+                        <span className="ex-item-meta">
+                          <span className="ex-item-tag">
+                            {CATEGORY_LABELS[item.category] || item.category}
+                          </span>
+                          <span>{itemRating.tone}</span>
+                        </span>
+                      </button>
+                      <div className="ex-item-actions">
+                        <button
+                          type="button"
+                          className="ex-icon-btn"
+                          onClick={() =>
+                            copyExcuse(
+                              item.text,
+                              `fav-${item.text}`,
+                              'Favorite excuse',
+                            )
+                          }
+                          aria-label="Copy favorite excuse"
+                          title="Copy"
+                        >
+                          {copiedKey === `fav-${item.text}` ? (
+                            <CheckIcon weight="bold" size={15} aria-hidden="true" />
+                          ) : (
+                            <CopySimpleIcon
+                              weight="bold"
+                              size={15}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="ex-icon-btn is-danger"
+                          onClick={() => toggleFavorite(item)}
+                          aria-label="Remove favorite excuse"
+                          title="Remove"
+                        >
+                          <TrashIcon weight="bold" size={15} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="ex-empty">
+                <BookmarkSimpleIcon size={24} aria-hidden="true" />
+                <p>
+                  Star your best excuses to keep them saved in your browser for
+                  future emergencies.
+                </p>
+              </div>
+            )}
+          </section>
         </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
