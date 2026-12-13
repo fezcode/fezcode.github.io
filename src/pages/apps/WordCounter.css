@@ -1,0 +1,207 @@
+/* Word Counter — Studio (Daylight) scoped styles */
+
+.wc-stage {
+  margin-bottom: 16px;
+  gap: 22px;
+}
+
+.wc-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.wc-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.wc-big-num {
+  margin: 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(3rem, 6vw, 4.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.wc-big-label {
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: #4a433c;
+}
+
+.wc-pace-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wc-pace-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 99px;
+  background: #ffffffcc;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  color: var(--std-fg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.wc-pace-pill strong {
+  font-weight: 700;
+}
+
+.wc-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.wc-metric-tile {
+  background: #ffffffcc;
+  border-radius: 16px;
+  padding: 13px 15px;
+  box-shadow: inset 0 0 0 1px #16130f10;
+}
+
+.wc-metric-tile dt {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--std-muted);
+}
+
+.wc-metric-tile dd {
+  margin: 3px 0 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.wc-editor {
+  min-height: 360px;
+  font-size: 1rem;
+  line-height: 1.7;
+  padding: 18px 20px;
+}
+
+.wc-editor-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.wc-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wc-file-label {
+  cursor: pointer;
+}
+
+/* Keyword frequency bars */
+.wc-kw-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.wc-kw-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wc-kw-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.wc-kw-word {
+  font-weight: 600;
+  color: var(--std-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wc-kw-count {
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.wc-kw-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  overflow: hidden;
+}
+
+.wc-kw-bar {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--std-accent);
+  transition: width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wc-kw-item:first-child .wc-kw-bar {
+  background: var(--std-terra);
+}
+
+.wc-kw-empty {
+  padding: 28px 16px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  color: var(--std-muted);
+  font-size: 0.875rem;
+  text-align: center;
+  line-height: 1.55;
+}
+
+.wc-sub-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 960px) {
+  .wc-metrics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .wc-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
