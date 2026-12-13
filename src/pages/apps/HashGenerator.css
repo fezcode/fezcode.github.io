@@ -1,0 +1,289 @@
+/* Hash Generator — Studio (Daylight) app styles. Extends StudioApp.css. */
+
+.hash-stage {
+  margin-bottom: 16px;
+}
+
+.hash-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hash-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hash-input-shell {
+  background: #ffffffd9;
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: box-shadow 160ms;
+}
+
+.hash-input-shell.is-dragging {
+  box-shadow:
+    inset 0 0 0 2px var(--std-accent),
+    0 0 0 4px var(--std-accent-soft);
+  background: #ffffffed;
+}
+
+.hash-textarea {
+  width: 100%;
+  min-height: 148px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-bg);
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  resize: vertical;
+  box-shadow: inset 0 0 0 1px #16130f10;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+
+.hash-textarea:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+
+.hash-textarea::placeholder {
+  color: var(--std-muted);
+}
+
+.hash-input-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.hash-input-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hash-dropzone {
+  border: 2px dashed #16130f26;
+  border-radius: 18px;
+  padding: 36px 24px;
+  background: var(--std-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  cursor: pointer;
+  transition:
+    border-color 160ms,
+    background 160ms;
+}
+
+.hash-dropzone:hover,
+.hash-dropzone.is-dragging {
+  border-color: var(--std-accent);
+  background: var(--std-accent-soft);
+}
+
+.hash-drop-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--std-fg);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.hash-drop-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.hash-drop-sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--std-muted);
+}
+
+.hash-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--std-bg);
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.hash-file-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hash-file-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--std-accent-soft);
+  color: #28543d;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.hash-file-name {
+  margin: 0;
+  font-weight: 600;
+  color: var(--std-fg);
+  word-break: break-all;
+}
+
+.hash-file-meta {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.hash-digest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hash-digest-item {
+  background: var(--std-sunken);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background 160ms,
+    box-shadow 160ms;
+}
+
+.hash-digest-item.is-match {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.hash-digest-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hash-digest-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--std-fg);
+}
+
+.hash-digest-bits {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.hash-digest-val {
+  margin: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  word-break: break-all;
+  color: var(--std-fg);
+  user-select: all;
+}
+
+.hash-digest-val.is-empty {
+  color: var(--std-muted);
+  user-select: none;
+}
+
+.hash-verify-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hash-verify-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.hash-verify-status svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.hash-verify-status.is-match {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.hash-verify-status.is-mismatch {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.hash-verify-status.is-idle {
+  background: var(--std-sunken);
+  color: var(--std-muted);
+}
+
+.hash-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--std-accent-soft);
+  color: #28543d;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.hash-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
