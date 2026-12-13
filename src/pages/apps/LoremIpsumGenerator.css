@@ -1,0 +1,113 @@
+/* Lorem Ipsum Generator — Studio (Daylight) app styles. Extends StudioApp.css. */
+
+.lorem-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lorem-paper {
+  background: #ffffffe6;
+  border-radius: 22px;
+  padding: clamp(20px, 3vw, 32px);
+  box-shadow: inset 0 0 0 1px #16130f12;
+  min-height: 220px;
+  max-height: 460px;
+  overflow-y: auto;
+  color: var(--std-fg);
+}
+
+.lorem-prose {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: var(--std-fg);
+}
+
+.lorem-prose p {
+  margin: 0 0 1.15em;
+}
+
+.lorem-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.lorem-prose ul {
+  margin: 0;
+  padding-left: 1.35em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+}
+
+.lorem-html {
+  margin: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--std-fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.lorem-stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lorem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lorem-hints {
+  font-size: 0.8125rem;
+  color: #4a433c;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lorem-lower {
+  margin-top: 16px;
+}
+
+.lorem-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.lorem-slider-val {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lorem-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.lorem-note {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  color: var(--std-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  margin: 0;
+}
