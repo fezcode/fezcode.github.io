@@ -1,362 +1,1024 @@
-import React, { useState, useEffect, useCallback, useContext } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
   ArrowCounterClockwiseIcon,
-  CircleIcon,
+  ArrowUUpLeftIcon,
   TrophyIcon,
   UsersIcon,
-  GridNineIcon,
+  RobotIcon,
+  TrashIcon,
 } from '@phosphor-icons/react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ToastContext } from '../../context/ToastContext';
+import { motion } from 'framer-motion';
 import Seo from '../../components/Seo';
-import GenerativeArt from '../../components/GenerativeArt';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import { useToast } from '../../hooks/useToast';
+import { useAnimation } from '../../context/AnimationContext';
+import '../../styles/StudioApp.css';
+import './ConnectFour.css';
 
-const ConnectFourPage = () => {
-  const appName = 'Connect Four';
+// ---------------------------------------------------------------------------
+// Connect Four, in the Studio (Daylight) style: sage vs terracotta discs on a
+// tactile ivory board set over the Studio colour-field stage. Supports Pass &
+// Play or 3-tier AI (Easy / Medium / Hard alpha-beta minimax), hover column
+// previews, undo history, win-line highlighting, keyboard controls, and a
+// persistent scoreboard.
+// ---------------------------------------------------------------------------
 
-  const { addToast } = useContext(ToastContext);
+const ROWS = 6;
+const COLS = 7;
+const COL_ORDER = [3, 2, 4, 1, 5, 0, 6];
+const STORAGE_KEY = 'fezcodex_c4_scores_v1';
 
-  const [board, setBoard] = useState(() =>
-    Array(6)
-      .fill(null)
-      .map(() => Array(7).fill(0)),
-  ); // 6 rows, 7 columns
-  const [currentPlayer, setCurrentPlayer] = useState(1); // 1 for Player 1 (Emerald), 2 for Player 2 (White)
-  const [winner, setWinner] = useState(null); // null, 1, 2, or 'Draw'
-  const [winningCells, setWinningCells] = useState([]);
+const DIFFICULTIES = [
+  {
+    id: 'easy',
+    label: 'Easy',
+    desc: 'Relaxed opponent that occasionally misses blocks.',
+  },
+  {
+    id: 'medium',
+    label: 'Medium',
+    desc: 'Spots immediate threats and looks a couple of moves ahead.',
+  },
+  {
+    id: 'hard',
+    label: 'Hard',
+    desc: 'Deep lookahead with center control and fork detection.',
+  },
+];
 
-  const initializeBoard = useCallback(() => {
-    const newBoard = Array(6)
-      .fill(null)
-      .map(() => Array(7).fill(0));
-    setBoard(newBoard);
-    setCurrentPlayer(1);
-    setWinner(null);
-    setWinningCells([]);
-  }, []);
+const createEmptyBoard = () =>
+  Array.from({ length: ROWS }, () => Array(COLS).fill(0));
 
-  useEffect(() => {
-    initializeBoard();
-  }, [initializeBoard]);
+const cloneBoard = (board) => board.map((row) => [...row]);
 
-  const checkWin = (currentBoard, row, col, player) => {
-    const directions = [
-      [0, 1], // horizontal
-      [1, 0], // vertical
-      [1, 1], // diagonal down-right
-      [1, -1], // diagonal down-left
-    ];
+const getLandingRow = (board, col) => {
+  for (let r = ROWS - 1; r >= 0; r--) {
+    if (board[r][col] === 0) return r;
+  }
+  return -1;
+};
 
-    for (const [dr, dc] of directions) {
-      let count = 1;
-      let cells = [[row, col]];
+const checkWin = (board, row, col, player) => {
+  const directions = [
+    [0, 1], // horizontal
+    [1, 0], // vertical
+    [1, 1], // diagonal down-right
+    [1, -1], // diagonal down-left
+  ];
 
-      // Check one direction
-      for (let i = 1; i < 4; i++) {
-        const r = row + dr * i;
-        const c = col + dc * i;
-        if (
-          r >= 0 &&
-          r < 6 &&
-          c >= 0 &&
-          c < 7 &&
-          currentBoard[r][c] === player
-        ) {
-          count++;
-          cells.push([r, c]);
-        } else {
-          break;
-        }
-      }
+  for (const [dr, dc] of directions) {
+    const cells = [[row, col]];
 
-      // Check opposite direction
-      for (let i = 1; i < 4; i++) {
-        const r = row - dr * i;
-        const c = col - dc * i;
-        if (
-          r >= 0 &&
-          r < 6 &&
-          c >= 0 &&
-          c < 7 &&
-          currentBoard[r][c] === player
-        ) {
-          count++;
-          cells.push([r, c]);
-        } else {
-          break;
-        }
-      }
-
-      if (count >= 4) {
-        return cells;
-      }
-    }
-    return null;
-  };
-
-  const handleColumnClick = (colIndex) => {
-    if (winner) return;
-
-    const newBoard = board.map((row) => [...row]);
-    let rowIndex = -1;
-
-    for (let r = 5; r >= 0; r--) {
-      if (newBoard[r][colIndex] === 0) {
-        newBoard[r][colIndex] = currentPlayer;
-        rowIndex = r;
+    for (let i = 1; i < 4; i++) {
+      const r = row + dr * i;
+      const c = col + dc * i;
+      if (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] === player) {
+        cells.push([r, c]);
+      } else {
         break;
       }
     }
 
-    if (rowIndex === -1) {
-      addToast({
-        message: 'Column is full.',
-        type: 'error',
-      });
-      return;
+    for (let i = 1; i < 4; i++) {
+      const r = row - dr * i;
+      const c = col - dc * i;
+      if (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] === player) {
+        cells.push([r, c]);
+      } else {
+        break;
+      }
     }
 
-    setBoard(newBoard);
+    if (cells.length >= 4) {
+      cells.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      return cells;
+    }
+  }
+  return null;
+};
 
-    const winResult = checkWin(newBoard, rowIndex, colIndex, currentPlayer);
-    if (winResult) {
-      setWinner(currentPlayer);
-      setWinningCells(winResult);
-      addToast({
-        message: `PLAYER_${currentPlayer === 1 ? 'EMERALD' : 'WHITE'} WINS!`,
-        type: 'success',
-      });
-    } else if (newBoard.every((row) => row.every((cell) => cell !== 0))) {
-      setWinner('Draw');
-      addToast({ message: "IT'S A DRAW!", type: 'warning' });
-    } else {
-      setCurrentPlayer(currentPlayer === 1 ? 2 : 1);
+const isBoardFull = (board) =>
+  board[0].every((cell) => cell !== 0);
+
+const hasAnyWin = (board, player) => {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (board[r][c] !== player) continue;
+      if (
+        c + 3 < COLS &&
+        board[r][c + 1] === player &&
+        board[r][c + 2] === player &&
+        board[r][c + 3] === player
+      )
+        return true;
+      if (
+        r + 3 < ROWS &&
+        board[r + 1][c] === player &&
+        board[r + 2][c] === player &&
+        board[r + 3][c] === player
+      )
+        return true;
+      if (
+        r + 3 < ROWS &&
+        c + 3 < COLS &&
+        board[r + 1][c + 1] === player &&
+        board[r + 2][c + 2] === player &&
+        board[r + 3][c + 3] === player
+      )
+        return true;
+      if (
+        r + 3 < ROWS &&
+        c - 3 >= 0 &&
+        board[r + 1][c - 1] === player &&
+        board[r + 2][c - 2] === player &&
+        board[r + 3][c - 3] === player
+      )
+        return true;
+    }
+  }
+  return false;
+};
+
+const scoreWindow = (w, aiPlayer, humanPlayer) => {
+  let aiCount = 0;
+  let humanCount = 0;
+  let emptyCount = 0;
+  for (let i = 0; i < 4; i++) {
+    if (w[i] === aiPlayer) aiCount++;
+    else if (w[i] === humanPlayer) humanCount++;
+    else emptyCount++;
+  }
+  if (aiCount === 4) return 1000;
+  if (aiCount === 3 && emptyCount === 1) return 12;
+  if (aiCount === 2 && emptyCount === 2) return 3;
+  if (humanCount === 3 && emptyCount === 1) return -14;
+  if (humanCount === 2 && emptyCount === 2) return -3;
+  return 0;
+};
+
+const evaluateBoard = (board, aiPlayer, humanPlayer) => {
+  let score = 0;
+  const centerCol = Math.floor(COLS / 2);
+  let centerCount = 0;
+  for (let r = 0; r < ROWS; r++) {
+    if (board[r][centerCol] === aiPlayer) centerCount++;
+  }
+  score += centerCount * 4;
+
+  // Horizontal
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS - 3; c++) {
+      score += scoreWindow(
+        [board[r][c], board[r][c + 1], board[r][c + 2], board[r][c + 3]],
+        aiPlayer,
+        humanPlayer,
+      );
+    }
+  }
+  // Vertical
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS - 3; r++) {
+      score += scoreWindow(
+        [board[r][c], board[r + 1][c], board[r + 2][c], board[r + 3][c]],
+        aiPlayer,
+        humanPlayer,
+      );
+    }
+  }
+  // Positive diagonal
+  for (let r = 0; r < ROWS - 3; r++) {
+    for (let c = 0; c < COLS - 3; c++) {
+      score += scoreWindow(
+        [
+          board[r][c],
+          board[r + 1][c + 1],
+          board[r + 2][c + 2],
+          board[r + 3][c + 3],
+        ],
+        aiPlayer,
+        humanPlayer,
+      );
+    }
+  }
+  // Negative diagonal
+  for (let r = 0; r < ROWS - 3; r++) {
+    for (let c = 3; c < COLS; c++) {
+      score += scoreWindow(
+        [
+          board[r][c],
+          board[r + 1][c - 1],
+          board[r + 2][c - 2],
+          board[r + 3][c - 3],
+        ],
+        aiPlayer,
+        humanPlayer,
+      );
+    }
+  }
+  return score;
+};
+
+const getValidColumns = (board) =>
+  COL_ORDER.filter((col) => board[0][col] === 0);
+
+const minimax = (
+  board,
+  depth,
+  alpha,
+  beta,
+  maximizing,
+  aiPlayer,
+  humanPlayer,
+) => {
+  const validCols = getValidColumns(board);
+  const aiWon = hasAnyWin(board, aiPlayer);
+  const humanWon = hasAnyWin(board, humanPlayer);
+
+  if (aiWon) return { col: null, score: 100000 + depth };
+  if (humanWon) return { col: null, score: -100000 - depth };
+  if (validCols.length === 0) return { col: null, score: 0 };
+  if (depth === 0) {
+    return { col: null, score: evaluateBoard(board, aiPlayer, humanPlayer) };
+  }
+
+  let a = alpha;
+  let b = beta;
+
+  if (maximizing) {
+    let bestScore = -Infinity;
+    let bestCol = validCols[0];
+    for (const col of validCols) {
+      const row = getLandingRow(board, col);
+      board[row][col] = aiPlayer;
+      const { score } = minimax(
+        board,
+        depth - 1,
+        a,
+        b,
+        false,
+        aiPlayer,
+        humanPlayer,
+      );
+      board[row][col] = 0;
+      if (score > bestScore) {
+        bestScore = score;
+        bestCol = col;
+      }
+      a = Math.max(a, bestScore);
+      if (a >= b) break;
+    }
+    return { col: bestCol, score: bestScore };
+  }
+
+  let bestScore = Infinity;
+  let bestCol = validCols[0];
+  for (const col of validCols) {
+    const row = getLandingRow(board, col);
+    board[row][col] = humanPlayer;
+    const { score } = minimax(
+      board,
+      depth - 1,
+      a,
+      b,
+      true,
+      aiPlayer,
+      humanPlayer,
+    );
+    board[row][col] = 0;
+    if (score < bestScore) {
+      bestScore = score;
+      bestCol = col;
+    }
+    b = Math.min(b, bestScore);
+    if (a >= b) break;
+  }
+  return { col: bestCol, score: bestScore };
+};
+
+const pickAiMove = (board, difficulty) => {
+  const validCols = getValidColumns(board);
+  if (validCols.length === 0) return -1;
+
+  const work = cloneBoard(board);
+  const aiPlayer = 2;
+  const humanPlayer = 1;
+
+  // Immediate winning move check for Medium and Hard (and sometimes Easy)
+  if (difficulty !== 'easy' || Math.random() > 0.35) {
+    for (const col of validCols) {
+      const r = getLandingRow(work, col);
+      work[r][col] = aiPlayer;
+      const wins = checkWin(work, r, col, aiPlayer);
+      work[r][col] = 0;
+      if (wins) return col;
+    }
+  }
+
+  // Immediate block check
+  if (difficulty !== 'easy' || Math.random() > 0.5) {
+    for (const col of validCols) {
+      const r = getLandingRow(work, col);
+      work[r][col] = humanPlayer;
+      const blocks = checkWin(work, r, col, humanPlayer);
+      work[r][col] = 0;
+      if (blocks) return col;
+    }
+  }
+
+  if (difficulty === 'easy') {
+    return validCols[Math.floor(Math.random() * validCols.length)];
+  }
+
+  const depth = difficulty === 'medium' ? 2 : 5;
+  const { col } = minimax(
+    work,
+    depth,
+    -Infinity,
+    Infinity,
+    true,
+    aiPlayer,
+    humanPlayer,
+  );
+  return col ?? validCols[0];
+};
+
+const DEFAULT_SCORES = {
+  pvp: { p1: 0, p2: 0, draws: 0 },
+  ai: { p1: 0, p2: 0, draws: 0 },
+};
+
+const loadScores = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_SCORES;
+    const parsed = JSON.parse(raw);
+    return {
+      pvp: { ...DEFAULT_SCORES.pvp, ...(parsed.pvp || {}) },
+      ai: { ...DEFAULT_SCORES.ai, ...(parsed.ai || {}) },
+    };
+  } catch {
+    return DEFAULT_SCORES;
+  }
+};
+
+const ConnectFourPage = () => {
+  const { addToast } = useToast();
+  const { reduceMotion } = useAnimation();
+
+  const [mode, setMode] = useState('ai'); // 'ai' | 'pvp'
+  const [difficulty, setDifficulty] = useState('medium'); // 'easy' | 'medium' | 'hard'
+  const [board, setBoard] = useState(createEmptyBoard);
+  const [history, setHistory] = useState([]); // [{ row, col, player }]
+  const [currentPlayer, setCurrentPlayer] = useState(1); // 1 = Sage, 2 = Terracotta / AI
+  const [winner, setWinner] = useState(null); // null | 1 | 2 | 'Draw'
+  const [winningCells, setWinningCells] = useState([]);
+  const [hoverCol, setHoverCol] = useState(3);
+  const [isAiThinking, setIsAiThinking] = useState(false);
+  const [scores, setScores] = useState(loadScores);
+
+  const aiTimerRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [scores]);
+
+  const clearAiTimer = useCallback(() => {
+    if (aiTimerRef.current) {
+      clearTimeout(aiTimerRef.current);
+      aiTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearAiTimer, [clearAiTimer]);
+
+  const startNewGame = useCallback(() => {
+    clearAiTimer();
+    setBoard(createEmptyBoard());
+    setHistory([]);
+    setCurrentPlayer(1);
+    setWinner(null);
+    setWinningCells([]);
+    setIsAiThinking(false);
+  }, [clearAiTimer]);
+
+  const handleModeChange = (nextMode) => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    startNewGame();
+  };
+
+  const handleDifficultyChange = (nextDiff) => {
+    if (nextDiff === difficulty) return;
+    setDifficulty(nextDiff);
+    if (history.length > 0 || winner) {
+      startNewGame();
     }
   };
 
+  const p1Name = mode === 'ai' ? 'You' : 'Player 1';
+  const p2Name =
+    mode === 'ai'
+      ? `AI (${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)})`
+      : 'Player 2';
+
+  const commitMove = useCallback(
+    (colIndex, actingPlayer, currentBoard) => {
+      const rowIndex = getLandingRow(currentBoard, colIndex);
+      if (rowIndex === -1) return false;
+
+      const nextBoard = cloneBoard(currentBoard);
+      nextBoard[rowIndex][colIndex] = actingPlayer;
+      setBoard(nextBoard);
+      setHistory((prev) => [
+        ...prev,
+        { row: rowIndex, col: colIndex, player: actingPlayer },
+      ]);
+
+      const winCells = checkWin(nextBoard, rowIndex, colIndex, actingPlayer);
+      if (winCells) {
+        setWinner(actingPlayer);
+        setWinningCells(winCells);
+        setScores((prev) => ({
+          ...prev,
+          [mode]: {
+            ...prev[mode],
+            [actingPlayer === 1 ? 'p1' : 'p2']:
+              prev[mode][actingPlayer === 1 ? 'p1' : 'p2'] + 1,
+          },
+        }));
+        const winnerLabel =
+          actingPlayer === 1 ? p1Name : mode === 'ai' ? 'AI' : 'Player 2';
+        addToast({
+          message:
+            winnerLabel === 'You'
+              ? 'You win — four in a row!'
+              : `${winnerLabel} wins!`,
+          type: 'success',
+        });
+      } else if (isBoardFull(nextBoard)) {
+        setWinner('Draw');
+        setScores((prev) => ({
+          ...prev,
+          [mode]: {
+            ...prev[mode],
+            draws: prev[mode].draws + 1,
+          },
+        }));
+        addToast({ message: "It's a draw!", type: 'info' });
+      } else {
+        setCurrentPlayer(actingPlayer === 1 ? 2 : 1);
+      }
+      return true;
+    },
+    [addToast, mode, p1Name],
+  );
+
+  const handleColumnClick = useCallback(
+    (colIndex) => {
+      if (winner || isAiThinking) return;
+      if (mode === 'ai' && currentPlayer === 2) return;
+
+      const rowIndex = getLandingRow(board, colIndex);
+      if (rowIndex === -1) {
+        addToast({ message: 'That column is full.', type: 'warning' });
+        return;
+      }
+
+      commitMove(colIndex, currentPlayer, board);
+    },
+    [winner, isAiThinking, mode, currentPlayer, board, addToast, commitMove],
+  );
+
+  // Trigger AI move when it is player 2's turn in AI mode
+  useEffect(() => {
+    if (mode !== 'ai' || currentPlayer !== 2 || winner) return undefined;
+
+    setIsAiThinking(true);
+    aiTimerRef.current = setTimeout(() => {
+      const col = pickAiMove(board, difficulty);
+      setIsAiThinking(false);
+      if (col !== -1) {
+        commitMove(col, 2, board);
+      }
+    }, 360);
+
+    return () => clearAiTimer();
+  }, [mode, currentPlayer, winner, board, difficulty, commitMove, clearAiTimer]);
+
+  const handleUndo = useCallback(() => {
+    if (history.length === 0 || isAiThinking) return;
+    clearAiTimer();
+
+    const stepsToUndo =
+      mode === 'ai' && currentPlayer === 1 && !winner && history.length >= 2
+        ? 2
+        : mode === 'ai' && winner === 2 && history.length >= 2
+          ? 2
+          : 1;
+
+    // If undoing a completed game, revert the awarded scoreboard tally
+    if (winner) {
+      setScores((prev) => ({
+        ...prev,
+        [mode]: {
+          ...prev[mode],
+          p1: winner === 1 ? Math.max(0, prev[mode].p1 - 1) : prev[mode].p1,
+          p2: winner === 2 ? Math.max(0, prev[mode].p2 - 1) : prev[mode].p2,
+          draws:
+            winner === 'Draw'
+              ? Math.max(0, prev[mode].draws - 1)
+              : prev[mode].draws,
+        },
+      }));
+    }
+
+    const nextHistory = history.slice(0, history.length - stepsToUndo);
+    const nextBoard = createEmptyBoard();
+    for (const move of nextHistory) {
+      nextBoard[move.row][move.col] = move.player;
+    }
+
+    const lastPlayer =
+      nextHistory.length > 0 ? nextHistory[nextHistory.length - 1].player : 2;
+    setBoard(nextBoard);
+    setHistory(nextHistory);
+    setWinner(null);
+    setWinningCells([]);
+    setCurrentPlayer(lastPlayer === 1 ? 2 : 1);
+  }, [history, isAiThinking, clearAiTimer, mode, currentPlayer, winner]);
+
+  const handleResetScores = () => {
+    setScores((prev) => ({
+      ...prev,
+      [mode]: { p1: 0, p2: 0, draws: 0 },
+    }));
+    addToast({ message: 'Scoreboard cleared.', type: 'info' });
+  };
+
+  // Keyboard support: 1-7 drop, Left/Right move preview, Enter/Space drop, Z undo
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      )
+        return;
+
+      if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || !e.shiftKey)) {
+        if (history.length > 0 && !isAiThinking) {
+          e.preventDefault();
+          handleUndo();
+        }
+        return;
+      }
+
+      if (e.ctrlKey) return;
+
+      if (e.key >= '1' && e.key <= '7') {
+        const col = Number(e.key) - 1;
+        setHoverCol(col);
+        handleColumnClick(col);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setHoverCol((c) => (c - 1 + COLS) % COLS);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setHoverCol((c) => (c + 1) % COLS);
+      } else if (e.key === 'Enter' || e.code === 'Space') {
+        if (tag === 'button' || tag === 'a') return;
+        if (!winner) {
+          e.preventDefault();
+          handleColumnClick(hoverCol);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleColumnClick, handleUndo, hoverCol, history.length, isAiThinking, winner]);
+
+  const winningSet = useMemo(
+    () => new Set(winningCells.map(([r, c]) => `${r}-${c}`)),
+    [winningCells],
+  );
+
+  const lastMove = history.length > 0 ? history[history.length - 1] : null;
+  const canInteract = !winner && !isAiThinking && !(mode === 'ai' && currentPlayer === 2);
+  const previewLandingRow =
+    canInteract && hoverCol !== null ? getLandingRow(board, hoverCol) : -1;
+
+  const activeScores = scores[mode];
+  const activeDiffInfo =
+    DIFFICULTIES.find((d) => d.id === difficulty) || DIFFICULTIES[1];
+
+  // SVG line coordinates across the 7x6 grid in 0..100 viewBox space
+  const winLineCoords = useMemo(() => {
+    if (winningCells.length < 4) return null;
+    const first = winningCells[0];
+    const last = winningCells[winningCells.length - 1];
+    return {
+      x1: ((first[1] + 0.5) / COLS) * 100,
+      y1: ((first[0] + 0.5) / ROWS) * 100,
+      x2: ((last[1] + 0.5) / COLS) * 100,
+      y2: ((last[0] + 0.5) / ROWS) * 100,
+    };
+  }, [winningCells]);
+
+  const statusText = winner
+    ? winner === 'Draw'
+      ? 'Draw game'
+      : winner === 1
+        ? mode === 'ai'
+          ? 'You win!'
+          : 'Player 1 wins!'
+        : mode === 'ai'
+          ? 'AI wins'
+          : 'Player 2 wins!'
+    : isAiThinking
+      ? 'AI is thinking…'
+      : currentPlayer === 1
+        ? mode === 'ai'
+          ? 'Your turn'
+          : "Player 1's turn"
+        : "Player 2's turn";
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Connect Four | Fezcodex"
-        description="Play the classic Connect Four game in your browser."
-        keywords={['Connect Four', 'game', 'React', 'strategy', 'brutalist']}
+        description="Play classic Connect Four in your browser against a friend or an adjustable AI."
+        keywords={[
+          'Connect Four',
+          'Fezcodex',
+          'board game',
+          'strategy',
+          'AI game',
+        ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        {/* Header Section */}
-        <header className="mb-20">
-          <Link
-            to="/apps"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
-          <BreadcrumbTitle title={appName} slug="c4" variant={'brutalist'} />
-          <div className="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div>
-              <p className="text-gray-400 font-mono text-sm max-w-md uppercase tracking-widest leading-relaxed">
-                Classic strategy board game. Align four segments to{' '}
-                <span className="text-emerald-400 font-bold">dominate</span>.
-              </p>
-            </div>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-            <div className="flex gap-12 font-mono">
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Active_Player
-                </span>
-                <span
-                  className={`text-3xl font-black ${currentPlayer === 1 ? 'text-emerald-500' : 'text-white'}`}
-                >
-                  {currentPlayer === 1 ? 'EMERALD' : 'WHITE'}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Game_Status
-                </span>
-                <span
-                  className={`text-3xl font-black ${winner ? 'text-emerald-500' : 'text-white'}`}
-                >
-                  {winner
-                    ? winner === 'Draw'
-                      ? 'DRAW'
-                      : 'GAME_OVER'
-                    : 'PLAYING'}
-                </span>
-              </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">GAMES · STRATEGY</p>
+            <h1 className="std-title">Connect Four</h1>
+            <p className="std-intro">
+              Drop discs into the grid and line up four in a row—horizontally,
+              vertically, or diagonally—before your opponent does.
+            </p>
+          </div>
+
+          <div className="sapp-head-actions">
+            <div className="sapp-tabs" role="group" aria-label="Game mode">
+              <button
+                type="button"
+                className="sapp-tab"
+                aria-pressed={mode === 'ai'}
+                onClick={() => handleModeChange('ai')}
+              >
+                <RobotIcon weight="bold" aria-hidden="true" /> vs AI
+              </button>
+              <button
+                type="button"
+                className="sapp-tab"
+                aria-pressed={mode === 'pvp'}
+                onClick={() => handleModeChange('pvp')}
+              >
+                <UsersIcon weight="bold" aria-hidden="true" /> Pass &amp; play
+              </button>
             </div>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Controls Column */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="relative border border-white/10 bg-white/[0.02] backdrop-blur-sm p-8 rounded-sm overflow-hidden group">
-              <div className="absolute inset-0 opacity-5 pointer-events-none">
-                <GenerativeArt seed={appName} className="w-full h-full" />
-              </div>
-              <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-emerald-500 transition-all duration-500" />
+        <div className="sapp-grid">
+          {/* Board Stage */}
+          <section
+            className="sapp-stage std-flow c4-stage"
+            aria-labelledby="c4-stage-heading"
+          >
+            <StudioFlow />
+            <StudioShapes />
+            <h2 id="c4-stage-heading" className="sapp-sr">
+              Game board
+            </h2>
 
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-8 flex items-center gap-2">
-                <UsersIcon weight="fill" />
-                Player_Info
-              </h3>
-
-              <div className="space-y-6 relative z-10">
-                <div
-                  className={`p-4 border ${currentPlayer === 1 && !winner ? 'border-emerald-500 bg-emerald-500/10' : 'border-white/5'} transition-all`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-gray-500">
-                      Player 01
-                    </span>
-                    <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                  </div>
-                  <div className="text-xl font-black font-mono">
-                    EMERALD_CORP
-                  </div>
-                </div>
-
-                <div
-                  className={`p-4 border ${currentPlayer === 2 && !winner ? 'border-white bg-white/10' : 'border-white/5'} transition-all`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-gray-500">
-                      Player 02
-                    </span>
-                    <div className="w-3 h-3 rounded-full bg-white" />
-                  </div>
-                  <div className="text-xl font-black font-mono">WHITE_NULL</div>
-                </div>
-              </div>
-
-              {winner && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mt-8 p-6 bg-emerald-500 text-black text-center rounded-sm relative z-10"
-                >
-                  <TrophyIcon
-                    size={32}
-                    weight="fill"
-                    className="mx-auto mb-2"
+            <div className="c4-stage-bar">
+              <div
+                className={`c4-turn-pill${winner ? ' is-win' : ''}`}
+                aria-live="polite"
+              >
+                {winner ? (
+                  <TrophyIcon weight="fill" aria-hidden="true" />
+                ) : (
+                  <span
+                    className={`c4-dot ${currentPlayer === 1 ? 'is-p1' : 'is-p2'}`}
+                    aria-hidden="true"
                   />
-                  <div className="font-black uppercase tracking-[0.2em] text-sm">
-                    {winner === 'Draw'
-                      ? 'Match Draw'
-                      : `Winner: Player ${winner === 1 ? '01' : '02'}`}
-                  </div>
-                </motion.div>
-              )}
+                )}
+                <span>{statusText}</span>
+              </div>
+
+              <span className="c4-move-badge">
+                Move {history.length} / {ROWS * COLS}
+              </span>
             </div>
 
-            <button
-              onClick={initializeBoard}
-              className="w-full py-4 border border-white/10 text-gray-500 hover:text-white hover:bg-white/5 transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-center gap-3"
+            <div
+              className="c4-board-shell"
+              onMouseLeave={() => {
+                // Keep hoverCol for keyboard focus, no jarring jump
+              }}
             >
-              <ArrowCounterClockwiseIcon weight="bold" size={16} />
-              Reset_System_State
-            </button>
-
-            <div className="bg-white/5 border border-white/10 p-6 rounded-sm">
-              <div className="flex items-center gap-3 mb-4 text-emerald-500">
-                <GridNineIcon size={20} weight="bold" />
-                <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest">
-                  Game_Tactics
-                </h4>
+              {/* Column preview rail */}
+              <div className="c4-preview-rail" aria-hidden="true">
+                {Array.from({ length: COLS }, (_, colIdx) => {
+                  const isFull = board[0][colIdx] !== 0;
+                  const showPreview =
+                    canInteract && !isFull && hoverCol === colIdx;
+                  return (
+                    <button
+                      key={`preview-${colIdx}`}
+                      type="button"
+                      tabIndex={-1}
+                      disabled={!canInteract || isFull}
+                      className={`c4-preview-slot${showPreview ? ' is-active' : ''}`}
+                      onMouseEnter={() => setHoverCol(colIdx)}
+                      onClick={() => handleColumnClick(colIdx)}
+                    >
+                      <span className="c4-preview-col-num">{colIdx + 1}</span>
+                      <span
+                        className={`c4-preview-disc ${currentPlayer === 1 ? 'is-p1' : 'is-p2'}${showPreview ? ' is-visible' : ''}`}
+                      />
+                    </button>
+                  );
+                })}
               </div>
-              <ul className="space-y-3 text-xs font-mono text-gray-500 uppercase tracking-wider">
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">01</span> Connect four
-                  pieces in any direction.
+
+              {/* Tactile board grid */}
+              <div className="c4-board-frame">
+                <div
+                  className="c4-grid"
+                  role="grid"
+                  aria-label="Connect Four 7 by 6 grid"
+                >
+                  {board.map((row, rowIndex) =>
+                    row.map((cell, colIndex) => {
+                      const key = `${rowIndex}-${colIndex}`;
+                      const isWinnerCell = winningSet.has(key);
+                      const isLast =
+                        lastMove &&
+                        lastMove.row === rowIndex &&
+                        lastMove.col === colIndex;
+                      const isColHover =
+                        canInteract &&
+                        hoverCol === colIndex &&
+                        board[0][colIndex] === 0;
+                      const isLanding =
+                        isColHover && previewLandingRow === rowIndex;
+                      const isFull = board[0][colIndex] !== 0;
+
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          disabled={!canInteract || isFull}
+                          aria-label={`Column ${colIndex + 1}, row ${rowIndex + 1}${
+                            cell === 1
+                              ? `, ${p1Name} disc`
+                              : cell === 2
+                                ? `, ${p2Name} disc`
+                                : ', empty'
+                          }`}
+                          onMouseEnter={() => setHoverCol(colIndex)}
+                          onFocus={() => setHoverCol(colIndex)}
+                          onClick={() => handleColumnClick(colIndex)}
+                          className={`c4-cell${isColHover && cell === 0 ? ' is-col-hover' : ''}${
+                            isLanding
+                              ? currentPlayer === 1
+                                ? ' is-landing-p1'
+                                : ' is-landing-p2'
+                              : ''
+                          }`}
+                        >
+                          {cell !== 0 && (
+                            <motion.span
+                              initial={
+                                reduceMotion
+                                  ? false
+                                  : { y: -(rowIndex + 1) * 44, opacity: 0.5 }
+                              }
+                              animate={{ y: 0, opacity: 1 }}
+                              transition={
+                                reduceMotion
+                                  ? { duration: 0 }
+                                  : {
+                                      type: 'spring',
+                                      damping: 22,
+                                      stiffness: 260,
+                                    }
+                              }
+                              className={`c4-disc ${cell === 1 ? 'is-p1' : 'is-p2'}${
+                                winner && winner !== 'Draw'
+                                  ? isWinnerCell
+                                    ? ' is-winner'
+                                    : ' is-dimmed'
+                                  : ''
+                              }`}
+                            >
+                              {isLast && !winner && (
+                                <span
+                                  className="c4-last-pip"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </motion.span>
+                          )}
+                        </button>
+                      );
+                    }),
+                  )}
+
+                  {winLineCoords && (
+                    <svg
+                      className="c4-win-svg"
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <line
+                        className="c4-win-line"
+                        x1={winLineCoords.x1}
+                        y1={winLineCoords.y1}
+                        x2={winLineCoords.x2}
+                        y2={winLineCoords.y2}
+                      />
+                    </svg>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="c4-stage-foot">
+              <div className="c4-stage-actions">
+                <button
+                  type="button"
+                  className="sapp-btn-glass"
+                  onClick={handleUndo}
+                  disabled={history.length === 0 || isAiThinking}
+                >
+                  <ArrowUUpLeftIcon weight="bold" aria-hidden="true" /> Undo
+                </button>
+                <button
+                  type="button"
+                  className="sapp-btn-main"
+                  onClick={startNewGame}
+                >
+                  <ArrowCounterClockwiseIcon
+                    weight="bold"
+                    aria-hidden="true"
+                  />{' '}
+                  {winner ? 'Play again' : 'New game'}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Sidebar */}
+          <div className="sapp-stack">
+            {/* Scoreboard */}
+            <section className="sapp-card" aria-labelledby="c4-score-heading">
+              <div className="sapp-card-head">
+                <h2 id="c4-score-heading">Scoreboard</h2>
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={handleResetScores}
+                  disabled={
+                    activeScores.p1 === 0 &&
+                    activeScores.p2 === 0 &&
+                    activeScores.draws === 0
+                  }
+                >
+                  <TrashIcon weight="bold" aria-hidden="true" /> Reset
+                </button>
+              </div>
+
+              <div className="c4-players">
+                <div
+                  className={`c4-player-box${!winner && currentPlayer === 1 ? ' is-turn-p1' : ''}`}
+                >
+                  <div className="c4-player-head">
+                    <span>{p1Name}</span>
+                    <span className="c4-dot is-p1" aria-hidden="true" />
+                  </div>
+                  <div className="c4-player-score">{activeScores.p1}</div>
+                  <span className="c4-player-sub">Sage discs</span>
+                </div>
+
+                <div
+                  className={`c4-player-box${!winner && currentPlayer === 2 ? ' is-turn-p2' : ''}`}
+                >
+                  <div className="c4-player-head">
+                    <span>{p2Name}</span>
+                    <span className="c4-dot is-p2" aria-hidden="true" />
+                  </div>
+                  <div className="c4-player-score">{activeScores.p2}</div>
+                  <span className="c4-player-sub">Terracotta discs</span>
+                </div>
+              </div>
+
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Draws</dt>
+                  <dd>{activeScores.draws}</dd>
+                </div>
+                <div>
+                  <dt>Games played</dt>
+                  <dd>
+                    {activeScores.p1 + activeScores.p2 + activeScores.draws}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            {/* AI Difficulty Card */}
+            {mode === 'ai' && (
+              <section className="sapp-card" aria-labelledby="c4-ai-heading">
+                <div className="sapp-card-head">
+                  <h2 id="c4-ai-heading">AI difficulty</h2>
+                  <span className="sapp-chip sapp-chip-sage">
+                    {activeDiffInfo.label}
+                  </span>
+                </div>
+
+                <div className="c4-difficulty-block">
+                  <div
+                    className="sapp-tabs"
+                    role="group"
+                    aria-label="AI difficulty level"
+                  >
+                    {DIFFICULTIES.map((level) => (
+                      <button
+                        key={level.id}
+                        type="button"
+                        className="sapp-tab"
+                        aria-pressed={difficulty === level.id}
+                        onClick={() => handleDifficultyChange(level.id)}
+                      >
+                        {level.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="c4-difficulty-desc">{activeDiffInfo.desc}</p>
+                </div>
+              </section>
+            )}
+
+            {/* Controls & Shortcuts */}
+            <section className="sapp-card" aria-labelledby="c4-help-heading">
+              <h2 id="c4-help-heading">Shortcuts &amp; rules</h2>
+              <ul className="c4-rules">
+                <li>
+                  <span>Drop into a column directly</span>
+                  <span className="c4-kbd-group">
+                    <kbd className="sapp-kbd">1</kbd>–
+                    <kbd className="sapp-kbd">7</kbd>
+                  </span>
                 </li>
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">02</span> Block your
-                  opponent's progression.
+                <li>
+                  <span>Aim &amp; drop with arrows</span>
+                  <span className="c4-kbd-group">
+                    <kbd className="sapp-kbd">←</kbd>
+                    <kbd className="sapp-kbd">→</kbd>
+                    <kbd className="sapp-kbd">Enter</kbd>
+                  </span>
                 </li>
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">03</span> Gravity applies:
-                  pieces fall to the lowest spot.
+                <li>
+                  <span>Take back last move</span>
+                  <span className="c4-kbd-group">
+                    <kbd className="sapp-kbd">Z</kbd>
+                  </span>
                 </li>
               </ul>
-            </div>
-          </div>
-
-          {/* Board Column */}
-          <div className="lg:col-span-8 flex flex-col gap-6">
-            <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2 px-2">
-              <CircleIcon weight="fill" className="text-emerald-500" />
-              Tactical_Grid_Overlay
-            </h3>
-
-            <div className="bg-white/[0.01] border border-white/10 p-4 md:p-8 rounded-sm overflow-x-auto flex justify-center">
-              <div className="grid grid-cols-7 gap-2 md:gap-4 w-full max-w-4xl">
-                {board[0].map((_, colIdx) => (
-                  <button
-                    key={`col-head-${colIdx}`}
-                    onClick={() => handleColumnClick(colIdx)}
-                    disabled={!!winner}
-                    className="h-10 md:h-16 border border-white/5 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all flex items-center justify-center group/btn"
-                  >
-                    <div
-                      className={`w-1.5 h-6 md:h-10 transition-all ${currentPlayer === 1 ? 'bg-emerald-500/20 group-hover/btn:bg-emerald-500' : 'bg-white/20 group-hover/btn:bg-white'}`}
-                    />
-                  </button>
-                ))}
-
-                {board.map((row, rowIndex) =>
-                  row.map((cell, colIndex) => {
-                    const isWinningCell = winningCells.some(
-                      ([r, c]) => r === rowIndex && c === colIndex,
-                    );
-
-                    return (
-                      <div
-                        key={`${rowIndex}-${colIndex}`}
-                        className={`
-
-                                      aspect-square w-full border flex items-center justify-center transition-all duration-500 relative
-
-                                      ${isWinningCell ? 'border-emerald-500 bg-emerald-500/20' : 'border-white/5 bg-black/40'}
-
-                                    `}
-                      >
-                        <AnimatePresence>
-                          {cell !== 0 && (
-                            <motion.div
-                              initial={{ y: -300, opacity: 0 }}
-                              animate={{ y: 0, opacity: 1 }}
-                              transition={{
-                                type: 'spring',
-                                damping: 20,
-                                stiffness: 100,
-                              }}
-                              className={`
-
-                                            w-4/5 h-4/5 rounded-full
-
-                                            ${cell === 1 ? 'bg-emerald-500' : 'bg-white'}
-
-                                            ${isWinningCell ? 'shadow-[0_0_20px_rgba(16,185,129,0.5)]' : ''}
-
-                                          `}
-                            />
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    );
-                  }),
-                )}
-              </div>
-            </div>
+            </section>
           </div>
         </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
