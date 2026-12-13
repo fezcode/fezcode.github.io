@@ -2,15 +2,44 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
+  ArrowCounterClockwiseIcon,
+  CaretDownIcon,
+  CheckIcon,
+  CopySimpleIcon,
   DownloadSimpleIcon,
-  FeatherIcon,
+  FlameIcon,
+  ImageSquareIcon,
+  PlayIcon,
+  ShuffleIcon,
+  SparkleIcon,
+  TextTIcon,
+  TrashIcon,
+  UploadSimpleIcon,
 } from '@phosphor-icons/react';
 import { useToast } from '../../hooks/useToast';
 import Seo from '../../components/Seo';
-import CustomToggle from '../../components/CustomToggle';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import '../../styles/StudioApp.css';
+import './SoulsBannerGenerator.css';
+
+// ---------------------------------------------------------------------------
+// Souls Banner Generator, Studio (Daylight) style: warm daylight chrome and
+// tabbed controls framing an authentic dark cinematic Souls banner viewport,
+// with 14 iconic phrase presets, built-in atmospheric backdrops, drag/paste
+// image upload, cinematic reveal replay, randomize style, Copy PNG, and
+// 1x/2x high-res PNG export.
+// ---------------------------------------------------------------------------
+
+const DEFAULT_CANVAS_W = 1920;
+const DEFAULT_CANVAS_H = 1080;
+const MAX_EXPORT_EDGE = 4096;
 
 const PRESETS = {
   YOU_DIED: {
+    label: 'You Died',
+    tone: 'crimson',
     text: 'YOU DIED',
     textColor: '#7a0000',
     glowColor: '#ff1a1a',
@@ -25,6 +54,8 @@ const PRESETS = {
     vignette: 0.5,
   },
   VICTORY_ACHIEVED: {
+    label: 'Victory Achieved',
+    tone: 'gold',
     text: 'VICTORY ACHIEVED',
     textColor: '#e6c66b',
     glowColor: '#ffcb4a',
@@ -39,6 +70,8 @@ const PRESETS = {
     vignette: 0.45,
   },
   ENEMY_FELLED: {
+    label: 'Enemy Felled',
+    tone: 'gold',
     text: 'ENEMY FELLED',
     textColor: '#e6c66b',
     glowColor: '#ffcb4a',
@@ -53,6 +86,8 @@ const PRESETS = {
     vignette: 0.4,
   },
   GREAT_ENEMY_FELLED: {
+    label: 'Great Enemy Felled',
+    tone: 'gold',
     text: 'GREAT ENEMY FELLED',
     textColor: '#f0d68c',
     glowColor: '#ffd866',
@@ -67,6 +102,8 @@ const PRESETS = {
     vignette: 0.5,
   },
   HEIR_OF_FIRE_DESTROYED: {
+    label: 'Heir of Fire Destroyed',
+    tone: 'gold',
     text: 'HEIR OF FIRE DESTROYED',
     textColor: '#f3dc8f',
     glowColor: '#ffd866',
@@ -81,6 +118,8 @@ const PRESETS = {
     vignette: 0.55,
   },
   GREAT_SOUL_EMBRACED: {
+    label: 'Great Soul Embraced',
+    tone: 'gold',
     text: 'GREAT SOUL EMBRACED',
     textColor: '#f3dc8f',
     glowColor: '#ffd866',
@@ -94,7 +133,41 @@ const PRESETS = {
     glowIntensity: 0.6,
     vignette: 0.5,
   },
+  LEGEND_FELLED: {
+    label: 'Legend Felled',
+    tone: 'gold',
+    text: 'LEGEND FELLED',
+    textColor: '#e8cb74',
+    glowColor: '#ffd257',
+    fontSize: 108,
+    fontFamily: 'Cinzel',
+    fontWeight: 700,
+    letterSpacing: 9,
+    overlayOpacity: 0.58,
+    italic: false,
+    streakIntensity: 0.78,
+    glowIntensity: 0.55,
+    vignette: 0.48,
+  },
+  GOD_SLAIN: {
+    label: 'God Slain',
+    tone: 'gold',
+    text: 'GOD SLAIN',
+    textColor: '#f5e1a4',
+    glowColor: '#ffda6b',
+    fontSize: 132,
+    fontFamily: 'Cinzel',
+    fontWeight: 700,
+    letterSpacing: 14,
+    overlayOpacity: 0.68,
+    italic: false,
+    streakIntensity: 0.95,
+    glowIntensity: 0.7,
+    vignette: 0.58,
+  },
   HUMANITY_RESTORED: {
+    label: 'Humanity Restored',
+    tone: 'pale',
     text: 'HUMANITY RESTORED',
     textColor: '#f5f1e0',
     glowColor: '#fff5cc',
@@ -109,6 +182,8 @@ const PRESETS = {
     vignette: 0.4,
   },
   BONFIRE_LIT: {
+    label: 'Bonfire Lit',
+    tone: 'ember',
     text: 'BONFIRE LIT',
     textColor: '#ffb347',
     glowColor: '#ff8c00',
@@ -122,7 +197,57 @@ const PRESETS = {
     glowIntensity: 0.5,
     vignette: 0.45,
   },
+  LOST_GRACE_DISCOVERED: {
+    label: 'Lost Grace Discovered',
+    tone: 'ember',
+    text: 'LOST GRACE DISCOVERED',
+    textColor: '#f3d280',
+    glowColor: '#ffa938',
+    fontSize: 82,
+    fontFamily: 'Cinzel',
+    fontWeight: 400,
+    letterSpacing: 8,
+    overlayOpacity: 0.52,
+    italic: false,
+    streakIntensity: 0.72,
+    glowIntensity: 0.58,
+    vignette: 0.45,
+  },
+  PREY_SLAUGHTERED: {
+    label: 'Prey Slaughtered',
+    tone: 'pale',
+    text: 'PREY SLAUGHTERED',
+    textColor: '#e6dfd0',
+    glowColor: '#b59a7a',
+    fontSize: 96,
+    fontFamily: 'Cormorant Garamond',
+    fontWeight: 500,
+    letterSpacing: 10,
+    overlayOpacity: 0.62,
+    italic: false,
+    streakIntensity: 0.48,
+    glowIntensity: 0.42,
+    vignette: 0.55,
+  },
+  NIGHTMARE_SLAIN: {
+    label: 'Nightmare Slain',
+    tone: 'crimson',
+    text: 'NIGHTMARE SLAIN',
+    textColor: '#b83232',
+    glowColor: '#ff4242',
+    fontSize: 98,
+    fontFamily: 'IM Fell English SC',
+    fontWeight: 400,
+    letterSpacing: 10,
+    overlayOpacity: 0.66,
+    italic: false,
+    streakIntensity: 0.6,
+    glowIntensity: 0.55,
+    vignette: 0.6,
+  },
   AREA_NAME: {
+    label: 'Anor Londo (Area)',
+    tone: 'pale',
     text: 'ANOR LONDO',
     textColor: '#f0e6c8',
     glowColor: '#fff2b8',
@@ -150,125 +275,6 @@ const FONT_OPTIONS = [
   { value: 'VT323', label: 'VT323 (Retro)' },
 ];
 
-const PRESET_LABELS = {
-  YOU_DIED: 'You Died',
-  VICTORY_ACHIEVED: 'Victory Achieved',
-  ENEMY_FELLED: 'Enemy Felled',
-  GREAT_ENEMY_FELLED: 'Great Enemy Felled',
-  HEIR_OF_FIRE_DESTROYED: 'Heir of Fire',
-  GREAT_SOUL_EMBRACED: 'Great Soul',
-  HUMANITY_RESTORED: 'Humanity Restored',
-  BONFIRE_LIT: 'Bonfire Lit',
-  AREA_NAME: 'Area Name',
-};
-
-const PRESET_TONES = {
-  YOU_DIED: 'crimson',
-  VICTORY_ACHIEVED: 'gold',
-  ENEMY_FELLED: 'gold',
-  GREAT_ENEMY_FELLED: 'gold',
-  HEIR_OF_FIRE_DESTROYED: 'gold',
-  GREAT_SOUL_EMBRACED: 'gold',
-  HUMANITY_RESTORED: 'pale',
-  BONFIRE_LIT: 'ember',
-  AREA_NAME: 'pale',
-};
-
-const TONE_STYLES = {
-  crimson: {
-    border: 'rgba(178, 34, 34, 0.35)',
-    text: '#c44a4a',
-    hoverBorder: 'rgba(220, 70, 70, 0.7)',
-    hoverBg: 'rgba(110, 13, 18, 0.18)',
-    hoverText: '#ff7a7a',
-  },
-  gold: {
-    border: 'rgba(176, 140, 79, 0.35)',
-    text: '#b08c4f',
-    hoverBorder: 'rgba(212, 175, 55, 0.75)',
-    hoverBg: 'rgba(176, 140, 79, 0.10)',
-    hoverText: '#e6c66b',
-  },
-  ember: {
-    border: 'rgba(200, 132, 30, 0.40)',
-    text: '#c8841e',
-    hoverBorder: 'rgba(255, 179, 71, 0.75)',
-    hoverBg: 'rgba(200, 132, 30, 0.10)',
-    hoverText: '#ffb347',
-  },
-  pale: {
-    border: 'rgba(216, 200, 154, 0.30)',
-    text: '#d8c89a',
-    hoverBorder: 'rgba(232, 220, 196, 0.65)',
-    hoverBg: 'rgba(216, 200, 154, 0.08)',
-    hoverText: '#f0e6c8',
-  },
-};
-
-const ROMAN = ['I', 'II', 'III'];
-
-const hexToRgba = (hex, alpha) => {
-  const h = hex.replace('#', '');
-  const full =
-    h.length === 3
-      ? h
-          .split('')
-          .map((c) => c + c)
-          .join('')
-      : h;
-  const r = parseInt(full.substring(0, 2), 16);
-  const g = parseInt(full.substring(2, 4), 16);
-  const b = parseInt(full.substring(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-};
-
-const NOISE_DATA_URL =
-  "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.55 0 0 0 0.7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
-
-const Fleuron = ({ className = '' }) => (
-  <svg
-    viewBox="0 0 24 24"
-    className={className}
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M12 2c0 4-2 6-4 6 2 0 4 2 4 6 0-4 2-6 4-6-2 0-4-2-4-6Z"
-      fill="currentColor"
-      opacity="0.85"
-    />
-    <circle cx="12" cy="12" r="1" fill="currentColor" />
-    <path
-      d="M12 14c0 4-2 6-4 6 2 0 4 2 4 6 0-4 2-6 4-6-2 0-4-2-4-6Z"
-      transform="translate(0 -2)"
-      fill="currentColor"
-      opacity="0.6"
-    />
-  </svg>
-);
-
-const OrnamentDivider = ({ tone = '#b08c4f' }) => (
-  <div
-    className="flex items-center gap-4 w-full"
-    style={{ color: tone }}
-    aria-hidden="true"
-  >
-    <span
-      className="flex-1 h-px"
-      style={{
-        background: `linear-gradient(to right, transparent, ${hexToRgba(tone, 0.7)}, transparent)`,
-      }}
-    />
-    <Fleuron className="w-4 h-4 shrink-0" />
-    <span
-      className="flex-1 h-px"
-      style={{
-        background: `linear-gradient(to right, transparent, ${hexToRgba(tone, 0.7)}, transparent)`,
-      }}
-    />
-  </div>
-);
-
 const COLOR_PALETTE = [
   '#7a0000',
   '#9d0a0a',
@@ -290,35 +296,422 @@ const COLOR_PALETTE = [
   '#3a2a1a',
 ];
 
-function GrimoireColorPicker({ label, value, onChange }) {
+const BACKDROPS = [
+  { id: 'bonfire', label: 'Bonfire Ember' },
+  { id: 'void', label: 'Ashen Void' },
+  { id: 'fog', label: 'Fog Gate' },
+  { id: 'abyss', label: 'Crimson Abyss' },
+];
+
+const STYLE_HARMONIES = [
+  {
+    name: 'Tarnished Gold',
+    textColor: '#e6c66b',
+    glowColor: '#ffcb4a',
+    backdrop: 'bonfire',
+  },
+  {
+    name: 'Crimson Ruin',
+    textColor: '#8c0d0d',
+    glowColor: '#ff2424',
+    backdrop: 'abyss',
+  },
+  {
+    name: 'Kindled Ember',
+    textColor: '#ffb347',
+    glowColor: '#ff7b00',
+    backdrop: 'bonfire',
+  },
+  {
+    name: 'Pale Moonlight',
+    textColor: '#f5f1e0',
+    glowColor: '#fff5cc',
+    backdrop: 'fog',
+  },
+  {
+    name: 'Sovereign Brass',
+    textColor: '#f3dc8f',
+    glowColor: '#ffd866',
+    backdrop: 'void',
+  },
+  {
+    name: 'Bloodborne Ash',
+    textColor: '#d8c89a',
+    glowColor: '#c44a4a',
+    backdrop: 'abyss',
+  },
+];
+
+const hexToRgba = (hex, alpha) => {
+  const safe = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(hex) ? hex : '#e6c66b';
+  const h = safe.replace('#', '');
+  const full =
+    h.length === 3
+      ? h
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : h;
+  const r = parseInt(full.substring(0, 2), 16);
+  const g = parseInt(full.substring(2, 4), 16);
+  const b = parseInt(full.substring(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+function paintProceduralBackdrop(ctx, width, height, backdropId) {
+  const cx = width / 2;
+  const cy = height / 2;
+
+  if (backdropId === 'bonfire') {
+    const bg = ctx.createRadialGradient(
+      cx,
+      height * 0.72,
+      width * 0.02,
+      cx,
+      cy,
+      width * 0.78,
+    );
+    bg.addColorStop(0, '#2a180b');
+    bg.addColorStop(0.35, '#130c07');
+    bg.addColorStop(1, '#040302');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const hearth = ctx.createRadialGradient(
+      cx,
+      height * 0.78,
+      0,
+      cx,
+      height * 0.78,
+      width * 0.36,
+    );
+    hearth.addColorStop(0, 'rgba(255, 160, 64, 0.28)');
+    hearth.addColorStop(0.45, 'rgba(200, 96, 24, 0.10)');
+    hearth.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = hearth;
+    ctx.fillRect(0, 0, width, height);
+
+    // Deterministic distant sparks
+    for (let i = 0; i < 34; i += 1) {
+      const sx = ((i * 197 + 83) % 1000) / 1000;
+      const sy = ((i * 313 + 47) % 1000) / 1000;
+      const r = (1.2 + (i % 3) * 0.9) * (width / 1920);
+      ctx.fillStyle = `rgba(255, 190, 96, ${0.14 + (i % 5) * 0.06})`;
+      ctx.beginPath();
+      ctx.arc(sx * width, sy * height, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return;
+  }
+
+  if (backdropId === 'fog') {
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, '#0a0a0b');
+    bg.addColorStop(0.5, '#171719');
+    bg.addColorStop(1, '#070708');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const mist = ctx.createRadialGradient(
+      cx,
+      cy * 0.95,
+      width * 0.04,
+      cx,
+      cy,
+      width * 0.6,
+    );
+    mist.addColorStop(0, 'rgba(225, 222, 210, 0.22)');
+    mist.addColorStop(0.48, 'rgba(155, 152, 144, 0.09)');
+    mist.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, 0, width, height);
+    return;
+  }
+
+  if (backdropId === 'abyss') {
+    const bg = ctx.createRadialGradient(
+      cx,
+      cy,
+      width * 0.04,
+      cx,
+      cy,
+      width * 0.72,
+    );
+    bg.addColorStop(0, '#21090b');
+    bg.addColorStop(0.48, '#0e0506');
+    bg.addColorStop(1, '#030202');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const bloodMist = ctx.createRadialGradient(
+      cx * 0.85,
+      cy * 1.15,
+      0,
+      cx,
+      cy,
+      width * 0.5,
+    );
+    bloodMist.addColorStop(0, 'rgba(165, 22, 26, 0.22)');
+    bloodMist.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = bloodMist;
+    ctx.fillRect(0, 0, width, height);
+    return;
+  }
+
+  // Default: Ashen Void
+  const bg = ctx.createRadialGradient(
+    cx,
+    cy,
+    width * 0.05,
+    cx,
+    cy,
+    width * 0.75,
+  );
+  bg.addColorStop(0, '#141210');
+  bg.addColorStop(0.6, '#0a0908');
+  bg.addColorStop(1, '#030303');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+}
+
+function renderBanner(canvas, opts) {
+  const {
+    loadedImg,
+    backdropId,
+    text,
+    fontSize,
+    textColor,
+    glowColor,
+    overlayOpacity,
+    yOffset,
+    showOverlay,
+    letterSpacing,
+    fontFamily,
+    fontWeight,
+    italic,
+    streakIntensity,
+    glowIntensity,
+    vignette,
+    scale = 1,
+  } = opts;
+
+  const baseW = loadedImg ? loadedImg.naturalWidth || loadedImg.width : DEFAULT_CANVAS_W;
+  const baseH = loadedImg ? loadedImg.naturalHeight || loadedImg.height : DEFAULT_CANVAS_H;
+
+  const maxEdge = Math.max(baseW, baseH);
+  const effectiveScale =
+    scale === 1 ? 1 : maxEdge >= MAX_EXPORT_EDGE ? 1 : Math.min(scale, MAX_EXPORT_EDGE / maxEdge);
+
+  const width = Math.round(baseW * effectiveScale);
+  const height = Math.round(baseH * effectiveScale);
+
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return { width, height };
+
+  ctx.clearRect(0, 0, width, height);
+
+  if (loadedImg) {
+    ctx.drawImage(loadedImg, 0, 0, width, height);
+  } else {
+    paintProceduralBackdrop(ctx, width, height, backdropId);
+  }
+
+  const sFontSize = fontSize * effectiveScale;
+  const sLetterSpacing = letterSpacing * effectiveScale;
+  const textX = width / 2;
+  const textY = (height * yOffset) / 100;
+
+  if (vignette > 0) {
+    const vignetteRadius = Math.max(width, height) * 0.75;
+    const vGrad = ctx.createRadialGradient(
+      textX,
+      textY,
+      vignetteRadius * 0.35,
+      textX,
+      textY,
+      vignetteRadius,
+    );
+    vGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    vGrad.addColorStop(1, `rgba(0,0,0,${vignette})`);
+    ctx.fillStyle = vGrad;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  if (showOverlay) {
+    const bandHeight = sFontSize * 3;
+    const top = textY - bandHeight / 2;
+    const grad = ctx.createLinearGradient(0, top, 0, top + bandHeight);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(0.18, `rgba(0,0,0,${overlayOpacity * 0.85})`);
+    grad.addColorStop(0.5, `rgba(0,0,0,${overlayOpacity})`);
+    grad.addColorStop(0.82, `rgba(0,0,0,${overlayOpacity * 0.85})`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, top, width, bandHeight);
+  }
+
+  if (glowIntensity > 0) {
+    const haloRadius = sFontSize * 6;
+    const halo = ctx.createRadialGradient(
+      textX,
+      textY,
+      0,
+      textX,
+      textY,
+      haloRadius,
+    );
+    halo.addColorStop(0, hexToRgba(glowColor, glowIntensity * 0.85));
+    halo.addColorStop(0.35, hexToRgba(glowColor, glowIntensity * 0.35));
+    halo.addColorStop(1, hexToRgba(glowColor, 0));
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, textY - haloRadius, width, haloRadius * 2);
+  }
+
+  if (streakIntensity > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    const coreGrad = ctx.createLinearGradient(0, 0, width, 0);
+    coreGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    coreGrad.addColorStop(0.18, hexToRgba(glowColor, 0));
+    coreGrad.addColorStop(0.42, hexToRgba(glowColor, streakIntensity * 0.6));
+    coreGrad.addColorStop(0.5, hexToRgba(glowColor, streakIntensity));
+    coreGrad.addColorStop(0.58, hexToRgba(glowColor, streakIntensity * 0.6));
+    coreGrad.addColorStop(0.82, hexToRgba(glowColor, 0));
+    coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+    const coreH = Math.max(2 * effectiveScale, sFontSize * 0.04);
+    ctx.fillStyle = coreGrad;
+    ctx.fillRect(0, textY - coreH / 2, width, coreH);
+
+    const bloomGrad = ctx.createLinearGradient(0, 0, width, 0);
+    bloomGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    bloomGrad.addColorStop(0.5, hexToRgba(glowColor, streakIntensity * 0.35));
+    bloomGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+    const bloomH = sFontSize * 0.6;
+    ctx.fillStyle = bloomGrad;
+    ctx.fillRect(0, textY - bloomH / 2, width, bloomH);
+
+    const sideOffset = sFontSize * 0.45;
+    const sideGrad = ctx.createLinearGradient(0, 0, width, 0);
+    sideGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    sideGrad.addColorStop(0.5, hexToRgba(glowColor, streakIntensity * 0.25));
+    sideGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sideGrad;
+    const hairline = Math.max(1, Math.round(effectiveScale));
+    ctx.fillRect(0, textY - sideOffset, width, hairline);
+    ctx.fillRect(0, textY + sideOffset, width, hairline);
+
+    ctx.restore();
+  }
+
+  ctx.save();
+  const fontStyle = italic ? 'italic' : 'normal';
+  ctx.font = `${fontStyle} ${fontWeight} ${sFontSize}px "${fontFamily}", serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const drawSpaced = (mode) => {
+    if (sLetterSpacing > 0 && text.length > 0) {
+      const totalWidth =
+        ctx.measureText(text).width + (text.length - 1) * sLetterSpacing;
+      let currentX = textX - totalWidth / 2;
+      for (let i = 0; i < text.length; i += 1) {
+        const ch = text[i];
+        const w = ctx.measureText(ch).width;
+        if (mode === 'stroke') {
+          ctx.strokeText(ch, currentX + w / 2, textY);
+        } else {
+          ctx.fillText(ch, currentX + w / 2, textY);
+        }
+        currentX += w + sLetterSpacing;
+      }
+    } else if (mode === 'stroke') {
+      ctx.strokeText(text, textX, textY);
+    } else {
+      ctx.fillText(text, textX, textY);
+    }
+  };
+
+  ctx.fillStyle = hexToRgba(glowColor, 0.9);
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = Math.max(30 * effectiveScale, sFontSize * 0.6);
+  drawSpaced('fill');
+
+  ctx.shadowBlur = Math.max(14 * effectiveScale, sFontSize * 0.25);
+  drawSpaced('fill');
+
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = Math.max(1 * effectiveScale, sFontSize * 0.012);
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+  drawSpaced('stroke');
+
+  ctx.fillStyle = textColor;
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = Math.max(6 * effectiveScale, sFontSize * 0.1);
+  drawSpaced('fill');
+
+  ctx.restore();
+
+  return { width, height };
+}
+
+function StudioColorPicker({ id, label, value, onChange }) {
+  const [draft, setDraft] = useState(value);
+
+  useEffect(() => {
+    setDraft(value);
+  }, [value]);
+
+  const handleHexChange = (e) => {
+    const next = e.target.value;
+    setDraft(next);
+    const normalized = next.startsWith('#') ? next : `#${next}`;
+    if (/^#[0-9a-fA-F]{6}$/.test(normalized)) {
+      onChange(normalized.toLowerCase());
+    }
+  };
+
+  const handleHexBlur = () => {
+    const normalized = draft.startsWith('#') ? draft : `#${draft}`;
+    if (!/^#[0-9a-fA-F]{6}$/.test(normalized)) {
+      setDraft(value);
+    }
+  };
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-baseline justify-between">
-        <span className="label-font text-[9px] text-[#b08c4f]/70">{label}</span>
-        <span className="font-mono text-[10px] text-[#b08c4f]/80 tracking-widest uppercase">
-          {value}
-        </span>
+    <div className="sbg-color-block">
+      <div className="sbg-color-head">
+        <label htmlFor={`${id}-hex`}>{label}</label>
+        <input
+          id={`${id}-hex`}
+          type="text"
+          value={draft}
+          onChange={handleHexChange}
+          onBlur={handleHexBlur}
+          maxLength={7}
+          className="sbg-hex-input"
+          aria-label={`${label} hex code`}
+        />
       </div>
-      <div className="flex items-center gap-3">
-        <label className="relative shrink-0 cursor-pointer">
+      <div className="sbg-color-body">
+        <label
+          className="sbg-color-well"
+          style={{ background: value }}
+          title={`Pick custom ${label.toLowerCase()}`}
+        >
           <input
             type="color"
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className="absolute inset-0 opacity-0 cursor-pointer"
-            aria-label={`${label} custom hue`}
-          />
-          <span
-            className="block w-11 h-11 transition-shadow"
-            style={{
-              background: value,
-              boxShadow:
-                '0 0 0 1px rgba(176, 140, 79, 0.55), inset 0 0 0 2px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.6)',
-            }}
-            aria-hidden="true"
+            aria-label={`${label} color picker`}
           />
         </label>
-        <div className="grid grid-cols-9 gap-1 flex-1">
+        <div className="sbg-swatches">
           {COLOR_PALETTE.map((c) => {
             const active = c.toLowerCase() === value.toLowerCase();
             return (
@@ -326,14 +719,10 @@ function GrimoireColorPicker({ label, value, onChange }) {
                 key={c}
                 type="button"
                 onClick={() => onChange(c)}
-                className="h-5 w-full transition-all"
-                style={{
-                  background: c,
-                  boxShadow: active
-                    ? '0 0 0 1px #fff5cc, 0 0 0 2px rgba(212, 175, 55, 0.6)'
-                    : '0 0 0 1px rgba(176, 140, 79, 0.25)',
-                }}
+                className={`sbg-swatch${active ? ' is-active' : ''}`}
+                style={{ background: c }}
                 aria-label={`Choose ${c}`}
+                aria-pressed={active}
               />
             );
           })}
@@ -343,104 +732,81 @@ function GrimoireColorPicker({ label, value, onChange }) {
   );
 }
 
-function GrimoireSlider({
-  label,
-  value,
-  min = 0,
-  max = 100,
-  step = 1,
-  onChange,
-}) {
-  const pct = Math.max(
-    0,
-    Math.min(100, ((value - min) / (max - min)) * 100),
-  );
-  const display = step < 1 ? Number(value).toFixed(2) : Math.round(value);
+function StudioSlider({ id, label, value, min, max, step = 1, unit = '', onChange }) {
+  const display =
+    unit === '%'
+      ? `${Math.round(value * 100)}%`
+      : step < 1
+        ? Number(value).toFixed(2)
+        : `${Math.round(value)}${unit}`;
 
   return (
-    <div className="grimoire-slider space-y-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="label-font text-[9px] text-[#b08c4f]/70">{label}</span>
-        <span className="font-mono text-[10px] text-[#e6c66b] tracking-wider">
-          {display}
-        </span>
+    <div className="sbg-slider-row">
+      <div className="sbg-slider-head">
+        <label htmlFor={id}>{label}</label>
+        <span className="sbg-slider-val">{display}</span>
       </div>
-      <div className="gs-track-area relative h-5 flex items-center">
-        <span className="gs-track" />
-        <span className="gs-fill" style={{ width: `${pct}%` }} />
-        <span className="gs-tick" style={{ left: '25%' }} />
-        <span className="gs-tick" style={{ left: '50%' }} />
-        <span className="gs-tick" style={{ left: '75%' }} />
-        <span className="gs-thumb" style={{ left: `${pct}%` }} />
-        <input
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(e) => onChange(parseFloat(e.target.value))}
-          className="gs-input"
-          aria-label={label}
-        />
-      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        className="sapp-range"
+      />
     </div>
   );
 }
 
-function GrimoireDropdown({ label, options, value, onChange }) {
+function StudioFontDropdown({ id, label, options, value, onChange }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
-    const handler = (e) => {
+    const onOutside = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   const current = options.find((o) => o.value === value);
 
   return (
-    <div className="relative" ref={ref}>
-      <span className="label-font text-[9px] text-[#b08c4f]/70 block mb-2">
+    <div className="sbg-dropdown" ref={ref}>
+      <label htmlFor={id} className="sapp-label">
         {label}
-      </span>
+      </label>
       <button
+        id={id}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-3 border-b border-[#b08c4f]/40 hover:border-[#d4af37] focus:border-[#d4af37] outline-none transition-colors py-2 group"
+        className="sbg-dropdown-btn"
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span
-          className="display-font italic text-lg text-[#f0e6c8] group-hover:text-[#fff5cc] transition-colors"
-          style={{ fontFamily: `"${value}", serif` }}
-        >
-          {current?.label}
+        <span style={{ fontFamily: `"${value}", serif` }}>
+          {current?.label || value}
         </span>
         <span
-          className="text-[#b08c4f] transition-transform duration-300"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
+          className={`sbg-dropdown-chevron${open ? ' is-open' : ''}`}
           aria-hidden="true"
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M3 5 L7 9 L11 5"
-              stroke="currentColor"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <CaretDownIcon weight="bold" size={14} />
         </span>
       </button>
       {open && (
-        <div
-          className="absolute z-30 left-0 right-0 mt-1 bg-[#0a0807] border border-[#b08c4f]/40 max-h-72 overflow-y-auto shadow-[0_18px_40px_-10px_rgba(0,0,0,0.8)] grimoire-menu"
-          role="listbox"
-        >
+        <div className="sbg-dropdown-menu" role="listbox">
           {options.map((opt) => {
             const active = opt.value === value;
             return (
@@ -453,26 +819,12 @@ function GrimoireDropdown({ label, options, value, onChange }) {
                   onChange(opt.value);
                   setOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-4 py-2.5 text-base transition-colors text-left border-b border-[#b08c4f]/10 last:border-0 ${
-                  active
-                    ? 'bg-[#b08c4f]/10 text-[#e6c66b]'
-                    : 'text-[#d8c89a]/75 hover:bg-[#b08c4f]/8 hover:text-[#fff5cc]'
-                }`}
+                className={`sbg-dropdown-option${active ? ' is-active' : ''}`}
               >
-                <span
-                  className="italic"
-                  style={{ fontFamily: `"${opt.value}", serif` }}
-                >
+                <span style={{ fontFamily: `"${opt.value}", serif` }}>
                   {opt.label}
                 </span>
-                {active && (
-                  <span
-                    className="text-[#d4af37] text-xs"
-                    aria-hidden="true"
-                  >
-                    ✦
-                  </span>
-                )}
+                {active && <CheckIcon weight="bold" size={14} aria-hidden="true" />}
               </button>
             );
           })}
@@ -482,61 +834,20 @@ function GrimoireDropdown({ label, options, value, onChange }) {
   );
 }
 
-const CandleEmpty = () => (
-  <svg viewBox="0 0 100 180" className="w-24 h-44" aria-hidden="true">
-    <defs>
-      <radialGradient id="flame-grad" cx="50%" cy="65%" r="55%">
-        <stop offset="0%" stopColor="#fff7d6" />
-        <stop offset="35%" stopColor="#ffd866" />
-        <stop offset="70%" stopColor="#ffb347" />
-        <stop offset="100%" stopColor="rgba(200,132,30,0)" />
-      </radialGradient>
-      <radialGradient id="halo-grad" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor="rgba(255,179,71,0.45)" />
-        <stop offset="100%" stopColor="rgba(255,179,71,0)" />
-      </radialGradient>
-    </defs>
-    <circle cx="50" cy="55" r="48" fill="url(#halo-grad)" className="halo">
-      <animate
-        attributeName="r"
-        values="44;52;44"
-        dur="4s"
-        repeatCount="indefinite"
-      />
-    </circle>
-    <rect x="42" y="80" width="16" height="80" fill="#1a140e" />
-    <rect x="42" y="80" width="16" height="3" fill="#3a2a1a" />
-    <path
-      d="M42 90 Q39 96 42 102"
-      stroke="#3a2a1a"
-      strokeWidth="2"
-      fill="none"
-    />
-    <path
-      d="M58 96 Q61 102 58 108"
-      stroke="#3a2a1a"
-      strokeWidth="2"
-      fill="none"
-    />
-    <line x1="50" y1="78" x2="50" y2="72" stroke="#1a140e" strokeWidth="1.5" />
-    <g className="flame-flicker">
-      <path
-        d="M50 75 Q43 60 47 45 Q49 35 50 22 Q51 35 53 45 Q57 60 50 75 Z"
-        fill="url(#flame-grad)"
-      />
-      <ellipse cx="50" cy="58" rx="2.5" ry="6" fill="#fff7d6" opacity="0.9" />
-    </g>
-  </svg>
-);
-
 function SoulsBannerGeneratorPage() {
   const { addToast } = useToast();
-  const [image, setImage] = useState(null);
   const canvasRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const initial = PRESETS.ENEMY_FELLED;
 
+  const [loadedImg, setLoadedImg] = useState(null);
+  const [imageName, setImageName] = useState('');
+  const [backdropId, setBackdropId] = useState('bonfire');
+  const [isDragging, setIsDragging] = useState(false);
+
   const [text, setText] = useState(initial.text);
+  const [autoUppercase, setAutoUppercase] = useState(true);
   const [fontSize, setFontSize] = useState(initial.fontSize);
   const [textColor, setTextColor] = useState(initial.textColor);
   const [glowColor, setGlowColor] = useState(initial.glowColor);
@@ -552,238 +863,270 @@ function SoulsBannerGeneratorPage() {
   const [vignette, setVignette] = useState(initial.vignette);
   const [activePreset, setActivePreset] = useState('ENEMY_FELLED');
 
+  const [activeTab, setActiveTab] = useState('typography');
+  const [keepStyleOnPreset, setKeepStyleOnPreset] = useState(false);
+  const [showEmbers, setShowEmbers] = useState(true);
+  const [revealKey, setRevealKey] = useState(0);
+  const [exportScale, setExportScale] = useState(2);
+  const [copiedPng, setCopiedPng] = useState(false);
+
   useEffect(() => {
     const link = document.createElement('link');
     link.href =
       'https://fonts.googleapis.com/css2?family=Cinzel:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=IM+Fell+English+SC&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Arvo:wght@400;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@300;400;700&family=VT323&display=swap';
     link.rel = 'stylesheet';
     document.head.appendChild(link);
-    return () => document.head.removeChild(link);
+    return () => {
+      if (link.parentNode) link.parentNode.removeChild(link);
+    };
   }, []);
 
   const embers = useMemo(
     () =>
-      Array.from({ length: 16 }).map((_, i) => ({
-        left: `${(i * 13.7) % 100}%`,
-        size: 1.5 + (i % 3) * 0.8,
-        delay: -(i * 1.9) % 22,
-        duration: 16 + (i % 5) * 3,
-        drift: (i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 8),
-        opacity: 0.4 + ((i * 17) % 5) * 0.1,
+      Array.from({ length: 14 }, (_, i) => ({
+        left: `${(i * 17.3 + 5) % 94}%`,
+        size: 1.5 + (i % 3) * 0.9,
+        delay: -((i * 1.7) % 14),
+        duration: 9 + (i % 5) * 2.4,
+        drift: (i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 7),
+        opacity: 0.35 + ((i * 13) % 5) * 0.1,
       })),
     [],
   );
 
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setImage(event.target.result);
+  const loadImageFile = useCallback(
+    (file) => {
+      if (!file || !file.type.startsWith('image/')) {
+        addToast({
+          title: 'Unsupported file',
+          message: 'Please choose a PNG, JPG, or WebP image.',
+          type: 'error',
+        });
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          setLoadedImg(img);
+          setImageName(file.name || 'Pasted image');
+          setRevealKey((k) => k + 1);
+          addToast({
+            title: 'Image loaded',
+            message: `${img.naturalWidth} × ${img.naturalHeight} px ready.`,
+            type: 'success',
+          });
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    },
+    [addToast],
+  );
+
+  // Allow pasting an image straight from the clipboard anywhere on the page
+  useEffect(() => {
+    const onPaste = (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i += 1) {
+        if (items[i].type.startsWith('image/')) {
+          const file = items[i].getAsFile();
+          if (file) {
+            loadImageFile(file);
+            break;
+          }
+        }
+      }
     };
-    if (file) reader.readAsDataURL(file);
-  };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [loadImageFile]);
+
+  const bannerConfig = useMemo(
+    () => ({
+      loadedImg,
+      backdropId,
+      text,
+      fontSize,
+      textColor,
+      glowColor,
+      overlayOpacity,
+      yOffset,
+      showOverlay,
+      letterSpacing,
+      fontFamily,
+      fontWeight,
+      italic,
+      streakIntensity,
+      glowIntensity,
+      vignette,
+    }),
+    [
+      loadedImg,
+      backdropId,
+      text,
+      fontSize,
+      textColor,
+      glowColor,
+      overlayOpacity,
+      yOffset,
+      showOverlay,
+      letterSpacing,
+      fontFamily,
+      fontWeight,
+      italic,
+      streakIntensity,
+      glowIntensity,
+      vignette,
+    ],
+  );
 
   const drawCanvas = useCallback(() => {
-    if (!image || !canvasRef.current) return;
-
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = image;
-
-    img.onload = () => {
-      canvas.width = img.width;
-      canvas.height = img.height;
-      ctx.drawImage(img, 0, 0);
-
-      const textX = canvas.width / 2;
-      const textY = (canvas.height * yOffset) / 100;
-
-      if (vignette > 0) {
-        const vignetteRadius = Math.max(canvas.width, canvas.height) * 0.75;
-        const vGrad = ctx.createRadialGradient(
-          textX,
-          textY,
-          vignetteRadius * 0.35,
-          textX,
-          textY,
-          vignetteRadius,
-        );
-        vGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        vGrad.addColorStop(1, `rgba(0,0,0,${vignette})`);
-        ctx.fillStyle = vGrad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      if (showOverlay) {
-        const bandHeight = fontSize * 3;
-        const top = textY - bandHeight / 2;
-        const grad = ctx.createLinearGradient(0, top, 0, top + bandHeight);
-        grad.addColorStop(0, 'rgba(0,0,0,0)');
-        grad.addColorStop(0.18, `rgba(0,0,0,${overlayOpacity * 0.85})`);
-        grad.addColorStop(0.5, `rgba(0,0,0,${overlayOpacity})`);
-        grad.addColorStop(0.82, `rgba(0,0,0,${overlayOpacity * 0.85})`);
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, top, canvas.width, bandHeight);
-      }
-
-      if (glowIntensity > 0) {
-        const haloRadius = fontSize * 6;
-        const halo = ctx.createRadialGradient(
-          textX,
-          textY,
-          0,
-          textX,
-          textY,
-          haloRadius,
-        );
-        halo.addColorStop(0, hexToRgba(glowColor, glowIntensity * 0.85));
-        halo.addColorStop(0.35, hexToRgba(glowColor, glowIntensity * 0.35));
-        halo.addColorStop(1, hexToRgba(glowColor, 0));
-        ctx.fillStyle = halo;
-        ctx.fillRect(0, textY - haloRadius, canvas.width, haloRadius * 2);
-      }
-
-      if (streakIntensity > 0) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-
-        const coreGrad = ctx.createLinearGradient(0, 0, canvas.width, 0);
-        coreGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        coreGrad.addColorStop(0.18, hexToRgba(glowColor, 0));
-        coreGrad.addColorStop(0.42, hexToRgba(glowColor, streakIntensity * 0.6));
-        coreGrad.addColorStop(0.5, hexToRgba(glowColor, streakIntensity));
-        coreGrad.addColorStop(0.58, hexToRgba(glowColor, streakIntensity * 0.6));
-        coreGrad.addColorStop(0.82, hexToRgba(glowColor, 0));
-        coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
-
-        const coreH = Math.max(2, fontSize * 0.04);
-        ctx.fillStyle = coreGrad;
-        ctx.fillRect(0, textY - coreH / 2, canvas.width, coreH);
-
-        const bloomGrad = ctx.createLinearGradient(0, 0, canvas.width, 0);
-        bloomGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        bloomGrad.addColorStop(
-          0.5,
-          hexToRgba(glowColor, streakIntensity * 0.35),
-        );
-        bloomGrad.addColorStop(1, 'rgba(0,0,0,0)');
-
-        const bloomH = fontSize * 0.6;
-        ctx.fillStyle = bloomGrad;
-        ctx.fillRect(0, textY - bloomH / 2, canvas.width, bloomH);
-
-        const sideOffset = fontSize * 0.45;
-        const sideGrad = ctx.createLinearGradient(0, 0, canvas.width, 0);
-        sideGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        sideGrad.addColorStop(
-          0.5,
-          hexToRgba(glowColor, streakIntensity * 0.25),
-        );
-        sideGrad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = sideGrad;
-        ctx.fillRect(0, textY - sideOffset, canvas.width, 1);
-        ctx.fillRect(0, textY + sideOffset, canvas.width, 1);
-
-        ctx.restore();
-      }
-
-      ctx.save();
-      const fontStyle = italic ? 'italic' : 'normal';
-      ctx.font = `${fontStyle} ${fontWeight} ${fontSize}px "${fontFamily}", serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const drawSpacedText = () => {
-        if (letterSpacing > 0) {
-          const totalWidth =
-            ctx.measureText(text).width + (text.length - 1) * letterSpacing;
-          let currentX = textX - totalWidth / 2;
-          for (let i = 0; i < text.length; i++) {
-            const ch = text[i];
-            const w = ctx.measureText(ch).width;
-            ctx.fillText(ch, currentX + w / 2, textY);
-            currentX += w + letterSpacing;
-          }
-        } else {
-          ctx.fillText(text, textX, textY);
-        }
-      };
-
-      ctx.fillStyle = hexToRgba(glowColor, 0.9);
-      ctx.shadowColor = glowColor;
-      ctx.shadowBlur = Math.max(30, fontSize * 0.6);
-      drawSpacedText();
-
-      ctx.shadowBlur = Math.max(14, fontSize * 0.25);
-      drawSpacedText();
-
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = Math.max(1, fontSize * 0.012);
-      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-      if (letterSpacing > 0) {
-        const totalWidth =
-          ctx.measureText(text).width + (text.length - 1) * letterSpacing;
-        let currentX = textX - totalWidth / 2;
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i];
-          const w = ctx.measureText(ch).width;
-          ctx.strokeText(ch, currentX + w / 2, textY);
-          currentX += w + letterSpacing;
-        }
-      } else {
-        ctx.strokeText(text, textX, textY);
-      }
-
-      ctx.fillStyle = textColor;
-      ctx.shadowColor = glowColor;
-      ctx.shadowBlur = Math.max(6, fontSize * 0.1);
-      drawSpacedText();
-
-      ctx.restore();
-    };
-  }, [
-    image,
-    text,
-    fontSize,
-    textColor,
-    glowColor,
-    overlayOpacity,
-    yOffset,
-    showOverlay,
-    letterSpacing,
-    fontFamily,
-    fontWeight,
-    italic,
-    streakIntensity,
-    glowIntensity,
-    vignette,
-  ]);
+    if (!canvasRef.current) return;
+    renderBanner(canvasRef.current, { ...bannerConfig, scale: 1 });
+  }, [bannerConfig]);
 
   useEffect(() => {
     drawCanvas();
-    document.fonts.ready.then(drawCanvas);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(drawCanvas);
+    }
   }, [drawCanvas]);
 
-  const handleDownload = () => {
-    if (canvasRef.current) {
-      const canvas = canvasRef.current;
-      const link = document.createElement('a');
-      link.download = `dark-souls-banner-${Date.now()}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+  const exportDimensions = useMemo(() => {
+    const baseW = loadedImg ? loadedImg.naturalWidth : DEFAULT_CANVAS_W;
+    const baseH = loadedImg ? loadedImg.naturalHeight : DEFAULT_CANVAS_H;
+    const maxEdge = Math.max(baseW, baseH);
+    const eff =
+      exportScale === 1
+        ? 1
+        : maxEdge >= MAX_EXPORT_EDGE
+          ? 1
+          : Math.min(exportScale, MAX_EXPORT_EDGE / maxEdge);
+    return {
+      width: Math.round(baseW * eff),
+      height: Math.round(baseH * eff),
+    };
+  }, [loadedImg, exportScale]);
 
+  const buildExportBlob = useCallback(
+    () =>
+      new Promise((resolve) => {
+        const offscreen = document.createElement('canvas');
+        renderBanner(offscreen, { ...bannerConfig, scale: exportScale });
+        offscreen.toBlob((blob) => resolve(blob), 'image/png');
+      }),
+    [bannerConfig, exportScale],
+  );
+
+  const handleDownload = async () => {
+    const blob = await buildExportBlob();
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const slug = (text || 'souls-banner')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 32);
+    link.download = `${slug || 'souls-banner'}-${exportDimensions.width}x${exportDimensions.height}.png`;
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    addToast({
+      title: 'PNG exported',
+      message: `Saved ${exportDimensions.width} × ${exportDimensions.height} px banner.`,
+      type: 'success',
+    });
+  };
+
+  const handleCopyPng = async () => {
+    if (!navigator.clipboard || typeof window.ClipboardItem === 'undefined') {
       addToast({
-        title: 'Sealed',
-        message: 'Banner inscribed and preserved.',
+        title: 'Clipboard unavailable',
+        message: 'Your browser does not support copying PNG images. Use Download PNG instead.',
+        type: 'error',
+      });
+      return;
+    }
+
+    try {
+      const blob = await buildExportBlob();
+      if (!blob) return;
+      await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+      setCopiedPng(true);
+      setTimeout(() => setCopiedPng(false), 2000);
+      addToast({
+        title: 'Copied PNG',
+        message: `${exportDimensions.width} × ${exportDimensions.height} px image copied to clipboard.`,
         type: 'success',
+      });
+    } catch {
+      addToast({
+        title: 'Copy failed',
+        message: 'Could not write image to clipboard. Try Download PNG instead.',
+        type: 'error',
       });
     }
   };
 
   const applyPreset = (key) => {
+    const p = PRESETS[key];
+    if (!p) return;
+    setText(p.text);
+    setActivePreset(key);
+    if (!keepStyleOnPreset) {
+      setTextColor(p.textColor);
+      setGlowColor(p.glowColor);
+      setFontSize(p.fontSize);
+      setFontFamily(p.fontFamily);
+      setFontWeight(p.fontWeight);
+      setLetterSpacing(p.letterSpacing);
+      setOverlayOpacity(p.overlayOpacity);
+      setItalic(p.italic);
+      setStreakIntensity(p.streakIntensity);
+      setGlowIntensity(p.glowIntensity);
+      setVignette(p.vignette);
+      setYOffset(50);
+      setShowOverlay(true);
+    }
+    setRevealKey((k) => k + 1);
+  };
+
+  const randomizeStyle = () => {
+    const harmony =
+      STYLE_HARMONIES[Math.floor(Math.random() * STYLE_HARMONIES.length)];
+    const serifFonts = FONT_OPTIONS.slice(0, 6);
+    const chosenFont = serifFonts[Math.floor(Math.random() * serifFonts.length)];
+    const weights = [400, 700];
+
+    setTextColor(harmony.textColor);
+    setGlowColor(harmony.glowColor);
+    if (!loadedImg) setBackdropId(harmony.backdrop);
+    setFontFamily(chosenFont.value);
+    setFontWeight(weights[Math.floor(Math.random() * weights.length)]);
+    setItalic(Math.random() > 0.35);
+    setLetterSpacing(Math.round(4 + Math.random() * 14));
+    setOverlayOpacity(Number((0.4 + Math.random() * 0.35).toFixed(2)));
+    setStreakIntensity(Number((0.35 + Math.random() * 0.6).toFixed(2)));
+    setGlowIntensity(Number((0.35 + Math.random() * 0.4).toFixed(2)));
+    setVignette(Number((0.35 + Math.random() * 0.3).toFixed(2)));
+    setShowOverlay(true);
+    setRevealKey((k) => k + 1);
+
+    addToast({
+      title: 'Style randomized',
+      message: `${harmony.name} · ${chosenFont.label}`,
+      type: 'success',
+    });
+  };
+
+  const resetActivePreset = () => {
+    const key = PRESETS[activePreset] ? activePreset : 'ENEMY_FELLED';
     const p = PRESETS[key];
     setText(p.text);
     setTextColor(p.textColor);
@@ -797,11 +1140,35 @@ function SoulsBannerGeneratorPage() {
     setStreakIntensity(p.streakIntensity);
     setGlowIntensity(p.glowIntensity);
     setVignette(p.vignette);
-    setActivePreset(key);
+    setYOffset(50);
+    setShowOverlay(true);
+    setRevealKey((k) => k + 1);
   };
 
+  const handleFileInput = (e) => {
+    const file = e.target.files?.[0];
+    if (file) loadImageFile(file);
+    e.target.value = '';
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (file) loadImageFile(file);
+  };
+
+  const clearCustomImage = () => {
+    setLoadedImg(null);
+    setImageName('');
+    setRevealKey((k) => k + 1);
+  };
+
+  const activeBackdropLabel =
+    BACKDROPS.find((b) => b.id === backdropId)?.label || 'Ashen Void';
+
   return (
-    <div className="souls-banner-root relative min-h-screen text-[#d8c89a] selection:bg-[#6e0d12] selection:text-[#f0e6c8] overflow-hidden">
+    <StudioSurface>
       <Seo
         title="Dark Souls Banner Generator | Fezcodex"
         description="Inscribe Dark Souls style banners — YOU DIED, VICTORY ACHIEVED, BONFIRE LIT, HEIR OF FIRE DESTROYED — with the signature horizontal light streaks and ornate glow."
@@ -816,577 +1183,303 @@ function SoulsBannerGeneratorPage() {
         ]}
       />
 
-      <style>{`
-        .souls-banner-root {
-          background:
-            radial-gradient(ellipse at 12% 8%, rgba(200, 132, 30, 0.08), transparent 45%),
-            radial-gradient(ellipse at 88% 92%, rgba(110, 13, 18, 0.10), transparent 50%),
-            radial-gradient(ellipse at 50% 50%, #0d0a08 0%, #050403 100%);
-          font-family: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
-        }
-        .grain-layer {
-          position: fixed; inset: 0; pointer-events: none; z-index: 0;
-          background-image: ${NOISE_DATA_URL};
-          background-size: 220px 220px;
-          opacity: 0.06;
-          mix-blend-mode: overlay;
-        }
-        .vignette-layer {
-          position: fixed; inset: 0; pointer-events: none; z-index: 0;
-          background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.55) 100%);
-        }
-        .ember {
-          position: absolute;
-          bottom: -10px;
-          width: 3px; height: 3px;
-          border-radius: 50%;
-          background: #ffb347;
-          box-shadow: 0 0 6px rgba(255, 179, 71, 0.9), 0 0 14px rgba(255, 140, 0, 0.5);
-          animation: ember-rise linear infinite;
-          pointer-events: none;
-        }
-        @keyframes ember-rise {
-          0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
-          8% { opacity: 1; }
-          90% { opacity: 0.9; }
-          100% { transform: translate3d(var(--drift, 20px), -110vh, 0) scale(0.6); opacity: 0; }
-        }
-        @keyframes flame-flicker {
-          0%, 100% { transform: scale(1, 1) translateY(0); opacity: 1; }
-          25% { transform: scale(0.96, 1.06) translateY(-1px); opacity: 0.92; }
-          50% { transform: scale(1.04, 0.95) translateY(1px); opacity: 1; }
-          75% { transform: scale(0.98, 1.03) translateY(0); opacity: 0.95; }
-        }
-        .flame-flicker {
-          transform-origin: 50px 75px;
-          animation: flame-flicker 1.6s ease-in-out infinite;
-          filter: drop-shadow(0 0 12px rgba(255, 179, 71, 0.55));
-        }
-        @keyframes reveal {
-          from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
-          to { opacity: 1; transform: translateY(0); filter: blur(0); }
-        }
-        .reveal {
-          animation: reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-        }
-        @keyframes hairline-grow {
-          from { transform: scaleX(0); }
-          to { transform: scaleX(1); }
-        }
-        .hairline-grow {
-          transform-origin: left;
-          animation: hairline-grow 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-        }
-        .display-font {
-          font-family: 'IM Fell English SC', 'Cormorant Unicase', Georgia, serif;
-          letter-spacing: 0.02em;
-        }
-        .body-font {
-          font-family: 'Cormorant Garamond', Georgia, serif;
-        }
-        .label-font {
-          font-family: 'JetBrains Mono', 'Space Mono', monospace;
-          letter-spacing: 0.32em;
-        }
-        .gold-text {
-          background: linear-gradient(180deg, #f3dc8f 0%, #b08c4f 55%, #6e4f1f 100%);
-          -webkit-background-clip: text;
-          background-clip: text;
-          color: transparent;
-        }
-        .gold-rule {
-          height: 1px;
-          background: linear-gradient(to right, transparent, rgba(176, 140, 79, 0.55) 20%, rgba(212, 175, 55, 0.7) 50%, rgba(176, 140, 79, 0.55) 80%, transparent);
-        }
-        .corner-mark::before, .corner-mark::after {
-          content: ''; position: absolute; width: 16px; height: 16px;
-          border-color: rgba(176, 140, 79, 0.55);
-          border-style: solid; border-width: 0;
-        }
-        .corner-mark.tl::before { top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; }
-        .corner-mark.tr::before { top: -1px; right: -1px; border-top-width: 1px; border-right-width: 1px; }
-        .corner-mark.bl::after { bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; }
-        .corner-mark.br::after { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; }
-        .corner-frame { position: relative; }
-        .corner-frame::before, .corner-frame::after,
-        .corner-frame > .cf-tr, .corner-frame > .cf-br {
-          content: ''; position: absolute; width: 22px; height: 22px;
-          border: 1px solid rgba(176, 140, 79, 0.55);
-          pointer-events: none;
-        }
-        .corner-frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
-        .corner-frame::after { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
-        .corner-frame > .cf-tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
-        .corner-frame > .cf-br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
-
-        .archaic-input {
-          background: transparent;
-          border: none;
-          border-bottom: 1px solid rgba(176, 140, 79, 0.4);
-          color: #f0e6c8;
-          font-family: 'IM Fell English SC', 'Cormorant Garamond', serif;
-          letter-spacing: 0.18em;
-          font-size: 1.25rem;
-          padding: 0.5rem 0;
-          outline: none;
-          width: 100%;
-          transition: border-color 0.3s ease, color 0.3s ease;
-        }
-        .archaic-input:focus {
-          border-bottom-color: rgba(212, 175, 55, 0.95);
-          color: #fff5cc;
-        }
-
-        .upload-cta {
-          position: relative;
-          display: inline-flex; align-items: center; gap: 1rem;
-          padding: 1rem 2rem 1rem 1.4rem;
-          background: linear-gradient(180deg, rgba(20, 14, 9, 0.6), rgba(8, 6, 4, 0.6));
-          border: 1px solid rgba(176, 140, 79, 0.55);
-          color: #e6c66b;
-          font-family: 'IM Fell English SC', serif;
-          letter-spacing: 0.22em;
-          text-transform: uppercase;
-          font-size: 0.78rem;
-          cursor: pointer;
-          overflow: hidden;
-          transition: color 0.4s ease, border-color 0.4s ease, transform 0.3s ease;
-        }
-        .upload-cta::before {
-          content: ''; position: absolute; inset: 0;
-          background: radial-gradient(ellipse at left, rgba(255, 179, 71, 0.18), transparent 65%);
-          opacity: 0; transition: opacity 0.4s ease;
-        }
-        .upload-cta:hover {
-          color: #fff5cc;
-          border-color: rgba(212, 175, 55, 0.9);
-          transform: translateY(-1px);
-        }
-        .upload-cta:hover::before { opacity: 1; }
-        .upload-cta .cap {
-          font-size: 1.6rem; line-height: 1;
-          color: #d4af37;
-          font-family: 'IM Fell English SC', serif;
-          padding-right: 0.85rem;
-          border-right: 1px solid rgba(176, 140, 79, 0.4);
-        }
-
-        .seal-cta {
-          position: relative;
-          display: inline-flex; align-items: center; gap: 0.85rem;
-          padding: 1rem 2.2rem;
-          background: linear-gradient(180deg, #2a1c0d, #150d05);
-          border: 1px solid rgba(212, 175, 55, 0.7);
-          color: #f3dc8f;
-          font-family: 'IM Fell English SC', serif;
-          letter-spacing: 0.32em;
-          text-transform: uppercase;
-          font-size: 0.78rem;
-          cursor: pointer;
-          transition: all 0.4s ease;
-        }
-        .seal-cta:hover {
-          background: linear-gradient(180deg, #3a2814, #1f1308);
-          color: #fff5cc;
-          box-shadow: 0 0 24px rgba(255, 179, 71, 0.25);
-        }
-
-        .preset-stamp {
-          position: relative;
-          padding: 0.85rem 0.6rem;
-          border: 1px solid var(--stamp-border);
-          color: var(--stamp-text);
-          font-family: 'Cormorant Garamond', serif;
-          font-style: italic;
-          font-size: 0.92rem;
-          letter-spacing: 0.05em;
-          text-align: center;
-          cursor: pointer;
-          transition: all 0.35s ease;
-          background: transparent;
-        }
-        .preset-stamp::after {
-          content: '';
-          position: absolute; left: 50%; bottom: 6px;
-          transform: translateX(-50%);
-          width: 24px; height: 1px;
-          background: var(--stamp-text);
-          opacity: 0;
-          transition: opacity 0.35s ease, width 0.35s ease;
-        }
-        .preset-stamp:hover {
-          border-color: var(--stamp-hover-border);
-          background: var(--stamp-hover-bg);
-          color: var(--stamp-hover-text);
-        }
-        .preset-stamp:hover::after { opacity: 0.7; width: 36px; }
-        .preset-stamp.active {
-          border-color: var(--stamp-hover-border);
-          background: var(--stamp-hover-bg);
-          color: var(--stamp-hover-text);
-        }
-        .preset-stamp.active::after { opacity: 1; width: 36px; }
-
-        .running-header {
-          position: fixed; top: 1.25rem; left: 50%; transform: translateX(-50%);
-          z-index: 5;
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 0.62rem;
-          letter-spacing: 0.42em;
-          color: rgba(176, 140, 79, 0.55);
-          text-transform: uppercase;
-        }
-        .folio-mark {
-          position: fixed; top: 1.25rem; right: 1.5rem;
-          z-index: 5;
-          font-family: 'IM Fell English SC', serif;
-          font-size: 0.85rem;
-          color: rgba(176, 140, 79, 0.7);
-          letter-spacing: 0.18em;
-        }
-        .folio-mark-l {
-          position: fixed; top: 1.25rem; left: 1.5rem;
-          z-index: 5;
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 0.6rem;
-          color: rgba(176, 140, 79, 0.5);
-          letter-spacing: 0.3em;
-        }
-        .footer-mark {
-          font-family: 'IM Fell English SC', serif;
-          font-size: 0.75rem;
-          letter-spacing: 0.32em;
-          color: rgba(176, 140, 79, 0.5);
-          text-transform: uppercase;
-        }
-
-        .roman {
-          font-family: 'IM Fell English SC', serif;
-          font-size: 2.6rem;
-          line-height: 1;
-          background: linear-gradient(180deg, #d4af37, #6e4f1f);
-          -webkit-background-clip: text;
-          background-clip: text;
-          color: transparent;
-        }
-
-        @keyframes menu-enter {
-          from { opacity: 0; transform: translateY(-6px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .grimoire-menu {
-          animation: menu-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-          scrollbar-width: thin;
-          scrollbar-color: rgba(176, 140, 79, 0.4) transparent;
-        }
-        .grimoire-menu::-webkit-scrollbar { width: 6px; }
-        .grimoire-menu::-webkit-scrollbar-track { background: transparent; }
-        .grimoire-menu::-webkit-scrollbar-thumb {
-          background: rgba(176, 140, 79, 0.35);
-        }
-        .grimoire-menu::-webkit-scrollbar-thumb:hover {
-          background: rgba(212, 175, 55, 0.6);
-        }
-
-        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-        input[type="color"]::-webkit-color-swatch { border: none; }
-
-        .grimoire-slider .gs-track {
-          position: absolute; left: 0; right: 0; top: 50%;
-          height: 1px;
-          background: rgba(176, 140, 79, 0.22);
-          transform: translateY(-50%);
-          pointer-events: none;
-        }
-        .grimoire-slider .gs-fill {
-          position: absolute; left: 0; top: 50%;
-          height: 1px;
-          background: linear-gradient(to right, rgba(176, 140, 79, 0.55), #d4af37);
-          transform: translateY(-50%);
-          pointer-events: none;
-          transition: box-shadow 0.3s ease;
-        }
-        .grimoire-slider:hover .gs-fill,
-        .grimoire-slider:focus-within .gs-fill {
-          box-shadow: 0 0 8px rgba(255, 179, 71, 0.55);
-        }
-        .grimoire-slider .gs-tick {
-          position: absolute; top: 50%;
-          width: 1px; height: 6px;
-          background: rgba(176, 140, 79, 0.28);
-          transform: translate(-50%, -50%);
-          pointer-events: none;
-        }
-        .grimoire-slider .gs-thumb {
-          position: absolute; top: 50%;
-          width: 10px; height: 10px;
-          background: #1a140e;
-          border: 1px solid #d4af37;
-          transform: translate(-50%, -50%) rotate(45deg);
-          transition: box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease, width 0.2s ease, height 0.2s ease;
-          pointer-events: none;
-          z-index: 2;
-        }
-        .grimoire-slider:hover .gs-thumb,
-        .grimoire-slider:focus-within .gs-thumb {
-          box-shadow: 0 0 14px rgba(255, 179, 71, 0.7), 0 0 2px rgba(255, 179, 71, 0.9);
-          border-color: #ffd866;
-          background: #2a1c0d;
-        }
-        .grimoire-slider:active .gs-thumb {
-          width: 12px; height: 12px;
-          background: #3a2814;
-        }
-        .grimoire-slider .gs-input {
-          position: absolute; inset: 0;
-          width: 100%; height: 100%;
-          margin: 0;
-          opacity: 0;
-          cursor: pointer;
-          z-index: 3;
-          -webkit-appearance: none;
-          appearance: none;
-          background: transparent;
-        }
-        .grimoire-slider .gs-input::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 22px; height: 22px;
-          background: transparent;
-          cursor: pointer;
-        }
-        .grimoire-slider .gs-input::-moz-range-thumb {
-          width: 22px; height: 22px;
-          background: transparent;
-          border: none;
-          cursor: pointer;
-        }
-      `}</style>
-
-      <div className="grain-layer" />
-      <div className="vignette-layer" />
-
-      <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
-        {embers.map((e, i) => (
-          <span
-            key={i}
-            className="ember"
-            style={{
-              left: e.left,
-              width: `${e.size}px`,
-              height: `${e.size}px`,
-              animationDelay: `${e.delay}s`,
-              animationDuration: `${e.duration}s`,
-              opacity: e.opacity,
-              '--drift': `${e.drift}px`,
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="folio-mark-l">FOL. I — CODEX</div>
-      <div className="running-header">⁘ Codex of Kindled Inscriptions ⁘</div>
-      <div className="folio-mark">✦</div>
-
-      <div className="relative z-10 mx-auto max-w-[1400px] px-6 pt-24 pb-16 md:px-12">
-        <Link
-          to="/apps"
-          className="inline-flex items-center gap-2 mb-12 text-[10px] label-font text-[#b08c4f]/70 hover:text-[#e6c66b] transition-colors"
-        >
-          <ArrowLeftIcon weight="bold" size={11} />
-          <span>Return to Apps</span>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
         </Link>
 
-        <header className="mb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-            <div className="lg:col-span-8 space-y-7">
-              <div
-                className="reveal label-font text-[10px] text-[#b08c4f]/80"
-                style={{ animationDelay: '0.05s' }}
-              >
-                Liber I · Tractatus de Vexillis
-              </div>
-
-              <h1
-                className="display-font reveal leading-[0.95] tracking-tight"
-                style={{ animationDelay: '0.15s' }}
-              >
-                <span className="block text-[clamp(3rem,8vw,7.5rem)] gold-text">
-                  Banner of the
-                </span>
-                <span className="block text-[clamp(3rem,8vw,7.5rem)] italic body-font font-light text-[#f0e6c8] -mt-2">
-                  Hollow
-                </span>
-              </h1>
-
-              <div
-                className="reveal flex items-center gap-4 max-w-md"
-                style={{ animationDelay: '0.3s' }}
-              >
-                <span className="label-font text-[9px] text-[#b08c4f]/70 whitespace-nowrap">
-                  Dark Souls Banner Generator
-                </span>
-                <span className="hairline-grow flex-1 h-px bg-[#b08c4f]/40" />
-              </div>
-
-              <p
-                className="reveal body-font italic text-lg md:text-xl text-[#d8c89a]/75 max-w-xl leading-relaxed"
-                style={{ animationDelay: '0.45s' }}
-              >
-                "The flow of time itself is convoluted; with heroes centuries
-                old phasing in and out."
-                <span className="block mt-2 not-italic text-xs label-font text-[#b08c4f]/60 tracking-[0.4em]">
-                  — Hawkeye Gough
-                </span>
-              </p>
-            </div>
-
-            <div
-              className="lg:col-span-4 reveal flex justify-start lg:justify-end"
-              style={{ animationDelay: '0.6s' }}
-            >
-              <label htmlFor="image-upload" className="upload-cta">
-                <span className="cap">℣</span>
-                <span className="flex flex-col items-start gap-1">
-                  <span>Inscribe Vellum</span>
-                  <span className="text-[9px] tracking-[0.4em] text-[#b08c4f]/70 normal-case">
-                    upload an effigy
-                  </span>
-                </span>
-                <input
-                  id="image-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                />
-              </label>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">IMAGE · CINEMATIC BANNER</p>
+            <h1 className="std-title">Souls banner generator</h1>
+            <p className="std-intro">
+              Craft iconic Dark Souls and Elden Ring style banners over any
+              screenshot or dark backdrop, complete with horizontal light
+              streaks, radial glow, reveal preview, and high-res PNG export.
+            </p>
           </div>
-
-          <div
-            className="reveal mt-14"
-            style={{ animationDelay: '0.75s' }}
-          >
-            <OrnamentDivider />
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <UploadSimpleIcon weight="bold" size={16} aria-hidden="true" />
+              Upload image
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={randomizeStyle}
+            >
+              <ShuffleIcon weight="bold" size={16} aria-hidden="true" />
+              Randomize style
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-main"
+              onClick={handleDownload}
+            >
+              <DownloadSimpleIcon weight="bold" size={16} aria-hidden="true" />
+              Export PNG
+            </button>
+            <input
+              ref={fileInputRef}
+              id="souls-image-upload"
+              type="file"
+              accept="image/*"
+              onChange={handleFileInput}
+              className="sbg-file-input"
+            />
           </div>
         </header>
 
-        <main className="grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-16">
-          <aside className="lg:col-span-5 space-y-16 h-fit lg:sticky lg:top-12">
+        <div className="sbg-layout">
+          {/* Left focal stage column (sticky on desktop) */}
+          <div className="sbg-stage-col">
             <section
-              className="reveal space-y-6"
-              style={{ animationDelay: '0.85s' }}
+              className="sapp-stage std-flow sbg-stage"
+              aria-labelledby="sbg-preview-title"
             >
-              <div className="flex items-baseline gap-5">
-                <span className="roman">{ROMAN[0]}</span>
-                <div>
-                  <h2 className="display-font text-2xl text-[#f0e6c8]">
-                    Inscription
-                  </h2>
-                  <p className="label-font text-[9px] text-[#b08c4f]/70 mt-1">
-                    Manus · Verbum · Forma
-                  </p>
+              <StudioFlow />
+              <StudioShapes />
+              <h2 id="sbg-preview-title" className="sapp-sr">
+                Banner preview
+              </h2>
+
+              <div className="sbg-stage-top">
+                <div className="sbg-stage-meta">
+                  <span className="sapp-chip sapp-chip-neutral">
+                    <ImageSquareIcon weight="bold" size={14} aria-hidden="true" />
+                    {loadedImg
+                      ? `${imageName} (${loadedImg.naturalWidth}×${loadedImg.naturalHeight})`
+                      : `Backdrop · ${activeBackdropLabel}`}
+                  </span>
+                </div>
+                <div className="sbg-stage-actions">
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={() => setRevealKey((k) => k + 1)}
+                    title="Replay the cinematic banner fade-in"
+                  >
+                    <PlayIcon weight="fill" size={13} aria-hidden="true" />
+                    Replay reveal
+                  </button>
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={() => setShowEmbers((v) => !v)}
+                    aria-pressed={showEmbers}
+                    title="Toggle floating ember preview"
+                  >
+                    <FlameIcon
+                      weight={showEmbers ? 'fill' : 'regular'}
+                      size={15}
+                      aria-hidden="true"
+                    />
+                    Embers
+                  </button>
+                  {loadedImg && (
+                    <button
+                      type="button"
+                      className="sapp-btn-glass"
+                      onClick={clearCustomImage}
+                      title="Remove uploaded image and return to dark backdrop"
+                    >
+                      <TrashIcon weight="bold" size={14} aria-hidden="true" />
+                      Clear image
+                    </button>
+                  )}
                 </div>
               </div>
-              <div className="gold-rule" />
 
-              <div className="space-y-7 pl-2">
-                <div className="space-y-2">
-                  <label className="label-font text-[9px] text-[#b08c4f]/70 block">
-                    Verbum
-                  </label>
-                  <input
-                    type="text"
-                    value={text}
-                    onChange={(e) => setText(e.target.value.toUpperCase())}
-                    className="archaic-input"
+              <div
+                className={`sbg-viewport${isDragging ? ' is-dragging' : ''}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={handleDrop}
+              >
+                <div className="sbg-canvas-wrap">
+                  <canvas
+                    key={revealKey}
+                    ref={canvasRef}
+                    className="sbg-canvas is-revealing"
+                    aria-label={`Banner preview reading ${text || 'empty banner'}`}
                   />
                 </div>
 
-                <GrimoireDropdown
-                  label="Typeform"
-                  options={FONT_OPTIONS}
-                  value={fontFamily}
-                  onChange={setFontFamily}
-                />
+                {showEmbers && (
+                  <div className="sbg-embers" aria-hidden="true">
+                    {embers.map((e, i) => (
+                      <span
+                        key={i}
+                        className="sbg-ember"
+                        style={{
+                          left: e.left,
+                          width: `${e.size}px`,
+                          height: `${e.size}px`,
+                          animationDelay: `${e.delay}s`,
+                          animationDuration: `${e.duration}s`,
+                          opacity: e.opacity,
+                          '--drift': `${e.drift}px`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
 
-                <GrimoireSlider
-                  label="Weight"
-                  min={100}
-                  max={900}
-                  step={100}
-                  value={fontWeight}
-                  onChange={(val) => setFontWeight(val)}
-                />
-                <GrimoireSlider
-                  label="Stature"
-                  min={20}
-                  max={400}
-                  value={fontSize}
-                  onChange={(val) => setFontSize(val)}
-                />
-                <GrimoireSlider
-                  label="Tracking"
-                  min={0}
-                  max={50}
-                  value={letterSpacing}
-                  onChange={(val) => setLetterSpacing(val)}
-                />
-                <GrimoireSlider
-                  label="Elevation"
-                  min={0}
-                  max={100}
-                  value={yOffset}
-                  onChange={(val) => setYOffset(val)}
-                />
-                <div className="flex items-center justify-between pt-1">
-                  <span className="label-font text-[9px] text-[#b08c4f]/70">
-                    Slanted (italic)
-                  </span>
-                  <CustomToggle
-                    variant="brutalist"
-                    checked={italic}
-                    onChange={() => setItalic(!italic)}
-                  />
+                {isDragging && (
+                  <div className="sbg-drop-overlay">
+                    <UploadSimpleIcon weight="bold" size={28} aria-hidden="true" />
+                    <span>Drop image to use as banner backdrop</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="sapp-glass sbg-stage-foot">
+                <div className="sbg-backdrop-row">
+                  <div className="sbg-backdrop-pills">
+                    <span className="sbg-backdrop-label">Backdrop</span>
+                    {BACKDROPS.map((b) => {
+                      const active = !loadedImg && backdropId === b.id;
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          className="sapp-pill"
+                          aria-pressed={active}
+                          onClick={() => {
+                            setLoadedImg(null);
+                            setImageName('');
+                            setBackdropId(b.id);
+                          }}
+                        >
+                          {b.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <UploadSimpleIcon weight="bold" size={13} aria-hidden="true" />
+                    {loadedImg ? 'Replace image' : 'Custom image'}
+                  </button>
+                </div>
+
+                <div className="sbg-export-row">
+                  <div className="sbg-scale-group">
+                    <div
+                      className="sapp-tabs"
+                      role="group"
+                      aria-label="Export resolution scale"
+                    >
+                      <button
+                        type="button"
+                        className="sapp-tab"
+                        aria-pressed={exportScale === 1}
+                        onClick={() => setExportScale(1)}
+                      >
+                        1× Standard
+                      </button>
+                      <button
+                        type="button"
+                        className="sapp-tab"
+                        aria-pressed={exportScale === 2}
+                        onClick={() => setExportScale(2)}
+                      >
+                        2× High-Res
+                      </button>
+                    </div>
+                    <span className="sbg-dims">
+                      {exportDimensions.width} × {exportDimensions.height} px
+                    </span>
+                  </div>
+
+                  <div className="sbg-export-btns">
+                    <button
+                      type="button"
+                      className="sapp-btn-glass"
+                      onClick={handleCopyPng}
+                    >
+                      {copiedPng ? (
+                        <CheckIcon weight="bold" size={15} aria-hidden="true" />
+                      ) : (
+                        <CopySimpleIcon
+                          weight="bold"
+                          size={15}
+                          aria-hidden="true"
+                        />
+                      )}
+                      {copiedPng ? 'Copied PNG' : 'Copy PNG'}
+                    </button>
+                    <button
+                      type="button"
+                      className="sapp-btn-main"
+                      onClick={handleDownload}
+                    >
+                      <DownloadSimpleIcon
+                        weight="bold"
+                        size={15}
+                        aria-hidden="true"
+                      />
+                      Download PNG
+                    </button>
+                  </div>
                 </div>
               </div>
             </section>
 
-            <section
-              className="reveal space-y-6"
-              style={{ animationDelay: '0.95s' }}
-            >
-              <div className="flex items-baseline gap-5">
-                <span className="roman">{ROMAN[1]}</span>
-                <div>
-                  <h2 className="display-font text-2xl text-[#f0e6c8]">
-                    Sigils
-                  </h2>
-                  <p className="label-font text-[9px] text-[#b08c4f]/70 mt-1">
-                    Stamped & Calibrated
-                  </p>
-                </div>
-              </div>
-              <div className="gold-rule" />
+            <div className="sapp-sunken">
+              <p className="sbg-tip">
+                Tip: Drag and drop any screenshot directly onto the preview, or
+                press <kbd className="sapp-kbd">Ctrl</kbd>+
+                <kbd className="sapp-kbd">V</kbd> to paste from your clipboard.
+              </p>
+            </div>
+          </div>
 
-              <div className="grid grid-cols-3 gap-2 pl-2">
-                {Object.keys(PRESETS).map((key) => {
-                  const tone = TONE_STYLES[PRESET_TONES[key]];
+          {/* Right controls column */}
+          <div className="sapp-stack">
+            <section
+              className="sapp-card"
+              aria-labelledby="sbg-presets-title"
+            >
+              <div className="sapp-card-head">
+                <h2 id="sbg-presets-title">Iconic presets</h2>
+                <button
+                  type="button"
+                  className="sapp-pill"
+                  aria-pressed={keepStyleOnPreset}
+                  onClick={() => setKeepStyleOnPreset((v) => !v)}
+                  title="When enabled, clicking a preset replaces only the phrase and keeps your current colors and font"
+                >
+                  {keepStyleOnPreset ? 'Phrase only' : 'Phrase + style'}
+                </button>
+              </div>
+
+              <div className="sbg-preset-grid">
+                {Object.entries(PRESETS).map(([key, preset]) => {
+                  const active = activePreset === key;
                   return (
                     <button
                       key={key}
+                      type="button"
+                      className="sbg-preset-btn"
+                      aria-pressed={active}
                       onClick={() => applyPreset(key)}
-                      className={`preset-stamp ${activePreset === key ? 'active' : ''}`}
-                      style={{
-                        '--stamp-border': tone.border,
-                        '--stamp-text': tone.text,
-                        '--stamp-hover-border': tone.hoverBorder,
-                        '--stamp-hover-bg': tone.hoverBg,
-                        '--stamp-hover-text': tone.hoverText,
-                      }}
                     >
-                      {PRESET_LABELS[key]}
+                      <span
+                        className={`sbg-tone-dot sbg-tone-${preset.tone}`}
+                        aria-hidden="true"
+                      />
+                      <span className="sbg-preset-name">{preset.label}</span>
                     </button>
                   );
                 })}
@@ -1394,162 +1487,225 @@ function SoulsBannerGeneratorPage() {
             </section>
 
             <section
-              className="reveal space-y-6"
-              style={{ animationDelay: '1.05s' }}
+              className="sapp-card"
+              aria-labelledby="sbg-controls-title"
             >
-              <div className="flex items-baseline gap-5">
-                <span className="roman">{ROMAN[2]}</span>
-                <div>
-                  <h2 className="display-font text-2xl text-[#f0e6c8]">
-                    Embers & Shadow
-                  </h2>
-                  <p className="label-font text-[9px] text-[#b08c4f]/70 mt-1">
-                    Lumen · Halitus · Tenebrae
-                  </p>
+              <div className="sapp-card-head">
+                <h2 id="sbg-controls-title">Customize</h2>
+                <div className="sapp-tabs" role="tablist" aria-label="Control sections">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'typography'}
+                    className={`sapp-tab${activeTab === 'typography' ? ' is-active' : ''}`}
+                    onClick={() => setActiveTab('typography')}
+                  >
+                    <TextTIcon weight="bold" size={14} aria-hidden="true" />
+                    Typography
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'atmosphere'}
+                    className={`sapp-tab${activeTab === 'atmosphere' ? ' is-active' : ''}`}
+                    onClick={() => setActiveTab('atmosphere')}
+                  >
+                    <SparkleIcon weight="bold" size={14} aria-hidden="true" />
+                    Glow &amp; Veil
+                  </button>
                 </div>
               </div>
-              <div className="gold-rule" />
 
-              <div className="space-y-7 pl-2">
-                <div className="grid grid-cols-1 gap-6">
-                  <GrimoireColorPicker
-                    label="Hue of Letters"
+              {activeTab === 'typography' ? (
+                <div className="sapp-stack">
+                  <div className="sbg-text-field">
+                    <div className="sbg-field-head">
+                      <label htmlFor="sbg-banner-text" className="sapp-label">
+                        Banner inscription
+                      </label>
+                      <button
+                        type="button"
+                        className="sapp-btn-sm"
+                        aria-pressed={autoUppercase}
+                        onClick={() => {
+                          const next = !autoUppercase;
+                          setAutoUppercase(next);
+                          if (next) setText((t) => t.toUpperCase());
+                        }}
+                      >
+                        {autoUppercase ? 'ALL CAPS' : 'Mixed case'}
+                      </button>
+                    </div>
+                    <input
+                      id="sbg-banner-text"
+                      type="text"
+                      value={text}
+                      onChange={(e) =>
+                        setText(
+                          autoUppercase
+                            ? e.target.value.toUpperCase()
+                            : e.target.value,
+                        )
+                      }
+                      placeholder="YOU DIED"
+                      className="sapp-input"
+                    />
+                  </div>
+
+                  <StudioFontDropdown
+                    id="sbg-font-family"
+                    label="Typeface"
+                    options={FONT_OPTIONS}
+                    value={fontFamily}
+                    onChange={setFontFamily}
+                  />
+
+                  <div className="sbg-sliders">
+                    <StudioSlider
+                      id="sbg-font-size"
+                      label="Font size"
+                      min={20}
+                      max={400}
+                      value={fontSize}
+                      unit="px"
+                      onChange={setFontSize}
+                    />
+                    <StudioSlider
+                      id="sbg-font-weight"
+                      label="Weight"
+                      min={100}
+                      max={900}
+                      step={100}
+                      value={fontWeight}
+                      onChange={setFontWeight}
+                    />
+                    <StudioSlider
+                      id="sbg-letter-spacing"
+                      label="Letter spacing"
+                      min={0}
+                      max={50}
+                      value={letterSpacing}
+                      unit="px"
+                      onChange={setLetterSpacing}
+                    />
+                    <StudioSlider
+                      id="sbg-y-offset"
+                      label="Vertical position"
+                      min={0}
+                      max={100}
+                      value={yOffset}
+                      unit="%"
+                      onChange={setYOffset}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    className="sapp-toggle"
+                    aria-pressed={italic}
+                    onClick={() => setItalic((v) => !v)}
+                  >
+                    <span>Italic slant</span>
+                    <span className="sapp-switch" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <div className="sapp-stack">
+                  <StudioColorPicker
+                    id="sbg-text-color"
+                    label="Text hue"
                     value={textColor}
                     onChange={setTextColor}
                   />
-                  <GrimoireColorPicker
-                    label="Hue of Glow"
+                  <StudioColorPicker
+                    id="sbg-glow-color"
+                    label="Glow & streak hue"
                     value={glowColor}
                     onChange={setGlowColor}
                   />
-                </div>
 
-                <div className="pt-2 border-t border-[#b08c4f]/15 space-y-6">
-                  <GrimoireSlider
-                    label="Veil Opacity"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={overlayOpacity}
-                    onChange={(val) => setOverlayOpacity(val)}
-                  />
-                  <GrimoireSlider
-                    label="Light Streak"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={streakIntensity}
-                    onChange={(val) => setStreakIntensity(val)}
-                  />
-                  <GrimoireSlider
-                    label="Radial Halo"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={glowIntensity}
-                    onChange={(val) => setGlowIntensity(val)}
-                  />
-                  <GrimoireSlider
-                    label="Penumbra"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={vignette}
-                    onChange={(val) => setVignette(val)}
-                  />
-                  <div className="flex items-center justify-between">
-                    <span className="label-font text-[9px] text-[#b08c4f]/70">
-                      Show veil band
-                    </span>
-                    <CustomToggle
-                      variant="brutalist"
-                      checked={showOverlay}
-                      onChange={() => setShowOverlay(!showOverlay)}
+                  <div className="sbg-sliders">
+                    <StudioSlider
+                      id="sbg-streak"
+                      label="Horizontal light streak"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={streakIntensity}
+                      unit="%"
+                      onChange={setStreakIntensity}
+                    />
+                    <StudioSlider
+                      id="sbg-glow"
+                      label="Radial halo glow"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={glowIntensity}
+                      unit="%"
+                      onChange={setGlowIntensity}
+                    />
+                    <StudioSlider
+                      id="sbg-overlay"
+                      label="Dark veil opacity"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={overlayOpacity}
+                      unit="%"
+                      onChange={setOverlayOpacity}
+                    />
+                    <StudioSlider
+                      id="sbg-vignette"
+                      label="Edge vignette"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={vignette}
+                      unit="%"
+                      onChange={setVignette}
                     />
                   </div>
-                </div>
-              </div>
-            </section>
-          </aside>
 
-          <section
-            className="lg:col-span-7 reveal"
-            style={{ animationDelay: '1.15s' }}
-          >
-            <div className="flex items-baseline justify-between mb-5">
-              <div className="label-font text-[9px] text-[#b08c4f]/70">
-                Folio · Effigy
-              </div>
-              <div className="display-font text-[10px] text-[#b08c4f]/60 tracking-[0.4em]">
-                {image ? 'KINDLED' : 'AWAITING EFFIGY'}
-              </div>
-            </div>
-
-            <div className="corner-frame relative bg-black/55 p-5 backdrop-blur-[1px]">
-              <span className="cf-tr" />
-              <span className="cf-br" />
-
-              {image ? (
-                <div className="flex flex-col items-center">
-                  <canvas
-                    ref={canvasRef}
-                    className="max-w-full h-auto block"
-                    style={{
-                      boxShadow:
-                        '0 0 0 1px rgba(176, 140, 79, 0.35), 0 30px 60px -20px rgba(0,0,0,0.9)',
-                    }}
-                  />
-                </div>
-              ) : (
-                <div className="aspect-video w-full flex flex-col items-center justify-center text-center gap-6 bg-[#050403] border border-dashed border-[#b08c4f]/25 relative">
-                  <div className="absolute inset-0 pointer-events-none opacity-30"
-                    style={{
-                      background:
-                        'radial-gradient(ellipse at 50% 60%, rgba(255, 179, 71, 0.18), transparent 55%)',
-                    }}
-                  />
-                  <CandleEmpty />
-                  <div className="space-y-2 relative">
-                    <div className="display-font text-2xl text-[#f0e6c8] tracking-wider">
-                      Awaiting Effigy
-                    </div>
-                    <div className="body-font italic text-sm text-[#d8c89a]/60 max-w-sm">
-                      Upload an image to kindle the bonfire and inscribe thy
-                      banner.
-                    </div>
-                  </div>
+                  <button
+                    type="button"
+                    className="sapp-toggle"
+                    aria-pressed={showOverlay}
+                    onClick={() => setShowOverlay((v) => !v)}
+                  >
+                    <span>Show dark veil band</span>
+                    <span className="sapp-switch" aria-hidden="true" />
+                  </button>
                 </div>
               )}
-            </div>
 
-            {image && (
-              <div className="mt-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                <div className="space-y-1">
-                  <div className="label-font text-[9px] text-[#b08c4f]/70">
-                    Inscription Preview
-                  </div>
-                  <div className="display-font italic text-xl text-[#f0e6c8]">
-                    {text}
-                  </div>
-                </div>
-                <button onClick={handleDownload} className="seal-cta">
-                  <FeatherIcon weight="duotone" size={16} />
-                  <span>Seal Banner</span>
-                  <DownloadSimpleIcon weight="bold" size={14} />
+              <div className="sbg-card-foot">
+                <button
+                  type="button"
+                  className="sapp-btn-soft"
+                  onClick={randomizeStyle}
+                >
+                  <ShuffleIcon weight="bold" size={14} aria-hidden="true" />
+                  Randomize style
+                </button>
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={resetActivePreset}
+                >
+                  <ArrowCounterClockwiseIcon
+                    weight="bold"
+                    size={13}
+                    aria-hidden="true"
+                  />
+                  Reset preset
                 </button>
               </div>
-            )}
-          </section>
-        </main>
-
-        <footer className="mt-32 pt-10 border-t border-[#b08c4f]/15 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="footer-mark">⁘ Editio Prima · Anno MMXXVI ⁘</div>
-          <div className="label-font text-[9px] text-[#b08c4f]/50">
-            Mucked from the ashes of Lordran
+            </section>
           </div>
-        </footer>
+        </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 }
 

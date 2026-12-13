@@ -1,0 +1,583 @@
+/* Souls Banner Generator, Studio (Daylight) style. Extends StudioApp.css. */
+
+.sbg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.sbg-stage-col {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sbg-stage {
+  padding: clamp(18px, 2.5vw, 28px);
+  gap: 16px;
+}
+
+.sbg-stage-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sbg-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sbg-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Authentic dark cinematic banner viewport framed cleanly inside Studio Daylight */
+.sbg-viewport {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #070504;
+  box-shadow:
+    0 24px 52px -22px rgba(22, 19, 15, 0.52),
+    inset 0 0 0 1px rgba(227, 182, 91, 0.28);
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.sbg-viewport.is-dragging {
+  box-shadow:
+    0 0 0 3px var(--std-accent),
+    0 24px 52px -22px rgba(22, 19, 15, 0.55);
+}
+
+.sbg-canvas-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  background: #060403;
+}
+
+.sbg-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  object-fit: contain;
+}
+
+.sbg-canvas.is-revealing {
+  animation: sbg-banner-reveal 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sbg-banner-reveal {
+  0% {
+    opacity: 0.12;
+    transform: scale(1.035);
+    filter: brightness(1.38) blur(3px);
+  }
+  55% {
+    opacity: 1;
+    filter: brightness(1.1) blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) blur(0);
+  }
+}
+
+/* Subtle rising embers confined strictly inside the dark viewport */
+.sbg-embers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sbg-ember {
+  position: absolute;
+  bottom: -8px;
+  border-radius: 50%;
+  background: #ffb347;
+  box-shadow:
+    0 0 6px rgba(255, 179, 71, 0.85),
+    0 0 14px rgba(255, 140, 0, 0.45);
+  animation: sbg-ember-rise linear infinite;
+}
+
+@keyframes sbg-ember-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  88% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(var(--drift, 18px), -420px, 0) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.sbg-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(12, 10, 8, 0.78);
+  backdrop-filter: blur(4px);
+  color: #f5f1e0;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Stage footer glass controls */
+.sbg-stage-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sbg-backdrop-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sbg-backdrop-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sbg-backdrop-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  margin-right: 4px;
+}
+
+.sbg-export-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #16130f12;
+}
+
+.sbg-scale-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sbg-dims {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sbg-export-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Presets card */
+.sbg-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sbg-preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+
+.sbg-preset-btn:hover {
+  background: #eae6dd;
+}
+
+.sbg-preset-btn[aria-pressed='true'] {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.sbg-tone-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #16130f22;
+}
+
+.sbg-tone-crimson {
+  background: #a52424;
+}
+
+.sbg-tone-gold {
+  background: #d4a63d;
+}
+
+.sbg-tone-ember {
+  background: #d97a26;
+}
+
+.sbg-tone-pale {
+  background: #c7bba0;
+}
+
+.sbg-preset-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Custom Studio font dropdown */
+.sbg-dropdown {
+  position: relative;
+}
+
+.sbg-dropdown-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f10;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+
+.sbg-dropdown-btn:hover {
+  background: #eae6dd;
+}
+
+.sbg-dropdown-btn:focus-visible {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+
+.sbg-dropdown-chevron {
+  display: inline-flex;
+  color: var(--std-muted);
+  transition: transform 180ms ease;
+}
+
+.sbg-dropdown-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.sbg-dropdown-menu {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  margin-top: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--std-panel);
+  box-shadow:
+    0 20px 44px -14px rgba(22, 19, 15, 0.24),
+    inset 0 0 0 1px var(--std-rule);
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sbg-dropdown-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--std-fg);
+  font-size: 0.98rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 130ms,
+    color 130ms;
+}
+
+.sbg-dropdown-option:hover {
+  background: var(--std-sunken);
+}
+
+.sbg-dropdown-option.is-active {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  font-weight: 600;
+}
+
+/* Sliders */
+.sbg-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sbg-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sbg-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+.sbg-slider-head label {
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.sbg-slider-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--std-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Color picker */
+.sbg-color-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sbg-color-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sbg-color-head label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.sbg-hex-input {
+  width: 92px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.sbg-hex-input:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+
+.sbg-color-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sbg-color-well {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px #16130f26,
+    0 2px 8px -4px #16130f44;
+  overflow: hidden;
+}
+
+.sbg-color-well input[type='color'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sbg-swatches {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+  flex: 1;
+}
+
+.sbg-swatch {
+  height: 20px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f22;
+  transition:
+    transform 120ms,
+    box-shadow 120ms;
+}
+
+.sbg-swatch:hover {
+  transform: scale(1.1);
+}
+
+.sbg-swatch.is-active {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px var(--std-fg);
+}
+
+/* Text input row with quick actions */
+.sbg-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sbg-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sbg-field-head .sapp-label {
+  margin-bottom: 0;
+}
+
+.sbg-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--std-rule);
+}
+
+.sbg-tip {
+  font-size: 0.82rem;
+  color: var(--std-muted);
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sbg-file-input {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .sbg-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sbg-stage-col {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .sbg-preset-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sbg-swatches {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sbg-canvas.is-revealing,
+  .sbg-ember {
+    animation: none;
+  }
+}
