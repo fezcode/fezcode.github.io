@@ -1,222 +1,549 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
-  CopySimpleIcon,
-  WarningIcon,
   ArrowsLeftRightIcon,
-  CodeIcon,
-  XCircleIcon,
+  CopySimpleIcon,
+  CheckIcon,
+  DownloadSimpleIcon,
+  TrashIcon,
+  WarningCircleIcon,
+  CheckCircleIcon,
+  InfoIcon,
 } from '@phosphor-icons/react';
-import { motion, AnimatePresence } from 'framer-motion';
 import piml from 'piml';
 import { useToast } from '../../hooks/useToast';
 import Seo from '../../components/Seo';
-import GenerativeArt from '../../components/GenerativeArt';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import '../../styles/StudioApp.css';
+import './JsonPimlConverter.css';
+
+const PRESETS = [
+  {
+    id: 'profile',
+    label: 'Profile',
+    data: {
+      name: 'Ada Lovelace',
+      role: 'Mathematician',
+      active: true,
+      year: 1843,
+      interests: ['analytics', 'music', 'computing'],
+    },
+  },
+  {
+    id: 'project',
+    label: 'Project',
+    data: {
+      project: {
+        name: 'Fezcodex Studio',
+        version: '2.4.0',
+        theme: 'Daylight',
+        public: true,
+        stack: ['React', 'Vite', 'PIML'],
+      },
+    },
+  },
+  {
+    id: 'catalog',
+    label: 'Reading list',
+    data: {
+      books: [
+        {
+          title: 'The Design of Everyday Things',
+          author: 'Don Norman',
+          rating: 5,
+        },
+        {
+          title: 'The Elements of Typographic Style',
+          author: 'Robert Bringhurst',
+          rating: 5,
+        },
+      ],
+    },
+  },
+  {
+    id: 'config',
+    label: 'App config',
+    data: {
+      server: {
+        host: 'localhost',
+        port: 8080,
+        tls: false,
+      },
+      features: {
+        liveReload: true,
+        telemetry: null,
+        cacheTtlSeconds: 300,
+      },
+    },
+  },
+];
+
+function formatBytes(str) {
+  if (!str) return '0 B';
+  const bytes = new Blob([str]).size;
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+function countLines(str) {
+  if (!str) return 0;
+  return str.split(/\r?\n/).length;
+}
+
+function serializePreset(data, mode, jsonIndent) {
+  if (mode === 'json-to-piml') {
+    return JSON.stringify(data, null, 2);
+  }
+  try {
+    return piml.stringify(data).trimEnd();
+  } catch {
+    return JSON.stringify(data, null, jsonIndent);
+  }
+}
 
 function JsonPimlConverterPage() {
   const { addToast } = useToast();
-  const [jsonInput, setJsonInput] = useState('');
-  const [pimlInput, setPimlInput] = useState('');
-  const [output, setOutput] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
-  const [selectedFormat, setSelectedFormat] = useState('');
+  const [mode, setMode] = useState('json-to-piml'); // 'json-to-piml' | 'piml-to-json'
+  const [jsonIndent, setJsonIndent] = useState(2); // 2 | 4 | 0
+  const [input, setInput] = useState(() =>
+    JSON.stringify(PRESETS[0].data, null, 2),
+  );
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
 
-  const handleJsonToPiml = () => {
-    setSelectedFormat('PIML');
-    try {
-      const json = JSON.parse(jsonInput);
-      const pimlOutput = piml.stringify(json);
-      setOutput(pimlOutput);
-      setErrorMsg('');
-      addToast({
-        title: 'Conversion Success',
-        message: 'Data mapped to PIML structure.',
-        type: 'success',
-      });
-    } catch (error) {
-      addToast({
-        title: 'Parsing Error',
-        message: 'Input does not conform to JSON standards.',
-        type: 'error',
-      });
-      setOutput('');
-      setErrorMsg(error.toString());
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+  const conversion = useMemo(() => {
+    const trimmed = input.trim();
+    if (!trimmed) {
+      return { output: '', error: null, line: null, status: 'empty' };
     }
+
+    if (mode === 'json-to-piml') {
+      try {
+        const parsed = JSON.parse(input);
+        const pimlText = piml.stringify(parsed).trimEnd();
+        return { output: pimlText, error: null, line: null, status: 'valid' };
+      } catch (err) {
+        return {
+          output: '',
+          error: err?.message || 'Invalid JSON input.',
+          line: null,
+          status: 'error',
+        };
+      }
+    }
+
+    try {
+      const parsed = piml.parse(input);
+      const formatted =
+        jsonIndent === 0
+          ? JSON.stringify(parsed)
+          : JSON.stringify(parsed, null, jsonIndent);
+      return { output: formatted, error: null, line: null, status: 'valid' };
+    } catch (err) {
+      return {
+        output: '',
+        error: err?.message || 'Invalid PIML input.',
+        line: typeof err?.line === 'number' ? err.line : null,
+        status: 'error',
+      };
+    }
+  }, [input, mode, jsonIndent]);
+
+  const stats = useMemo(() => {
+    const inBytes = input ? new Blob([input]).size : 0;
+    const outBytes = conversion.output
+      ? new Blob([conversion.output]).size
+      : 0;
+    const deltaPct =
+      inBytes > 0 && outBytes > 0
+        ? Math.round(((outBytes - inBytes) / inBytes) * 100)
+        : null;
+    return {
+      inBytes,
+      outBytes,
+      inLines: countLines(input),
+      outLines: countLines(conversion.output),
+      deltaPct,
+    };
+  }, [input, conversion.output]);
+
+  const handleModeChange = (nextMode) => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
   };
 
-  const handlePimlToJson = () => {
-    setSelectedFormat('JSON');
-    try {
-      const jsonOutput = piml.parse(pimlInput);
-      setOutput(JSON.stringify(jsonOutput, null, 2));
-      setErrorMsg('');
+  const handleSwap = useCallback(() => {
+    const nextMode = mode === 'json-to-piml' ? 'piml-to-json' : 'json-to-piml';
+    if (conversion.status === 'valid' && conversion.output) {
+      setInput(conversion.output);
+      setMode(nextMode);
       addToast({
-        title: 'Conversion Success',
-        message: 'Data mapped to JSON structure.',
-        type: 'success',
-      });
-    } catch (error) {
-      addToast({
-        title: 'Parsing Error',
-        message: 'Input does not conform to PIML standards.',
-        type: 'error',
-      });
-      setOutput('');
-      setErrorMsg(error.toString());
-    }
-  };
-
-  const copyToClipboard = () => {
-    if (output) {
-      navigator.clipboard.writeText(output);
-      addToast({
-        title: 'Copied',
-        message: `${selectedFormat} payload stored in clipboard.`,
+        title: 'Swapped',
+        message: `Moved converted ${nextMode === 'piml-to-json' ? 'PIML' : 'JSON'} into the editor.`,
         duration: 2000,
       });
+    } else {
+      setMode(nextMode);
     }
+  }, [mode, conversion.status, conversion.output, addToast]);
+
+  const handleLoadPreset = (preset) => {
+    setInput(serializePreset(preset.data, mode, jsonIndent));
+    addToast({
+      title: 'Sample loaded',
+      message: `Loaded the "${preset.label}" example.`,
+      duration: 1800,
+    });
   };
 
+  const handleClear = () => {
+    setInput('');
+  };
+
+  const handleCopy = () => {
+    if (!conversion.output) return;
+    navigator.clipboard.writeText(conversion.output).then(() => {
+      setCopied(true);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
+      addToast({
+        title: 'Copied',
+        message: `${mode === 'json-to-piml' ? 'PIML' : 'JSON'} output copied to clipboard.`,
+        duration: 2000,
+      });
+    });
+  };
+
+  const handleDownload = () => {
+    if (!conversion.output) return;
+    const isPiml = mode === 'json-to-piml';
+    const mime = isPiml ? 'text/plain;charset=utf-8' : 'application/json;charset=utf-8';
+    const ext = isPiml ? 'piml' : 'json';
+    const blob = new Blob([conversion.output], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `converted.${ext}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    addToast({
+      title: 'Downloaded',
+      message: `Saved converted.${ext}.`,
+      duration: 2000,
+    });
+  };
+
+  const sourceLabel = mode === 'json-to-piml' ? 'JSON' : 'PIML';
+  const targetLabel = mode === 'json-to-piml' ? 'PIML' : 'JSON';
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="JSON - PIML | Fezcodex"
-        description="Bilateral conversion protocol between JSON and PIML data formats."
+        description="Convert back and forth between JSON and PIML right in your browser with live validation, sample presets, and file export."
         keywords={['Fezcodex', 'JSON', 'PIML', 'converter', 'data format']}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-20">
-          <Link
-            to="/apps"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="JSON - PIML"
-                slug="jpc"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Bilateral conversion protocol between JSON and PIML data
-                formats. Bridge structural gaps between different markup
-                standards.
-              </p>
-            </div>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-            <div className="bg-emerald-500/5 border border-emerald-500/20 p-4 rounded-sm max-w-xs">
-              <div className="flex items-start gap-3">
-                <WarningIcon
-                  size={20}
-                  className="text-emerald-500 shrink-0 mt-0.5"
-                />
-                <p className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider leading-relaxed">
-                  PIML protocol is in active development. Structural parity
-                  between JSON and PIML may vary.
-                </p>
-              </div>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">DATA · MARKUP CONVERTER</p>
+            <h1 className="std-title">JSON &amp; PIML converter</h1>
+            <p className="std-intro">
+              Translate between JSON and PIML live as you edit. Load a sample,
+              swap directions to check round-tripping, or download the result.
+            </p>
+          </div>
+
+          <div className="sapp-head-actions">
+            {conversion.status === 'valid' && (
+              <span className="sapp-chip sapp-chip-sage">
+                <CheckCircleIcon weight="fill" size={15} aria-hidden="true" />
+                Valid {sourceLabel}
+              </span>
+            )}
+            {conversion.status === 'error' && (
+              <span className="sapp-chip sapp-chip-terra">
+                <WarningCircleIcon weight="fill" size={15} aria-hidden="true" />
+                Syntax error
+              </span>
+            )}
+            {conversion.status === 'empty' && (
+              <span className="sapp-chip sapp-chip-neutral">
+                Waiting for input
+              </span>
+            )}
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Input Section */}
-          <div className="space-y-12">
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 rounded-sm group overflow-hidden">
-              <div className="absolute inset-0 opacity-5 pointer-events-none">
-                <GenerativeArt seed="JSON_INPUT" className="w-full h-full" />
+        <section
+          className="sapp-stage std-flow"
+          aria-label="Conversion controls and stats"
+        >
+          <StudioFlow />
+          <StudioShapes />
+
+          <div className="jpc-stage-top">
+            <div className="jpc-stage-controls">
+              <div className="sapp-tabs" role="group" aria-label="Direction">
+                <button
+                  type="button"
+                  className="sapp-tab"
+                  aria-pressed={mode === 'json-to-piml'}
+                  onClick={() => handleModeChange('json-to-piml')}
+                >
+                  JSON to PIML
+                </button>
+                <button
+                  type="button"
+                  className="sapp-tab"
+                  aria-pressed={mode === 'piml-to-json'}
+                  onClick={() => handleModeChange('piml-to-json')}
+                >
+                  PIML to JSON
+                </button>
               </div>
-              <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-6 flex items-center gap-2">
-                <CodeIcon weight="fill" className="text-emerald-500" />
-                JSON_Source
-              </h3>
-              <textarea
-                value={jsonInput}
-                onChange={(e) => setJsonInput(e.target.value)}
-                className="w-full h-64 bg-black/40 border border-white/5 p-4 font-mono text-sm text-gray-300 focus:border-emerald-500 focus:outline-none transition-all rounded-sm resize-none scrollbar-hide"
-                placeholder="Insert valid JSON payload..."
-              />
+
               <button
-                onClick={handleJsonToPiml}
-                className="mt-6 w-full py-4 bg-white text-black font-black uppercase tracking-[0.3em] hover:bg-emerald-400 transition-all text-sm flex items-center justify-center gap-3"
+                type="button"
+                className="sapp-btn-glass"
+                onClick={handleSwap}
+                title="Swap direction and feed valid output back into the editor"
               >
-                <ArrowsLeftRightIcon weight="bold" size={18} />
-                Translate to PIML
+                <ArrowsLeftRightIcon
+                  weight="bold"
+                  size={16}
+                  aria-hidden="true"
+                />
+                Swap
               </button>
             </div>
 
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 rounded-sm group overflow-hidden">
-              <div className="absolute inset-0 opacity-5 pointer-events-none">
-                <GenerativeArt seed="PIML_INPUT" className="w-full h-full" />
-              </div>
-              <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-6 flex items-center gap-2">
-                <CodeIcon weight="fill" className="text-emerald-500" />
-                PIML_Source
-              </h3>
-              <textarea
-                value={pimlInput}
-                onChange={(e) => setPimlInput(e.target.value)}
-                className="w-full h-64 bg-black/40 border border-white/5 p-4 font-mono text-sm text-gray-300 focus:border-emerald-500 focus:outline-none transition-all rounded-sm resize-none scrollbar-hide"
-                placeholder="Insert PIML character sequence..."
-              />
-              <button
-                onClick={handlePimlToJson}
-                className="mt-6 w-full py-4 bg-white text-black font-black uppercase tracking-[0.3em] hover:bg-emerald-400 transition-all text-sm flex items-center justify-center gap-3"
-              >
-                <ArrowsLeftRightIcon weight="bold" size={18} />
-                Translate to JSON
-              </button>
+            <div className="jpc-presets" aria-label="Sample presets">
+              <span className="jpc-presets-label">Samples</span>
+              {PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="sapp-btn-glass"
+                  onClick={() => handleLoadPreset(preset)}
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Results Section */}
-          <div className="space-y-12">
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 rounded-sm group overflow-hidden flex flex-col h-full">
-              <div className="absolute top-0 right-0 w-1 h-0 group-hover:h-full bg-emerald-500 transition-all duration-500" />
-              <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-6 flex items-center gap-2">
-                <CodeIcon weight="fill" className="text-emerald-500" />
-                Output_Buffer {selectedFormat && `:: ${selectedFormat}`}
-              </h3>
-              <textarea
-                value={output}
-                readOnly
-                className="flex-grow w-full bg-black/40 border border-white/5 p-4 font-mono text-sm text-emerald-400 focus:outline-none transition-all rounded-sm resize-none scrollbar-hide mb-6"
-                placeholder="Transmission output will appear here..."
-              />
+          <dl className="jpc-stage-stats">
+            <div>
+              <dt>{sourceLabel} size</dt>
+              <dd>{formatBytes(input)}</dd>
+            </div>
+            <div>
+              <dt>{targetLabel} size</dt>
+              <dd>{formatBytes(conversion.output)}</dd>
+            </div>
+            <div>
+              <dt>Size change</dt>
+              <dd
+                className={
+                  stats.deltaPct === null
+                    ? ''
+                    : stats.deltaPct < 0
+                      ? 'is-saved'
+                      : stats.deltaPct > 0
+                        ? 'is-larger'
+                        : ''
+                }
+              >
+                {stats.deltaPct === null
+                  ? '—'
+                  : stats.deltaPct === 0
+                    ? '0%'
+                    : `${stats.deltaPct > 0 ? '+' : ''}${stats.deltaPct}%`}
+              </dd>
+            </div>
+            <div>
+              <dt>Lines (in / out)</dt>
+              <dd>
+                {stats.inLines} / {stats.outLines}
+              </dd>
+            </div>
+          </dl>
+        </section>
 
-              <AnimatePresence>
-                {errorMsg && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="mb-6 p-4 border border-rose-500/20 bg-rose-500/5 text-rose-400 font-mono text-[10px] uppercase tracking-widest flex items-center gap-3"
-                  >
-                    <XCircleIcon size={16} weight="bold" />
-                    <span>{errorMsg}</span>
-                  </motion.div>
+        {conversion.error && (
+          <div className="jpc-error-banner" role="alert">
+            <WarningCircleIcon weight="fill" size={20} aria-hidden="true" />
+            <div>
+              <p className="jpc-error-title">
+                Could not parse {sourceLabel}
+                {conversion.line ? ` (line ${conversion.line})` : ''}
+              </p>
+              <p className="jpc-error-detail">{conversion.error}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="sapp-grid-even jpc-workspace">
+          <section className="sapp-card jpc-editor-card">
+            <div className="sapp-card-head">
+              <h2>{sourceLabel} input</h2>
+              <div className="jpc-card-actions">
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={handleClear}
+                  disabled={!input}
+                >
+                  <TrashIcon weight="bold" size={14} aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              className="sapp-textarea is-mono jpc-textarea"
+              spellCheck={false}
+              aria-label={`${sourceLabel} input`}
+              placeholder={
+                mode === 'json-to-piml'
+                  ? 'Paste or type valid JSON here...'
+                  : 'Paste or type PIML markup here...'
+              }
+            />
+
+            <div className="jpc-card-foot">
+              <span>
+                {stats.inLines} {stats.inLines === 1 ? 'line' : 'lines'} ·{' '}
+                {input.length} chars
+              </span>
+              <span>Updates live as you type</span>
+            </div>
+          </section>
+
+          <section className="sapp-card jpc-editor-card">
+            <div className="sapp-card-head">
+              <h2>{targetLabel} output</h2>
+              <div className="jpc-card-actions">
+                {mode === 'piml-to-json' && (
+                  <div className="sapp-tabs" role="group" aria-label="JSON indentation">
+                    {[
+                      { label: '2 sp', value: 2 },
+                      { label: '4 sp', value: 4 },
+                      { label: 'Min', value: 0 },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className="sapp-tab"
+                        aria-pressed={jsonIndent === opt.value}
+                        onClick={() => setJsonIndent(opt.value)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 )}
-              </AnimatePresence>
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={handleCopy}
+                  disabled={!conversion.output}
+                >
+                  {copied ? (
+                    <>
+                      <CheckIcon weight="bold" size={14} aria-hidden="true" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <CopySimpleIcon
+                        weight="bold"
+                        size={14}
+                        aria-hidden="true"
+                      />
+                      Copy
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={handleDownload}
+                  disabled={!conversion.output}
+                >
+                  <DownloadSimpleIcon
+                    weight="bold"
+                    size={14}
+                    aria-hidden="true"
+                  />
+                  Download
+                </button>
+              </div>
+            </div>
 
+            <pre
+              className={`jpc-output${conversion.output ? '' : ' is-empty'}`}
+              aria-live="polite"
+            >
+              {conversion.output ||
+                (conversion.error
+                  ? 'Fix the syntax error on the left to see the converted output.'
+                  : 'Converted output will appear here automatically.')}
+            </pre>
+
+            <div className="jpc-card-foot">
+              <span>
+                {stats.outLines} {stats.outLines === 1 ? 'line' : 'lines'} ·{' '}
+                {conversion.output.length} chars
+              </span>
               <button
-                onClick={copyToClipboard}
-                disabled={!output}
-                className="w-full py-4 border border-white/10 text-gray-500 hover:text-white hover:border-white hover:bg-white/5 transition-all font-mono uppercase tracking-widest text-xs flex items-center justify-center gap-3 disabled:opacity-20 disabled:cursor-not-allowed"
+                type="button"
+                className="sapp-btn-sm"
+                onClick={handleSwap}
+                disabled={!conversion.output}
               >
-                <CopySimpleIcon weight="bold" size={18} />
-                Stage to Clipboard
+                <ArrowsLeftRightIcon
+                  weight="bold"
+                  size={13}
+                  aria-hidden="true"
+                />
+                Use as input
               </button>
             </div>
-          </div>
+          </section>
+        </div>
+
+        <div className="sapp-bar jpc-note-bar">
+          <p className="jpc-note-text">
+            <InfoIcon
+              weight="bold"
+              size={16}
+              aria-hidden="true"
+              style={{ verticalAlign: '-3px', marginRight: '8px' }}
+            />
+            PIML (Parenthesis Indented Markup Language) is actively evolving.
+            Everything converts locally in your browser—nothing leaves your
+            device.
+          </p>
+          <span className="sapp-chip sapp-chip-neutral">PIML v1.2 · Local</span>
         </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 }
 

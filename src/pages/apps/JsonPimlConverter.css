@@ -1,0 +1,176 @@
+/* App-specific layout extensions for JSON <-> PIML Converter (Studio Daylight) */
+
+.jpc-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.jpc-stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.jpc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.jpc-presets-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  margin-right: 2px;
+}
+
+.jpc-stage-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.jpc-stage-stats > div {
+  background: #ffffffc8;
+  border-radius: 16px;
+  padding: 12px 15px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.jpc-stage-stats dt {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--std-muted);
+}
+
+.jpc-stage-stats dd {
+  margin: 2px 0 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.jpc-stage-stats dd.is-saved {
+  color: var(--std-accent);
+}
+
+.jpc-stage-stats dd.is-larger {
+  color: var(--std-copper);
+}
+
+.jpc-workspace {
+  margin-top: 16px;
+}
+
+.jpc-editor-card {
+  min-height: 460px;
+}
+
+.jpc-textarea {
+  flex: 1 1 auto;
+  min-height: 320px;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.jpc-output {
+  flex: 1 1 auto;
+  min-height: 320px;
+  margin: 0;
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow: auto;
+  white-space: pre;
+  box-shadow: inset 0 0 0 1px #16130f10;
+}
+
+.jpc-output.is-empty {
+  color: var(--std-muted);
+  white-space: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px;
+  font-family: 'Studio Inter', system-ui, sans-serif;
+}
+
+.jpc-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.jpc-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.jpc-error-banner {
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+  box-shadow: inset 0 0 0 1px #c9644233;
+}
+
+.jpc-error-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.jpc-error-title {
+  margin: 0 0 2px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.jpc-error-detail {
+  margin: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.jpc-note-bar {
+  margin-top: 16px;
+}
+
+.jpc-note-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 720px) {
+  .jpc-stage-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
