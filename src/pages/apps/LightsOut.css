@@ -1,0 +1,248 @@
+/* Lights Out — Studio (Daylight) app styles. Extends StudioApp.css & Studio.css (--std-*). */
+
+.lo-stage {
+  align-items: center;
+  min-height: 540px;
+  justify-content: space-between;
+}
+
+.lo-stage-bar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lo-board-shell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: auto 0;
+}
+
+.lo-board {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 26px;
+  background: #ffffffc8;
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 24px 48px -32px #16130f55;
+  width: min(100%, 440px);
+}
+
+.lo-board.is-7 {
+  gap: 6px;
+  padding: 12px;
+  width: min(100%, 468px);
+}
+
+.lo-board.is-3 {
+  gap: 14px;
+  padding: 20px;
+  width: min(100%, 360px);
+}
+
+.lo-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: var(--std-sunken);
+  color: #9b9288;
+  box-shadow:
+    inset 0 0 0 1px #16130f12,
+    inset 0 2px 4px #16130f0a;
+  transition:
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+
+.lo-board.is-7 .lo-tile {
+  border-radius: 11px;
+}
+
+.lo-board.is-3 .lo-tile {
+  border-radius: 20px;
+}
+
+.lo-tile:hover:not(:disabled) {
+  background: #e9e4da;
+  transform: translateY(-1px);
+}
+
+.lo-tile:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.lo-tile.is-lit {
+  background: linear-gradient(145deg, #ecc46b 0%, var(--std-brass) 45%, var(--std-terra) 100%);
+  color: var(--std-fg);
+  box-shadow:
+    inset 0 1px 0 #ffffff88,
+    0 10px 22px -10px #c9644299,
+    0 0 0 1px #c9644233;
+}
+
+.lo-tile.is-lit:hover:not(:disabled) {
+  background: linear-gradient(145deg, #f0cb78 0%, #e7bc63 45%, #d16d4b 100%);
+  transform: translateY(-2px);
+}
+
+.lo-tile.is-hint {
+  box-shadow:
+    0 0 0 3px var(--std-accent),
+    0 0 0 6px var(--std-accent-soft);
+  animation: lo-hint-pulse 1.3s ease-in-out infinite;
+}
+
+.lo-tile.is-lit.is-hint {
+  box-shadow:
+    inset 0 1px 0 #ffffff88,
+    0 0 0 3px var(--std-fg),
+    0 0 0 6px #ffffffcc;
+}
+
+@keyframes lo-hint-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.lo-tile:disabled {
+  cursor: default;
+}
+
+.lo-tile-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.32;
+}
+
+.lo-tile-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--std-accent);
+}
+
+.lo-tile.is-lit .lo-tile-badge {
+  background: var(--std-fg);
+}
+
+.lo-victory {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: #fffffff0;
+  box-shadow: inset 0 0 0 1px #3f7a5c38;
+}
+
+.lo-victory-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lo-victory-title {
+  margin: 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  color: #28543d;
+}
+
+.lo-victory-sub {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+}
+
+.lo-stage-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.lo-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lo-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--std-muted);
+  line-height: 1.45;
+}
+
+.lo-rule-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+
+.lo-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.lo-keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lo-tile,
+  .lo-tile.is-hint {
+    animation: none;
+    transition: none;
+  }
+}
