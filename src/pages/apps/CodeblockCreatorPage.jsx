@@ -5,7 +5,12 @@ import {
   DownloadSimpleIcon,
   CodeIcon,
   PaletteIcon,
-  FileCodeIcon,
+  SlidersHorizontalIcon,
+  CopySimpleIcon,
+  CheckIcon,
+  SparkleIcon,
+  SunIcon,
+  MoonIcon,
 } from '@phosphor-icons/react';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-javascript';
@@ -36,12 +41,48 @@ import {
 } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 import Seo from '../../components/Seo';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
 import { useToast } from '../../hooks/useToast';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
-import CustomDropdown from '../../components/CustomDropdown';
-import CustomSlider from '../../components/CustomSlider';
+import '../../styles/StudioApp.css';
+import './CodeblockCreator.css';
+
+// Custom Studio (Daylight) syntax theme tuned to the warm Studio palette
+const studioDaylightTheme = {
+  'pre[class*="language-"]': { background: '#faf9f6', color: '#16130f' },
+  'code[class*="language-"]': { background: '#faf9f6', color: '#16130f' },
+  comment: { color: '#7a7269' },
+  prolog: { color: '#7a7269' },
+  doctype: { color: '#7a7269' },
+  cdata: { color: '#7a7269' },
+  punctuation: { color: '#6c655d' },
+  property: { color: '#365c97' },
+  tag: { color: '#c96442' },
+  boolean: { color: '#a4462a' },
+  number: { color: '#a4462a' },
+  constant: { color: '#a4462a' },
+  symbol: { color: '#a4462a' },
+  selector: { color: '#3f7a5c' },
+  'attr-name': { color: '#83601c' },
+  string: { color: '#2f6d4f' },
+  char: { color: '#2f6d4f' },
+  builtin: { color: '#365c97' },
+  operator: { color: '#6c655d' },
+  entity: { color: '#83601c' },
+  url: { color: '#365c97' },
+  atrule: { color: '#c96442' },
+  'attr-value': { color: '#2f6d4f' },
+  keyword: { color: '#b8502e' },
+  function: { color: '#365c97' },
+  'class-name': { color: '#77518b' },
+  regex: { color: '#9d4660' },
+  important: { color: '#b8502e' },
+  variable: { color: '#16130f' },
+};
 
 const themes = {
+  'Studio Daylight': studioDaylightTheme,
   'Atom Dark': atomDark,
   Dracula: dracula,
   'VS Code Dark': vscDarkPlus,
@@ -50,6 +91,8 @@ const themes = {
   'One Dark': oneDark,
   'Synthwave 84': synthwave84,
 };
+
+const LIGHT_THEMES = new Set(['Studio Daylight']);
 
 const languages = [
   'javascript',
@@ -70,15 +113,19 @@ const languages = [
 ];
 
 const backgrounds = [
-  { name: 'Midnight', value: ['#312e81', '#111827', '#000000'] }, // indigo-900, gray-900, black
-  { name: 'Emerald', value: ['#064e3b', '#134e4a', '#000000'] }, // emerald-900, teal-900, black
-  { name: 'Rose', value: ['#881337', '#831843', '#000000'] }, // rose-900, pink-900, black
-  { name: 'Cyber', value: ['#06b6d4', '#3b82f6', '#6366f1'] }, // cyan-500, blue-500, indigo-500
-  { name: 'Sunset', value: ['#fb923c', '#ec4899', '#9333ea'] }, // orange-400, pink-500, purple-600
+  { name: 'Studio Daylight', value: ['#dcebe1', '#f7dfd3', '#f6e9cc'] },
+  { name: 'Warm Sand', value: ['#f2f0eb', '#e8dfd1', '#f7dfd3'] },
+  { name: 'Sage Field', value: ['#dcebe1', '#b8d7c5', '#e7efe9'] },
+  { name: 'Midnight', value: ['#312e81', '#111827', '#000000'] },
+  { name: 'Emerald', value: ['#064e3b', '#134e4a', '#000000'] },
+  { name: 'Rose', value: ['#881337', '#831843', '#000000'] },
+  { name: 'Cyber', value: ['#06b6d4', '#3b82f6', '#6366f1'] },
+  { name: 'Sunset', value: ['#fb923c', '#ec4899', '#9333ea'] },
   { name: 'Solid Black', value: ['#050505', '#050505', '#050505'] },
 ];
 
 const fonts = [
+  'IBM Plex Mono',
   'JetBrains Mono',
   'Fira Code',
   'Source Code Pro',
@@ -88,30 +135,77 @@ const fonts = [
   'Courier New',
 ];
 
+const SAMPLE_SNIPPETS = [
+  {
+    id: 'welcome',
+    label: 'JavaScript',
+    language: 'javascript',
+    fileName: 'script.js',
+    code: `const greeting = "Hello, Fezcodex!";\n\nfunction welcome() {\n  console.log(greeting);\n  return true;\n}`,
+  },
+  {
+    id: 'react',
+    label: 'React Hook',
+    language: 'jsx',
+    fileName: 'useDebounce.jsx',
+    code: `import { useEffect, useState } from 'react';\n\nexport function useDebounce(value, delay = 250) {\n  const [debounced, setDebounced] = useState(value);\n\n  useEffect(() => {\n    const id = setTimeout(() => setDebounced(value), delay);\n    return () => clearTimeout(id);\n  }, [value, delay]);\n\n  return debounced;\n}`,
+  },
+  {
+    id: 'python',
+    label: 'Python',
+    language: 'python',
+    fileName: 'palette.py',
+    code: `from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Swatch:\n    name: str\n    hex_code: str\n\ndef daylight_palette() -> list[Swatch]:\n    return [\n        Swatch("Paper", "#faf9f6"),\n        Swatch("Sage", "#3f7a5c"),\n        Swatch("Terracotta", "#c96442"),\n    ]`,
+  },
+  {
+    id: 'rust',
+    label: 'Rust',
+    language: 'rust',
+    fileName: 'tempo.rs',
+    code: `pub fn classify_bpm(bpm: u16) -> &'static str {\n    match bpm {\n        0..=59 => "Largo",\n        60..=75 => "Adagio",\n        76..=107 => "Andante",\n        108..=119 => "Moderato",\n        _ => "Allegro",\n    }\n}`,
+  },
+  {
+    id: 'sql',
+    label: 'SQL',
+    language: 'sql',
+    fileName: 'analytics.sql',
+    code: `SELECT\n  category,\n  COUNT(*) AS total_apps,\n  MAX(updated_at) AS latest_release\nFROM studio_apps\nWHERE published = true\nGROUP BY category\nORDER BY total_apps DESC;`,
+  },
+  {
+    id: 'css',
+    label: 'CSS Tokens',
+    language: 'css',
+    fileName: 'daylight.css',
+    code: `:root {\n  --paper: #faf9f6;\n  --ink: #16130f;\n  --sage: #3f7a5c;\n  --terracotta: #c96442;\n}\n\n.card {\n  background: #ffffff;\n  border-radius: 24px;\n}`,
+  },
+];
+
 const CodeblockCreatorPage = () => {
   const { addToast } = useToast();
   const canvasRef = useRef(null);
+  const copyTimerRef = useRef(null);
 
-  // State
-  const [code, setCode] = useState(
-    `const greeting = "Hello, Fezcodex!";\n\nfunction welcome() {\n  console.log(greeting);\n  return true;\n}`,
-  );
-  const [language, setLanguage] = useState('javascript');
-  const [themeName, setThemeName] = useState('Atom Dark');
-  const [fontFamily, setFontFamily] = useState('JetBrains Mono');
-  const [fileName, setFileName] = useState('script.js');
+  // State — starts with the signature Studio Daylight window preset
+  const [code, setCode] = useState(SAMPLE_SNIPPETS[0].code);
+  const [language, setLanguage] = useState(SAMPLE_SNIPPETS[0].language);
+  const [themeName, setThemeName] = useState('Studio Daylight');
+  const [fontFamily, setFontFamily] = useState('IBM Plex Mono');
+  const [fileName, setFileName] = useState(SAMPLE_SNIPPETS[0].fileName);
   const [background, setBackground] = useState(backgrounds[0]);
-  const [paddingX, setPaddingX] = useState(64);
-  const [paddingY, setPaddingY] = useState(64);
-  const [borderRadius, setBorderRadius] = useState(12);
+  const [paddingX, setPaddingX] = useState(56);
+  const [paddingY, setPaddingY] = useState(48);
+  const [borderRadius, setBorderRadius] = useState(16);
   const [showWindowControls, setShowWindowControls] = useState(true);
   const [showBackground, setShowBackground] = useState(true);
   const [showLineNumbers, setShowLineNumbers] = useState(true);
+  const [copiedPng, setCopiedPng] = useState(false);
 
   // Constants
   const fontScale = 2; // Internal scaling for sharpness
   const baseFontSize = 14;
-  const lineHeight = 1.5;
+  const lineHeight = 1.55;
+
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
 
   const getThemeBackground = useCallback((name) => {
     const theme = themes[name];
@@ -120,8 +214,9 @@ const CodeblockCreatorPage = () => {
       theme['code[class*="language-"]']?.background;
     if (bg && bg !== 'inherit') return bg;
 
-    // Explicit fallbacks for known themes if detection fails or returns 'inherit'
     switch (name) {
+      case 'Studio Daylight':
+        return '#faf9f6';
       case 'Dracula':
         return '#282a36';
       case 'Nord':
@@ -143,6 +238,7 @@ const CodeblockCreatorPage = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const isLight = LIGHT_THEMES.has(themeName);
 
     // 1. Calculate Content Dimensions
     const activeTheme = themes[themeName];
@@ -158,9 +254,8 @@ const CodeblockCreatorPage = () => {
     // Line Numbers Logic
     const lines = code.split('\n');
     const lineCount = lines.length;
-    // Calculate gutter width based on max digits
     const gutterWidth = showLineNumbers
-      ? ctx.measureText(lineCount.toString()).width + 40 * fontScale // Extra padding for visual separation
+      ? ctx.measureText(lineCount.toString()).width + 40 * fontScale
       : 0;
 
     const metrics = measureTokens(
@@ -175,7 +270,7 @@ const CodeblockCreatorPage = () => {
       metrics.width + gutterWidth + paddingX * fontScale * 2,
     );
     const contentHeight =
-      metrics.height + paddingY * fontScale * 2 + 40 * fontScale; // + header height
+      metrics.height + paddingY * fontScale * 2 + 44 * fontScale;
 
     // Canvas Size
     const outerPaddingX = showBackground ? paddingX * fontScale : 0;
@@ -186,7 +281,6 @@ const CodeblockCreatorPage = () => {
     canvas.width = totalWidth;
     canvas.height = totalHeight;
 
-    // Clear
     ctx.clearRect(0, 0, totalWidth, totalHeight);
 
     // 2. Draw Background
@@ -206,12 +300,12 @@ const CodeblockCreatorPage = () => {
     const windowH = contentHeight;
     const radius = borderRadius * fontScale;
 
-    // Shadow
-    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowColor = isLight
+      ? 'rgba(22, 19, 15, 0.16)'
+      : 'rgba(0, 0, 0, 0.5)';
     ctx.shadowBlur = 40 * fontScale;
     ctx.shadowOffsetY = 20 * fontScale;
 
-    // Background
     ctx.fillStyle = getThemeBackground(themeName);
     roundRect(ctx, windowX, windowY, windowW, windowH, radius);
     ctx.fill();
@@ -220,40 +314,61 @@ const CodeblockCreatorPage = () => {
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
 
+    // Subtle window outline for crisp edge on light themes
+    ctx.strokeStyle = isLight
+      ? 'rgba(22, 19, 15, 0.1)'
+      : 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 1 * fontScale;
+    roundRect(ctx, windowX, windowY, windowW, windowH, radius);
+    ctx.stroke();
+
     // Clip
     ctx.save();
     roundRect(ctx, windowX, windowY, windowW, windowH, radius);
     ctx.clip();
 
     // 4. Draw Header
-    const headerH = 40 * fontScale;
-    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    const headerH = 44 * fontScale;
+    ctx.fillStyle = isLight
+      ? 'rgba(22, 19, 15, 0.035)'
+      : 'rgba(0, 0, 0, 0.22)';
     ctx.fillRect(windowX, windowY, windowW, headerH);
 
     // Border bottom
-    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.strokeStyle = isLight
+      ? 'rgba(22, 19, 15, 0.08)'
+      : 'rgba(255, 255, 255, 0.1)';
     ctx.lineWidth = 1 * fontScale;
     ctx.beginPath();
     ctx.moveTo(windowX, windowY + headerH);
     ctx.lineTo(windowX + windowW, windowY + headerH);
     ctx.stroke();
 
-    // Controls
+    // Window Controls
     if (showWindowControls) {
       const dotY = windowY + headerH / 2;
-      const dotStart = windowX + 20 * fontScale;
+      const dotStart = windowX + 22 * fontScale;
       const dotGap = 20 * fontScale;
       const dotRadius = 6 * fontScale;
 
-      drawCircle(ctx, dotStart, dotY, dotRadius, '#ff5f56'); // Red
-      drawCircle(ctx, dotStart + dotGap, dotY, dotRadius, '#ffbd2e'); // Yellow
-      drawCircle(ctx, dotStart + dotGap * 2, dotY, dotRadius, '#27c93f'); // Green
+      if (isLight) {
+        // Warm Studio Daylight window dots
+        drawCircle(ctx, dotStart, dotY, dotRadius, '#c96442');
+        drawCircle(ctx, dotStart + dotGap, dotY, dotRadius, '#e3b65b');
+        drawCircle(ctx, dotStart + dotGap * 2, dotY, dotRadius, '#3f7a5c');
+      } else {
+        drawCircle(ctx, dotStart, dotY, dotRadius, '#ff5f56');
+        drawCircle(ctx, dotStart + dotGap, dotY, dotRadius, '#ffbd2e');
+        drawCircle(ctx, dotStart + dotGap * 2, dotY, dotRadius, '#27c93f');
+      }
     }
 
     // Filename
     if (fileName) {
-      ctx.fillStyle = 'rgba(255,255,255,0.5)';
-      ctx.font = `${12 * fontScale}px ${currentFont}`;
+      ctx.fillStyle = isLight
+        ? 'rgba(22, 19, 15, 0.58)'
+        : 'rgba(255, 255, 255, 0.55)';
+      ctx.font = `500 ${12 * fontScale}px ${currentFont}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(fileName, windowX + windowW / 2, windowY + headerH / 2);
@@ -262,16 +377,17 @@ const CodeblockCreatorPage = () => {
     // 5. Draw Content (Line Numbers + Code)
     const startY = windowY + headerH + paddingY * fontScale;
 
-    // Draw Line Numbers
     if (showLineNumbers) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.fillStyle = isLight
+        ? 'rgba(22, 19, 15, 0.34)'
+        : 'rgba(255, 255, 255, 0.3)';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
       ctx.font = `${baseFontSize * fontScale}px ${currentFont}`;
 
       let numY = startY;
       const numX =
-        windowX + paddingX * fontScale + gutterWidth - 20 * fontScale; // Right align with some padding
+        windowX + paddingX * fontScale + gutterWidth - 20 * fontScale;
 
       for (let i = 1; i <= lineCount; i++) {
         ctx.fillText(i.toString(), numX, numY);
@@ -306,35 +422,94 @@ const CodeblockCreatorPage = () => {
   ]);
 
   useEffect(() => {
-    renderCanvas();
+    document.fonts.ready.then(() => {
+      renderCanvas();
+    });
   }, [renderCanvas]);
+
+  const applyStudioDaylightPreset = () => {
+    setThemeName('Studio Daylight');
+    setBackground(backgrounds[0]);
+    setShowBackground(true);
+    setShowWindowControls(true);
+    setBorderRadius(16);
+    setPaddingX(56);
+    setPaddingY(48);
+  };
+
+  const applyDarkStudioPreset = () => {
+    setThemeName('Atom Dark');
+    setBackground(backgrounds[3]); // Midnight
+    setShowBackground(true);
+    setShowWindowControls(true);
+    setBorderRadius(14);
+    setPaddingX(64);
+    setPaddingY(56);
+  };
+
+  const loadSnippet = (snippet) => {
+    setCode(snippet.code);
+    setLanguage(snippet.language);
+    setFileName(snippet.fileName);
+  };
 
   const handleDownload = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const link = document.createElement('a');
-    link.download = `codeblock-${Date.now()}.png`;
+    const cleanName = (fileName || 'codeblock').replace(/[^a-z0-9.-]/gi, '_');
+    link.download = `${cleanName}-${Date.now()}.png`;
     link.href = canvas.toDataURL('image/png', 1.0);
     link.click();
-    addToast({ title: 'Success', message: 'Canvas snapshot exported.' });
+    addToast({
+      title: 'PNG downloaded',
+      message: 'High-resolution code snapshot saved.',
+    });
   };
 
-  const glassInputClass =
-    'w-full bg-black/40 border border-white/10 rounded-sm p-3 font-mono text-sm text-gray-300 focus:border-emerald-500/50 outline-none transition-colors';
+  const handleCopyPng = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-  const languageOptions = languages.map((lang) => ({
-    label: lang.toUpperCase(),
-    value: lang,
-  }));
-  const themeOptions = Object.keys(themes).map((t) => ({ label: t, value: t }));
-  const backgroundOptions = backgrounds.map((bg) => ({
-    label: bg.name,
-    value: bg.name,
-  }));
-  const fontOptions = fonts.map((f) => ({ label: f, value: f }));
+    if (
+      typeof ClipboardItem === 'undefined' ||
+      !navigator.clipboard ||
+      !navigator.clipboard.write
+    ) {
+      addToast({
+        title: 'Clipboard image unsupported',
+        message: 'Use Download PNG in this browser.',
+      });
+      return;
+    }
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      navigator.clipboard
+        .write([new ClipboardItem({ 'image/png': blob })])
+        .then(() => {
+          setCopiedPng(true);
+          clearTimeout(copyTimerRef.current);
+          copyTimerRef.current = setTimeout(() => setCopiedPng(false), 1800);
+          addToast({
+            title: 'Image copied',
+            message: 'PNG snapshot copied to clipboard.',
+          });
+        })
+        .catch(() => {
+          addToast({
+            title: 'Copy blocked',
+            message: 'Browser prevented clipboard write. Try Download PNG.',
+          });
+        });
+    }, 'image/png');
+  };
+
+  const isDaylightActive =
+    themeName === 'Studio Daylight' && background.name === 'Studio Daylight';
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Codeblock Creator | Fezcodex"
         description="Create aesthetic code snapshots for social media and documentation."
@@ -346,222 +521,365 @@ const CodeblockCreatorPage = () => {
           'fezcodex',
         ]}
       />
-      <div className="mx-auto max-w-[1600px] px-6 py-24 md:px-12">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon
-              weight="bold"
-              className="transition-transform group-hover:-translate-x-1"
-            />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="Codeblock Creator"
-                slug="code"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Render syntax-highlighted code into high-fidelity canvas
-                artifacts.
-              </p>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">DEVELOPER · CODE SNAPSHOTS</p>
+            <h1 className="std-title">Codeblock creator</h1>
+            <p className="std-intro">
+              Turn code snippets into crisp, shareable PNGs with syntax
+              highlighting, warm Daylight or dark editor themes, and custom
+              window framing.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={handleCopyPng}
+            >
+              {copiedPng ? (
+                <>
+                  <CheckIcon weight="bold" size={16} aria-hidden="true" />
+                  PNG copied
+                </>
+              ) : (
+                <>
+                  <CopySimpleIcon weight="bold" size={16} aria-hidden="true" />
+                  Copy PNG
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-main"
+              onClick={handleDownload}
+            >
+              <DownloadSimpleIcon weight="bold" size={18} aria-hidden="true" />
+              Download PNG
+            </button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Controls Sidebar */}
-          <div className="lg:col-span-3 space-y-6">
-            <div className="border border-white/10 bg-white/[0.02] p-6 space-y-6 rounded-sm">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                <CodeIcon weight="fill" />
-                Code_Input
-              </h3>
-              <div className="space-y-4">
+        <div className="sapp-grid-sidebar">
+          {/* LEFT: Controls Sidebar */}
+          <div className="sapp-stack">
+            {/* Code Input Card */}
+            <section className="sapp-card" aria-labelledby="cbc-input-title">
+              <div className="sapp-card-head">
+                <h2 id="cbc-input-title">Source code</h2>
+                <CodeIcon
+                  size={18}
+                  weight="bold"
+                  color="var(--std-muted)"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="cbc-field">
+                <span className="sapp-label">Quick sample snippets</span>
+                <div className="cbc-snippet-bar">
+                  {SAMPLE_SNIPPETS.map((snippet) => (
+                    <button
+                      key={snippet.id}
+                      type="button"
+                      className={`sapp-pill${code === snippet.code && language === snippet.language ? ' is-active' : ''}`}
+                      onClick={() => loadSnippet(snippet)}
+                    >
+                      {snippet.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="cbc-field">
+                <label className="sapp-label" htmlFor="cbc-code-input">
+                  Code
+                </label>
                 <textarea
+                  id="cbc-code-input"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   rows={8}
-                  className={`${glassInputClass} resize-y`}
+                  className="sapp-textarea is-mono cbc-textarea"
                   placeholder="// Paste your code here..."
+                  spellCheck={false}
                 />
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-600 uppercase">
+              </div>
+
+              <div className="cbc-two-col">
+                <div className="cbc-field">
+                  <label className="sapp-label" htmlFor="cbc-language">
                     Language
                   </label>
-                  <CustomDropdown
-                    fullWidth
-                    options={languageOptions}
+                  <select
+                    id="cbc-language"
+                    className="sapp-select"
                     value={language}
-                    onChange={setLanguage}
-                    variant="brutalist"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="border border-white/10 bg-white/[0.02] p-6 space-y-6 rounded-sm">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                <PaletteIcon weight="fill" />
-                Visual_Style
-              </h3>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-600 uppercase">
-                    Theme
-                  </label>
-                  <CustomDropdown
-                    fullWidth
-                    options={themeOptions}
-                    value={themeName}
-                    onChange={setThemeName}
-                    variant="brutalist"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-600 uppercase">
-                    Font Family
-                  </label>
-                  <CustomDropdown
-                    fullWidth
-                    options={fontOptions}
-                    value={fontFamily}
-                    onChange={setFontFamily}
-                    variant="brutalist"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-600 uppercase">
-                    Background
-                  </label>
-                  <CustomDropdown
-                    fullWidth
-                    options={backgroundOptions}
-                    value={background.name}
-                    onChange={(val) =>
-                      setBackground(backgrounds.find((b) => b.name === val))
-                    }
-                    variant="brutalist"
-                  />
-                  <button
-                    onClick={() => setShowBackground(!showBackground)}
-                    className={`w-full mt-2 py-2 px-3 rounded-sm border transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-between ${
-                      showBackground
-                        ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
-                        : 'bg-black/20 border-white/10 text-gray-500'
-                    }`}
+                    onChange={(e) => setLanguage(e.target.value)}
                   >
-                    <span>Show Background</span>
-                    <span>{showBackground ? '[ ON ]' : '[ OFF ]'}</span>
-                  </button>
+                    {languages.map((lang) => (
+                      <option key={lang} value={lang}>
+                        {lang.toUpperCase()}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </div>
-            </div>
 
-            <div className="border border-white/10 bg-white/[0.02] p-6 space-y-6 rounded-sm">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                <FileCodeIcon weight="fill" />
-                Window_Props
-              </h3>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-[9px] font-mono text-gray-600 uppercase">
+                <div className="cbc-field">
+                  <label className="sapp-label" htmlFor="cbc-filename">
                     Filename
                   </label>
                   <input
+                    id="cbc-filename"
                     type="text"
                     value={fileName}
                     onChange={(e) => setFileName(e.target.value)}
-                    className={glassInputClass}
-                    placeholder="filename.ext"
+                    className="sapp-input is-mono"
+                    placeholder="index.js"
                   />
                 </div>
-                <div className="space-y-2">
-                  <CustomSlider
-                    label="Border Radius"
-                    value={borderRadius}
-                    min={0}
-                    max={32}
-                    onChange={setBorderRadius}
-                    variant="brutalist"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <CustomSlider
-                    label="Padding X"
-                    value={paddingX}
-                    min={32}
-                    max={128}
-                    step={8}
-                    onChange={setPaddingX}
-                    variant="brutalist"
-                  />
-                  <CustomSlider
-                    label="Padding Y"
-                    value={paddingY}
-                    min={32}
-                    max={128}
-                    step={8}
-                    onChange={setPaddingY}
-                    variant="brutalist"
-                  />
-                </div>
-                <button
-                  onClick={() => setShowLineNumbers(!showLineNumbers)}
-                  className={`w-full py-3 px-4 rounded-sm border transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-between ${
-                    showLineNumbers
-                      ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
-                      : 'bg-black/20 border-white/10 text-gray-500'
-                  }`}
-                >
-                  <span>Line Numbers</span>
-                  <span>{showLineNumbers ? '[ ON ]' : '[ OFF ]'}</span>
-                </button>
-                <button
-                  onClick={() => setShowWindowControls(!showWindowControls)}
-                  className={`w-full py-3 px-4 rounded-sm border transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-between ${
-                    showWindowControls
-                      ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
-                      : 'bg-black/20 border-white/10 text-gray-500'
-                  }`}
-                >
-                  <span>Window Controls</span>
-                  <span>{showWindowControls ? '[ ON ]' : '[ OFF ]'}</span>
-                </button>
               </div>
-            </div>
+            </section>
 
-            <button
-              onClick={handleDownload}
-              className="w-full py-4 bg-white text-black hover:bg-emerald-400 transition-all font-mono text-sm font-black uppercase tracking-widest flex items-center justify-center gap-3 rounded-sm shadow-lg hover:shadow-emerald-500/20"
-            >
-              <DownloadSimpleIcon size={20} weight="bold" />
-              <span>Export Canvas PNG</span>
-            </button>
+            {/* Theme & Backdrop Card */}
+            <section className="sapp-card" aria-labelledby="cbc-style-title">
+              <div className="sapp-card-head">
+                <h2 id="cbc-style-title">Style & backdrop</h2>
+                <PaletteIcon
+                  size={18}
+                  weight="bold"
+                  color="var(--std-muted)"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="cbc-two-col">
+                <div className="cbc-field">
+                  <label className="sapp-label" htmlFor="cbc-theme">
+                    Syntax theme
+                  </label>
+                  <select
+                    id="cbc-theme"
+                    className="sapp-select"
+                    value={themeName}
+                    onChange={(e) => setThemeName(e.target.value)}
+                  >
+                    {Object.keys(themes).map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="cbc-field">
+                  <label className="sapp-label" htmlFor="cbc-font">
+                    Font family
+                  </label>
+                  <select
+                    id="cbc-font"
+                    className="sapp-select"
+                    value={fontFamily}
+                    onChange={(e) => setFontFamily(e.target.value)}
+                  >
+                    {fonts.map((f) => (
+                      <option key={f} value={f}>
+                        {f}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="cbc-field">
+                <span className="sapp-label">Canvas backdrop</span>
+                <div className="cbc-swatches">
+                  {backgrounds.map((bg) => (
+                    <button
+                      key={bg.name}
+                      type="button"
+                      className={`cbc-swatch-btn${background.name === bg.name ? ' is-active' : ''}`}
+                      onClick={() => setBackground(bg)}
+                    >
+                      <span
+                        className="cbc-swatch-dot"
+                        style={{
+                          background: `linear-gradient(135deg, ${bg.value[0]}, ${bg.value[1]}, ${bg.value[2]})`,
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span>{bg.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="sapp-toggle"
+                aria-pressed={showBackground}
+                onClick={() => setShowBackground(!showBackground)}
+              >
+                <span>Show backdrop gradient</span>
+                <span className="sapp-switch" aria-hidden="true" />
+              </button>
+            </section>
+
+            {/* Window Properties Card */}
+            <section className="sapp-card" aria-labelledby="cbc-window-title">
+              <div className="sapp-card-head">
+                <h2 id="cbc-window-title">Window frame</h2>
+                <SlidersHorizontalIcon
+                  size={18}
+                  weight="bold"
+                  color="var(--std-muted)"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="cbc-field">
+                <div className="cbc-slider-meta">
+                  <span>Corner radius</span>
+                  <span className="cbc-slider-val">{borderRadius} px</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={32}
+                  value={borderRadius}
+                  onChange={(e) => setBorderRadius(parseInt(e.target.value, 10))}
+                  className="sapp-range"
+                />
+              </div>
+
+              <div className="cbc-two-col">
+                <div className="cbc-field">
+                  <div className="cbc-slider-meta">
+                    <span>Padding X</span>
+                    <span className="cbc-slider-val">{paddingX} px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={32}
+                    max={128}
+                    step={8}
+                    value={paddingX}
+                    onChange={(e) => setPaddingX(parseInt(e.target.value, 10))}
+                    className="sapp-range"
+                  />
+                </div>
+                <div className="cbc-field">
+                  <div className="cbc-slider-meta">
+                    <span>Padding Y</span>
+                    <span className="cbc-slider-val">{paddingY} px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={32}
+                    max={128}
+                    step={8}
+                    value={paddingY}
+                    onChange={(e) => setPaddingY(parseInt(e.target.value, 10))}
+                    className="sapp-range"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="sapp-toggle"
+                aria-pressed={showLineNumbers}
+                onClick={() => setShowLineNumbers(!showLineNumbers)}
+              >
+                <span>Line numbers</span>
+                <span className="sapp-switch" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="sapp-toggle"
+                aria-pressed={showWindowControls}
+                onClick={() => setShowWindowControls(!showWindowControls)}
+              >
+                <span>Window controls</span>
+                <span className="sapp-switch" aria-hidden="true" />
+              </button>
+            </section>
           </div>
 
-          {/* Preview Area */}
-          <div className="lg:col-span-9 flex flex-col items-center">
-            <div className="w-full overflow-hidden border border-white/10 bg-[#111] rounded-sm flex items-center justify-center min-h-[600px] p-12 overflow-x-auto relative">
-              <canvas
-                ref={canvasRef}
-                className="max-w-full h-auto shadow-2xl"
-              />
-            </div>
-            <p className="text-center font-mono text-[10px] text-gray-600 uppercase tracking-widest mt-4">
-              Native Canvas Rendering.
-            </p>
+          {/* RIGHT: Live Preview Stage */}
+          <div className="sapp-stack">
+            <section
+              className="sapp-stage std-flow"
+              aria-labelledby="cbc-stage-title"
+            >
+              <StudioFlow />
+              <StudioShapes />
+              <h2 id="cbc-stage-title" className="sapp-sr">
+                Code snapshot preview
+              </h2>
+
+              <div className="cbc-stage-wrap">
+                <div className="cbc-stage-bar">
+                  <div
+                    className="sapp-tabs"
+                    role="group"
+                    aria-label="Quick window presets"
+                  >
+                    <button
+                      type="button"
+                      className="sapp-tab"
+                      aria-pressed={isDaylightActive}
+                      onClick={applyStudioDaylightPreset}
+                    >
+                      <SunIcon weight="bold" size={15} aria-hidden="true" />
+                      Studio Daylight
+                    </button>
+                    <button
+                      type="button"
+                      className="sapp-tab"
+                      aria-pressed={
+                        themeName === 'Atom Dark' &&
+                        background.name === 'Midnight'
+                      }
+                      onClick={applyDarkStudioPreset}
+                    >
+                      <MoonIcon weight="bold" size={15} aria-hidden="true" />
+                      Midnight Dark
+                    </button>
+                  </div>
+
+                  <div className="cbc-stage-actions">
+                    <span className="sapp-chip sapp-chip-sage">
+                      <SparkleIcon weight="fill" size={13} aria-hidden="true" />
+                      2× Retina PNG
+                    </span>
+                  </div>
+                </div>
+
+                <div className="cbc-canvas-box">
+                  <canvas ref={canvasRef} className="cbc-canvas" />
+                </div>
+
+                <div className="cbc-meta-row">
+                  <span>
+                    {code.split('\n').length}{' '}
+                    {code.split('\n').length === 1 ? 'line' : 'lines'} ·{' '}
+                    {language.toUpperCase()} · {themeName}
+                  </span>
+                  <span>Rendered natively on HTML5 Canvas</span>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
@@ -606,7 +924,6 @@ const measureTokens = (ctx, tokens, fontSize, lineHeight) => {
       } else if (Array.isArray(token.content)) {
         traverse(token.content);
       } else {
-        // Token object with string content
         const lines = token.content.toString().split('\n');
         lines.forEach((line, i) => {
           if (i > 0) {
@@ -634,13 +951,9 @@ const drawTokens = (ctx, tokens, theme, fontSize, lineHeight) => {
   let x = 0;
   let y = 0;
 
-  // Helper to get color from theme
   const getColor = (type) => {
     if (!type) return theme['code[class*="language-"]']?.color || '#abb2bf';
-    // Check exact match
     if (theme[type]) return theme[type].color;
-    // Check partials (Prism often uses 'keyword', 'string', etc.)
-    // react-syntax-highlighter themes use selectors like 'comment', 'string'
     return (
       theme[type]?.color ||
       theme['code[class*="language-"]']?.color ||
@@ -669,7 +982,6 @@ const drawTokens = (ctx, tokens, theme, fontSize, lineHeight) => {
         drawText(token, getColor(parentType));
       } else {
         const type = token.type;
-        // If nested content
         if (Array.isArray(token.content)) {
           traverse(token.content, type);
         } else {

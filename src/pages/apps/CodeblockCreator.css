@@ -1,0 +1,137 @@
+/* Codeblock Creator — Studio Daylight helpers extending StudioApp.css */
+
+.cbc-snippet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cbc-stage-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cbc-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cbc-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cbc-canvas-box {
+  width: 100%;
+  min-height: 460px;
+  border-radius: 22px;
+  padding: clamp(16px, 2.5vw, 32px);
+  background: #ffffffbf;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.cbc-canvas {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 22px 44px -26px #16130f55;
+}
+
+.cbc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cbc-slider-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.cbc-slider-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--std-fg);
+}
+
+.cbc-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cbc-swatches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cbc-swatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px #16130f0f;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+
+.cbc-swatch-btn:hover {
+  background: #eae6dd;
+}
+
+.cbc-swatch-btn.is-active {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.cbc-swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #16130f22;
+}
+
+.cbc-textarea {
+  min-height: 190px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.cbc-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
