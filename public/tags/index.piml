@@ -62,6 +62,11 @@
     (posts) 18
     (projects) 9
   > (item)
+    (slug) desktop-app
+    (label) Desktop app
+    (count) 22
+    (projects) 22
+  > (item)
     (slug) gaming
     (label) Gaming
     (count) 22
@@ -73,11 +78,6 @@
     (label) Science fiction
     (count) 22
     (logs) 22
-  > (item)
-    (slug) desktop-app
-    (label) Desktop app
-    (count) 21
-    (projects) 21
   > (item)
     (slug) dev
     (label) Dev
@@ -108,10 +108,10 @@
   > (item)
     (slug) productivity
     (label) Productivity
-    (count) 18
+    (count) 19
     (posts) 5
     (logs) 4
-    (projects) 9
+    (projects) 10
   > (item)
     (slug) algorithms
     (label) Algorithms
@@ -154,6 +154,11 @@
     (count) 15
     (posts) 15
   > (item)
+    (slug) windows
+    (label) Windows
+    (count) 15
+    (projects) 15
+  > (item)
     (slug) csharp
     (label) C#
     (count) 14
@@ -183,11 +188,6 @@
     (label) Superhero
     (count) 14
     (logs) 14
-  > (item)
-    (slug) windows
-    (label) Windows
-    (count) 14
-    (projects) 14
   > (item)
     (slug) design
     (label) Design
@@ -719,6 +719,12 @@
     (count) 4
     (logs) 4
   > (item)
+    (slug) rust
+    (label) Rust
+    (count) 4
+    (logs) 1
+    (projects) 3
+  > (item)
     (slug) science
     (label) Science
     (count) 4
@@ -1005,12 +1011,6 @@
     (label) Religion
     (count) 3
     (logs) 3
-  > (item)
-    (slug) rust
-    (label) Rust
-    (count) 3
-    (logs) 1
-    (projects) 2
   > (item)
     (slug) socrates
     (label) Socrates
@@ -1522,6 +1522,11 @@
     (label) Western
     (count) 2
     (logs) 2
+  > (item)
+    (slug) window-management
+    (label) Window management
+    (count) 2
+    (projects) 2
   > (item)
     (slug) winui-3
     (label) Winui 3
@@ -3618,8 +3623,8 @@
     (count) 1
     (projects) 1
   > (item)
-    (slug) window-management
-    (label) Window management
+    (slug) win32-input-hooks
+    (label) Win32 input hooks
     (count) 1
     (projects) 1
   > (item)
@@ -3802,6 +3807,20 @@
       > dotnet
       > winui-3
       > windows-app-sdk
+  > (item)
+    (id) project/tug
+    (type) project
+    (title) Tug
+    (path) /projects/tug
+    (date) 2026-12-13
+    (description) Hold Alt and drag anywhere in a window to move or resize it. A Rust rewrite of the AltDrag idea for Windows 10 and 11, with magnetic edges, screen-edge snapping and a watchdog tha…
+    (tags)
+      > desktop-app
+      > windows
+      > window-management
+      > productivity
+      > rust
+      > win32-input-hooks
   > (item)
     (id) project/whdm
     (type) project

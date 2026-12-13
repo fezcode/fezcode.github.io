@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Tug: three windows snapped edge to edge on a blue desktop">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#F4F6FF" stroke-opacity=".16" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- the desktop -->
+  <rect width="1200" height="800" fill="#3B82F6"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+
+  <!-- wallpaper bars: an oversized, cropped echo of the window edges -->
+  <g fill="#050816" fill-opacity=".2">
+    <rect x="820" y="470" width="380" height="90"/>
+    <rect x="960" y="470" width="90" height="330"/>
+    <rect x="0" y="620" width="300" height="90"/>
+  </g>
+
+  <!-- snap guides -->
+  <rect x="738" y="0" width="4" height="800" fill="#F4F6FF"/>
+  <rect x="0" y="98" width="1200" height="4" fill="#F4F6FF"/>
+
+  <!-- window: paper, carrying the name -->
+  <rect x="104" y="114" width="640" height="460" fill="#050816" fill-opacity=".6"/>
+  <rect x="90" y="100" width="650" height="460" fill="#F4F6FF" stroke="#050816" stroke-width="4"/>
+  <rect x="90" y="144" width="650" height="4" fill="#050816"/>
+  <g fill="#050816">
+    <rect x="112" y="116" width="96" height="12"/>
+    <rect x="660" y="116" width="12" height="12"/>
+    <rect x="682" y="116" width="12" height="12"/>
+    <rect x="704" y="116" width="12" height="12"/>
+  </g>
+  <!-- T U G, built from the same bars as the windows -->
+  <g fill="#050816">
+    <rect x="140" y="220" width="170" height="54"/>
+    <rect x="198" y="220" width="54" height="240"/>
+    <rect x="340" y="220" width="54" height="240"/>
+    <rect x="456" y="220" width="54" height="240"/>
+    <rect x="340" y="406" width="170" height="54"/>
+    <rect x="540" y="220" width="54" height="240"/>
+    <rect x="540" y="220" width="170" height="54"/>
+    <rect x="540" y="406" width="170" height="54"/>
+    <rect x="656" y="322" width="54" height="138"/>
+  </g>
+  <rect x="616" y="322" width="94" height="54" fill="#B7410E"/>
+  <rect x="140" y="496" width="330" height="10" fill="#3B82F6"/>
+  <rect x="140" y="518" width="210" height="10" fill="#3B82F6"/>
+
+  <!-- window: ink, snapped to the paper window's right edge -->
+  <rect x="754" y="114" width="350" height="280" fill="#050816" fill-opacity=".6"/>
+  <rect x="740" y="100" width="350" height="280" fill="#050816" stroke="#050816" stroke-width="4"/>
+  <rect x="740" y="144" width="350" height="4" fill="#F4F6FF"/>
+  <g fill="#F4F6FF">
+    <rect x="762" y="116" width="72" height="12"/>
+    <rect x="1010" y="116" width="12" height="12"/>
+    <rect x="1032" y="116" width="12" height="12"/>
+    <rect x="1054" y="116" width="12" height="12"/>
+    <rect x="772" y="184" width="250" height="22"/>
+    <rect x="772" y="220" width="170" height="22"/>
+  </g>
+  <g fill="#3B82F6">
+    <rect x="772" y="278" width="286" height="8"/>
+    <rect x="772" y="298" width="240" height="8"/>
+    <rect x="772" y="318" width="270" height="8"/>
+  </g>
+
+  <!-- window: rust, mid-drag, with its resize zones showing -->
+  <rect x="534" y="474" width="470" height="250" fill="#050816" fill-opacity=".6"/>
+  <rect x="520" y="460" width="470" height="250" fill="#B7410E" stroke="#050816" stroke-width="4"/>
+  <rect x="520" y="504" width="470" height="4" fill="#050816"/>
+  <g fill="#FFFFFF">
+    <rect x="542" y="476" width="120" height="12"/>
+    <rect x="910" y="476" width="12" height="12"/>
+    <rect x="932" y="476" width="12" height="12"/>
+    <rect x="954" y="476" width="12" height="12"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 6" stroke-opacity=".7">
+    <path d="M677 508V708M833 508V708M522 575H988M522 642H988"/>
+  </g>
+  <rect x="833" y="642" width="155" height="66" fill="#FFFFFF" fill-opacity=".3" stroke="#FFFFFF" stroke-width="4"/>
+  <rect x="701" y="590" width="108" height="36" fill="#050816"/>
+  <g fill="#F4F6FF">
+    <rect x="713" y="603" width="34" height="10"/>
+    <rect x="753" y="603" width="6" height="10"/>
+    <rect x="765" y="603" width="32" height="10"/>
+  </g>
+
+  <!-- taskbar -->
+  <rect x="0" y="752" width="1200" height="48" fill="#0B1026"/>
+  <rect x="0" y="748" width="1200" height="4" fill="#F4F6FF"/>
+  <g fill="#AEBBE6">
+    <rect x="40" y="770" width="60" height="12"/>
+    <rect x="120" y="770" width="36" height="12"/>
+    <rect x="176" y="770" width="36" height="12"/>
+    <rect x="232" y="770" width="36" height="12"/>
+  </g>
+  <rect x="300" y="764" width="150" height="24" fill="#B7410E"/>
+  <rect x="1060" y="764" width="100" height="24" fill="#3B82F6"/>
+</svg>

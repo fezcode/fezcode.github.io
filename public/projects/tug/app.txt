@@ -1,0 +1,241 @@
+{
+  "name": "Tug",
+  "version": "0.1.0",
+  "tagline": "Hold Alt and drag anywhere in a window to move or resize it.",
+  "subtitle": "The AltDrag idea for Windows 10 and 11, rewritten in Rust and built to keep working.",
+  "repo": "https://github.com/fezcode/Tug",
+  "download": "https://github.com/fezcode/Tug/releases/latest",
+  "platforms": ["Windows 10", "Windows 11"],
+  "stack": ["Rust"],
+  "license": "MIT",
+  "icon": "/images/projects/tug/icon.webp",
+  "facts": ["One small executable", "No runtime", "No injected DLL", "Lives in the tray"],
+  "hero": {
+    "kicker": "A desktop you can play with",
+    "windows": [
+      {
+        "id": "pitch",
+        "title": "Tug",
+        "heading": "Hold Alt. Drag anywhere.",
+        "body": "Title bars are small targets and window borders are a few pixels wide. Tug makes the whole window the handle: hold a key, press a mouse button anywhere inside it, and drag."
+      },
+      {
+        "id": "gestures",
+        "title": "Try it",
+        "heading": "Left moves. Right resizes.",
+        "body": "Grab this window anywhere. A right-drag resizes it from the nearest edge or corner. Grabbing the middle resizes around the centre."
+      },
+      {
+        "id": "magnet",
+        "title": "Magnetic edges",
+        "heading": "Edges stick.",
+        "body": "Bring a window close to another one, or to the screen edge, and they meet edge to edge with no gap."
+      }
+    ],
+    "hint": "This desktop is a demo, so there is no key to hold. Left-drag moves a window and right-drag resizes it. Double-click or middle-click maximizes or restores. Drag until the pointer touches a screen edge to fill half the screen, a quarter, or all of it. Shift switches magnetic edges off or on for one drag, and Escape puts the window back exactly where it was.",
+    "touch": "On a touch screen, choose Move or Resize under the desktop and drag with a finger.",
+    "keys": "With a keyboard, focus a window: the arrow keys move it and Shift with the arrow keys resizes it. That path belongs to this demo. Tug itself does not move windows from the keyboard yet."
+  },
+  "gestures": {
+    "label": "Gestures",
+    "title": "The whole window is the handle.",
+    "intro": "Everything happens while the key is held. The key is Alt unless you change it.",
+    "items": [
+      { "gesture": "Left-drag", "effect": "Moves the window." },
+      {
+        "gesture": "Right-drag",
+        "effect": "Resizes it from the nearest edge or corner. Grabbing the middle resizes around the centre. The size in pixels is shown while you drag."
+      },
+      { "gesture": "Middle-click", "effect": "Maximizes or restores." },
+      { "gesture": "Double left-click", "effect": "Maximizes or restores." },
+      { "gesture": "Drag to a screen edge", "effect": "Fills half the screen, a quarter, or maximizes." },
+      { "gesture": "Shift, during a drag", "effect": "Switches magnetic edges off or on for that one drag." },
+      { "gesture": "Escape, during a drag", "effect": "Puts the window back exactly where it was." }
+    ],
+    "buttonsIntro": "Each of the five mouse buttons can be given any action.",
+    "buttons": [
+      "Move",
+      "Resize",
+      "Maximize",
+      "Minimize",
+      "Close",
+      "Send to back",
+      "Always on top",
+      "Borderless",
+      "Center on screen",
+      "Kill the program"
+    ],
+    "wheelIntro": "The wheel can do one of these.",
+    "wheel": [
+      "Change the volume",
+      "Change the window's transparency",
+      "Change the window's size",
+      "Bring it forward or send it back",
+      "Scroll sideways"
+    ],
+    "pointer": "The pointer changes to a move or resize arrow for the length of a drag, so you always know what you grabbed."
+  },
+  "snapping": {
+    "label": "Snapping",
+    "title": "Edge to edge. No gap.",
+    "magnetic": "While you move or resize, the window's edges stick to the screen edges and to other windows when they come close. Snapping measures the frame you actually see, not the invisible resize border Windows adds around it, so windows meet edge to edge with no gap.",
+    "zonesTitle": "Screen zones",
+    "zonesIntro": "Drag a window until the pointer touches a screen edge and a preview appears. Then let go.",
+    "zones": [
+      { "shape": "half", "edge": "Left or right edge", "result": "Half of the screen" },
+      { "shape": "quarter", "edge": "A corner", "result": "A quarter of the screen" },
+      { "shape": "max", "edge": "Top edge", "result": "Maximized" }
+    ],
+    "notes": [
+      "A preview shows the area before you release. The edge between two monitors never counts.",
+      "Dragging a maximized or zoned window away restores its earlier size and keeps it under the pointer."
+    ]
+  },
+  "reliability": {
+    "label": "Reliability",
+    "title": "Built around not quietly stopping.",
+    "intro": "Tools like this usually fail the same way: Windows silently disconnects a low-level input hook that answers too slowly, and never tells the program. Tug is built around not letting that happen, and around recovering if it does.",
+    "pulse": {
+      "value": "2",
+      "unit": "seconds",
+      "label": "The watchdog's interval. Every two seconds Tug compares the system's last input with the last input its hooks saw."
+    },
+    "items": [
+      {
+        "title": "The hook never waits",
+        "body": "The input hook only decides whether to swallow a click or pass it on. Moving windows, talking to other programs and everything else that can be slow happens on a separate thread."
+      },
+      {
+        "title": "A watchdog reconnects it",
+        "body": "Every two seconds Tug compares the system's last input with the last input its hooks saw. If the hooks have fallen behind they are reinstalled. The same happens after sleep, unlocking and reconnecting a session."
+      },
+      {
+        "title": "The key cannot get stuck",
+        "body": "The modifier is read from the system at the moment of the click instead of being tracked, so a key release that was missed behind a lock screen or a UAC prompt leaves nothing behind."
+      },
+      {
+        "title": "Clicks stay paired",
+        "body": "A press that Tug swallowed always has its release swallowed too. A second press ends a drag whose release was lost."
+      },
+      {
+        "title": "Frozen programs cannot freeze it",
+        "body": "A program that stops responding gets its window moves posted instead of sent, so it can still be dragged out of the way and cannot block Tug."
+      },
+      {
+        "title": "Slow programs cannot lag",
+        "body": "Pointer positions are coalesced: a window that is slow to redraw receives only the newest position, never a backlog."
+      },
+      {
+        "title": "No menu flashes",
+        "body": "Releasing Alt after a drag does not light up the window's menu bar."
+      },
+      {
+        "title": "It survives Explorer",
+        "body": "The tray icon is added again when Explorer restarts."
+      },
+      {
+        "title": "One bad window is not fatal",
+        "body": "A failure while handling a window is logged and Tug carries on."
+      }
+    ],
+    "footnote": "Geometry is done in physical pixels on every monitor, so mixed scaling and multiple monitors behave."
+  },
+  "settings": {
+    "label": "Settings",
+    "title": "One window holds everything.",
+    "intro": "Right-click the tray icon and choose Settings, or start Tug again while it is running. Its last page explains how Tug works in plain language.",
+    "shots": [
+      {
+        "label": "Mouse",
+        "src": "/images/projects/tug/mouse.webp",
+        "alt": "The Tug settings window on the Mouse page, with an action chosen for each mouse button",
+        "caption": "An action chosen for each mouse button."
+      },
+      {
+        "label": "General",
+        "src": "/images/projects/tug/general.webp",
+        "alt": "The Tug settings window on the General page: the key to hold and how a drag starts",
+        "caption": "The key to hold and how a drag starts."
+      },
+      {
+        "label": "Snapping",
+        "src": "/images/projects/tug/snapping.webp",
+        "alt": "The Tug settings window on the Snapping page: magnetic edges, screen zones and resize options",
+        "caption": "Magnetic edges, screen zones and resize options."
+      },
+      {
+        "label": "Exceptions",
+        "src": "/images/projects/tug/exceptions.webp",
+        "alt": "The Tug settings window on the Exceptions page: programs, window classes and titles that Tug leaves alone",
+        "caption": "Programs, window classes and titles that Tug leaves alone."
+      },
+      {
+        "label": "How it works",
+        "src": "/images/projects/tug/help.webp",
+        "alt": "The Tug settings window on the How it works page: a plain explanation of every feature",
+        "caption": "A plain explanation of every feature."
+      }
+    ],
+    "exceptions": {
+      "title": "Exceptions",
+      "body": "Some programs use Alt and click themselves. List them by program name, window class or title and Tug passes the click straight through. A second list pauses Tug completely while a given program is active. Fullscreen games and videos are left alone by default, and the desktop and taskbar are never touched."
+    },
+    "textFile": {
+      "title": "A settings file you can edit",
+      "path": "%APPDATA%\\fezcode\\Tug\\settings.toml",
+      "body": "The same settings are kept as commented text. Editing that file by hand works too: changes are picked up within two seconds, and a mistake is reported from the tray while the previous settings stay in force."
+    }
+  },
+  "install": {
+    "label": "Install",
+    "title": "Run the installer. Find it in the tray.",
+    "steps": [
+      {
+        "title": "Download and run",
+        "body": "Download Tug-Setup-x.y.z.exe from the latest release and run it. The installer starts Tug but does not register anything to run at startup."
+      },
+      {
+        "title": "Start with Windows, if you want",
+        "body": "To have Tug start with Windows, tick Start Tug with Windows on the General page of its settings."
+      },
+      {
+        "title": "It sits in the tray",
+        "body": "Left-click the icon to switch Tug off and on (it turns grey when off). Right-click for Settings, How it works, the log and Exit."
+      }
+    ],
+    "uninstall": "Uninstalling stops Tug, removes its logon task, and keeps your settings unless you ask for them to be removed as well.",
+    "admin": {
+      "title": "Why it runs as administrator",
+      "body": "Windows hides the mouse and keyboard from ordinary programs whenever an administrator window is under the pointer (Task Manager, an installer, an elevated terminal), so a tool without those rights works on some windows and silently not on others. Started by hand, Tug asks for permission once. Started with Windows it does not ask at all, because it starts from an elevated logon task. For the same reason the installer puts it in Program Files, where only an administrator can replace it."
+    }
+  },
+  "cli": {
+    "title": "Command line",
+    "commands": [
+      { "cmd": "tug", "does": "Start, or open the settings window if Tug is already running" },
+      { "cmd": "tug --settings", "does": "Open the settings window" },
+      { "cmd": "tug --reload", "does": "Re-read the settings file" },
+      { "cmd": "tug --quit", "does": "Stop the running instance" },
+      { "cmd": "tug --autostart on|off", "does": "Start with Windows (from an administrator prompt)" },
+      { "cmd": "tug --diag", "does": "Print monitors, windows and hook status" },
+      { "cmd": "tug --version", "does": "Print the version" }
+    ],
+    "diag": "--diag prints what Tug sees without changing anything: every monitor with its work area, and every window with its visible frame and invisible borders. It is the first thing to run if a particular window misbehaves.",
+    "logPath": "%APPDATA%\\fezcode\\Tug\\tug.log",
+    "log": "The log records every reconnect."
+  },
+  "build": {
+    "title": "Build from source",
+    "body": "Tug needs a Rust toolchain for x86_64-pc-windows-msvc and the Windows SDK. Nothing else: the icons are drawn by the build script.",
+    "commands": ["cargo test", "cargo build --release"],
+    "result": "The result is target\\release\\tug.exe."
+  },
+  "notYet": {
+    "title": "Not included yet",
+    "items": [
+      "MDI child windows",
+      "Moving and resizing from the keyboard alone",
+      "Switching windows with the wheel"
+    ]
+  }
+}

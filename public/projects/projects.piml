@@ -591,6 +591,28 @@
     (image) /images/projects/binder/cover.svg
 
   > (project)
+    (slug) tug
+    (tags)
+      > desktop-app
+      > windows
+      > window-management
+      > productivity
+    (title) Tug
+    (style) tug
+    (version) 0.1.0
+    (size) 2
+    (repo_link) https://github.com/fezcode/Tug
+    (demo_link) https://github.com/fezcode/Tug/releases/latest
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > Rust
+      > Win32 input hooks
+    (shortDescription) Hold Alt and drag anywhere in a window to move or resize it. A Rust rewrite of the AltDrag idea for Windows 10 and 11, with magnetic edges, screen-edge snapping and a watchdog that keeps its input hooks alive.
+    (date) 2026-12-13
+    (image) /images/projects/tug/cover.svg
+
+  > (project)
     (slug) go-piml
     (tags)
       > data-format
