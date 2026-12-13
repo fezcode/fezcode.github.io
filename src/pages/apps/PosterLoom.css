@@ -1,0 +1,177 @@
+/* Poster Loom — Studio Daylight helpers extending StudioApp.css */
+
+.ploom-stage-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ploom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ploom-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ploom-canvas-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vw, 24px);
+  border-radius: 22px;
+  background: #ffffffbf;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.ploom-canvas {
+  width: 100%;
+  max-width: 470px;
+  aspect-ratio: 2 / 3;
+  display: block;
+  border-radius: 10px;
+  box-shadow:
+    0 28px 54px -26px #16130f66,
+    0 0 0 1px #16130f18;
+}
+
+.ploom-layouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ploom-layout-btn {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px #16130f0f;
+  transition:
+    background 150ms,
+    color 150ms,
+    transform 120ms;
+}
+
+.ploom-layout-btn:hover {
+  background: #eae6dd;
+}
+
+.ploom-layout-btn:active {
+  transform: scale(0.98);
+}
+
+.ploom-layout-btn.is-active {
+  background: var(--std-fg);
+  color: #fff;
+  box-shadow: none;
+}
+
+.ploom-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ploom-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px #16130f26;
+  transition:
+    transform 140ms,
+    box-shadow 140ms;
+}
+
+.ploom-swatch:hover {
+  transform: scale(1.08);
+}
+
+.ploom-swatch.is-active {
+  border-color: var(--std-fg);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--std-fg);
+}
+
+.ploom-color-custom {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #16130f26;
+}
+
+.ploom-color-custom::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.ploom-color-custom::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.ploom-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ploom-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ploom-size-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ploom-size-inline .sapp-range {
+  width: 84px;
+}
+
+.ploom-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.76rem;
+  color: var(--std-fg);
+  min-width: 38px;
+  text-align: right;
+}
+
+.ploom-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
