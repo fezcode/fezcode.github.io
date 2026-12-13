@@ -1,0 +1,584 @@
+/* Shared Studio (Daylight) App Kit — extends Studio.css tokens (--std-*)
+   for /apps instruments. Keeps typography, radii, elevation, and controls
+   consistent with BPM Guesser and the rest of the Studio theme. */
+
+.sapp {
+  padding-bottom: 72px;
+}
+
+.sapp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 99px;
+  background: #16130f0e;
+  color: var(--std-fg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 160ms;
+}
+.sapp-back:hover {
+  background: #16130f1c;
+}
+.sapp-back svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sapp-head {
+  margin: 28px 0 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.sapp-head .std-title {
+  margin: 14px 0 0;
+}
+.sapp-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.sapp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* — grids — */
+.sapp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.sapp-grid-even {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.sapp-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.sapp-grid-sidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.sapp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* — surfaces — */
+.sapp-stage {
+  border-radius: 32px;
+  padding: clamp(24px, 3.6vw, 44px) clamp(20px, 3.4vw, 38px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sapp-stage .std-shapes {
+  opacity: 0.14;
+}
+
+.sapp-card {
+  background: var(--std-panel);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sapp-card h2 {
+  font-size: 1.45rem;
+  line-height: 1.12;
+  margin: 0;
+}
+.sapp-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.2;
+  margin: 0;
+}
+.sapp-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sapp-sunken {
+  background: var(--std-sunken);
+  border-radius: 16px;
+  padding: 16px;
+}
+.sapp-glass {
+  background: #ffffffc8;
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+.sapp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--std-panel);
+  border-radius: 22px;
+  padding: 14px 18px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+/* — buttons & chips — */
+.sapp-btn-main {
+  padding: 13px 24px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-fg);
+  color: #fff;
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 16px 32px -18px #16130f99;
+  transition:
+    background 160ms,
+    transform 120ms,
+    opacity 160ms;
+}
+.sapp-btn-main:hover:not(:disabled) {
+  background: #38312a;
+}
+.sapp-btn-main:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.sapp-btn-main:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sapp-btn-terra {
+  padding: 13px 24px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-terra);
+  color: #fff;
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background 160ms,
+    transform 120ms,
+    opacity 160ms;
+}
+.sapp-btn-terra:hover:not(:disabled) {
+  background: var(--std-copper);
+}
+.sapp-btn-terra:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sapp-btn-sage {
+  padding: 13px 24px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-accent);
+  color: #fff;
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background 160ms,
+    transform 120ms,
+    opacity 160ms;
+}
+.sapp-btn-sage:hover:not(:disabled) {
+  background: #2f6148;
+}
+.sapp-btn-sage:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sapp-btn-soft {
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition:
+    background 160ms,
+    color 160ms,
+    opacity 160ms;
+}
+.sapp-btn-soft:hover:not(:disabled) {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+.sapp-btn-soft:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sapp-btn-glass {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #ffffffc8;
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  transition:
+    background 160ms,
+    opacity 160ms,
+    transform 120ms;
+}
+.sapp-btn-glass:hover:not(:disabled) {
+  background: #fff;
+}
+.sapp-btn-glass:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sapp-btn-sm {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+.sapp-btn-sm:hover:not(:disabled) {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+.sapp-btn-sm:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sapp-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+}
+.sapp-stage .sapp-tabs {
+  background: #ffffffc4;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+.sapp-tab {
+  padding: 8px 15px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: #4a433c;
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition:
+    background 160ms,
+    color 160ms;
+}
+.sapp-tab:hover {
+  color: var(--std-fg);
+}
+.sapp-tab[aria-pressed='true'],
+.sapp-tab.is-active {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.sapp-pill {
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+.sapp-pill:hover {
+  background: #e7e2d8;
+}
+.sapp-pill[aria-pressed='true'],
+.sapp-pill.is-active {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.sapp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.sapp-chip-sage {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+.sapp-chip-brass {
+  background: #f6e9cc;
+  color: #6e4f12;
+}
+.sapp-chip-terra {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+.sapp-chip-neutral {
+  background: var(--std-sunken);
+  color: var(--std-muted);
+}
+
+/* — form controls — */
+.sapp-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  margin-bottom: 6px;
+}
+.sapp-input,
+.sapp-select,
+.sapp-textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 15px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  box-shadow: inset 0 0 0 1px #16130f10;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+.sapp-textarea {
+  resize: vertical;
+  min-height: 160px;
+}
+.sapp-input.is-mono,
+.sapp-textarea.is-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+.sapp-input:focus,
+.sapp-select:focus,
+.sapp-textarea:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+.sapp-input::placeholder,
+.sapp-textarea::placeholder {
+  color: var(--std-muted);
+}
+
+.sapp-range {
+  width: 100%;
+  accent-color: var(--std-fg);
+  cursor: pointer;
+}
+
+.sapp-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms;
+}
+.sapp-toggle:hover {
+  background: #eae6dd;
+}
+.sapp-switch {
+  width: 38px;
+  height: 22px;
+  border-radius: 99px;
+  background: #cfc9be;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 180ms;
+}
+.sapp-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #16130f33;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sapp-toggle[aria-pressed='true'] .sapp-switch {
+  background: var(--std-accent);
+}
+.sapp-toggle[aria-pressed='true'] .sapp-switch::after {
+  transform: translateX(16px);
+}
+
+/* — metrics, code & canvas — */
+.sapp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.sapp-stats div {
+  background: var(--std-sunken);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.sapp-stats dt {
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+.sapp-stats dd {
+  margin: 2px 0 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sapp-code {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sapp-canvas-frame {
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--std-sunken);
+  box-shadow: inset 0 0 0 1px #16130f14;
+  display: grid;
+  place-items: center;
+}
+
+.sapp-kbd {
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--std-fg);
+  box-shadow:
+    inset 0 0 0 1px var(--std-rule),
+    0 1px 0 var(--std-rule);
+}
+
+.sapp-error {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+@media (max-width: 960px) {
+  .sapp-grid,
+  .sapp-grid-even,
+  .sapp-grid-3,
+  .sapp-grid-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
