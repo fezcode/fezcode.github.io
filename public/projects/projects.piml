@@ -542,6 +542,31 @@
     (image) /images/projects/beetle/scarab.webp
 
   > (project)
+    (slug) whdm
+    (tags)
+      > desktop-app
+      > windows
+      > downloader
+      > media
+    (title) WarHead Download Manager
+    (style) whdm
+    (version) 1.1.1
+    (size) 2
+    (repo_link) https://github.com/fezcode/WarHeadDownloadManager
+    (demo_link) https://github.com/fezcode/WarHeadDownloadManager/releases/latest
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > C#
+      > .NET 10
+      > WinUI 3
+      > yt-dlp
+      > FFmpeg
+    (shortDescription) WarHead Download Manager (WHDM): a Windows download manager with resumable multi-connection downloads, video and music from 1800+ sites via yt-dlp, and one-click MP3. Built with WinUI 3.
+    (date) 2026-12-13
+    (image) /images/projects/whdm/cover.svg
+
+  > (project)
     (slug) go-piml
     (tags)
       > data-format

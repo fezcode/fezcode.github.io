@@ -4,7 +4,9 @@ import { useProjects } from '../utils/projectParser';
 import { useVisualSettings } from '../context/VisualSettingsContext';
 import Loading from './Loading';
 
-const StudioProjectDetailPage = lazy(() => import('../pages/studio-views/StudioProjectDetailPage'));
+const StudioProjectDetailPage = lazy(
+  () => import('../pages/studio-views/StudioProjectDetailPage'),
+);
 const ProjectPage = lazy(() => import('../pages/ProjectPage'));
 const StylishProjectDetailsPage = lazy(
   () => import('../pages/project-pages/StylishProjectDetailsPage'),
@@ -92,6 +94,9 @@ const HammerOsProjectPage = lazy(
 );
 const BeetleProjectPage = lazy(
   () => import('../pages/project-pages/BeetleProjectPage'),
+);
+const WhdmProjectPage = lazy(
+  () => import('../pages/project-pages/WhdmProjectPage'),
 );
 
 const ProjectRouteHandler = () => {
@@ -202,6 +207,7 @@ const ProjectRouteHandler = () => {
     lounge: LoungeProjectPage,
     hammeros: HammerOsProjectPage,
     beetle: BeetleProjectPage,
+    whdm: WhdmProjectPage,
     eaves: EavesProjectPage,
     panes: PanesProjectPage,
     graph: GraphProjectPage,
@@ -224,7 +230,12 @@ const ProjectRouteHandler = () => {
   }
 
   // Fallback to theme based routing if style is default
-  if (fezcodexTheme === 'studio') return <Suspense fallback={<Loading />}><StudioProjectDetailPage /></Suspense>;
+  if (fezcodexTheme === 'studio')
+    return (
+      <Suspense fallback={<Loading />}>
+        <StudioProjectDetailPage />
+      </Suspense>
+    );
 
   if (fezcodexTheme === 'luxe') {
     return (

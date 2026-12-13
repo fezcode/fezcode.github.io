@@ -1,0 +1,218 @@
+{
+  "name": "WarHead Download Manager",
+  "short": "WHDM",
+  "titleLines": ["WarHead", "Download Manager"],
+  "version": "1.1.1",
+  "tagline": "Multi-connection downloads that resume where they stopped, video and music from 1800+ sites, and MP3 in one click.",
+  "subtitle": "Multi-connection downloads that resume where they stopped, video and music from 1800+ sites, MP3 in one click, and WHDM for Firefox to send it all from the browser.",
+  "repo": "https://github.com/fezcode/WarHeadDownloadManager",
+  "download": "https://github.com/fezcode/WarHeadDownloadManager/releases/latest",
+  "firefox": "https://addons.mozilla.org/firefox/addon/warhead-download-manager/",
+  "license": "MIT",
+  "platforms": ["Windows 10", "Windows 11"],
+  "stack": ["WinUI 3", ".NET 10", "yt-dlp", "ffmpeg"],
+  "icon": {
+    "src": "/images/projects/whdm/icon.webp",
+    "alt": "WHDM app icon: a yellow-banded shape on an olive tile"
+  },
+  "spec": [
+    { "k": "Designation", "v": "WHDM" },
+    { "k": "Class", "v": "Download manager for Windows" },
+    { "k": "Connections", "v": "Up to 32 per file" },
+    { "k": "Resume", "v": "After pause, crash or reboot" },
+    { "k": "Sources", "v": "1800+ sites through yt-dlp" },
+    { "k": "Audio out", "v": "MP3, M4A, Opus, FLAC, WAV" },
+    { "k": "Companion", "v": "WHDM for Firefox" },
+    { "k": "Framework", "v": "WinUI 3" },
+    { "k": "License", "v": "MIT" }
+  ],
+  "transfer": {
+    "kicker": "Segmented transfer",
+    "title": "One file. Every connection busy.",
+    "body": "WHDM opens up to 32 connections per file and keeps all of them busy: whenever one finishes its part, it takes over half of the largest part still downloading. Pause, close the app or lose the network, and the download resumes from where it stopped.",
+    "file": "ffmpeg-master-latest-win64-gpl.zip",
+    "sizeMb": 196.65,
+    "connections": [4, 8, 16, 32],
+    "default": 16,
+    "running": "When a connection finishes its part, it takes over half of the largest part still downloading.",
+    "held": "Nothing is lost. Resume picks up every part exactly where it stopped.",
+    "complete": "Every part is in. Restart to run the transfer again.",
+    "still": "Reduced motion is on, so this shows the finished transfer instead of the running one.",
+    "disclaimer": "A simulation of the bar at the bottom of the WHDM window. Speeds and times here are illustrative."
+  },
+  "payloads": {
+    "kicker": "Payload types",
+    "title": "Three kinds of cargo.",
+    "body": "Paste a link and WHDM works out what it is.",
+    "items": [
+      {
+        "code": "A",
+        "name": "Files",
+        "lead": "Files, fast.",
+        "body": "Plain downloads split across many connections, with a bar that shows each connection's piece filling in.",
+        "specs": [
+          { "k": "Connections", "v": "Up to 32 per file" },
+          { "k": "Segmentation", "v": "Dynamic: a free connection takes over half of the largest part left" },
+          { "k": "Resume", "v": "After pause, crash or reboot" },
+          { "k": "Retries", "v": "Automatic, with backoff" }
+        ]
+      },
+      {
+        "code": "B",
+        "name": "Video",
+        "lead": "Video from almost anywhere.",
+        "body": "YouTube, Dailymotion, Vimeo, X, TikTok, Instagram, Twitch, Reddit and the other sites yt-dlp supports, plus any page with an embedded player.",
+        "specs": [
+          { "k": "Quality", "v": "Best, 2160p, 1440p, 1080p, 720p, 480p, 360p or an exact format" },
+          { "k": "Container", "v": "MP4, MKV, WebM or the original" },
+          { "k": "Playlists", "v": "Whole playlists or chosen items" },
+          { "k": "Streams", "v": "Raw HLS (.m3u8) and DASH (.mpd)" }
+        ]
+      },
+      {
+        "code": "C",
+        "name": "Music / MP3",
+        "lead": "Keep only the sound.",
+        "body": "Switch to Audio and save just the sound from a video, a SoundCloud page or any audio player. From Firefox, MP3 is one click.",
+        "specs": [
+          { "k": "Formats", "v": "MP3, M4A, Opus, FLAC, WAV or the original stream" },
+          { "k": "Bitrate", "v": "Best quality, or 320, 256, 192 or 128 kbps" },
+          { "k": "Tagging", "v": "Cover art, title and artist tags" },
+          { "k": "One click", "v": "The MP3 button on the Firefox Download bar" }
+        ]
+      }
+    ],
+    "extrasLabel": "Optional fittings for video and audio",
+    "extras": [
+      "Cover art",
+      "Title and artist tags",
+      "Chapters",
+      "Embedded or separate subtitles",
+      "SponsorBlock",
+      "Start-to-end clipping",
+      "Thumbnail images"
+    ]
+  },
+  "handoff": {
+    "kicker": "Browser handoff",
+    "title": "Firefox finds it. WHDM takes it.",
+    "body": "WHDM for Firefox sends downloads, video and music from Firefox to WHDM.",
+    "route": [
+      { "label": "Origin", "name": "Firefox", "note": "WHDM for Firefox extension" },
+      { "label": "Link", "name": "127.0.0.1", "note": "This computer only" },
+      { "label": "Destination", "name": "WHDM", "note": "The desktop app" }
+    ],
+    "channels": [
+      {
+        "name": "Download bar",
+        "body": "Hover a video or an audio player for Download video or Download audio, and MP3."
+      },
+      {
+        "name": "Takeover",
+        "body": "Firefox downloads of the file types you choose go to WHDM. When WHDM isn't running, Firefox keeps them as usual."
+      },
+      {
+        "name": "Popup",
+        "body": "Lists the video, music and streams the page plays, one click each."
+      },
+      {
+        "name": "Right-click actions",
+        "body": "Links, media, a page's audio as MP3, every link on a page."
+      }
+    ],
+    "privacy": "Everything stays on your computer: the extension talks only to WHDM at 127.0.0.1.",
+    "cta": "Get WHDM for Firefox"
+  },
+  "shots": {
+    "kicker": "Contact sheet",
+    "title": "Four frames from the app.",
+    "items": [
+      {
+        "label": "Main window",
+        "src": "/images/projects/whdm/main-window.webp",
+        "width": 1180,
+        "height": 740,
+        "alt": "WHDM downloading two large files over 16 connections each, with finished, failed, MP4 and MP3 downloads in the list",
+        "caption": "The list, the status and type filters, and the segment bar for the selected download."
+      },
+      {
+        "label": "Add audio",
+        "src": "/images/projects/whdm/add-audio.webp",
+        "width": 600,
+        "height": 582,
+        "alt": "Add download window in audio mode: MP3 with cover art, tags, subtitles, clip and playlist options",
+        "caption": "Switch to Audio for MP3 and friends. More options adds cover art, subtitles, SponsorBlock and clipping."
+      },
+      {
+        "label": "Settings",
+        "src": "/images/projects/whdm/settings.webp",
+        "width": 1180,
+        "height": 740,
+        "alt": "Settings, Appearance section: theme, app color swatches, glass transparency",
+        "caption": "Olive-drab surfaces with one signal color you choose, dark or light theme, adjustable glass."
+      },
+      {
+        "label": "Add video",
+        "src": "/images/projects/whdm/add-video.webp",
+        "width": 600,
+        "height": 398,
+        "alt": "Add download window for a YouTube video: best quality, MP4",
+        "caption": "Pages with video get quality and container choices."
+      }
+    ]
+  },
+  "kit": {
+    "kicker": "Standard equipment",
+    "title": "The rest of the loadout.",
+    "items": [
+      {
+        "name": "Queue",
+        "body": "Limit how many downloads run at once. A global speed limit. Start now, or add paused and start later."
+      },
+      {
+        "name": "Organizing",
+        "body": "Files sort into Video, Music, Documents, Compressed, Programs, Images and Other folders. The sidebar filters by status and type, and search narrows the list."
+      },
+      {
+        "name": "Desktop",
+        "body": "Clipboard watching, drag and drop of links, a tray icon with notifications, a batch window for many links at once, and a single instance that receives links from the command line."
+      },
+      {
+        "name": "Tools",
+        "body": "WHDM finds yt-dlp and ffmpeg on its own, or sets them up the first time it starts, and keeps yt-dlp current. Nothing has to be installed by hand or added to PATH."
+      },
+      {
+        "name": "Look",
+        "body": "Olive-drab surfaces with one signal color you choose, dark or light theme, adjustable glass."
+      }
+    ]
+  },
+  "install": {
+    "kicker": "Deployment",
+    "title": "Install in three steps.",
+    "steps": [
+      {
+        "title": "Run the installer",
+        "body": "Download WHDM-Setup-<version>.exe from the latest release and run it. It installs for your user only, so it needs no administrator rights."
+      },
+      {
+        "title": "Start WHDM",
+        "body": "On the first start it sets up yt-dlp and ffmpeg in the background. The status bar shows them turning green."
+      },
+      {
+        "title": "Send it a link",
+        "body": "Add WHDM for Firefox, or paste a link with Ctrl+V, drop one on the window, or copy one while WHDM runs."
+      }
+    ],
+    "cta": "Download for Windows",
+    "requirements": "Windows 10 version 1809 or later, or Windows 11, on x64. The installer brings its own .NET and Windows App SDK runtimes.",
+    "buildLabel": "Build from source",
+    "buildNote": "You need Windows and the .NET 10 SDK. For development: dotnet run --project src/WHDM",
+    "build": [
+      "git clone https://github.com/fezcode/WarHeadDownloadManager.git",
+      "cd WarHeadDownloadManager",
+      ".\\build.ps1"
+    ]
+  },
+  "legal": "WHDM drives yt-dlp (Unlicense) and ffmpeg (LGPL/GPL) as separate programs that it downloads from their official releases. Download only what you have the right to download, and respect the terms of the sites you use."
+}

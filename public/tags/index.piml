@@ -96,15 +96,15 @@
     (count) 21
     (logs) 21
   > (item)
+    (slug) desktop-app
+    (label) Desktop app
+    (count) 20
+    (projects) 20
+  > (item)
     (slug) dark-comedy
     (label) Dark comedy
     (count) 19
     (logs) 19
-  > (item)
-    (slug) desktop-app
-    (label) Desktop app
-    (count) 19
-    (projects) 19
   > (item)
     (slug) productivity
     (label) Productivity
@@ -174,12 +174,22 @@
     (count) 14
     (logs) 14
   > (item)
+    (slug) csharp
+    (label) C#
+    (count) 13
+    (projects) 13
+  > (item)
     (slug) design
     (label) Design
     (count) 13
     (posts) 3
     (logs) 6
     (projects) 4
+  > (item)
+    (slug) dotnet
+    (label) .NET
+    (count) 13
+    (projects) 13
   > (item)
     (slug) fantasy
     (label) Fantasy
@@ -216,20 +226,15 @@
     (logs) 11
     (projects) 1
   > (item)
+    (slug) windows
+    (label) Windows
+    (count) 13
+    (projects) 13
+  > (item)
     (slug) british
     (label) British
     (count) 12
     (logs) 12
-  > (item)
-    (slug) csharp
-    (label) C#
-    (count) 12
-    (projects) 12
-  > (item)
-    (slug) dotnet
-    (label) .NET
-    (count) 12
-    (projects) 12
   > (item)
     (slug) first-person-shooter
     (label) First-person shooter
@@ -242,11 +247,6 @@
     (posts) 8
     (logs) 3
     (projects) 1
-  > (item)
-    (slug) windows
-    (label) Windows
-    (count) 12
-    (projects) 12
   > (item)
     (slug) architecture
     (label) Architecture
@@ -693,6 +693,11 @@
     (count) 4
     (logs) 4
   > (item)
+    (slug) media
+    (label) Media
+    (count) 4
+    (projects) 4
+  > (item)
     (slug) memes
     (label) Memes
     (count) 4
@@ -839,6 +844,11 @@
     (count) 3
     (posts) 3
   > (item)
+    (slug) ffmpeg
+    (label) Ffmpeg
+    (count) 3
+    (projects) 3
+  > (item)
     (slug) firefox
     (label) Firefox
     (count) 3
@@ -934,11 +944,6 @@
     (label) Marvel
     (count) 3
     (logs) 3
-  > (item)
-    (slug) media
-    (label) Media
-    (count) 3
-    (projects) 3
   > (item)
     (slug) medieval-history
     (label) Medieval history
@@ -1236,11 +1241,6 @@
     (label) Explanation
     (count) 2
     (posts) 2
-  > (item)
-    (slug) ffmpeg
-    (label) Ffmpeg
-    (count) 2
-    (projects) 2
   > (item)
     (slug) football
     (label) Football
@@ -2057,6 +2057,11 @@
     (label) Dossier
     (count) 1
     (posts) 1
+  > (item)
+    (slug) downloader
+    (label) Downloader
+    (count) 1
+    (projects) 1
   > (item)
     (slug) drag-and-drop
     (label) Drag and drop
@@ -3608,6 +3613,11 @@
     (count) 1
     (projects) 1
   > (item)
+    (slug) winui-3
+    (label) Winui 3
+    (count) 1
+    (projects) 1
+  > (item)
     (slug) wittgenstein
     (label) Wittgenstein
     (count) 1
@@ -3640,6 +3650,11 @@
   > (item)
     (slug) youtube
     (label) Youtube
+    (count) 1
+    (projects) 1
+  > (item)
+    (slug) yt-dlp
+    (label) Yt dlp
     (count) 1
     (projects) 1
   > (item)
@@ -3761,6 +3776,23 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) project/whdm
+    (type) project
+    (title) WarHead Download Manager
+    (path) /projects/whdm
+    (date) 2026-12-13
+    (description) WarHead Download Manager (WHDM): a Windows download manager with resumable multi-connection downloads, video and music from 1800+ sites via yt-dlp, and one-click MP3. Built with W…
+    (tags)
+      > desktop-app
+      > windows
+      > downloader
+      > media
+      > csharp
+      > dotnet
+      > winui-3
+      > yt-dlp
+      > ffmpeg
   > (item)
     (id) log/game/kane-and-lynch-2-dog-days
     (type) log
