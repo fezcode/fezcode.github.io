@@ -1,276 +1,641 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
   CopySimpleIcon,
-  KeyIcon,
   ArrowsClockwiseIcon,
   ShieldCheckIcon,
+  CheckIcon,
+  TrashIcon,
 } from '@phosphor-icons/react';
 import { useToast } from '../../hooks/useToast';
 import Seo from '../../components/Seo';
-import GenerativeArt from '../../components/GenerativeArt';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import './PasswordGenerator.css';
+
+// ---------------------------------------------------------------------------
+// Password Generator, Studio (Daylight) style: supports both unbiased CSPRNG
+// random character keys (with ambiguous-character exclusion and guaranteed
+// class inclusion) and Diceware-style memorable passphrases, paired with a
+// live Shannon entropy meter and local session history.
+// ---------------------------------------------------------------------------
+
+const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const LOWER = 'abcdefghijklmnopqrstuvwxyz';
+const NUMBERS = '0123456789';
+const SYMBOLS = '!@#$%^&*()-_=+[]{}|;:,.<>?';
+const AMBIGUOUS = /[0O1lI]/g;
+
+// 128 crisp, unambiguous, easy-to-type English words (7 bits per word)
+const WORD_LIST = [
+  'amber', 'anchor', 'apple', 'apron', 'arch', 'atlas', 'autumn', 'badge',
+  'baker', 'bamboo', 'banner', 'basin', 'beacon', 'birch', 'bistro', 'bloom',
+  'boulder', 'brass', 'breeze', 'bridge', 'brook', 'brush', 'cabin', 'cactus',
+  'canvas', 'canyon', 'cedar', 'cello', 'chalk', 'cider', 'citrus', 'cliff',
+  'clock', 'clover', 'cobalt', 'coffee', 'comet', 'compass', 'copper', 'coral',
+  'cotton', 'crane', 'creek', 'crest', 'crown', 'crystal', 'cypress', 'daisy',
+  'delta', 'drift', 'dune', 'echo', 'ember', 'fable', 'falcon', 'fern',
+  'fiddle', 'field', 'finch', 'fjord', 'flint', 'flora', 'flute', 'forest',
+  'fossil', 'fountain', 'frost', 'garden', 'garnet', 'glacier', 'glade', 'grain',
+  'granite', 'grove', 'harbor', 'harvest', 'hazel', 'hearth', 'heron', 'hollow',
+  'honey', 'horizon', 'indigo', 'island', 'ivory', 'jasper', 'juniper', 'kayak',
+  'kelp', 'kettle', 'kestrel', 'lantern', 'larch', 'laurel', 'lemon', 'lichen',
+  'linen', 'linden', 'locket', 'lotus', 'maple', 'marble', 'meadow', 'melon',
+  'mesa', 'mint', 'mirror', 'moss', 'nectar', 'nickel', 'north', 'nutmeg',
+  'oak', 'oasis', 'ochre', 'olive', 'opal', 'orchard', 'osprey', 'otter',
+  'paper', 'pebble', 'pepper', 'petal', 'pine', 'plover', 'plume', 'prism',
+];
+
+const LENGTH_PRESETS = [12, 16, 24, 32];
+const SEPARATORS = [
+  { id: '-', label: 'Hyphen -' },
+  { id: '.', label: 'Dot .' },
+  { id: '_', label: 'Underscore _' },
+  { id: ' ', label: 'Space' },
+];
+
+// Unbiased random integer in [0, max) using Web Crypto rejection sampling.
+function secureRandomInt(max) {
+  if (max <= 1) return 0;
+  const range = 0xffffffff;
+  const limit = range - (range % max);
+  const buf = new Uint32Array(1);
+  let val;
+  do {
+    window.crypto.getRandomValues(buf);
+    val = buf[0];
+  } while (val >= limit);
+  return val % max;
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = secureRandomInt(i + 1);
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function strengthForBits(bits) {
+  if (bits < 45) return { label: 'Weak', tone: 'terra', crack: 'Minutes to hours' };
+  if (bits < 65) return { label: 'Fair', tone: 'brass', crack: 'Days to months' };
+  if (bits < 95) return { label: 'Strong', tone: 'sage', crack: 'Centuries' };
+  return { label: 'Very strong', tone: 'sage', crack: 'Millennia+' };
+}
 
 const PasswordGeneratorPage = () => {
   const { addToast } = useToast();
 
-  const [password, setPassword] = useState('');
-  const [length, setLength] = useState(16);
+  const [mode, setMode] = useState('random'); // 'random' | 'passphrase'
+  const [length, setLength] = useState(18);
   const [includeUppercase, setIncludeUppercase] = useState(true);
   const [includeLowercase, setIncludeLowercase] = useState(true);
   const [includeNumbers, setIncludeNumbers] = useState(true);
   const [includeSymbols, setIncludeSymbols] = useState(true);
+  const [excludeAmbiguous, setExcludeAmbiguous] = useState(false);
 
-  const generatePassword = useCallback(() => {
-    let charset = '';
-    if (includeUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    if (includeLowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
-    if (includeNumbers) charset += '0123456789';
-    if (includeSymbols) charset += '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+  // Passphrase options
+  const [wordCount, setWordCount] = useState(4);
+  const [separator, setSeparator] = useState('-');
+  const [capitalizeWords, setCapitalizeWords] = useState(true);
+  const [appendNumber, setAppendNumber] = useState(true);
 
-    if (charset.length === 0) {
-      setPassword('Select_Type');
-      return;
+  const [password, setPassword] = useState('');
+  const [history, setHistory] = useState([]);
+  const [copied, setCopied] = useState(false);
+
+  const buildKey = useCallback(() => {
+    if (mode === 'passphrase') {
+      const words = Array.from({ length: wordCount }, () => {
+        const w = WORD_LIST[secureRandomInt(WORD_LIST.length)];
+        return capitalizeWords ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+      });
+      if (appendNumber) {
+        const idx = secureRandomInt(words.length);
+        words[idx] = `${words[idx]}${secureRandomInt(90) + 10}`;
+      }
+      return words.join(separator);
     }
 
-    const array = new Uint32Array(length);
-    window.crypto.getRandomValues(array);
-    let generatedPassword = '';
-    for (let i = 0; i < length; i++) {
-      generatedPassword += charset[array[i] % charset.length];
+    const clean = (s) => (excludeAmbiguous ? s.replace(AMBIGUOUS, '') : s);
+    const pools = [];
+    if (includeUppercase) pools.push(clean(UPPER));
+    if (includeLowercase) pools.push(clean(LOWER));
+    if (includeNumbers) pools.push(clean(NUMBERS));
+    if (includeSymbols) pools.push(clean(SYMBOLS));
+
+    const validPools = pools.filter((p) => p.length > 0);
+    if (validPools.length === 0) return '';
+
+    const combined = validPools.join('');
+    // Guarantee at least one character from every selected pool
+    const chars = validPools
+      .slice(0, length)
+      .map((pool) => pool[secureRandomInt(pool.length)]);
+
+    while (chars.length < length) {
+      chars.push(combined[secureRandomInt(combined.length)]);
     }
-    setPassword(generatedPassword);
+    return shuffleArray(chars).join('');
   }, [
+    mode,
     length,
     includeUppercase,
     includeLowercase,
     includeNumbers,
     includeSymbols,
+    excludeAmbiguous,
+    wordCount,
+    separator,
+    capitalizeWords,
+    appendNumber,
   ]);
 
-  useEffect(() => {
-    generatePassword();
-  }, [generatePassword]);
+  const regenerate = useCallback(() => {
+    const next = buildKey();
+    setPassword((prev) => {
+      if (prev && prev !== next) {
+        setHistory((h) => [prev, ...h.filter((item) => item !== prev)].slice(0, 6));
+      }
+      return next;
+    });
+  }, [buildKey]);
 
-  const copyToClipboard = () => {
-    if (password && password !== 'Select_Type') {
-      navigator.clipboard.writeText(password);
-      addToast({
-        title: 'Success',
-        message: 'Access sequence stored in clipboard.',
+  useEffect(() => {
+    const next = buildKey();
+    setPassword(next);
+  }, [buildKey]);
+
+  const copyValue = useCallback(
+    (value, label = 'Key') => {
+      if (!value) return;
+      navigator.clipboard.writeText(value).then(() => {
+        if (value === password) {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
+        }
+        addToast({
+          title: 'Copied',
+          message: `${label} copied to clipboard.`,
+          duration: 2000,
+        });
       });
+    },
+    [password, addToast],
+  );
+
+  // Keyboard shortcuts: Space regenerates, C copies.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      )
+        return;
+
+      if (e.code === 'Space' || e.key === ' ') {
+        if (tag === 'button' || tag === 'a') return;
+        e.preventDefault();
+        regenerate();
+      } else if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        copyValue(password);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [regenerate, copyValue, password]);
+
+  const entropyBits = useMemo(() => {
+    if (!password) return 0;
+    if (mode === 'passphrase') {
+      const base = wordCount * Math.log2(WORD_LIST.length);
+      return Math.round(base + (appendNumber ? Math.log2(90) : 0));
     }
+    const clean = (s) => (excludeAmbiguous ? s.replace(AMBIGUOUS, '') : s);
+    let poolSize = 0;
+    if (includeUppercase) poolSize += clean(UPPER).length;
+    if (includeLowercase) poolSize += clean(LOWER).length;
+    if (includeNumbers) poolSize += clean(NUMBERS).length;
+    if (includeSymbols) poolSize += clean(SYMBOLS).length;
+    if (poolSize === 0) return 0;
+    return Math.round(length * Math.log2(poolSize));
+  }, [
+    password,
+    mode,
+    wordCount,
+    appendNumber,
+    excludeAmbiguous,
+    includeUppercase,
+    includeLowercase,
+    includeNumbers,
+    includeSymbols,
+    length,
+  ]);
+
+  const strength = strengthForBits(entropyBits);
+  const meterPct = Math.min(100, Math.round((entropyBits / 128) * 100));
+
+  const toggleClass = (current, setter) => {
+    // Prevent turning off the last active character set
+    const activeCount = [
+      includeUppercase,
+      includeLowercase,
+      includeNumbers,
+      includeSymbols,
+    ].filter(Boolean).length;
+    if (current && activeCount <= 1) return;
+    setter(!current);
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
-        title="Access Key Gen | Fezcodex"
-        description="Protocol for generating high-entropy character sequences for secure system access."
+        title="Password Generator | Fezcodex"
+        description="Generate strong cryptographic passwords or memorable passphrases locally in your browser with live entropy analysis."
         keywords={[
           'Fezcodex',
           'password generator',
-          'random password',
+          'passphrase generator',
           'strong password',
           'security',
-          'password tool',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon
-              weight="bold"
-              className="transition-transform group-hover:-translate-x-1"
-            />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page pw">
+        <Link to="/apps" className="pw-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="Access Key Gen"
-                slug="pg"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Entropy extraction protocol. Generate high-density cryptographic
-                sequences for secure authentication cycles.
-              </p>
-            </div>
-          </div>
+        <header className="pw-head">
+          <p className="std-eyebrow">GENERATORS · SECURITY</p>
+          <h1 className="std-title">Password generator</h1>
+          <p className="std-intro">
+            Build high-entropy passwords or easy-to-type passphrases using your
+            browser’s cryptographic random generator. Nothing ever leaves this
+            device.
+          </p>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Result Display */}
-          <div className="lg:col-span-12">
-            <div className="relative border border-white/10 bg-white/[0.02] p-12 rounded-sm overflow-hidden group">
-              <div className="absolute inset-0 opacity-[0.03] pointer-events-none grayscale">
-                <GenerativeArt seed={password} className="w-full h-full" />
+        <section className="pw-stage std-flow" aria-labelledby="pw-stage-title">
+          <StudioFlow />
+          <StudioShapes />
+          <h2 id="pw-stage-title" className="pw-sr">
+            Generated password
+          </h2>
+
+          <div className="pw-stage-top">
+            <div className="pw-tabs" role="group" aria-label="Generator mode">
+              <button
+                type="button"
+                className="pw-tab"
+                aria-pressed={mode === 'random'}
+                onClick={() => setMode('random')}
+              >
+                Random key
+              </button>
+              <button
+                type="button"
+                className="pw-tab"
+                aria-pressed={mode === 'passphrase'}
+                onClick={() => setMode('passphrase')}
+              >
+                Passphrase
+              </button>
+            </div>
+
+            <span className={`pw-chip pw-chip-${strength.tone}`}>
+              <ShieldCheckIcon weight="fill" size={15} aria-hidden="true" />
+              {strength.label} · {entropyBits} bits
+            </span>
+          </div>
+
+          <div className="pw-display" aria-live="polite" aria-atomic="true">
+            {password ? (
+              <span>
+                {password.split('').map((ch, i) => {
+                  const isNum = /[0-9]/.test(ch);
+                  const isSym = /[^A-Za-z0-9 ]/.test(ch);
+                  return (
+                    <span
+                      key={i}
+                      className={
+                        isNum
+                          ? 'pw-char-num'
+                          : isSym
+                            ? 'pw-char-sym'
+                            : undefined
+                      }
+                    >
+                      {ch}
+                    </span>
+                  );
+                })}
+              </span>
+            ) : (
+              'Select at least one character set'
+            )}
+          </div>
+
+          <div className="pw-meter-row">
+            <div className="pw-meter-wrap">
+              <div className="pw-meter-track" aria-hidden="true">
+                <div
+                  className={`pw-meter-fill is-${strength.tone}`}
+                  style={{ width: `${meterPct}%` }}
+                />
               </div>
+              <div className="pw-meter-meta">
+                <span>Entropy: {entropyBits} bits</span>
+                <span>Estimated resistance: {strength.crack}</span>
+              </div>
+            </div>
 
-              <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
-                <div className="space-y-4 w-full">
-                  <span className="font-mono text-[10px] text-emerald-500 font-bold uppercase tracking-[0.3em]">
-                    {'//'} ACCESS_SEQUENCE
-                  </span>
-                  <div className="text-3xl md:text-5xl font-black font-mono tracking-tight text-white break-all bg-black/40 p-8 border border-white/5 rounded-sm">
-                    {password}
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-4 shrink-0">
-                  <button
-                    onClick={generatePassword}
-                    className="group relative inline-flex items-center gap-4 px-10 py-6 bg-white text-black hover:bg-emerald-400 transition-all duration-300 font-mono uppercase tracking-widest text-sm font-black rounded-sm"
-                  >
-                    <ArrowsClockwiseIcon
+            <div className="pw-stage-actions">
+              <button
+                type="button"
+                className="pw-btn-glass"
+                onClick={regenerate}
+              >
+                <ArrowsClockwiseIcon
+                  weight="bold"
+                  size={18}
+                  aria-hidden="true"
+                />
+                Regenerate
+              </button>
+              <button
+                type="button"
+                className="pw-btn-primary"
+                onClick={() => copyValue(password)}
+                disabled={!password}
+              >
+                {copied ? (
+                  <>
+                    <CheckIcon weight="bold" size={18} aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <CopySimpleIcon
                       weight="bold"
-                      size={24}
-                      className="group-hover:rotate-180 transition-transform duration-500"
+                      size={18}
+                      aria-hidden="true"
                     />
-                    <span>Refresh Map</span>
-                  </button>
-                  <button
-                    onClick={copyToClipboard}
-                    className="group relative inline-flex items-center gap-4 px-10 py-6 border border-white/10 text-white hover:bg-white/5 transition-all duration-300 font-mono uppercase tracking-widest text-sm font-bold rounded-sm"
-                  >
-                    <CopySimpleIcon weight="bold" size={24} />
-                    <span>Copy Key</span>
-                  </button>
-                </div>
-              </div>
+                    Copy key
+                  </>
+                )}
+              </button>
             </div>
           </div>
 
-          {/* Configuration Grid */}
-          <div className="lg:col-span-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 md:p-12 rounded-sm space-y-12">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                <KeyIcon weight="fill" />
-                Entropy_Parameters
-              </h3>
+          <div className="pw-hints">
+            <span>
+              <kbd>Space</kbd> Regenerate · <kbd>C</kbd> Copy
+            </span>
+            <span className="pw-legend" aria-hidden="true">
+              <span>
+                <span
+                  className="pw-legend-dot"
+                  style={{ background: 'var(--std-fg)' }}
+                />
+                Letters
+              </span>
+              <span>
+                <span
+                  className="pw-legend-dot"
+                  style={{ background: '#28543d' }}
+                />
+                Digits
+              </span>
+              <span>
+                <span
+                  className="pw-legend-dot"
+                  style={{ background: 'var(--std-copper)' }}
+                />
+                Symbols
+              </span>
+            </span>
+          </div>
+        </section>
 
-              <div className="space-y-10">
-                <div className="space-y-6">
-                  <div className="flex justify-between items-end">
-                    <label className="font-mono text-[10px] text-gray-500 uppercase tracking-widest">
-                      Sequence_Length
-                    </label>
-                    <span className="text-2xl font-black text-emerald-500">
-                      {length}
-                    </span>
+        <div className="pw-grid">
+          <section className="pw-card" aria-labelledby="pw-options-title">
+            <h2 id="pw-options-title">
+              {mode === 'random' ? 'Character options' : 'Passphrase options'}
+            </h2>
+
+            {mode === 'random' ? (
+              <>
+                <div className="pw-slider-block">
+                  <div className="pw-slider-head">
+                    <label htmlFor="pw-length">Length</label>
+                    <span className="pw-slider-num">{length}</span>
                   </div>
                   <input
+                    id="pw-length"
                     type="range"
-                    min="4"
+                    min="8"
                     max="64"
                     value={length}
                     onChange={(e) => setLength(Number(e.target.value))}
-                    className="w-full accent-emerald-500 h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer"
+                    className="pw-range"
                   />
+                  <div className="pw-presets">
+                    {LENGTH_PRESETS.map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        className="pw-pill"
+                        aria-pressed={length === n}
+                        onClick={() => setLength(n)}
+                      >
+                        {n} chars
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <div className="pw-toggles-grid">
                   {[
                     {
                       id: 'upper',
-                      label: 'Uppercase_Alpha',
+                      title: 'Uppercase',
+                      sub: 'A – Z',
                       checked: includeUppercase,
-                      set: setIncludeUppercase,
+                      onToggle: () =>
+                        toggleClass(includeUppercase, setIncludeUppercase),
                     },
                     {
                       id: 'lower',
-                      label: 'Lowercase_Alpha',
+                      title: 'Lowercase',
+                      sub: 'a – z',
                       checked: includeLowercase,
-                      set: setIncludeLowercase,
+                      onToggle: () =>
+                        toggleClass(includeLowercase, setIncludeLowercase),
                     },
                     {
                       id: 'nums',
-                      label: 'Numeric_Values',
+                      title: 'Numbers',
+                      sub: '0 – 9',
                       checked: includeNumbers,
-                      set: setIncludeNumbers,
+                      onToggle: () =>
+                        toggleClass(includeNumbers, setIncludeNumbers),
                     },
                     {
                       id: 'syms',
-                      label: 'Special_Symbols',
+                      title: 'Symbols',
+                      sub: '! @ # $ % & *',
                       checked: includeSymbols,
-                      set: setIncludeSymbols,
+                      onToggle: () =>
+                        toggleClass(includeSymbols, setIncludeSymbols),
+                    },
+                    {
+                      id: 'ambig',
+                      title: 'Exclude look-alikes',
+                      sub: 'Skip 0, O, l, 1, and I for easier reading',
+                      checked: excludeAmbiguous,
+                      full: true,
+                      onToggle: () => setExcludeAmbiguous((v) => !v),
                     },
                   ].map((opt) => (
                     <button
                       key={opt.id}
-                      onClick={() => opt.set(!opt.checked)}
-                      className={`
-                        flex items-center justify-between p-6 border transition-all duration-200
-                        ${
-                          opt.checked
-                            ? 'bg-emerald-500/10 border-emerald-500/30 text-white'
-                            : 'bg-transparent border-white/5 text-gray-600 hover:border-white/20'
-                        }
-                      `}
+                      type="button"
+                      className={`pw-toggle${opt.full ? ' is-full' : ''}`}
+                      aria-pressed={opt.checked}
+                      onClick={opt.onToggle}
                     >
-                      <span className="font-mono text-[10px] uppercase tracking-widest">
-                        {opt.label}
+                      <span className="pw-toggle-text">
+                        <span className="pw-toggle-title">{opt.title}</span>
+                        <span className="pw-toggle-sub">{opt.sub}</span>
                       </span>
-                      <div
-                        className={`w-4 h-4 rounded-sm border ${opt.checked ? 'bg-emerald-500 border-emerald-400' : 'border-gray-700'}`}
-                      />
+                      <span className="pw-switch" aria-hidden="true" />
                     </button>
                   ))}
                 </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Verification Box */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-10 flex items-center gap-2">
-                <ShieldCheckIcon weight="fill" />
-                Security_Audit
-              </h3>
-
-              <div className="space-y-6">
-                <div className="p-6 border border-white/5 bg-white/[0.01] rounded-sm">
-                  <span className="font-mono text-[10px] text-gray-600 uppercase block mb-2">
-                    Encryption_Standard
-                  </span>
-                  <p className="text-white font-black uppercase tracking-tight">
-                    CSPRNG RANDOM CORE
-                  </p>
+              </>
+            ) : (
+              <>
+                <div className="pw-slider-block">
+                  <div className="pw-slider-head">
+                    <label htmlFor="pw-words">Words</label>
+                    <span className="pw-slider-num">{wordCount}</span>
+                  </div>
+                  <input
+                    id="pw-words"
+                    type="range"
+                    min="3"
+                    max="8"
+                    value={wordCount}
+                    onChange={(e) => setWordCount(Number(e.target.value))}
+                    className="pw-range"
+                  />
                 </div>
-                <div className="p-6 border border-white/5 bg-white/[0.01] rounded-sm">
-                  <span className="font-mono text-[10px] text-gray-600 uppercase block mb-2">
-                    Protocol_Context
-                  </span>
-                  <p className="text-white font-black uppercase tracking-tight">
-                    LOCAL ONLY GENERATION (NO SERVERS)
-                  </p>
+
+                <div className="pw-slider-block">
+                  <div className="pw-slider-head">
+                    <label>Separator</label>
+                  </div>
+                  <div className="pw-presets">
+                    {SEPARATORS.map((sep) => (
+                      <button
+                        key={sep.id}
+                        type="button"
+                        className="pw-pill"
+                        aria-pressed={separator === sep.id}
+                        onClick={() => setSeparator(sep.id)}
+                      >
+                        {sep.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+
+                <div className="pw-toggles-grid">
+                  <button
+                    type="button"
+                    className="pw-toggle"
+                    aria-pressed={capitalizeWords}
+                    onClick={() => setCapitalizeWords((v) => !v)}
+                  >
+                    <span className="pw-toggle-text">
+                      <span className="pw-toggle-title">Capitalize</span>
+                      <span className="pw-toggle-sub">Title-case words</span>
+                    </span>
+                    <span className="pw-switch" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="pw-toggle"
+                    aria-pressed={appendNumber}
+                    onClick={() => setAppendNumber((v) => !v)}
+                  >
+                    <span className="pw-toggle-text">
+                      <span className="pw-toggle-title">Add number</span>
+                      <span className="pw-toggle-sub">Extra 2-digit salt</span>
+                    </span>
+                    <span className="pw-switch" aria-hidden="true" />
+                  </button>
+                </div>
+              </>
+            )}
+          </section>
+
+          <section className="pw-card" aria-labelledby="pw-history-title">
+            <div className="pw-card-head">
+              <h2 id="pw-history-title">Recent keys</h2>
+              {history.length > 0 && (
+                <button
+                  type="button"
+                  className="pw-pill"
+                  onClick={() => setHistory([])}
+                >
+                  <TrashIcon weight="bold" size={13} aria-hidden="true" /> Clear
+                </button>
+              )}
             </div>
 
-            <div className="p-8 border border-white/10 bg-white/[0.01] rounded-sm">
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] leading-relaxed text-gray-500">
-                All identity mapping is executed within the client-side sandbox.
-                No sensitive sequences are transmitted across the neural
-                network.
+            {history.length > 0 ? (
+              <ul className="pw-history">
+                {history.map((item, i) => (
+                  <li key={`${item}-${i}`}>
+                    <span className="pw-history-val">{item}</span>
+                    <button
+                      type="button"
+                      className="pw-history-copy"
+                      onClick={() => copyValue(item, 'Previous key')}
+                    >
+                      Copy
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="std-muted" style={{ margin: 0, fontSize: '0.9375rem' }}>
+                Regenerated keys from this session appear here in case you click
+                past one you liked.
               </p>
-            </div>
-          </div>
-        </div>
+            )}
 
-        <footer className="mt-32 pt-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-gray-600 font-mono text-[10px] uppercase tracking-[0.3em]">
-          <span>Fezcodex_Access_Protocol_v0.6.1</span>
-          <span className="text-gray-800">ENCRYPTION // VERIFIED</span>
-        </footer>
+            <div className="pw-note">
+              <ShieldCheckIcon weight="fill" size={18} aria-hidden="true" />
+              <span>
+                Generated locally via <code>window.crypto.getRandomValues</code>{' '}
+                with unbiased rejection sampling. Nothing is stored or sent over
+                the network.
+              </span>
+            </div>
+          </section>
+        </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
