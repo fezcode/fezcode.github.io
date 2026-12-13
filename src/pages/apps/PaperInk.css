@@ -1,0 +1,541 @@
+/* Paper & Ink — Studio (Daylight) tactile stationery & sumi ink canvas */
+
+.pi-app {
+  position: relative;
+}
+
+.pi-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 330px);
+  gap: 18px;
+  align-items: start;
+}
+
+.pi-app.is-focus {
+  max-width: 1120px;
+  padding-top: 18px;
+}
+
+.pi-app.is-focus .pi-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pi-app.is-focus.is-write {
+  max-width: 920px;
+}
+
+/* Focus-mode top bar */
+.pi-focus-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Focal stage */
+.pi-stage {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(18px, 2.5vw, 28px);
+  gap: 16px;
+}
+
+.pi-stage > :not(.std-flow-bg):not(.std-shapes):not(canvas.std-flow-canvas) {
+  position: relative;
+  z-index: 2;
+}
+
+.pi-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: #ffffffcc;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  backdrop-filter: blur(8px);
+}
+
+.pi-stage-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pi-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tactile paper sheet (shared by Ink Canvas & Writing Sheet) */
+.pi-sheet {
+  position: relative;
+  border-radius: 22px;
+  background: var(--pi-paper, #f4f1ea);
+  color: var(--pi-ink, #1a1815);
+  box-shadow:
+    0 24px 48px -32px rgba(22, 19, 15, 0.28),
+    inset 0 0 0 1px var(--pi-border, #e4dfd5);
+  overflow: hidden;
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.pi-sheet.has-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.42;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+}
+
+/* Ink canvas sheet */
+.pi-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(460px, 60vh, 660px);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.pi-app.is-focus .pi-canvas-wrap {
+  height: clamp(540px, calc(100vh - 220px), 820px);
+}
+
+.pi-canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pi-canvas-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.pi-canvas-empty-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--pi-muted, #6c655d);
+  opacity: 0.72;
+}
+
+.pi-canvas-empty-title {
+  margin: 0;
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.pi-canvas-empty-sub {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* Writing sheet */
+.pi-write-sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(500px, 64vh, 720px);
+}
+
+.pi-app.is-focus .pi-write-sheet {
+  min-height: clamp(580px, calc(100vh - 210px), 860px);
+}
+
+.pi-write-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: clamp(26px, 4.2vw, 52px) clamp(22px, 4vw, 48px) 24px;
+}
+
+.pi-doc-title {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--pi-ink, #1a1815);
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+  padding: 0 0 14px;
+  margin: 0 0 18px;
+  border-bottom: 1px solid var(--pi-border, #e4dfd5);
+}
+
+.pi-doc-title::placeholder {
+  color: var(--pi-muted, #6c655d);
+  opacity: 0.55;
+}
+
+.pi-doc-title:focus {
+  outline: none;
+  border-bottom-color: var(--std-accent);
+}
+
+.pi-editor {
+  flex: 1;
+  width: 100%;
+  min-height: 360px;
+  border: 0;
+  resize: none;
+  background: transparent;
+  color: var(--pi-ink, #1a1815);
+  line-height: 1.78;
+  padding: 0;
+  margin: 0;
+}
+
+.pi-editor::placeholder {
+  color: var(--pi-muted, #6c655d);
+  opacity: 0.58;
+}
+
+.pi-editor:focus {
+  outline: none;
+}
+
+.pi-editor::selection,
+.pi-doc-title::selection {
+  background: var(--std-accent-soft);
+  color: var(--std-fg);
+}
+
+/* Font families */
+.pi-font-serif .pi-editor {
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, serif;
+}
+
+.pi-font-sans .pi-editor {
+  font-family: 'Studio Inter', system-ui, sans-serif;
+}
+
+.pi-font-mono .pi-editor {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  line-height: 1.72;
+}
+
+/* Font sizes */
+.pi-size-sm .pi-editor {
+  font-size: 0.96875rem;
+}
+
+.pi-size-md .pi-editor {
+  font-size: 1.125rem;
+}
+
+.pi-size-lg .pi-editor {
+  font-size: 1.3125rem;
+}
+
+.pi-size-xl .pi-editor {
+  font-size: 1.5625rem;
+  line-height: 1.65;
+}
+
+/* Sheet footer bar */
+.pi-sheet-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--pi-border, #e4dfd5);
+  background: rgba(255, 255, 255, 0.36);
+  font-size: 0.8125rem;
+  color: var(--pi-muted, #6c655d);
+  font-variant-numeric: tabular-nums;
+}
+
+.pi-sheet-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.pi-sheet-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.pi-save-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--std-accent);
+}
+
+/* Ink swatches */
+.pi-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.pi-swatch {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px rgba(22, 19, 15, 0.16),
+    0 2px 6px -2px rgba(22, 19, 15, 0.2);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.pi-swatch:hover {
+  transform: scale(1.08);
+}
+
+.pi-swatch[aria-pressed='true'] {
+  transform: scale(1.1);
+  box-shadow:
+    0 0 0 2px var(--std-panel),
+    0 0 0 4px var(--std-fg);
+}
+
+.pi-swatch-custom {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-grid;
+  place-items: center;
+  background: conic-gradient(
+    #c96442,
+    #e3b65b,
+    #3f7a5c,
+    #2980b9,
+    #77518b,
+    #c96442
+  );
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(22, 19, 15, 0.16);
+}
+
+.pi-swatch-custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+/* Paper tint selector */
+.pi-tint-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pi-tint-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.pi-tint-btn:hover {
+  background: #eae6dd;
+}
+
+.pi-tint-btn[aria-pressed='true'] {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.pi-tint-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(22, 19, 15, 0.2);
+}
+
+/* Segmented controls inside cards */
+.pi-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pi-pill-row .sapp-pill {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.pi-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pi-action-full {
+  width: 100%;
+}
+
+.pi-meta-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+  line-height: 1.5;
+}
+
+/* Inline clear confirmation */
+.pi-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.pi-confirm-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 12px;
+  border-radius: 99px;
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.pi-confirm-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.pi-confirm-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pi-btn-danger-sm {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-terra);
+  color: #fff;
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.pi-btn-danger-sm:hover {
+  background: var(--std-copper);
+}
+
+.pi-btn-ghost-sm {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: #ffffffcc;
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.pi-btn-ghost-sm:hover {
+  background: #fff;
+}
+
+.pi-btn-clear {
+  color: #8a3d22;
+}
+
+.pi-btn-clear:hover:not(:disabled) {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+@media (max-width: 960px) {
+  .pi-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pi-canvas-wrap {
+    height: clamp(380px, 52vh, 520px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pi-sheet,
+  .pi-swatch,
+  .pi-tint-btn {
+    transition: none;
+  }
+}
