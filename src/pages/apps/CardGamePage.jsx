@@ -1,25 +1,35 @@
-import React, { useState, useEffect, useCallback, useContext } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
-  CardsThreeIcon,
   ArrowUpIcon,
   ArrowDownIcon,
   ArrowsClockwiseIcon,
   TrophyIcon,
-  ChartBarIcon,
   EyeIcon,
-  TargetIcon,
+  EyeSlashIcon,
+  FireIcon,
+  CardsThreeIcon,
 } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Seo from '../../components/Seo';
-import { ToastContext } from '../../context/ToastContext';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
-import GenerativeArt from '../../components/GenerativeArt';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import { useToast } from '../../hooks/useToast';
 import { useAchievements } from '../../context/AchievementContext';
+import { useAnimation } from '../../context/AnimationContext';
+import '../../styles/StudioApp.css';
+import './CardGame.css';
 
-const suits = ['♠', '♥', '♦', '♣'];
-const ranks = [
+// ---------------------------------------------------------------------------
+// Higher or Lower, in the Studio (Daylight) style: warm tactile playing cards
+// on the colour-field stage, live remaining-deck probability hints, streak and
+// best score persistence, recent card trail, and Up/Down keyboard controls.
+// ---------------------------------------------------------------------------
+
+const SUITS = ['♠', '♥', '♦', '♣'];
+const RANKS = [
   '2',
   '3',
   '4',
@@ -34,349 +44,680 @@ const ranks = [
   'K',
   'A',
 ];
+const BEST_SCORE_KEY = 'fezcodex_cardgame_best_v1';
 
-const getDeck = () => {
+const shuffleDeck = (cards) => {
+  const arr = [...cards];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+};
+
+const createDeck = () => {
   const deck = [];
-  for (const suit of suits) {
-    for (const rank of ranks) {
-      deck.push({ suit, rank, value: ranks.indexOf(rank) + 2 });
+  for (const suit of SUITS) {
+    for (let i = 0; i < RANKS.length; i++) {
+      deck.push({
+        id: `${RANKS[i]}${suit}`,
+        suit,
+        rank: RANKS[i],
+        value: i + 2,
+      });
     }
   }
   return shuffleDeck(deck);
 };
 
-const shuffleDeck = (deck) => {
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
+const loadBestScore = () => {
+  try {
+    const val = Number(localStorage.getItem(BEST_SCORE_KEY));
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  } catch {
+    return 0;
   }
-  return deck;
 };
 
 const CardGamePage = () => {
-  const appName = 'Higher or Lower';
-
-  const { addToast } = useContext(ToastContext);
+  const { addToast } = useToast();
   const { unlockAchievement } = useAchievements();
+  const { reduceMotion } = useAnimation();
+
   const [deck, setDeck] = useState([]);
   const [currentCard, setCurrentCard] = useState(null);
   const [nextCard, setNextCard] = useState(null);
+  const [history, setHistory] = useState([]);
   const [score, setScore] = useState(0);
+  const [bestScore, setBestScore] = useState(loadBestScore);
   const [gameOver, setGameOver] = useState(false);
-  const [gameStarted, setGameStarted] = useState(false);
+  const [deckCleared, setDeckCleared] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [verdict, setVerdict] = useState(null); // null | { tone, text }
+  const [showOdds, setShowOdds] = useState(true);
 
-  const startGame = useCallback(() => {
-    const newDeck = getDeck();
-    const firstCard = newDeck.pop();
-    setDeck(newDeck);
-    setCurrentCard(firstCard);
-    setNextCard(null);
-    setScore(0);
-    setGameOver(false);
-    setGameStarted(true);
-    addToast({ message: 'DECK_INITIALIZED: Sequence ready.', type: 'info' });
-  }, [addToast]);
+  const timerRef = useRef(null);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearTimer, [clearTimer]);
+
+  const startGame = useCallback(
+    (notify = true) => {
+      clearTimer();
+      const freshDeck = createDeck();
+      const firstCard = freshDeck.pop();
+      setDeck(freshDeck);
+      setCurrentCard(firstCard);
+      setNextCard(null);
+      setHistory([firstCard]);
+      setScore(0);
+      setGameOver(false);
+      setDeckCleared(false);
+      setIsProcessing(false);
+      setVerdict(null);
+      if (notify) {
+        addToast({ message: 'Fresh 52-card deck shuffled.', type: 'info' });
+      }
+    },
+    [addToast, clearTimer],
+  );
 
   useEffect(() => {
-    if (!gameStarted) {
-      startGame();
+    startGame(false);
+  }, [startGame]);
+
+  const updateBest = useCallback((candidate) => {
+    setBestScore((prev) => {
+      if (candidate > prev) {
+        try {
+          localStorage.setItem(BEST_SCORE_KEY, String(candidate));
+        } catch {
+          // Ignore storage quota errors
+        }
+        return candidate;
+      }
+      return prev;
+    });
+  }, []);
+
+  const checkAchievements = useCallback(
+    (finalScore) => {
+      if (finalScore > 20) unlockAchievement('legendary_gambler');
+      if (finalScore > 14) unlockAchievement('high_roller');
+      if (finalScore > 7) unlockAchievement('card_shark');
+    },
+    [unlockAchievement],
+  );
+
+  const handleGuess = useCallback(
+    (guess) => {
+      if (gameOver || !currentCard || isProcessing) return;
+      if (deck.length === 0) {
+        setDeckCleared(true);
+        setGameOver(true);
+        checkAchievements(score);
+        return;
+      }
+
+      setIsProcessing(true);
+      const nextDeck = [...deck];
+      const drawnNextCard = nextDeck.pop();
+      setDeck(nextDeck);
+      setNextCard(drawnNextCard);
+
+      const isHigher = drawnNextCard.value > currentCard.value;
+      const isLower = drawnNextCard.value < currentCard.value;
+      const isSame = drawnNextCard.value === currentCard.value;
+
+      const correct =
+        (guess === 'higher' && isHigher) || (guess === 'lower' && isLower);
+
+      if (isSame) {
+        setVerdict({
+          tone: 'tie',
+          text: `Tie (${drawnNextCard.rank}) — streak stays alive`,
+        });
+      } else if (correct) {
+        setVerdict({
+          tone: 'correct',
+          text:
+            guess === 'higher'
+              ? `Higher! ${drawnNextCard.rank}${drawnNextCard.suit} beats ${currentCard.rank}${currentCard.suit}`
+              : `Lower! ${drawnNextCard.rank}${drawnNextCard.suit} is under ${currentCard.rank}${currentCard.suit}`,
+        });
+      } else {
+        setVerdict({
+          tone: 'wrong',
+          text: `Missed — drew ${drawnNextCard.rank}${drawnNextCard.suit}`,
+        });
+      }
+
+      timerRef.current = setTimeout(() => {
+        if (isSame) {
+          setCurrentCard(drawnNextCard);
+          setHistory((prev) => [drawnNextCard, ...prev].slice(0, 12));
+          setNextCard(null);
+          setVerdict(null);
+          if (nextDeck.length === 0) {
+            setDeckCleared(true);
+            setGameOver(true);
+            checkAchievements(score);
+            addToast({
+              message: 'You cleared the entire deck!',
+              type: 'success',
+            });
+          } else {
+            addToast({ message: 'Tie — your streak is safe.', type: 'warning' });
+          }
+          setIsProcessing(false);
+          return;
+        }
+
+        if (correct) {
+          const nextScore = score + 1;
+          setScore(nextScore);
+          updateBest(nextScore);
+          setCurrentCard(drawnNextCard);
+          setHistory((prev) => [drawnNextCard, ...prev].slice(0, 12));
+          setNextCard(null);
+          setVerdict(null);
+
+          if (nextDeck.length === 0) {
+            setDeckCleared(true);
+            setGameOver(true);
+            checkAchievements(nextScore);
+            addToast({
+              message: 'You cleared the entire 52-card deck!',
+              type: 'success',
+            });
+          }
+        } else {
+          setHistory((prev) => [drawnNextCard, ...prev].slice(0, 12));
+          setGameOver(true);
+          checkAchievements(score);
+          addToast({
+            message: `Run ended with a streak of ${score}.`,
+            type: 'error',
+          });
+        }
+        setIsProcessing(false);
+      }, 620);
+    },
+    [
+      gameOver,
+      currentCard,
+      isProcessing,
+      deck,
+      score,
+      checkAchievements,
+      updateBest,
+      addToast,
+    ],
+  );
+
+  // Keyboard shortcuts: ArrowUp = Higher, ArrowDown = Lower, Enter/R = Deal again
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      )
+        return;
+
+      if (!gameOver && !isProcessing) {
+        if (e.key === 'ArrowUp' || e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          handleGuess('higher');
+        } else if (e.key === 'ArrowDown' || e.key === 'l' || e.key === 'L') {
+          e.preventDefault();
+          handleGuess('lower');
+        }
+      } else if (gameOver && (e.key === 'Enter' || e.key === 'r' || e.key === 'R')) {
+        if (tag === 'button' || tag === 'a') return;
+        e.preventDefault();
+        startGame(true);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [gameOver, isProcessing, handleGuess, startGame]);
+
+  // Exact probability calculated from remaining cards in deck
+  const odds = useMemo(() => {
+    if (!currentCard || deck.length === 0) {
+      return {
+        higherCount: 0,
+        lowerCount: 0,
+        tieCount: 0,
+        higherPct: 0,
+        lowerPct: 0,
+        tiePct: 0,
+      };
     }
-  }, [gameStarted, startGame]);
-
-  const handleGuess = async (guess) => {
-    if (gameOver || !currentCard || isProcessing) return;
-
-    setIsProcessing(true);
-    const drawnNextCard = deck.pop();
-    setDeck([...deck]);
-    setNextCard(drawnNextCard);
-
-    // Short delay for visual tension
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    const isHigher = drawnNextCard.value > currentCard.value;
-    const isLower = drawnNextCard.value < currentCard.value;
-    const isSame = drawnNextCard.value === currentCard.value;
-
-    let correct = false;
-    if (guess === 'higher' && isHigher) correct = true;
-    else if (guess === 'lower' && isLower) correct = true;
-    else if (isSame) {
-      addToast({
-        message: 'PROBABILITY_STALEMATE: Value parity detected.',
-        type: 'warning',
-      });
-      setCurrentCard(drawnNextCard);
-      setNextCard(null);
-      setIsProcessing(false);
-      return;
+    let higherCount = 0;
+    let lowerCount = 0;
+    let tieCount = 0;
+    for (const c of deck) {
+      if (c.value > currentCard.value) higherCount++;
+      else if (c.value < currentCard.value) lowerCount++;
+      else tieCount++;
     }
+    const total = deck.length;
+    return {
+      higherCount,
+      lowerCount,
+      tieCount,
+      higherPct: Math.round((higherCount / total) * 100),
+      lowerPct: Math.round((lowerCount / total) * 100),
+      tiePct: Math.round((tieCount / total) * 100),
+    };
+  }, [currentCard, deck]);
 
-    if (correct) {
-      setScore((s) => s + 1);
-      setCurrentCard(drawnNextCard);
-      setNextCard(null);
-      addToast({ message: 'PREDICTION_VERIFIED', type: 'success' });
-    } else {
-      setGameOver(true);
-      if (score > 20) unlockAchievement('legendary_gambler');
-      if (score > 14) unlockAchievement('high_roller');
-      if (score > 7) unlockAchievement('card_shark');
-      addToast({
-        message: 'PREDICTION_FAILED: Sequence terminated.',
-        type: 'error',
-      });
-    }
-    setIsProcessing(false);
-  };
-
-  const renderCard = (card, isNext = false) => {
-    if (!card)
-      return (
-        <div className="w-32 h-48 md:w-40 md:h-56 border-2 border-dashed border-white/10 rounded-sm flex items-center justify-center bg-white/[0.02]">
-          <span className="font-mono text-4xl font-black text-white/5 uppercase">
-            Null
-          </span>
-        </div>
-      );
-
+  const renderCardFace = (card, stateTone = null, isReveal = false) => {
+    if (!card) return null;
     const isRed = card.suit === '♥' || card.suit === '♦';
     return (
       <motion.div
-        initial={isNext ? { y: 20, opacity: 0 } : { scale: 0.95, opacity: 0 }}
+        key={card.id}
+        initial={
+          reduceMotion
+            ? false
+            : isReveal
+              ? { y: 18, scale: 0.92, opacity: 0 }
+              : { scale: 0.96, opacity: 0 }
+        }
         animate={{ y: 0, scale: 1, opacity: 1 }}
-        className={`w-32 h-48 md:w-40 md:h-56 bg-white border-4 border-black rounded-sm relative flex flex-col justify-between p-4 shadow-[8px_8px_0px_rgba(16,185,129,0.2)] ${isRed ? 'text-rose-600' : 'text-black'}`}
+        exit={reduceMotion ? undefined : { opacity: 0, scale: 0.94 }}
+        transition={{ duration: 0.22, ease: 'easeOut' }}
+        className={`cg-card ${isRed ? 'is-red' : 'is-ink'}${
+          stateTone ? ` is-${stateTone}` : ''
+        }`}
+        aria-label={`${card.rank} of ${
+          card.suit === '♠'
+            ? 'Spades'
+            : card.suit === '♥'
+              ? 'Hearts'
+              : card.suit === '♦'
+                ? 'Diamonds'
+                : 'Clubs'
+        }`}
       >
-        <div className="flex flex-col items-start leading-none">
-          <span className="text-2xl font-black font-mono">{card.rank}</span>
-          <span className="text-xl">{card.suit}</span>
+        <div className="cg-corner">
+          <span className="cg-rank">{card.rank}</span>
+          <span className="cg-suit-sm" aria-hidden="true">
+            {card.suit}
+          </span>
         </div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl md:text-7xl">
+
+        <div className="cg-suit-center" aria-hidden="true">
           {card.suit}
         </div>
-        <div className="flex flex-col items-end leading-none rotate-180">
-          <span className="text-2xl font-black font-mono">{card.rank}</span>
-          <span className="text-xl">{card.suit}</span>
+
+        <div className="cg-corner cg-corner-bottom" aria-hidden="true">
+          <span className="cg-rank">{card.rank}</span>
+          <span className="cg-suit-sm">{card.suit}</span>
         </div>
       </motion.div>
     );
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Higher or Lower | Fezcodex"
-        description="Guess if the next card is higher or lower in this high-contrast tactical environment."
+        description="Guess whether the next card drawn from a 52-card deck is higher or lower, with live deck probability hints and streak tracking."
         keywords={[
           'Fezcodex',
           'card game',
           'higher or lower',
-          'game',
-          'brutalist',
+          'probability',
+          'playing cards',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        {/* Header Section */}
-        <header className="mb-20">
-          <Link
-            to="/apps"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
-          <BreadcrumbTitle title={appName} slug="card" variant="brutalist" />
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div>
-              <p className="text-gray-400 font-mono text-sm max-w-md uppercase tracking-widest leading-relaxed">
-                Probability forecasting protocol. Predict the next{' '}
-                <span className="text-emerald-400 font-bold">
-                  numerical value
-                </span>{' '}
-                within the shuffled sequence.
-              </p>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">GAMES · PROBABILITY</p>
+            <h1 className="std-title">Higher or lower</h1>
+            <p className="std-intro">
+              Call whether the next card drawn from a 52-card deck will be
+              higher or lower. Aces play high, and ties keep your streak alive.
+            </p>
+          </div>
 
-            <div className="flex gap-12 font-mono">
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Score_Chain
-                </span>
-                <span className="text-3xl font-black text-emerald-500">
-                  {score.toString().padStart(2, '0')}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Deck_Remaining
-                </span>
-                <span className="text-3xl font-black text-white">
-                  {deck.length.toString().padStart(2, '0')}
-                </span>
-              </div>
-            </div>
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={() => setShowOdds((v) => !v)}
+              aria-pressed={showOdds}
+            >
+              {showOdds ? (
+                <>
+                  <EyeSlashIcon weight="bold" aria-hidden="true" /> Hide odds
+                </>
+              ) : (
+                <>
+                  <EyeIcon weight="bold" aria-hidden="true" /> Show odds
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={() => startGame(true)}
+            >
+              <ArrowsClockwiseIcon weight="bold" aria-hidden="true" /> New deck
+            </button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Controls Column */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="relative border border-white/10 bg-white/[0.02] backdrop-blur-sm p-8 rounded-sm overflow-hidden group">
-              <div className="absolute inset-0 opacity-5 pointer-events-none">
-                <GenerativeArt seed={appName} className="w-full h-full" />
+        <div className="sapp-grid">
+          {/* Card Stage */}
+          <section
+            className="sapp-stage std-flow cg-stage"
+            aria-labelledby="cg-stage-heading"
+          >
+            <StudioFlow />
+            <StudioShapes />
+            <h2 id="cg-stage-heading" className="sapp-sr">
+              Card table
+            </h2>
+
+            <div className="cg-stage-top">
+              <div className="cg-streak-pill" aria-live="polite">
+                <FireIcon weight="fill" aria-hidden="true" />
+                <span>Streak</span>
+                <strong>{score}</strong>
               </div>
-              <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-emerald-500 transition-all duration-500" />
-
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-12 flex items-center gap-2">
-                <TargetIcon weight="fill" />
-                Decision_Matrix
-              </h3>
-
-              <div className="space-y-6 relative z-10">
-                {!gameOver ? (
-                  <div className="flex flex-col gap-4">
-                    <button
-                      onClick={() => handleGuess('higher')}
-                      disabled={isProcessing}
-                      className="w-full py-6 bg-white text-black font-black uppercase tracking-[0.3em] hover:bg-emerald-400 disabled:opacity-50 transition-all text-sm flex items-center justify-center gap-3"
-                    >
-                      <ArrowUpIcon weight="bold" size={20} />
-                      Predict_Higher
-                    </button>
-                    <button
-                      onClick={() => handleGuess('lower')}
-                      disabled={isProcessing}
-                      className="w-full py-6 border-2 border-white text-white font-black uppercase tracking-[0.3em] hover:bg-white hover:text-black disabled:opacity-50 transition-all text-sm flex items-center justify-center gap-3"
-                    >
-                      <ArrowDownIcon weight="bold" size={20} />
-                      Predict_Lower
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    onClick={startGame}
-                    className="w-full py-6 bg-rose-600 text-white font-black uppercase tracking-[0.3em] hover:bg-rose-500 transition-all text-sm flex items-center justify-center gap-3"
-                  >
-                    <ArrowsClockwiseIcon weight="bold" size={20} />
-                    Reboot_Sequence
-                  </button>
-                )}
+              <div className="cg-deck-pill">
+                <CardsThreeIcon
+                  weight="bold"
+                  aria-hidden="true"
+                  style={{ verticalAlign: '-2px', marginRight: 6 }}
+                />
+                {deck.length} {deck.length === 1 ? 'card' : 'cards'} left
               </div>
             </div>
 
-            <div className="bg-white/5 border border-white/10 p-6 rounded-sm">
-              <div className="flex items-center gap-3 mb-4 text-emerald-500">
-                <ChartBarIcon size={20} weight="bold" />
-                <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest">
-                  Tactical_Metrics
-                </h4>
+            <div className="cg-table">
+              <div className="cg-card-slot">
+                <span className="cg-slot-label">Current card</span>
+                <AnimatePresence mode="wait">
+                  {renderCardFace(currentCard)}
+                </AnimatePresence>
               </div>
-              <ul className="space-y-3 text-xs font-mono text-gray-500 uppercase tracking-wider">
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">01</span> ACE ranks as 14
-                  (Highest).
-                </li>
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">02</span> Matching values
-                  result in a DRAW (Safety).
-                </li>
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">03</span> Goal: Maximize
-                  chain length without failure.
+
+              <div className="cg-vs-col" aria-hidden="true">
+                <div className="cg-vs-badge">vs</div>
+              </div>
+
+              <div className="cg-card-slot">
+                <span className="cg-slot-label">Next draw</span>
+                <AnimatePresence mode="wait">
+                  {nextCard ? (
+                    renderCardFace(nextCard, verdict?.tone || null, true)
+                  ) : (
+                    <motion.div
+                      key="card-back"
+                      initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={reduceMotion ? undefined : { opacity: 0 }}
+                      transition={{ duration: 0.18 }}
+                      className="cg-card-back"
+                      aria-label="Face-down next card"
+                    >
+                      <div className="cg-card-back-inner">
+                        <span className="cg-card-back-mark">?</span>
+                        <span className="cg-card-back-sub">
+                          {deck.length} in deck
+                        </span>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            <div className="cg-verdict" aria-live="polite">
+              {verdict && (
+                <span
+                  className={`sapp-chip ${
+                    verdict.tone === 'correct'
+                      ? 'sapp-chip-sage'
+                      : verdict.tone === 'tie'
+                        ? 'sapp-chip-brass'
+                        : 'sapp-chip-terra'
+                  }`}
+                >
+                  {verdict.text}
+                </span>
+              )}
+            </div>
+
+            {!gameOver ? (
+              <>
+                <div className="cg-actions">
+                  <button
+                    type="button"
+                    className="cg-guess-btn cg-guess-higher"
+                    onClick={() => handleGuess('higher')}
+                    disabled={isProcessing}
+                  >
+                    <ArrowUpIcon weight="bold" size={18} aria-hidden="true" />
+                    <span>Higher</span>
+                    {showOdds && (
+                      <span className="cg-guess-pct">{odds.higherPct}%</span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="cg-guess-btn cg-guess-lower"
+                    onClick={() => handleGuess('lower')}
+                    disabled={isProcessing}
+                  >
+                    <ArrowDownIcon weight="bold" size={18} aria-hidden="true" />
+                    <span>Lower</span>
+                    {showOdds && (
+                      <span className="cg-guess-pct">{odds.lowerPct}%</span>
+                    )}
+                  </button>
+                </div>
+
+                <p className="cg-stage-hint">
+                  <span>Use</span>
+                  <kbd className="sapp-kbd">↑</kbd>
+                  <span>for higher or</span>
+                  <kbd className="sapp-kbd">↓</kbd>
+                  <span>for lower</span>
+                </p>
+              </>
+            ) : (
+              <div className="cg-gameover-banner" role="status">
+                <TrophyIcon
+                  size={34}
+                  weight="fill"
+                  style={{
+                    color: deckCleared
+                      ? 'var(--std-accent)'
+                      : 'var(--std-terra)',
+                  }}
+                  aria-hidden="true"
+                />
+                <h3>
+                  {deckCleared
+                    ? 'Deck cleared!'
+                    : score >= bestScore && score > 0
+                      ? 'New personal best!'
+                      : 'Streak ended'}
+                </h3>
+                <p>
+                  You called <strong>{score}</strong>{' '}
+                  {score === 1 ? 'card' : 'cards'} in a row
+                  {bestScore > 0 ? ` · Best streak: ${bestScore}` : ''}.
+                </p>
+                <button
+                  type="button"
+                  className="sapp-btn-main"
+                  onClick={() => startGame(true)}
+                >
+                  <ArrowsClockwiseIcon weight="bold" aria-hidden="true" /> Deal
+                  a new deck
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* Sidebar */}
+          <div className="sapp-stack">
+            {/* Probability Hint Card */}
+            <section className="sapp-card" aria-labelledby="cg-odds-heading">
+              <div className="sapp-card-head">
+                <h2 id="cg-odds-heading">Deck odds</h2>
+                <span className="sapp-chip sapp-chip-neutral">
+                  {showOdds ? 'Live count' : 'Hidden'}
+                </span>
+              </div>
+
+              {showOdds ? (
+                <>
+                  <div
+                    className="cg-odds-bar"
+                    role="img"
+                    aria-label={`${odds.higherPct}% chance higher, ${odds.tiePct}% tie, ${odds.lowerPct}% lower`}
+                  >
+                    <div
+                      className="cg-odds-seg-higher"
+                      style={{ width: `${odds.higherPct}%` }}
+                    />
+                    <div
+                      className="cg-odds-seg-tie"
+                      style={{ width: `${odds.tiePct}%` }}
+                    />
+                    <div
+                      className="cg-odds-seg-lower"
+                      style={{ width: `${odds.lowerPct}%` }}
+                    />
+                  </div>
+
+                  <div className="cg-odds-rows">
+                    <div className="cg-odds-item is-higher">
+                      <span>Higher</span>
+                      <strong>{odds.higherPct}%</strong>
+                      <small>{odds.higherCount} cards</small>
+                    </div>
+                    <div className="cg-odds-item">
+                      <span>Tie (safe)</span>
+                      <strong>{odds.tiePct}%</strong>
+                      <small>{odds.tieCount} cards</small>
+                    </div>
+                    <div className="cg-odds-item is-lower">
+                      <span>Lower</span>
+                      <strong>{odds.lowerPct}%</strong>
+                      <small>{odds.lowerCount} cards</small>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: '0.9rem',
+                    color: 'var(--std-muted)',
+                  }}
+                >
+                  Probability hints are hidden. Toggle{' '}
+                  <strong>Show odds</strong> above if you want live card
+                  counting.
+                </p>
+              )}
+            </section>
+
+            {/* Score & Milestones */}
+            <section className="sapp-card" aria-labelledby="cg-stats-heading">
+              <h2 id="cg-stats-heading">Session &amp; ranks</h2>
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Current streak</dt>
+                  <dd>{score}</dd>
+                </div>
+                <div>
+                  <dt>Best streak</dt>
+                  <dd>{bestScore}</dd>
+                </div>
+                <div>
+                  <dt>Cards drawn</dt>
+                  <dd>{52 - deck.length}</dd>
+                </div>
+              </dl>
+
+              <div className="cg-milestones">
+                <span
+                  className={`sapp-chip ${bestScore > 7 || score > 7 ? 'sapp-chip-sage' : 'sapp-chip-neutral'}`}
+                >
+                  Card Shark · 8+
+                </span>
+                <span
+                  className={`sapp-chip ${bestScore > 14 || score > 14 ? 'sapp-chip-brass' : 'sapp-chip-neutral'}`}
+                >
+                  High Roller · 15+
+                </span>
+                <span
+                  className={`sapp-chip ${bestScore > 20 || score > 20 ? 'sapp-chip-terra' : 'sapp-chip-neutral'}`}
+                >
+                  Legendary · 21+
+                </span>
+              </div>
+            </section>
+
+            {/* Recent Cards & Rules */}
+            <section className="sapp-card" aria-labelledby="cg-history-heading">
+              <h2 id="cg-history-heading">Recent draws</h2>
+              <div className="cg-history-list" aria-label="Recently drawn cards">
+                {history.map((c) => {
+                  const isRed = c.suit === '♥' || c.suit === '♦';
+                  return (
+                    <span
+                      key={c.id}
+                      className={`cg-mini-card ${isRed ? 'is-red' : 'is-ink'}`}
+                    >
+                      {c.rank}
+                      {c.suit}
+                    </span>
+                  );
+                })}
+              </div>
+
+              <ul className="cg-rules">
+                <li>Order runs 2 through 10, J, Q, K, then Ace (highest).</li>
+                <li>Matching ranks count as a tie and keep your streak safe.</li>
+                <li>
+                  Press <kbd className="sapp-kbd">↑</kbd> /{' '}
+                  <kbd className="sapp-kbd">↓</kbd> to call, or{' '}
+                  <kbd className="sapp-kbd">Enter</kbd> to reshuffle after a
+                  run.
                 </li>
               </ul>
-            </div>
-          </div>
-
-          {/* Matrix Column */}
-          <div className="lg:col-span-8 flex flex-col gap-6">
-            <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2 px-2">
-              <EyeIcon weight="fill" className="text-emerald-500" />
-              Observation_Deck
-            </h3>
-
-            <div className="flex-grow border border-white/10 bg-white/[0.01] rounded-sm p-8 flex items-center justify-center relative overflow-hidden min-h-[400px]">
-              <div className="flex flex-col md:flex-row items-center gap-12 relative z-10">
-                <div className="flex flex-col items-center gap-4">
-                  <span className="font-mono text-[10px] text-gray-600 uppercase tracking-[0.3em]">
-                    Current_Base
-                  </span>
-                  {renderCard(currentCard)}
-                </div>
-
-                <div className="flex flex-col items-center gap-2">
-                  <div
-                    className={`text-4xl font-black font-mono transition-colors ${isProcessing ? 'text-emerald-500 animate-pulse' : 'text-white/10'}`}
-                  >
-                    VS
-                  </div>
-                  <div className="h-24 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent" />
-                </div>
-
-                <div className="flex flex-col items-center gap-4">
-                  <span className="font-mono text-[10px] text-gray-600 uppercase tracking-[0.3em]">
-                    Prediction_Target
-                  </span>
-                  <AnimatePresence mode="wait">
-                    {nextCard ? (
-                      renderCard(nextCard, true)
-                    ) : (
-                      <motion.div
-                        key="placeholder"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                      >
-                        {renderCard(null, true)}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              {gameOver && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="absolute inset-0 bg-black/80 backdrop-blur-sm z-20 flex items-center justify-center p-8"
-                >
-                  <div className="text-center space-y-6">
-                    <TrophyIcon
-                      size={64}
-                      weight="fill"
-                      className="mx-auto text-rose-500"
-                    />
-                    <div className="space-y-2">
-                      <h2 className="text-4xl font-black font-mono uppercase tracking-tighter text-rose-500">
-                        System_Failure
-                      </h2>
-                      <p className="font-mono text-sm text-gray-400 uppercase tracking-widest">
-                        Final_Yield: {score}
-                      </p>
-                    </div>
-                    <button
-                      onClick={startGame}
-                      className="px-8 py-4 bg-white text-black font-black uppercase tracking-[0.3em] hover:bg-emerald-400 transition-all text-xs"
-                    >
-                      Initialize_New_Session
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-
-              <div className="absolute bottom-8 left-8 right-8 flex justify-between items-center opacity-20 font-mono text-[8px] uppercase tracking-[0.5em] text-gray-500">
-                <span className="flex items-center gap-2">
-                  <CardsThreeIcon /> LOCAL_SESSION_ACTIVE
-                </span>
-                <span>HL_v4.0.2</span>
-              </div>
-            </div>
+            </section>
           </div>
         </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
