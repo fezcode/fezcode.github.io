@@ -1,0 +1,453 @@
+/* Tournament Bracket, Studio (Daylight) style. Tokens come from Studio.css (--std-*). */
+
+.tb-template-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tb-add-row {
+  display: flex;
+  gap: 10px;
+}
+
+.tb-add-row .sapp-input {
+  flex: 1;
+}
+
+.tb-roster-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.tb-roster-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px 9px 12px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  box-shadow: inset 0 0 0 1px #16130f0d;
+  transition: background 150ms, box-shadow 150ms;
+}
+
+.tb-roster-item:hover {
+  background: #eae6dd;
+}
+
+.tb-roster-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tb-seed-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-muted);
+  background: var(--std-panel);
+  padding: 2px 7px;
+  border-radius: 99px;
+  flex-shrink: 0;
+}
+
+.tb-roster-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tb-roster-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.tb-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--std-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 140ms, color 140ms;
+}
+
+.tb-icon-btn:hover {
+  background: #16130f12;
+  color: var(--std-fg);
+}
+
+.tb-icon-btn.is-danger:hover {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.tb-edit-input {
+  padding: 5px 8px;
+  font-size: 0.85rem;
+  border-radius: 9px;
+  background: var(--std-panel);
+}
+
+.tb-empty {
+  padding: 36px 20px;
+  border-radius: 18px;
+  background: var(--std-sunken);
+  color: var(--std-muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.tb-rules-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.tb-rules-list li {
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--std-sunken);
+  font-size: 0.82rem;
+  color: var(--std-muted);
+}
+
+.tb-rules-list strong {
+  display: block;
+  color: var(--std-fg);
+  font-size: 0.85rem;
+  margin-bottom: 2px;
+}
+
+/* — winner celebration stage — */
+.tb-winner-stage {
+  margin-bottom: 16px;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.tb-winner-crest {
+  position: relative;
+  z-index: 1;
+  width: 70px;
+  height: 70px;
+  border-radius: 22px;
+  background: #f6e9cc;
+  color: #7d570e;
+  box-shadow:
+    inset 0 0 0 1.5px var(--std-brass),
+    0 16px 32px -18px #16130f55;
+  display: grid;
+  place-items: center;
+}
+
+.tb-winner-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.tb-winner-name {
+  margin: 0;
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  line-height: 1.05;
+  color: var(--std-fg);
+}
+
+.tb-winner-sub {
+  margin: 0;
+  color: var(--std-muted);
+  font-size: 0.95rem;
+}
+
+.tb-winner-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* — live bracket toolbar & canvas — */
+.tb-toolbar {
+  margin-bottom: 16px;
+}
+
+.tb-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tb-bracket-card {
+  padding: 24px 20px;
+}
+
+.tb-scroll {
+  overflow-x: auto;
+  padding: 8px 6px 14px;
+}
+
+.tb-tree {
+  display: flex;
+  align-items: stretch;
+  gap: 36px;
+  min-width: max-content;
+}
+
+.tb-tree.is-compact {
+  gap: 24px;
+}
+
+.tb-round {
+  display: flex;
+  flex-direction: column;
+  width: 266px;
+  flex-shrink: 0;
+}
+
+.tb-tree.is-compact .tb-round {
+  width: 226px;
+}
+
+.tb-round-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--std-rule);
+}
+
+.tb-round-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--std-fg);
+}
+
+.tb-round-matches {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  flex: 1;
+  gap: 18px;
+}
+
+.tb-tree.is-compact .tb-round-matches {
+  gap: 10px;
+}
+
+.tb-match-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+}
+
+/* Tree connector stubs linking rounds cleanly */
+.tb-round:not(:last-child) .tb-match-wrap::after {
+  content: '';
+  position: absolute;
+  right: -18px;
+  top: 50%;
+  width: 18px;
+  height: 1.5px;
+  background: var(--std-rule);
+}
+
+.tb-tree.is-compact .tb-round:not(:last-child) .tb-match-wrap::after {
+  right: -12px;
+  width: 12px;
+}
+
+.tb-round:not(:first-child) .tb-match-wrap::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  width: 18px;
+  height: 1.5px;
+  background: var(--std-rule);
+}
+
+.tb-tree.is-compact .tb-round:not(:first-child) .tb-match-wrap::before {
+  left: -12px;
+  width: 12px;
+}
+
+.tb-match {
+  border-radius: 18px;
+  background: var(--std-bg);
+  padding: 12px;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: box-shadow 180ms, background 180ms;
+}
+
+.tb-tree.is-compact .tb-match {
+  padding: 9px 10px;
+  gap: 6px;
+}
+
+.tb-match.is-current {
+  background: var(--std-panel);
+  box-shadow:
+    inset 0 0 0 2px var(--std-accent),
+    0 14px 28px -20px #3f7a5c80;
+}
+
+.tb-match.is-done {
+  background: var(--std-panel);
+}
+
+.tb-match-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.tb-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--std-panel);
+  box-shadow: inset 0 0 0 1px #16130f0f;
+}
+
+.tb-slot.is-winner {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1px #3f7a5c44;
+}
+
+.tb-slot.is-loser {
+  opacity: 0.55;
+}
+
+.tb-slot.is-empty {
+  background: var(--std-sunken);
+  box-shadow: none;
+}
+
+.tb-score-input {
+  width: 40px;
+  padding: 4px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-score-input:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--std-fg);
+}
+
+.tb-score-input:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tb-slot-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tb-slot.is-winner .tb-slot-name {
+  color: #214e36;
+  font-weight: 700;
+}
+
+.tb-slot.is-loser .tb-slot-name {
+  text-decoration: line-through;
+  color: var(--std-muted);
+}
+
+.tb-slot.is-empty .tb-slot-name {
+  color: var(--std-muted);
+  font-weight: 500;
+}
+
+.tb-quick-win {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 140ms, color 140ms;
+}
+
+.tb-quick-win:hover {
+  background: var(--std-accent);
+  color: #fff;
+}
+
+.tb-win-trophy {
+  color: #9b6c11;
+  flex-shrink: 0;
+}
+
+.tb-advance-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .tb-add-row {
+    flex-direction: column;
+  }
+}
