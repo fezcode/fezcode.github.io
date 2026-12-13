@@ -1,0 +1,370 @@
+/* Nonogram — Studio (Daylight) styles.
+   Extends Studio.css (--std-*) and StudioApp.css (.sapp-*). */
+
+.ng-stage {
+  align-items: center;
+  justify-content: space-between;
+  min-height: 540px;
+}
+
+.ng-toolbar {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ng-tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ng-board-card {
+  position: relative;
+  z-index: 1;
+  background: #fffffff4;
+  border-radius: 26px;
+  padding: clamp(14px, 2.6vw, 26px);
+  box-shadow:
+    0 24px 48px -24px #16130f33,
+    inset 0 0 0 1px #16130f16;
+  max-width: 100%;
+  overflow-x: auto;
+  user-select: none;
+  touch-action: none;
+}
+
+.ng-board-grid {
+  display: grid;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.ng-corner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 10px 8px 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Column clues row */
+.ng-col-clues {
+  display: grid;
+  gap: 3px;
+  padding-bottom: 8px;
+}
+
+.ng-col-clue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 5px 2px;
+  border-radius: 9px;
+  font-size: var(--ng-clue-size, 0.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+.ng-col-clue.is-hover {
+  background: var(--std-sunken);
+}
+
+.ng-col-clue.is-done {
+  color: var(--std-accent);
+  background: var(--std-accent-soft);
+}
+
+/* Row clues column */
+.ng-row-clues {
+  display: grid;
+  gap: 3px;
+  padding-right: 8px;
+}
+
+.ng-row-clue {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: var(--ng-clue-size, 0.8rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+  min-width: 52px;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+.ng-row-clue.is-hover {
+  background: var(--std-sunken);
+}
+
+.ng-row-clue.is-done {
+  color: var(--std-accent);
+  background: var(--std-accent-soft);
+}
+
+/* Puzzle cells */
+.ng-cells {
+  display: grid;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--std-rule);
+}
+
+.ng-cell {
+  width: var(--ng-cell, 46px);
+  height: var(--ng-cell, 46px);
+  border: 0;
+  padding: 0;
+  border-radius: var(--ng-radius, 8px);
+  background: #fff;
+  color: var(--std-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+  transition:
+    background 120ms ease,
+    transform 120ms ease,
+    box-shadow 140ms ease;
+}
+
+.ng-cell:hover:not(:disabled) {
+  background: #f5f2eb;
+}
+
+.ng-cell.is-crosshair:not(.is-filled) {
+  background: #f6f3ed;
+}
+
+.ng-cell.is-filled {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.ng-cell.is-filled:hover:not(:disabled) {
+  background: #2e2923;
+}
+
+.ng-cell.is-marked {
+  background: #faf8f4;
+  color: #9e958a;
+}
+
+.ng-cell.is-mistake {
+  background: var(--std-terra);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.ng-cell.is-hint {
+  box-shadow:
+    0 0 0 3px var(--std-brass),
+    0 0 14px #e3b65b88;
+  z-index: 2;
+}
+
+.ng-cell.is-won-filled {
+  background: var(--std-accent);
+  border-radius: 4px;
+}
+
+.ng-cell.is-won-empty {
+  background: #faf9f6;
+}
+
+/* 5-cell guide lines for 10x10 */
+.ng-cell.is-sep-right {
+  margin-right: 4px;
+}
+
+.ng-cell.is-sep-bottom {
+  margin-bottom: 4px;
+}
+
+.ng-col-clue.is-sep-right {
+  margin-right: 4px;
+}
+
+.ng-row-clue.is-sep-bottom {
+  margin-bottom: 4px;
+}
+
+.ng-stage-foot {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ng-win-banner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: #ffffffeb;
+  border-radius: 20px;
+  padding: 16px 20px;
+  box-shadow:
+    0 18px 36px -22px #16130f33,
+    inset 0 0 0 1px #3f7a5c55;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ng-win-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ng-win-copy strong {
+  display: block;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.2rem;
+  color: var(--std-fg);
+}
+
+.ng-win-copy span {
+  font-size: 0.875rem;
+  color: var(--std-muted);
+}
+
+/* — Sidebar — */
+.ng-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ng-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-progress-head span:last-child {
+  color: var(--std-accent);
+}
+
+.ng-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  overflow: hidden;
+}
+
+.ng-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--std-accent);
+  transition: width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ng-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 7px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.ng-puzzle-btn {
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.ng-puzzle-btn:hover {
+  background: #eae6dd;
+}
+
+.ng-puzzle-btn.is-selected {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.ng-puzzle-btn.is-solved:not(.is-selected) {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.ng-puzzle-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ng-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.88rem;
+  color: var(--std-muted);
+}
+
+@media (max-width: 600px) {
+  .ng-stage {
+    min-height: auto;
+  }
+  .ng-row-clue {
+    min-width: 38px;
+    padding: 0 5px;
+    gap: 4px;
+  }
+}
