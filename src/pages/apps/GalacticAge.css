@@ -1,0 +1,324 @@
+/* Galactic Age — Studio (Daylight) styles */
+
+.ga-stage {
+  gap: 22px;
+}
+
+.ga-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ga-input-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.ga-input-box {
+  background: #ffffffd4;
+  border-radius: 22px;
+  padding: 20px 22px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ga-big-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  padding: 14px 18px;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+
+.ga-big-input:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+
+.ga-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ga-summary-box {
+  background: #ffffffc8;
+  border-radius: 22px;
+  padding: 20px 22px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ga-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.ga-summary-grid div {
+  background: var(--std-sunken);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.ga-summary-grid dt {
+  font-size: 0.78rem;
+  color: var(--std-muted);
+}
+
+.ga-summary-grid dd {
+  margin: 2px 0 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.ga-next-highlight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--std-accent-soft);
+  color: #28543d;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ga-next-highlight strong {
+  font-weight: 700;
+}
+
+/* Controls bar */
+.ga-controls {
+  margin: 16px 0;
+}
+
+.ga-controls-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ga-controls-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  margin-right: 4px;
+}
+
+/* Planet cards */
+.ga-planets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.ga-planet-card {
+  gap: 14px;
+  justify-content: space-between;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 180ms;
+}
+
+.ga-planet-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px #16130f22,
+    0 18px 34px -26px #16130f55;
+}
+
+.ga-planet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ga-planet-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ga-orb-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ga-orb {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  box-shadow:
+    inset -6px -6px 12px #16130f33,
+    inset 4px 4px 10px #ffffff66,
+    0 6px 14px -8px #16130f44;
+}
+
+.ga-orb-ring {
+  position: absolute;
+  width: 52px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2.5px solid #c9a66b;
+  transform: rotate(-18deg);
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.ga-planet-name {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.ga-planet-orbit {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ga-age-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ga-age-num {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 2.35rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.ga-age-unit {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+/* Progress through current planetary year */
+.ga-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ga-progress-track {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  overflow: hidden;
+}
+
+.ga-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--std-accent);
+  transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ga-progress-fill.is-terra {
+  background: var(--std-terra);
+}
+
+.ga-progress-fill.is-brass {
+  background: var(--std-brass);
+}
+
+.ga-countdown {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+}
+
+.ga-countdown-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.ga-countdown-days {
+  color: var(--std-accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ga-countdown-date {
+  font-size: 0.78rem;
+  color: var(--std-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ga-fact {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+  line-height: 1.45;
+}
+
+.ga-footnote {
+  margin-top: 16px;
+}
+
+@media (max-width: 860px) {
+  .ga-input-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .ga-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
