@@ -1,0 +1,357 @@
+/* TCG Card Generator — Studio (Daylight) styles.
+   Extends StudioApp.css (.sapp-*) and Studio.css (--std-*). */
+
+.tcg-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tcg-presets-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  margin-right: 4px;
+}
+
+.tcg-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+
+.tcg-preset-btn:hover {
+  background: #e7e2d8;
+}
+
+.tcg-preset-btn.is-active {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  box-shadow: inset 0 0 0 1px #3f7a5c33;
+}
+
+.tcg-preset-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #16130f26;
+}
+
+/* Main two-column Studio workspace */
+.tcg-layout {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.tcg-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tcg-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* HP slider + input group */
+.tcg-hp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 110px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+/* Artwork dropzone */
+.tcg-dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  border: 1.5px dashed #16130f24;
+  transition:
+    background 150ms,
+    border-color 150ms;
+}
+
+.tcg-dropzone.is-dragging {
+  background: var(--std-accent-soft);
+  border-color: var(--std-accent);
+}
+
+.tcg-art-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tcg-art-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #e5e2dc;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #16130f18;
+}
+
+.tcg-art-placeholder {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #e7e3db;
+  color: var(--std-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tcg-art-text {
+  min-width: 0;
+}
+
+.tcg-art-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.tcg-art-meta {
+  font-size: 0.75rem;
+  color: var(--std-muted);
+  margin-top: 2px;
+}
+
+.tcg-art-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tcg-file-hidden {
+  display: none;
+}
+
+/* Lore footer */
+.tcg-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tcg-field-head .sapp-label {
+  margin-bottom: 0;
+}
+
+.tcg-char-count {
+  font-size: 0.75rem;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tcg-char-count.is-long {
+  color: var(--std-terra);
+  font-weight: 600;
+}
+
+/* Theme Swatch Grid */
+.tcg-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.tcg-theme-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+
+.tcg-theme-btn:hover {
+  background: #eae6dd;
+}
+
+.tcg-theme-btn.is-active {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.tcg-theme-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #16130f22;
+}
+
+.tcg-theme-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Right Column: Sticky Live Card Stage */
+.tcg-stage {
+  align-items: center;
+  text-align: center;
+  position: sticky;
+  top: 24px;
+}
+
+.tcg-stage-top {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tcg-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.tcg-canvas-shell {
+  padding: 12px;
+  border-radius: 24px;
+  background: #ffffffc4;
+  box-shadow:
+    inset 0 0 0 1px #16130f12,
+    0 28px 56px -30px #16130f66;
+  max-width: 100%;
+}
+
+.tcg-canvas {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 12px 26px -14px rgba(22, 19, 15, 0.45);
+}
+
+.tcg-stage-controls {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tcg-scale-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 99px;
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.tcg-scale-btn {
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--std-muted);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.tcg-scale-btn:hover {
+  color: var(--std-fg);
+}
+
+.tcg-scale-btn.is-active {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.tcg-stage-meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #4a433c;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 960px) {
+  .tcg-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tcg-stage {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .tcg-row-2,
+  .tcg-row-3,
+  .tcg-theme-grid,
+  .tcg-hp-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tcg-dropzone {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
