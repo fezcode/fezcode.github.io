@@ -1,15 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
+  ArrowsLeftRightIcon,
   CopySimpleIcon,
+  CheckIcon,
+  TrashIcon,
+  TextAaIcon,
   TranslateIcon,
+  SparkleIcon,
 } from '@phosphor-icons/react';
 import { useToast } from '../../hooks/useToast';
 import Seo from '../../components/Seo';
-import GenerativeArt from '../../components/GenerativeArt';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import '../../styles/StudioApp.css';
+import './GokturkishConverter.css';
 
+// Core Latin ↔ Old Turkic (Orkhon / Göktürk) transliteration map.
 const latinToGokturkMap = {
   A: '𐰀',
   E: '𐰀',
@@ -23,11 +32,11 @@ const latinToGokturkMap = {
   C: '𐰲',
   Ç: '𐰲',
   D: '𐰑',
-  F: '𐰯', // Approx
+  F: '𐰯',
   G: '𐰍',
   Ğ: '𐰍',
-  H: '𐰴', // Approx
-  J: '𐰲', // Approx
+  H: '𐰴',
+  J: '𐰲',
   K: '𐰴',
   L: '𐰞',
   M: '𐰢',
@@ -37,99 +46,205 @@ const latinToGokturkMap = {
   S: '𐰽',
   Ş: '𐱁',
   T: '𐱃',
-  V: '𐰉', // Approx
+  V: '𐰉',
   Y: '𐰖',
   Z: '𐰕',
-  ' ': ':', // Word separator
+  ' ': ':',
   '.': '',
   ',': '',
 };
 
 const gokturkToLatinMap = Object.entries(latinToGokturkMap).reduce(
   (acc, [key, value]) => {
-    if (!acc[value] && key !== '.' && key !== ',') {
+    if (value && !acc[value] && key !== '.' && key !== ',') {
       acc[value] = key;
     }
     return acc;
   },
   {},
 );
-// Manual overrides for better reverse mapping if needed
 gokturkToLatinMap[':'] = ' ';
 
+// Grouped rune chart entries for the interactive clickable picker.
+const RUNE_CHART = [
+  { rune: '𐰀', label: 'A / E', insertLatin: 'A', group: 'vowel' },
+  { rune: '𐰃', label: 'I / İ', insertLatin: 'I', group: 'vowel' },
+  { rune: '𐰆', label: 'O / U', insertLatin: 'O', group: 'vowel' },
+  { rune: '𐰇', label: 'Ö / Ü', insertLatin: 'Ö', group: 'vowel' },
+  { rune: '𐰉', label: 'B / V', insertLatin: 'B', group: 'consonant' },
+  { rune: '𐰲', label: 'C / Ç / J', insertLatin: 'Ç', group: 'consonant' },
+  { rune: '𐰑', label: 'D', insertLatin: 'D', group: 'consonant' },
+  { rune: '𐰍', label: 'G / Ğ', insertLatin: 'G', group: 'consonant' },
+  { rune: '𐰴', label: 'K / H', insertLatin: 'K', group: 'consonant' },
+  { rune: '𐰞', label: 'L', insertLatin: 'L', group: 'consonant' },
+  { rune: '𐰢', label: 'M', insertLatin: 'M', group: 'consonant' },
+  { rune: '𐰣', label: 'N', insertLatin: 'N', group: 'consonant' },
+  { rune: '𐰯', label: 'P / F', insertLatin: 'P', group: 'consonant' },
+  { rune: '𐰺', label: 'R', insertLatin: 'R', group: 'consonant' },
+  { rune: '𐰽', label: 'S', insertLatin: 'S', group: 'consonant' },
+  { rune: '𐱁', label: 'Ş', insertLatin: 'Ş', group: 'consonant' },
+  { rune: '𐱃', label: 'T', insertLatin: 'T', group: 'consonant' },
+  { rune: '𐰖', label: 'Y', insertLatin: 'Y', group: 'consonant' },
+  { rune: '𐰕', label: 'Z', insertLatin: 'Z', group: 'consonant' },
+  { rune: ':', label: 'Divider', insertLatin: ' ', group: 'punctuation' },
+];
+
+const HISTORICAL_PHRASES = [
+  {
+    phrase: 'TENGRİ',
+    gloss: 'Sky / Eternal Heaven',
+  },
+  {
+    phrase: 'TÜRK BUDUN',
+    gloss: 'The Turkic people',
+  },
+  {
+    phrase: 'BİLGE KAĞAN',
+    gloss: 'Bilge Khagan (8th c.)',
+  },
+  {
+    phrase: 'KÜL TİGİN',
+    gloss: 'Prince Kul Tigin',
+  },
+  {
+    phrase: 'ÖTÜKEN YIŞ',
+    gloss: 'Sacred Ötüken forest',
+  },
+  {
+    phrase: 'ÜZE KÖK TENGRİ ASRA YAGIZ YER',
+    gloss: 'Above, the blue sky; below, the dark earth',
+  },
+];
+
+const FONT_SIZES = [
+  { id: 'sm', label: 'S', size: '1.45rem' },
+  { id: 'md', label: 'M', size: '2.15rem' },
+  { id: 'lg', label: 'L', size: '3rem' },
+  { id: 'xl', label: 'XL', size: '4rem' },
+];
+
+function convertLatinToGokturk(text, useWordDivider) {
+  if (!text) return '';
+  const upper = text.toLocaleUpperCase('tr-TR');
+  return Array.from(upper)
+    .map((char) => {
+      if (char === ' ') return useWordDivider ? ':' : ' ';
+      if (Object.prototype.hasOwnProperty.call(latinToGokturkMap, char)) {
+        return latinToGokturkMap[char];
+      }
+      return char;
+    })
+    .join('');
+}
+
+function convertGokturkToLatin(text) {
+  if (!text) return '';
+  return Array.from(text)
+    .map((char) => gokturkToLatinMap[char] ?? char)
+    .join('');
+}
+
 function GokturkishConverterPage() {
-  const [inputText, setInputText] = useState('');
-  const [gokturkOutput, setGokturkOutput] = useState('');
+  const [inputText, setInputText] = useState('TENGRİ');
+  const [mode, setMode] = useState('toGokturk'); // 'toGokturk' | 'toLatin'
+  const [fontSizeId, setFontSizeId] = useState('lg');
+  const [rtlInscription, setRtlInscription] = useState(true);
+  const [useWordDivider, setUseWordDivider] = useState(true);
+  const [chartFilter, setChartFilter] = useState('all'); // 'all' | 'vowel' | 'consonant'
+  const [copied, setCopied] = useState(false);
+
   const { addToast } = useToast();
+  const textareaRef = useRef(null);
+  const copyTimerRef = useRef(null);
 
-  const toGokturk = () => {
-    try {
-      const converted = inputText
-        .toUpperCase()
-        .split('')
-        .map((char) => latinToGokturkMap[char] || char)
-        .join('');
-      // Göktürk is written right-to-left, but usually rendered left-to-right in modern contexts unless handled by font/renderer.
-      // Standard Unicode Göktürk is Right-to-Left.
-      // Let's reverse the string to simulate RTL writing if rendered LTR
-      // But actually, let's keep it simple LTR mapping first, or check if we should reverse.
-      // Usually simple converters just map chars. Let's stick to map.
-      // However, traditionally it's written Right to Left.
-      // Let's add an option or just reverse it by default?
-      // Let's just map for now.
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
 
-      setGokturkOutput(converted);
-      addToast({
-        title: 'Success',
-        message: 'Text converted to Göktürk script.',
-        type: 'success',
-      });
-    } catch (error) {
-      addToast({
-        title: 'Error',
-        message: 'Failed to convert.',
-        type: 'error',
-      });
+  const outputText = useMemo(() => {
+    if (mode === 'toGokturk') {
+      return convertLatinToGokturk(inputText, useWordDivider);
     }
-  };
+    return convertGokturkToLatin(inputText);
+  }, [inputText, mode, useWordDivider]);
 
-  const toLatin = () => {
-    try {
-      const converted = inputText
-        .split('')
-        .map((char) => gokturkToLatinMap[char] || char)
-        .join('');
-      setGokturkOutput(converted);
-      addToast({
-        title: 'Success',
-        message: 'Göktürk script converted to Latin.',
-        type: 'success',
-      });
-    } catch (error) {
-      addToast({
-        title: 'Error',
-        message: 'Failed to convert.',
-        type: 'error',
-      });
-    }
-  };
+  const stats = useMemo(() => {
+    const trimmed = inputText.trim();
+    const words = trimmed ? trimmed.split(/[\s:]+/).filter(Boolean).length : 0;
+    const inputChars = Array.from(inputText).length;
+    const outputRunes = Array.from(outputText).filter(
+      (ch) => ch !== ' ' && ch !== '\n',
+    ).length;
+    return { words, inputChars, outputRunes };
+  }, [inputText, outputText]);
 
-  const copyToClipboard = (text) => {
-    if (!text) return;
-    navigator.clipboard.writeText(text).then(() => {
+  const filteredRunes = useMemo(() => {
+    if (chartFilter === 'all') return RUNE_CHART;
+    return RUNE_CHART.filter((item) => item.group === chartFilter);
+  }, [chartFilter]);
+
+  const activeFontSize =
+    FONT_SIZES.find((s) => s.id === fontSizeId)?.size || '3rem';
+
+  const handleCopy = () => {
+    if (!outputText) return;
+    navigator.clipboard.writeText(outputText).then(() => {
+      setCopied(true);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
       addToast({
         title: 'Copied',
-        message: 'Text stored in clipboard.',
+        message:
+          mode === 'toGokturk'
+            ? 'Göktürk inscription copied to clipboard.'
+            : 'Latin transliteration copied to clipboard.',
         duration: 2000,
       });
     });
   };
 
+  const handleSwap = () => {
+    const nextMode = mode === 'toGokturk' ? 'toLatin' : 'toGokturk';
+    setMode(nextMode);
+    if (outputText) {
+      setInputText(outputText);
+    }
+  };
+
+  const handleClear = () => {
+    setInputText('');
+    textareaRef.current?.focus();
+  };
+
+  const handleSampleClick = (phrase) => {
+    setMode('toGokturk');
+    setInputText(phrase);
+  };
+
+  const handleInsertRune = (entry) => {
+    const token = mode === 'toLatin' ? entry.rune : entry.insertLatin;
+    const el = textareaRef.current;
+
+    if (!el) {
+      setInputText((prev) => prev + token);
+      return;
+    }
+
+    const start = el.selectionStart ?? inputText.length;
+    const end = el.selectionEnd ?? inputText.length;
+    const nextValue = inputText.slice(0, start) + token + inputText.slice(end);
+    setInputText(nextValue);
+
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = start + token.length;
+      el.setSelectionRange(cursor, cursor);
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Göktürk Converter | Fezcodex"
-        description="Convert text between Latin and Göktürk (Orkhon) script."
+        description="Convert text between Latin and Göktürk (Orkhon) script with live runic preview, historical phrases, and an interactive rune chart."
         keywords={[
           'Fezcodex',
           'Göktürk converter',
@@ -138,95 +253,311 @@ function GokturkishConverterPage() {
           'Turkish converter',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-20">
-          <Link
-            to="/apps"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page sapp gok">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="Göktürk Converter"
-                slug="gokturk"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Ancient script protocol. Translate modern text into the runic
-                alphabet of the Göktürks.
-              </p>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">LANGUAGE · OLD TURKIC SCRIPT</p>
+            <h1 className="std-title">Göktürk converter</h1>
+            <p className="std-intro">
+              Transliterate between Latin text and the 8th-century Old Turkic
+              (Orkhon) runic script. Type live, try classic monument phrases, or
+              tap runes directly into your inscription.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <div className="sapp-tabs" role="group" aria-label="Conversion mode">
+              <button
+                type="button"
+                className="sapp-tab"
+                aria-pressed={mode === 'toGokturk'}
+                onClick={() => setMode('toGokturk')}
+              >
+                Latin → Göktürk
+              </button>
+              <button
+                type="button"
+                className="sapp-tab"
+                aria-pressed={mode === 'toLatin'}
+                onClick={() => setMode('toLatin')}
+              >
+                Göktürk → Latin
+              </button>
             </div>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Input Section */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 rounded-sm group overflow-hidden">
-              <div className="absolute inset-0 opacity-5 pointer-events-none">
-                <GenerativeArt seed="GOKTURK_INPUT" className="w-full h-full" />
-              </div>
-              <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-emerald-500 transition-all duration-500" />
+        {/* Live Runic Output Stage */}
+        <section
+          className="sapp-stage std-flow gok-stage"
+          aria-labelledby="gok-stage-title"
+        >
+          <StudioFlow />
+          <StudioShapes />
 
-              <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-6 flex items-center gap-2">
-                <TranslateIcon weight="fill" className="text-emerald-500" />
-                Input_Buffer
-              </h3>
-              <textarea
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                className="w-full h-64 bg-black/40 border border-white/5 p-6 font-mono text-sm text-gray-300 focus:border-emerald-500 focus:outline-none transition-all rounded-sm resize-none scrollbar-hide"
-                placeholder="Insert text..."
-              />
+          <div className="gok-stage-top">
+            <div>
+              <h2 id="gok-stage-title" className="sapp-sr">
+                Live transliteration output
+              </h2>
+              <span className="sapp-chip sapp-chip-sage">
+                <TranslateIcon weight="bold" size={14} aria-hidden="true" />
+                {mode === 'toGokturk'
+                  ? 'Live Orkhon script'
+                  : 'Live Latin reading'}
+              </span>
+            </div>
 
-              <div className="grid grid-cols-2 gap-4 mt-8">
-                <button
-                  onClick={toGokturk}
-                  className="py-3 bg-white text-black font-black uppercase text-[10px] tracking-widest hover:bg-emerald-400 transition-all"
-                >
-                  To Göktürk
-                </button>
-                <button
-                  onClick={toLatin}
-                  className="py-3 border border-white/20 text-white font-black uppercase text-[10px] tracking-widest hover:bg-white/10 transition-all"
-                >
-                  To Latin
-                </button>
+            <div className="gok-stage-controls">
+              <div className="gok-size-group" role="group" aria-label="Output font size">
+                <span className="gok-size-label">
+                  <TextAaIcon weight="bold" size={14} aria-hidden="true" />
+                  Size
+                </span>
+                {FONT_SIZES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`gok-size-btn${fontSizeId === s.id ? ' is-active' : ''}`}
+                    aria-pressed={fontSizeId === s.id}
+                    onClick={() => setFontSizeId(s.id)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Results Section */}
-          <div className="lg:col-span-7 space-y-8">
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 rounded-sm group overflow-hidden flex flex-col h-full">
-              <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-6 flex items-center gap-2">
-                <TranslateIcon weight="fill" className="text-emerald-500" />
-                Output_Sequence
-              </h3>
-              <div className="relative flex-grow">
-                <textarea
-                  value={gokturkOutput}
-                  readOnly
-                  className="w-full h-full min-h-[300px] bg-black/40 border border-white/5 p-4 font-mono text-lg text-emerald-400 focus:outline-none transition-all rounded-sm resize-none scrollbar-hide"
-                  placeholder="Output..."
-                  style={{ fontFamily: 'sans-serif' }} // Ensure unicode chars render if font supports
+          <div className="gok-output-box" aria-live="polite">
+            <p
+              className={`gok-output-text${
+                mode === 'toGokturk' && rtlInscription ? ' is-rtl' : ''
+              }${!outputText ? ' is-empty' : ''}`}
+              style={{ fontSize: activeFontSize }}
+            >
+              {outputText ||
+                'Start typing below or pick a historical phrase to see the runes appear.'}
+            </p>
+          </div>
+
+          <div className="gok-stage-foot">
+            <span className="sapp-chip sapp-chip-neutral">
+              {mode === 'toGokturk' && rtlInscription
+                ? 'Reading right to left (traditional)'
+                : 'Reading left to right'}
+            </span>
+
+            <div className="gok-actions">
+              <button
+                type="button"
+                className="sapp-btn-glass"
+                onClick={handleSwap}
+                disabled={!inputText && !outputText}
+              >
+                <ArrowsLeftRightIcon
+                  weight="bold"
+                  size={16}
+                  aria-hidden="true"
                 />
+                Swap
+              </button>
+              <button
+                type="button"
+                className="sapp-btn-glass"
+                onClick={handleClear}
+                disabled={!inputText}
+              >
+                <TrashIcon weight="bold" size={16} aria-hidden="true" />
+                Clear
+              </button>
+              <button
+                type="button"
+                className="sapp-btn-main"
+                onClick={handleCopy}
+                disabled={!outputText}
+              >
+                {copied ? (
+                  <>
+                    <CheckIcon weight="bold" size={16} aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <CopySimpleIcon weight="bold" size={16} aria-hidden="true" />
+                    Copy output
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div className="sapp-grid">
+          {/* Left column: Input, Options & Historical Samples */}
+          <div className="sapp-stack">
+            <section className="sapp-card" aria-labelledby="gok-input-title">
+              <div className="sapp-card-head">
+                <h2 id="gok-input-title">
+                  {mode === 'toGokturk' ? 'Latin text' : 'Göktürk runes'}
+                </h2>
+                <span className="sapp-chip sapp-chip-neutral">
+                  {stats.inputChars}{' '}
+                  {stats.inputChars === 1 ? 'character' : 'characters'}
+                </span>
+              </div>
+
+              <div>
+                <label htmlFor="gok-input" className="sapp-label">
+                  {mode === 'toGokturk'
+                    ? 'Enter Turkish or English text'
+                    : 'Paste or tap Old Turkic runes'}
+                </label>
+                <textarea
+                  id="gok-input"
+                  ref={textareaRef}
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  className="sapp-textarea gok-textarea"
+                  placeholder={
+                    mode === 'toGokturk'
+                      ? 'Type a phrase, name, or inscription…'
+                      : 'Paste 𐱃𐰀𐰣𐰍𐰺𐰃 or click runes from the chart…'
+                  }
+                />
+              </div>
+
+              <div className="gok-toggles">
                 <button
-                  onClick={() => copyToClipboard(gokturkOutput)}
-                  className="absolute top-2 right-2 text-gray-600 hover:text-white transition-colors"
+                  type="button"
+                  className="sapp-toggle"
+                  aria-pressed={rtlInscription}
+                  onClick={() => setRtlInscription((v) => !v)}
                 >
-                  <CopySimpleIcon size={16} />
+                  <span>Right-to-left display</span>
+                  <span className="sapp-switch" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  className="sapp-toggle"
+                  aria-pressed={useWordDivider}
+                  onClick={() => setUseWordDivider((v) => !v)}
+                >
+                  <span>Orkhon word divider (:)</span>
+                  <span className="sapp-switch" aria-hidden="true" />
                 </button>
               </div>
-            </div>
+            </section>
+
+            <section className="sapp-card" aria-labelledby="gok-samples-title">
+              <div className="sapp-card-head">
+                <h2 id="gok-samples-title">Historical phrases</h2>
+                <span className="sapp-chip sapp-chip-brass">
+                  <SparkleIcon weight="fill" size={13} aria-hidden="true" />
+                  Orkhon valley
+                </span>
+              </div>
+              <p className="gok-note">
+                Tap any inscription from the 8th-century Orkhon monuments to
+                load it into the converter.
+              </p>
+              <div className="gok-samples">
+                {HISTORICAL_PHRASES.map((item) => {
+                  const isActive =
+                    mode === 'toGokturk' &&
+                    inputText.trim().toLocaleUpperCase('tr-TR') === item.phrase;
+                  return (
+                    <button
+                      key={item.phrase}
+                      type="button"
+                      className={`gok-sample-btn${isActive ? ' is-active' : ''}`}
+                      onClick={() => handleSampleClick(item.phrase)}
+                    >
+                      <span className="gok-sample-phrase">{item.phrase}</span>
+                      <span className="gok-sample-gloss">{item.gloss}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+
+          {/* Right column: Interactive Rune Chart & Stats */}
+          <div className="sapp-stack">
+            <section className="sapp-card" aria-labelledby="gok-chart-title">
+              <div className="sapp-card-head">
+                <h2 id="gok-chart-title">Rune chart</h2>
+                <div className="sapp-tabs" role="group" aria-label="Filter runes">
+                  {[
+                    { id: 'all', label: 'All' },
+                    { id: 'vowel', label: 'Vowels' },
+                    { id: 'consonant', label: 'Consonants' },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      className="sapp-tab"
+                      aria-pressed={chartFilter === tab.id}
+                      onClick={() => setChartFilter(tab.id)}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <p className="gok-note">
+                Click any tile to insert its{' '}
+                {mode === 'toLatin' ? 'Old Turkic rune' : 'Latin letter'} at
+                your cursor.
+              </p>
+
+              <div className="gok-rune-grid">
+                {filteredRunes.map((entry) => (
+                  <button
+                    key={`${entry.rune}-${entry.label}`}
+                    type="button"
+                    className={`gok-rune-tile${entry.group === 'vowel' ? ' is-vowel' : ''}`}
+                    onClick={() => handleInsertRune(entry)}
+                    title={`Insert ${mode === 'toLatin' ? entry.rune : entry.insertLatin} (${entry.label})`}
+                  >
+                    <span className="gok-rune-glyph">{entry.rune}</span>
+                    <span className="gok-rune-latin">{entry.label}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="sapp-card" aria-labelledby="gok-stats-title">
+              <h2 id="gok-stats-title">Inscription summary</h2>
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Words</dt>
+                  <dd>{stats.words}</dd>
+                </div>
+                <div>
+                  <dt>Output glyphs</dt>
+                  <dd>{stats.outputRunes}</dd>
+                </div>
+                <div>
+                  <dt>Runes in chart</dt>
+                  <dd>{RUNE_CHART.length - 1}</dd>
+                </div>
+              </dl>
+              <p className="gok-note">
+                Old Turkic was traditionally carved into stone from right to
+                left, using a colon-like mark (:) to separate words. Several
+                vowel pairs share a single rune based on front/back harmony.
+              </p>
+            </section>
           </div>
         </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 }
 

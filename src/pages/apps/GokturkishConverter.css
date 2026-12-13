@@ -1,0 +1,244 @@
+/* Göktürk converter, Studio (Daylight) style. Extends StudioApp.css tokens (--std-*). */
+
+.gok-stage {
+  margin-bottom: 16px;
+}
+
+.gok-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gok-stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gok-output-box {
+  min-height: 156px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(20px, 3vw, 32px);
+  background: #ffffffd6;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  transition: background 180ms;
+}
+
+.gok-output-text {
+  margin: 0;
+  color: var(--std-fg);
+  font-family: 'Segoe UI Historic', 'Noto Sans Old Turkic', 'Studio Inter', system-ui, sans-serif;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  word-break: break-word;
+  white-space: pre-wrap;
+  transition: font-size 160ms ease;
+}
+
+.gok-output-text.is-rtl {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+}
+
+.gok-output-text.is-empty {
+  color: var(--std-muted);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 1.05rem !important;
+  letter-spacing: 0;
+}
+
+.gok-stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gok-size-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 99px;
+  background: #ffffffc4;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.gok-size-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 0 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.gok-size-btn {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--std-muted);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.gok-size-btn:hover {
+  color: var(--std-fg);
+}
+
+.gok-size-btn.is-active {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.gok-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gok-textarea {
+  min-height: 150px;
+  font-family: 'Segoe UI Historic', 'Noto Sans Old Turkic', 'Studio Inter', system-ui, sans-serif;
+  font-size: 1.05rem;
+}
+
+.gok-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gok-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gok-sample-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    transform 120ms;
+}
+
+.gok-sample-btn:hover {
+  background: var(--std-accent-soft);
+}
+
+.gok-sample-btn:active {
+  transform: scale(0.98);
+}
+
+.gok-sample-btn.is-active {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.gok-sample-phrase {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.gok-sample-gloss {
+  font-size: 0.75rem;
+  color: var(--std-muted);
+}
+
+.gok-rune-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.gok-rune-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 12px 6px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  cursor: pointer;
+  transition:
+    background 140ms,
+    transform 110ms,
+    box-shadow 140ms;
+}
+
+.gok-rune-tile:hover {
+  background: var(--std-terra-tint);
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px #c9644244;
+}
+
+.gok-rune-tile:active {
+  transform: scale(0.96);
+}
+
+.gok-rune-tile.is-vowel {
+  background: #f5efe3;
+}
+
+.gok-rune-tile.is-vowel:hover {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1px #3f7a5c44;
+}
+
+.gok-rune-glyph {
+  font-family: 'Segoe UI Historic', 'Noto Sans Old Turkic', system-ui, sans-serif;
+  font-size: 1.65rem;
+  line-height: 1.15;
+  color: var(--std-fg);
+}
+
+.gok-rune-latin {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.gok-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+  .gok-toggles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
