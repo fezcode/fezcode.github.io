@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="xboard: type on Windows with an Xbox controller">
+  <defs>
+    <clipPath id="frame">
+      <rect width="1200" height="800"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="800" fill="#0b0e1e"/>
+
+    <!-- saturated slab -->
+    <rect x="560" y="-80" width="760" height="960" rx="64" fill="#4a54f5" transform="rotate(-9 940 400)"/>
+
+    <!-- key field, tilted with the slab -->
+    <g transform="rotate(-9 940 400)">
+      <g fill="#0b0e1e">
+        <rect x="610" y="60" width="104" height="104" rx="24"/>
+        <rect x="734" y="60" width="104" height="104" rx="24"/>
+        <rect x="858" y="60" width="104" height="104" rx="24"/>
+        <rect x="982" y="60" width="104" height="104" rx="24"/>
+        <rect x="1106" y="60" width="104" height="104" rx="24"/>
+
+        <rect x="610" y="184" width="104" height="104" rx="24"/>
+        <rect x="858" y="184" width="104" height="104" rx="24"/>
+        <rect x="982" y="184" width="104" height="104" rx="24"/>
+        <rect x="1106" y="184" width="104" height="104" rx="24"/>
+
+        <rect x="610" y="308" width="104" height="104" rx="24"/>
+        <rect x="734" y="308" width="104" height="104" rx="24"/>
+        <rect x="858" y="308" width="104" height="104" rx="24"/>
+        <rect x="1106" y="308" width="104" height="104" rx="24"/>
+
+        <rect x="610" y="432" width="104" height="104" rx="24"/>
+        <rect x="734" y="432" width="104" height="104" rx="24"/>
+        <rect x="858" y="432" width="104" height="104" rx="24"/>
+        <rect x="982" y="432" width="104" height="104" rx="24"/>
+        <rect x="1106" y="432" width="104" height="104" rx="24"/>
+
+        <rect x="610" y="556" width="228" height="104" rx="24"/>
+        <rect x="858" y="556" width="352" height="104" rx="24"/>
+      </g>
+
+      <!-- the two selectors -->
+      <rect x="734" y="184" width="104" height="104" rx="24" fill="#ff4563"/>
+      <rect x="982" y="308" width="104" height="104" rx="24" fill="#2ee6a8"/>
+
+      <!-- dial: a ring of eight stops -->
+      <g transform="translate(910 790)">
+        <circle r="150" fill="#2f37c4"/>
+        <circle r="52" fill="#0b0e1e"/>
+        <g fill="#0b0e1e">
+          <circle cx="0" cy="-104" r="30" fill="#ff4563"/>
+          <circle cx="73.5" cy="-73.5" r="30"/>
+          <circle cx="104" cy="0" r="30"/>
+          <circle cx="-73.5" cy="-73.5" r="30"/>
+          <circle cx="-104" cy="0" r="30"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- left column -->
+    <rect x="72" y="72" width="132" height="44" rx="22" fill="#ff4563"/>
+    <text x="138" y="102" text-anchor="middle" font-family="'Arial Black', 'Segoe UI Black', Impact, sans-serif" font-weight="900" font-size="20" fill="#1c0309" letter-spacing="1">v2.1.0</text>
+
+    <text x="66" y="430" font-family="'Arial Black', 'Segoe UI Black', Impact, sans-serif" font-weight="900" font-size="134" fill="#f4f6ff" letter-spacing="-6">xboard</text>
+
+    <text font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-weight="700" font-size="34" fill="#b3bbe0">
+      <tspan x="72" y="500">Type on Windows</tspan>
+      <tspan x="72" y="544">with an Xbox controller.</tspan>
+    </text>
+
+    <!-- rhythm strip: dash dot dot dash -->
+    <g transform="translate(72 660)">
+      <rect x="0" y="0" width="120" height="40" rx="20" fill="#2ee6a8"/>
+      <circle cx="160" cy="20" r="20" fill="#ff4563"/>
+      <circle cx="220" cy="20" r="20" fill="#ff4563"/>
+      <rect x="260" y="0" width="120" height="40" rx="20" fill="#2ee6a8"/>
+    </g>
+  </g>
+</svg>

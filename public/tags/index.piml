@@ -64,15 +64,15 @@
   > (item)
     (slug) desktop-app
     (label) Desktop app
-    (count) 24
-    (projects) 24
+    (count) 25
+    (projects) 25
   > (item)
     (slug) gaming
     (label) Gaming
-    (count) 22
+    (count) 23
     (posts) 4
     (logs) 13
-    (projects) 5
+    (projects) 6
   > (item)
     (slug) science-fiction
     (label) Science fiction
@@ -115,8 +115,8 @@
   > (item)
     (slug) windows
     (label) Windows
-    (count) 17
-    (projects) 17
+    (count) 18
+    (projects) 18
   > (item)
     (slug) algorithms
     (label) Algorithms
@@ -632,6 +632,11 @@
     (count) 4
     (logs) 4
   > (item)
+    (slug) c11
+    (label) C11
+    (count) 4
+    (projects) 4
+  > (item)
     (slug) canvas
     (label) Canvas
     (count) 4
@@ -799,11 +804,6 @@
   > (item)
     (slug) browser-extension
     (label) Browser extension
-    (count) 3
-    (projects) 3
-  > (item)
-    (slug) c11
-    (label) C11
     (count) 3
     (projects) 3
   > (item)
@@ -1016,6 +1016,11 @@
     (label) Religion
     (count) 3
     (logs) 3
+  > (item)
+    (slug) sdl2
+    (label) Sdl2
+    (count) 3
+    (projects) 3
   > (item)
     (slug) socrates
     (label) Socrates
@@ -1436,11 +1441,6 @@
     (posts) 1
     (logs) 1
   > (item)
-    (slug) sdl2
-    (label) Sdl2
-    (count) 2
-    (projects) 2
-  > (item)
     (slug) seth-macfarlane
     (label) Seth macfarlane
     (count) 2
@@ -1577,6 +1577,11 @@
     (label) Absurdism
     (count) 1
     (posts) 1
+  > (item)
+    (slug) accessibility
+    (label) Accessibility
+    (count) 1
+    (projects) 1
   > (item)
     (slug) achievements
     (label) Achievements
@@ -3678,6 +3683,11 @@
     (count) 1
     (logs) 1
   > (item)
+    (slug) xinput
+    (label) Xinput
+    (count) 1
+    (projects) 1
+  > (item)
     (slug) xkcd
     (label) Xkcd
     (count) 1
@@ -3912,6 +3922,21 @@
       > winui-3
       > yt-dlp
       > ffmpeg
+  > (item)
+    (id) project/xboard
+    (type) project
+    (title) xboard
+    (path) /projects/xboard
+    (date) 2026-12-13
+    (description) Type on Windows with an Xbox controller. A native C11/SDL2 virtual keyboard with keyboard, dual-dial and Morse input modes.
+    (tags)
+      > desktop-app
+      > windows
+      > gaming
+      > accessibility
+      > c11
+      > sdl2
+      > xinput
   > (item)
     (id) log/game/kane-and-lynch-2-dog-days
     (type) log

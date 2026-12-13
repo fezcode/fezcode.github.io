@@ -1,0 +1,196 @@
+{
+  "name": "xboard",
+  "fullName": "xboard Studio",
+  "version": "2.1.0",
+  "tagline": "Type on Windows with an Xbox controller.",
+  "subtitle": "xboard Studio is a native Windows virtual keyboard for Xbox controllers and a mouse, built in C11 with SDL2, SDL_ttf and XInput. Three input modes, four dark themes, one composer.",
+  "repo": "https://github.com/fezcode/xboard",
+  "download": "https://github.com/fezcode/xboard/releases/latest",
+  "platforms": ["Windows"],
+  "stack": ["C11", "SDL2", "SDL_ttf", "XInput"],
+  "cta": {
+    "download": "Download for Windows",
+    "repo": "Source on GitHub"
+  },
+  "demo": {
+    "label": "Composer",
+    "placeholder": "Your next words start here...",
+    "countLabel": "characters",
+    "clear": "Clear",
+    "tabsLabel": "Input mode",
+    "note": "A browser sketch of the three modes. In the app, the sticks do the work.",
+    "gamepad": "Controller detected. D-pad moves the selector and A types in Keyboard mode; B deletes, X adds a space, LB / RB switch mode."
+  },
+  "modes": [
+    {
+      "id": "keyboard",
+      "name": "Keyboard",
+      "title": "Two selectors, one grid.",
+      "body": "In the app, the left stick moves the red L selector and the right stick moves the blue R selector. Press A to activate whichever moved most recently; the D-pad moves the active one. Shift and symbols expose alternate characters.",
+      "hints": [
+        { "keys": "Arrow keys", "does": "Move the selector" },
+        { "keys": "Enter / Space", "does": "Type the selected key" },
+        { "keys": "Backspace", "does": "Delete a character" }
+      ]
+    },
+    {
+      "id": "dial",
+      "name": "Dial",
+      "title": "Pick a group, flick a letter.",
+      "body": "Choose one of eight groups with the left stick, then choose a character with the right stick. Flick the right stick to type once, then return it to center to re-arm. A also types the selected character, and both dials support clicking.",
+      "hints": [
+        { "keys": "Left ring: arrows", "does": "Choose a group" },
+        { "keys": "Left ring: Enter", "does": "Jump to the right ring" },
+        { "keys": "Right ring: arrows", "does": "Flick that way and type" }
+      ]
+    },
+    {
+      "id": "morse",
+      "name": "Morse",
+      "title": "A little rhythm goes a long way.",
+      "body": "In the app, the left stick is a dot and the right stick is a dash. Press A to commit or wait 0.75 seconds; B removes an unfinished symbol first. Here one key does both: a short press is a dot, a long press is a dash.",
+      "hints": [
+        { "keys": "Tap / hold", "does": "Dot / dash (Space works too)" },
+        { "keys": "Enter", "does": "Commit now" },
+        { "keys": "Backspace", "does": "Drop the unfinished symbol first" }
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "id": "studio",
+      "name": "Studio",
+      "shot": "/images/projects/xboard/dial.webp",
+      "alt": "xboard in the Studio theme, dual-dial mode with the left dial on the abcd group and the right dial offering a, b, c and d"
+    },
+    {
+      "id": "violet",
+      "name": "Violet",
+      "shot": "/images/projects/xboard/theme-violet.webp",
+      "alt": "xboard in the Violet theme, dual-dial mode with cyan highlights on a deep purple window"
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "shot": "/images/projects/xboard/theme-ocean.webp",
+      "alt": "xboard in the Ocean theme, keyboard mode on a navy window with sky-blue highlights"
+    },
+    {
+      "id": "graphite",
+      "name": "Graphite",
+      "shot": "/images/projects/xboard/theme-graphite.webp",
+      "alt": "xboard in the Graphite theme, dual-dial mode on a neutral grey window with blue highlights"
+    }
+  ],
+  "themesSection": {
+    "label": "Theme",
+    "title": "Four themes. This page wears them too.",
+    "note": "Four coordinated dark themes. F2 or the title-bar button cycles them, and the choice is saved."
+  },
+  "mapping": {
+    "title": "Every button has a job.",
+    "intro": "The whole pad is mapped, so you never reach for the desk.",
+    "columns": ["Control", "Action"],
+    "rows": [
+      { "control": "A", "action": "Select / commit" },
+      { "control": "B", "action": "Backspace; hold to repeat" },
+      { "control": "X / Y", "action": "Space / Enter" },
+      { "control": "LB / RB", "action": "Previous / next mode" },
+      { "control": "LT / RT", "action": "Shift / Ctrl shortcuts" },
+      { "control": "L3 + R3", "action": "Toggle quick-phrase focus" },
+      { "control": "L3 / R3 alone", "action": "Caps lock / symbols (on release)" },
+      { "control": "View", "action": "Switch local/direct output" },
+      { "control": "Menu", "action": "Copy composer" },
+      { "control": "Guide", "action": "Windows key in direct mode" },
+      { "control": "D-pad", "action": "Grid navigation; cursor movement in other modes" }
+    ],
+    "keyboard": {
+      "title": "With application keyboard focus",
+      "items": [
+        { "keys": "1 / 2 / 3", "does": "Select modes" },
+        { "keys": "Tab", "does": "Cycle modes" },
+        { "keys": "F1", "does": "Toggle help" },
+        { "keys": "F2", "does": "Change theme" },
+        { "keys": "Arrow keys", "does": "Move the text cursor" },
+        { "keys": "Escape", "does": "Dismiss help or exit" }
+      ],
+      "note": "The window uses Windows' no-activation behavior, so clicking virtual keys preserves the destination app's focus."
+    }
+  },
+  "facts": [
+    { "value": "3", "label": "input modes: keyboard, dual dial and Morse code" },
+    { "value": "4", "label": "coordinated dark themes, cycled with F2" },
+    { "value": "32", "label": "steps of real undo and redo" },
+    { "value": "8", "label": "quick phrases of your own, up to 39 characters each" },
+    { "value": "820 Hz", "label": "Morse tone, with 75 ms dots and 225 ms dashes" },
+    { "value": "4,095", "label": "UTF-8 bytes of composer capacity" }
+  ],
+  "composer": {
+    "title": "A composer, not just keys.",
+    "items": [
+      {
+        "title": "Compose locally, or go direct",
+        "body": "Local compose mode is the default. Enable Direct to apps to type into the focused destination window."
+      },
+      {
+        "title": "Edits you can take back",
+        "body": "Reversible clear, select-all replacement, word deletion at the cursor and UTF-8-aware character movement and deletion."
+      },
+      {
+        "title": "Unicode in, Unicode out",
+        "body": "Unicode clipboard copy and paste, and Unicode direct text output. Paste and quick phrases are single undo operations."
+      },
+      {
+        "title": "Quick phrases on L3 + R3",
+        "body": "Press L3 + R3 together to focus quick phrases, choose with either stick or the D-pad, and press A to insert."
+      }
+    ]
+  },
+  "shotsSection": {
+    "title": "The three modes, as shipped."
+  },
+  "shots": [
+    {
+      "label": "Keyboard",
+      "src": "/images/projects/xboard/keyboard.webp",
+      "alt": "xboard in keyboard mode, with the red L selector on the backtick key and the blue R selector on the 7 key",
+      "caption": "The left stick moves the red L selector, the right stick the blue R selector, and A activates whichever moved last."
+    },
+    {
+      "label": "Dual dial",
+      "src": "/images/projects/xboard/dial.webp",
+      "alt": "xboard in dual-dial mode, the left dial on the abcd group and the right dial offering a, b, c and d",
+      "caption": "Choose one of eight groups with the left stick, then flick the right stick to type a character."
+    },
+    {
+      "label": "Morse code",
+      "src": "/images/projects/xboard/morse.webp",
+      "alt": "xboard in Morse mode, showing the DIT and DAH pads, the decoded character and the alphabet reference",
+      "caption": "Left stick for a dot, right stick for a dash, with an 820 Hz tone and the full alphabet on screen."
+    }
+  ],
+  "install": {
+    "title": "Plug in. Install. Type.",
+    "steps": [
+      {
+        "title": "Download the installer",
+        "body": "Get the latest xboard-Setup-<version>.exe from the Releases page."
+      },
+      {
+        "title": "Run it",
+        "body": "The installer targets %PROGRAMFILES%\\xboard, offers Desktop and Start Menu shortcuts, and can remove its settings on uninstall."
+      },
+      {
+        "title": "That's all",
+        "body": "Nothing else is required. The app bundles its own runtime DLLs."
+      }
+    ],
+    "source": {
+      "title": "Or build from source",
+      "command": ".\\build.ps1 -Test -Run",
+      "requires": "Requires CMake 3.20+, Ninja, a C11 compiler, pkg-config, SDL2 and SDL2_ttf."
+    },
+    "prefs": "Preferences are stored in %APPDATA%\\fezcode\\xboard\\preferences.ini on normal exit."
+  },
+  "footer": "xboard by fezcode"
+}

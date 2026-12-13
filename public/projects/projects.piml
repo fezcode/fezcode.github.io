@@ -685,6 +685,29 @@
     (image) /images/projects/stagecraft/cover.svg
 
   > (project)
+    (slug) xboard
+    (tags)
+      > desktop-app
+      > windows
+      > gaming
+      > accessibility
+    (title) xboard
+    (style) xboard
+    (version) 2.1.0
+    (size) 2
+    (repo_link) https://github.com/fezcode/xboard
+    (demo_link) https://github.com/fezcode/xboard/releases/latest
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > C11
+      > SDL2
+      > XInput
+    (shortDescription) Type on Windows with an Xbox controller. A native C11/SDL2 virtual keyboard with keyboard, dual-dial and Morse input modes.
+    (date) 2026-12-13
+    (image) /images/projects/xboard/cover.svg
+
+  > (project)
     (slug) go-piml
     (tags)
       > data-format
