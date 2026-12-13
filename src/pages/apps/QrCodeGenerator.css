@@ -1,0 +1,307 @@
+/* QR Code Generator — Studio (Daylight) app styles. Extends StudioApp.css. */
+
+.qr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.qr-stage {
+  align-items: center;
+  text-align: center;
+}
+
+.qr-stage-top {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qr-frame {
+  padding: 20px;
+  border-radius: 24px;
+  background: #ffffffeb;
+  box-shadow:
+    inset 0 0 0 1px #16130f12,
+    0 24px 48px -28px #16130f40;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.qr-frame canvas {
+  display: block;
+  max-width: min(300px, 100%);
+  height: auto !important;
+  border-radius: 12px;
+}
+
+.qr-empty {
+  width: 240px;
+  height: 240px;
+  border-radius: 18px;
+  background: var(--std-sunken);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--std-muted);
+  padding: 20px;
+}
+
+.qr-empty p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.qr-payload-preview {
+  width: 100%;
+  text-align: left;
+  background: #ffffffc8;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qr-payload-text {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--std-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+
+.qr-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.qr-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qr-swatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+
+.qr-swatch-btn:hover {
+  background: #eae6dd;
+}
+
+.qr-swatch-btn[aria-pressed='true'] {
+  background: var(--std-accent-soft);
+  color: #28543d;
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.qr-swatch-dots {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.qr-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #16130f26;
+}
+
+.qr-dot + .qr-dot {
+  margin-left: -6px;
+}
+
+.qr-color-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.qr-color-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  box-shadow: inset 0 0 0 1px #16130f10;
+}
+
+.qr-color-picker input[type='color'] {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.qr-color-picker input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.qr-color-picker input[type='color']::-webkit-color-swatch {
+  border: 1px solid #16130f22;
+  border-radius: 7px;
+}
+
+.qr-color-hex {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-fg);
+  text-transform: uppercase;
+}
+
+.qr-ec-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qr-ec-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.qr-ec-btn:hover {
+  background: #eae6dd;
+}
+
+.qr-ec-btn[aria-pressed='true'] {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.qr-ec-code {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.qr-ec-sub {
+  font-size: 0.75rem;
+  opacity: 0.78;
+}
+
+.qr-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.qr-slider-val {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.qr-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.qr-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--std-accent-soft);
+  color: #28543d;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.qr-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.qr-hidden-svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .qr-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .qr-presets,
+  .qr-field-grid,
+  .qr-color-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qr-ec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
