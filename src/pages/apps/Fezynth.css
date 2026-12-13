@@ -1,0 +1,453 @@
+/* Fezynth — Studio (Daylight) Synthesizer Deck */
+
+.fzn-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.fzn-controls-card {
+  gap: 20px;
+}
+
+.fzn-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fzn-section + .fzn-section {
+  padding-top: 16px;
+  border-top: 1px solid var(--std-rule);
+}
+
+.fzn-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fzn-label-row .sapp-label {
+  margin-bottom: 0;
+}
+
+.fzn-value {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.fzn-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fzn-wave-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fzn-wave-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms,
+    transform 120ms;
+}
+
+.fzn-wave-btn:hover {
+  background: #e7e2d8;
+}
+
+.fzn-wave-btn[aria-pressed='true'] {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.fzn-wave-icon {
+  width: 18px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.fzn-slider-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fzn-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fzn-deck-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* — Stage & Oscilloscope — */
+.fzn-stage {
+  gap: 16px;
+}
+
+.fzn-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fzn-note-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: #ffffffd9;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.fzn-note-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--std-muted);
+  transition: background 150ms;
+}
+
+.fzn-note-dot.is-active {
+  background: var(--std-accent);
+}
+
+.fzn-note-dot.is-grit {
+  background: var(--std-terra);
+}
+
+.fzn-note-hz {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--std-muted);
+  font-weight: 500;
+}
+
+.fzn-scope-frame {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fffefb;
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 12px 28px -22px #16130f66;
+  height: 184px;
+}
+
+.fzn-scope-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fzn-scope-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #faf9f6e6;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+/* — Octave & Keyboard Bar — */
+.fzn-kbd-card {
+  gap: 18px;
+}
+
+.fzn-octave-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fzn-octave-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+}
+
+.fzn-octave-btn {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--std-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  transition:
+    background 140ms,
+    color 140ms;
+}
+
+.fzn-octave-btn:hover:not(:disabled) {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.fzn-octave-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.fzn-octave-label {
+  min-width: 84px;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--std-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* — Piano Keybed — */
+.fzn-keybed-wrap {
+  overflow-x: auto;
+  padding: 8px 4px 6px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fzn-keybed {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-width: 580px;
+  user-select: none;
+  touch-action: none;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--std-sunken);
+  box-shadow: inset 0 0 0 1px #16130f10;
+}
+
+.fzn-key-slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 54px;
+}
+
+.fzn-white-key {
+  width: calc(100% - 4px);
+  height: 204px;
+  margin: 0 2px;
+  border: 0;
+  border-radius: 10px 10px 14px 14px;
+  background: #ffffff;
+  color: var(--std-fg);
+  box-shadow:
+    inset 0 0 0 1px #16130f16,
+    0 4px 0 #ded9cf;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 12px 4px 14px;
+  cursor: pointer;
+  transition:
+    background 90ms,
+    transform 90ms,
+    box-shadow 90ms;
+}
+
+.fzn-white-key:hover {
+  background: #fdfbf7;
+}
+
+.fzn-white-key.is-pressed {
+  background: var(--std-accent-soft);
+  color: #1e4230;
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 0 0 1.5px var(--std-accent),
+    0 1px 0 #b8d3c2;
+}
+
+.fzn-note-name {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.fzn-white-key.is-pressed .fzn-note-name {
+  color: #28543d;
+}
+
+.fzn-key-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px #16130f14;
+}
+
+.fzn-white-key.is-pressed .fzn-key-cap {
+  background: var(--std-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.fzn-black-key {
+  position: absolute;
+  top: 0;
+  right: -30%;
+  width: 60%;
+  height: 124px;
+  z-index: 4;
+  border: 0;
+  border-radius: 0 0 11px 11px;
+  background: #231f1b;
+  color: #f4f1ea;
+  box-shadow:
+    inset 0 -3px 0 #0c0a08,
+    0 6px 12px -6px #16130f99;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 8px 2px 11px;
+  cursor: pointer;
+  transition:
+    background 90ms,
+    transform 90ms,
+    box-shadow 90ms;
+}
+
+.fzn-black-key:hover {
+  background: #332d27;
+}
+
+.fzn-black-key.is-pressed {
+  background: var(--std-terra);
+  color: #fff;
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 -1px 0 #8a3d22,
+    0 2px 6px -4px #16130f99;
+}
+
+.fzn-black-note {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.65rem;
+  color: #b7afa4;
+}
+
+.fzn-black-key.is-pressed .fzn-black-note {
+  color: #ffece4;
+}
+
+.fzn-black-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: #ffffff1f;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.fzn-black-key.is-pressed .fzn-black-cap {
+  background: #ffffff38;
+}
+
+.fzn-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.fzn-hints span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fzn-rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  animation: fzn-pulse 1s ease-in-out infinite;
+}
+
+@keyframes fzn-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 960px) {
+  .fzn-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
