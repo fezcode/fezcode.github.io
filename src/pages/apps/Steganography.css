@@ -1,0 +1,257 @@
+/* Steganography — Studio (Daylight) LSB tool styles */
+
+.stego-stage {
+  gap: 18px;
+}
+
+.stego-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stego-dropzone {
+  position: relative;
+  min-height: 360px;
+  border-radius: 22px;
+  background: #ffffffd6;
+  border: 2px dashed #16130f26;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  transition:
+    border-color 160ms,
+    background 160ms,
+    transform 160ms;
+}
+
+.stego-dropzone.is-dragging {
+  border-color: var(--std-accent);
+  background: var(--std-accent-soft);
+  transform: scale(0.995);
+}
+
+.stego-dropzone.has-image {
+  border-style: solid;
+  border-color: #16130f14;
+  padding: 16px;
+}
+
+.stego-drop-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  display: grid;
+  place-items: center;
+}
+
+.stego-drop-title {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0;
+  color: var(--std-fg);
+}
+
+.stego-drop-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--std-muted);
+  max-width: 38ch;
+}
+
+.stego-drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.stego-preview-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stego-preview-box {
+  width: 100%;
+  min-height: 290px;
+  max-height: 440px;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    repeating-conic-gradient(#ece9e2 0% 25%, #f7f5f0 0% 50%) 50% / 18px 18px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+.stego-preview-img {
+  max-width: 100%;
+  max-height: 416px;
+  object-fit: contain;
+  border-radius: 10px;
+  display: block;
+}
+
+.stego-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stego-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Capacity gauge */
+.stego-gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+}
+
+.stego-gauge-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.stego-gauge-label {
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.stego-gauge-nums {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stego-gauge-track {
+  height: 10px;
+  border-radius: 99px;
+  background: #e1ddd5;
+  overflow: hidden;
+}
+
+.stego-gauge-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--std-accent);
+  transition:
+    width 180ms ease,
+    background 180ms ease;
+}
+
+.stego-gauge-fill.is-warn {
+  background: var(--std-brass);
+}
+
+.stego-gauge-fill.is-over {
+  background: var(--std-terra);
+}
+
+.stego-gauge-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--std-muted);
+}
+
+.stego-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.stego-action-row .sapp-btn-main,
+.stego-action-row .sapp-btn-sage {
+  flex: 1 1 180px;
+}
+
+.stego-result-card {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--std-accent-soft);
+  color: #1f4431;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stego-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stego-result-title {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  color: #1c3e2c;
+}
+
+.stego-decoded-box {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.stego-decoded-empty {
+  padding: 28px 16px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--std-rule);
+  text-align: center;
+  color: var(--std-muted);
+  font-size: 0.9rem;
+}
+
+.stego-note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--std-muted);
+}
