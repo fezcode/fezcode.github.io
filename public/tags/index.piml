@@ -174,6 +174,12 @@
     (count) 14
     (logs) 14
   > (item)
+    (slug) open-source
+    (label) Open source
+    (count) 14
+    (logs) 4
+    (projects) 10
+  > (item)
     (slug) open-world
     (label) Open world
     (count) 14
@@ -201,16 +207,17 @@
     (count) 13
     (logs) 13
   > (item)
+    (slug) frontend
+    (label) Frontend
+    (count) 13
+    (posts) 8
+    (logs) 3
+    (projects) 2
+  > (item)
     (slug) indie
     (label) Indie
     (count) 13
     (logs) 13
-  > (item)
-    (slug) open-source
-    (label) Open source
-    (count) 13
-    (logs) 4
-    (projects) 9
   > (item)
     (slug) psychological
     (label) Psychological
@@ -240,13 +247,6 @@
     (label) First-person shooter
     (count) 12
     (logs) 12
-  > (item)
-    (slug) frontend
-    (label) Frontend
-    (count) 12
-    (posts) 8
-    (logs) 3
-    (projects) 1
   > (item)
     (slug) architecture
     (label) Architecture
@@ -605,6 +605,12 @@
     (count) 5
     (logs) 5
   > (item)
+    (slug) typescript
+    (label) TypeScript
+    (count) 5
+    (posts) 1
+    (projects) 4
+  > (item)
     (slug) ui-ux
     (label) UI/UX
     (count) 5
@@ -757,12 +763,6 @@
     (label) Tutorial
     (count) 4
     (posts) 4
-  > (item)
-    (slug) typescript
-    (label) TypeScript
-    (count) 4
-    (posts) 1
-    (projects) 3
   > (item)
     (slug) visualization
     (label) Visualization
@@ -991,6 +991,11 @@
     (label) Puzzle
     (count) 3
     (logs) 3
+  > (item)
+    (slug) react-19
+    (label) React 19
+    (count) 3
+    (projects) 3
   > (item)
     (slug) reasoning
     (label) Reasoning
@@ -1419,11 +1424,6 @@
     (label) Rag
     (count) 2
     (posts) 2
-  > (item)
-    (slug) react-19
-    (label) React 19
-    (count) 2
-    (projects) 2
   > (item)
     (slug) refactor
     (label) Refactor
@@ -2042,6 +2042,11 @@
     (label) Descartes
     (count) 1
     (posts) 1
+  > (item)
+    (slug) design-system
+    (label) Design system
+    (count) 1
+    (projects) 1
   > (item)
     (slug) desktop
     (label) Desktop
@@ -3038,6 +3043,11 @@
     (count) 1
     (posts) 1
   > (item)
+    (slug) radix-ui
+    (label) Radix ui
+    (count) 1
+    (projects) 1
+  > (item)
     (slug) raft
     (label) Raft
     (count) 1
@@ -3363,6 +3373,11 @@
     (count) 1
     (logs) 1
   > (item)
+    (slug) tailwind-css-v4
+    (label) Tailwind css v4
+    (count) 1
+    (projects) 1
+  > (item)
     (slug) task-manager
     (label) Task manager
     (count) 1
@@ -3492,6 +3507,11 @@
     (label) Ubuntu
     (count) 1
     (posts) 1
+  > (item)
+    (slug) ui-components
+    (label) Ui components
+    (count) 1
+    (projects) 1
   > (item)
     (slug) underground-hip-hop
     (label) Underground hip hop
@@ -3807,6 +3827,22 @@
       > dotnet
       > winui-3
       > windows-app-sdk
+  > (item)
+    (id) project/sunroom
+    (type) project
+    (title) Sunroom
+    (path) /projects/sunroom
+    (date) 2026-12-13
+    (description) Copy-in React components in the fezcode.studio Daylight style, shadcn-style: source you own instead of a dependency, with a sunroom CLI and a shadcn-format registry.
+    (tags)
+      > frontend
+      > design-system
+      > ui-components
+      > open-source
+      > react-19
+      > typescript
+      > tailwind-css-v4
+      > radix-ui
   > (item)
     (id) project/texticle
     (type) project

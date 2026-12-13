@@ -637,6 +637,29 @@
     (image) /images/projects/texticle/cover.svg
 
   > (project)
+    (slug) sunroom
+    (tags)
+      > frontend
+      > design-system
+      > ui-components
+      > open-source
+    (title) Sunroom
+    (style) sunroom
+    (size) 2
+    (repo_link) https://github.com/fezcode/sunroom
+    (demo_link) https://fezcode.com/sunroom/
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > React 19
+      > TypeScript
+      > Tailwind CSS v4
+      > Radix UI
+    (shortDescription) Copy-in React components in the fezcode.studio Daylight style, shadcn-style: source you own instead of a dependency, with a sunroom CLI and a shadcn-format registry.
+    (date) 2026-12-13
+    (image) /images/projects/sunroom/cover.svg
+
+  > (project)
     (slug) go-piml
     (tags)
       > data-format

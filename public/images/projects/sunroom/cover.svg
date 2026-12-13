@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Sunroom">
+  <defs>
+    <clipPath id="a"><rect x="60" y="60" width="430" height="440" rx="32"/></clipPath>
+    <clipPath id="b"><rect x="514" y="60" width="300" height="208" rx="32"/></clipPath>
+    <clipPath id="c"><rect x="838" y="60" width="302" height="208" rx="32"/></clipPath>
+    <clipPath id="d"><rect x="514" y="292" width="626" height="208" rx="32"/></clipPath>
+  </defs>
+  <rect width="1200" height="800" fill="#faf9f6"/>
+
+  <!-- terracotta tile -->
+  <rect x="60" y="60" width="430" height="440" rx="32" fill="#c96442"/>
+  <g clip-path="url(#a)">
+    <rect x="230" y="200" width="380" height="420" rx="32" fill="#f7dfd3" opacity=".28"/>
+    <rect x="310" y="290" width="300" height="330" rx="20" fill="#f7dfd3" opacity=".42"/>
+    <rect x="380" y="372" width="230" height="250" rx="14" fill="#f7dfd3"/>
+  </g>
+  <rect x="96" y="96" width="148" height="38" rx="19" fill="#ffffff" opacity=".86"/>
+  <text x="170" y="121" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="600" fill="#8a3d22">terracotta</text>
+  <text x="96" y="462" font-family="ui-monospace, Consolas, monospace" font-size="17" fill="#16130f">#c96442</text>
+
+  <!-- sage tile -->
+  <rect x="514" y="60" width="300" height="208" rx="32" fill="#3f7a5c"/>
+  <g clip-path="url(#b)">
+    <rect x="660" y="150" width="220" height="200" rx="20" fill="#dcebe1" opacity=".3"/>
+    <rect x="722" y="198" width="160" height="150" rx="14" fill="#dcebe1" opacity=".75"/>
+  </g>
+  <rect x="546" y="92" width="84" height="38" rx="19" fill="#ffffff" opacity=".9"/>
+  <text x="588" y="117" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="600" fill="#28543d">sage</text>
+  <text x="546" y="236" font-family="ui-monospace, Consolas, monospace" font-size="17" fill="#ffffff">#3f7a5c</text>
+
+  <!-- brass tile -->
+  <rect x="838" y="60" width="302" height="208" rx="32" fill="#e3b65b"/>
+  <g clip-path="url(#c)">
+    <rect x="990" y="-40" width="220" height="200" rx="20" fill="#a87a24" opacity=".35"/>
+    <rect x="1056" y="-40" width="160" height="140" rx="14" fill="#f6e9cc" opacity=".8"/>
+  </g>
+  <rect x="870" y="92" width="92" height="38" rx="19" fill="#ffffff" opacity=".86"/>
+  <text x="916" y="117" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="600" fill="#6e4f12">brass</text>
+  <text x="870" y="236" font-family="ui-monospace, Consolas, monospace" font-size="17" fill="#16130f">#e3b65b</text>
+
+  <!-- indigo tile -->
+  <rect x="514" y="292" width="626" height="208" rx="32" fill="#4a54c9"/>
+  <g clip-path="url(#d)">
+    <rect x="800" y="330" width="420" height="96" rx="48" fill="#e2e4fa" opacity=".22"/>
+    <rect x="900" y="400" width="320" height="64" rx="32" fill="#e2e4fa" opacity=".5"/>
+    <rect x="1010" y="444" width="210" height="40" rx="20" fill="#e2e4fa"/>
+  </g>
+  <rect x="546" y="324" width="96" height="38" rx="19" fill="#ffffff" opacity=".92"/>
+  <text x="594" y="349" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="600" fill="#2f3693">indigo</text>
+  <text x="546" y="468" font-family="ui-monospace, Consolas, monospace" font-size="17" fill="#ffffff">#4a54c9</text>
+
+  <!-- sheet rule and name -->
+  <rect x="60" y="540" width="1080" height="2" fill="#16130f"/>
+  <text x="52" y="722" font-family="'Bricolage Grotesque', 'Arial Narrow', 'Segoe UI', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="-9" fill="#16130f">Sunroom</text>
+  <text x="1140" y="600" text-anchor="end" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="600" fill="#16130f">Copy-in React components</text>
+  <text x="1140" y="632" text-anchor="end" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="18" fill="#6c655d">Daylight design, fezcode.studio</text>
+  <rect x="902" y="672" width="238" height="52" rx="14" fill="#16130f"/>
+  <text x="1021" y="705" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="18" fill="#faf9f6">npx sunroom init</text>
+</svg>

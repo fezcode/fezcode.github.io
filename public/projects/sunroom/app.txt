@@ -1,0 +1,374 @@
+{
+  "name": "Sunroom",
+  "tagline": "Copy-in React components in the fezcode.studio Daylight design.",
+  "subtitle": "Bright, rounded, product-first. It works like shadcn/ui: components are copied into your project as source you own, not installed as a dependency.",
+  "repo": "https://github.com/fezcode/sunroom",
+  "download": "https://fezcode.com/sunroom/",
+  "docs": "https://fezcode.com/sunroom/",
+  "npm": "https://www.npmjs.com/package/sunroom",
+  "platforms": ["React 19", "Tailwind CSS v4"],
+  "stack": ["TypeScript", "Radix primitives", "Phosphor icons"],
+  "sheet": {
+    "label": "Specimen sheet",
+    "origin": "Daylight design, fezcode.studio"
+  },
+  "stats": [
+    { "value": "66", "label": "components" },
+    { "value": "10", "label": "blocks, whole pages" },
+    { "value": "4", "label": "app colours" },
+    { "value": "81", "label": "docs pages checked in a browser" }
+  ],
+  "install": {
+    "title": "Use it",
+    "requirement": "In a React project with Tailwind v4 set up. The CLI is one dependency-free file, run with npx.",
+    "commands": [
+      {
+        "id": "init",
+        "label": "init",
+        "command": "npx sunroom init",
+        "note": "Theme, cn() and fonts; wires the theme into your CSS."
+      },
+      {
+        "id": "add",
+        "label": "add",
+        "command": "npx sunroom add button dialog select",
+        "note": "Each component brings its dependencies. Re-running add never overwrites your edits unless you pass --overwrite."
+      },
+      {
+        "id": "all",
+        "label": "--all",
+        "command": "npx sunroom add --all",
+        "note": "Every component; add --blocks for the pages too."
+      },
+      {
+        "id": "shadcn",
+        "label": "shadcn",
+        "command": "npx shadcn@latest add https://fezcode.com/sunroom/r/button.json",
+        "note": "The registry is in shadcn's format, so the official CLI works too."
+      }
+    ]
+  },
+  "defaultAccent": "sage",
+  "accents": [
+    {
+      "id": "terra",
+      "name": "Terracotta",
+      "tone": "#c96442",
+      "onTone": "#16130f",
+      "accent": "#c96442",
+      "on": "#16130f",
+      "tint": "#f7dfd3",
+      "ink": "#8a3d22",
+      "swatches": [
+        { "role": "tone", "hex": "#c96442" },
+        { "role": "tint", "hex": "#f7dfd3" },
+        { "role": "ink", "hex": "#8a3d22" }
+      ]
+    },
+    {
+      "id": "sage",
+      "name": "Sage",
+      "tone": "#3f7a5c",
+      "onTone": "#ffffff",
+      "accent": "#3f7a5c",
+      "on": "#ffffff",
+      "tint": "#dcebe1",
+      "ink": "#28543d",
+      "swatches": [
+        { "role": "tone", "hex": "#3f7a5c" },
+        { "role": "tint", "hex": "#dcebe1" },
+        { "role": "ink", "hex": "#28543d" }
+      ]
+    },
+    {
+      "id": "brass",
+      "name": "Brass",
+      "tone": "#e3b65b",
+      "onTone": "#16130f",
+      "accent": "#a87a24",
+      "on": "#16130f",
+      "tint": "#f6e9cc",
+      "ink": "#6e4f12",
+      "swatches": [
+        { "role": "tone", "hex": "#e3b65b" },
+        { "role": "deep", "hex": "#a87a24" },
+        { "role": "tint", "hex": "#f6e9cc" },
+        { "role": "ink", "hex": "#6e4f12" }
+      ]
+    },
+    {
+      "id": "indigo",
+      "name": "Indigo",
+      "tone": "#4a54c9",
+      "onTone": "#ffffff",
+      "accent": "#4a54c9",
+      "on": "#ffffff",
+      "tint": "#e2e4fa",
+      "ink": "#2f3693",
+      "swatches": [
+        { "role": "tone", "hex": "#4a54c9" },
+        { "role": "tint", "hex": "#e2e4fa" },
+        { "role": "ink", "hex": "#2f3693" }
+      ]
+    }
+  ],
+  "wall": {
+    "title": "One colour per app.",
+    "lead": "Every piece below is a working control, rebuilt here in Sunroom's style. Pick an app colour and the whole wall follows it, the way any subtree does with data-accent. Sage is the default.",
+    "pickerLabel": "App colour",
+    "buttons": {
+      "variants": ["Ink", "Quiet", "Outline", "Ghost"],
+      "next": "Next colour",
+      "note": "Ink is the primary action. Accent takes the subtree's app colour."
+    },
+    "switches": {
+      "motion": {
+        "label": "Ambient motion",
+        "hint": "Pauses the mark on this wall."
+      },
+      "tint": {
+        "label": "Tinted wall",
+        "hint": "The tint of the app colour behind the cards."
+      }
+    },
+    "views": [
+      { "id": "desktop", "label": "Desktop", "width": 100 },
+      { "id": "tablet", "label": "Tablet", "width": 64 },
+      { "id": "phone", "label": "Phone", "width": 36 }
+    ],
+    "viewNote": "Blocks are previewed at desktop, tablet and phone widths in the docs.",
+    "slider": {
+      "label": "Loop length",
+      "unit": "s",
+      "min": 5,
+      "max": 64,
+      "start": 9,
+      "note": "Sunroom's ambient loops run 5 to 64 seconds. The morphing mark takes 9."
+    },
+    "tile": {
+      "title": "One app, one colour.",
+      "body": "A strong tone, a tint of it, and readable text on the tint."
+    },
+    "chips": [
+      { "id": "forms", "label": "Forms", "on": true },
+      { "id": "overlays", "label": "Overlays", "on": false },
+      { "id": "navigation", "label": "Navigation", "on": true },
+      { "id": "feedback", "label": "Feedback", "on": false }
+    ],
+    "chipNote": "A pressed chip turns the accent tint.",
+    "dialog": {
+      "title": "Update sidebar?",
+      "body": "You edited your copy. Sunroom updates files you never edited; edited ones need --overwrite.",
+      "keep": "Keep mine",
+      "overwrite": "Overwrite",
+      "kept": "Kept. Your copy is untouched.",
+      "overwritten": "Would run: npx sunroom add sidebar --overwrite"
+    }
+  },
+  "tokens": {
+    "title": "The token sheet.",
+    "lead": "The Sunroom tokens ship as Tailwind theme values: paper and ink, one colour per app with a tint and readable text on it, two typefaces, three radii and one easing curve.",
+    "surfaces": [
+      { "name": "paper", "hex": "#faf9f6", "use": "the page" },
+      { "name": "panel", "hex": "#ffffff", "use": "cards, dialogs, menus" },
+      { "name": "sunken", "hex": "#f2f0eb", "use": "wells, quiet buttons" },
+      { "name": "soft", "hex": "#6c655d", "use": "secondary text" },
+      { "name": "ink", "hex": "#16130f", "use": "text, primary buttons" }
+    ],
+    "radii": [
+      { "px": 32, "name": "tile", "use": "Tiles" },
+      { "px": 20, "name": "card", "use": "Cards" },
+      { "px": 14, "name": "control", "use": "Controls" }
+    ],
+    "radiiNote": "Chips and pills are fully round.",
+    "type": {
+      "display": {
+        "family": "Bricolage Grotesque",
+        "sample": "Bright, rounded, product-first.",
+        "meta": "Display. Weight 700, tracking -0.04em."
+      },
+      "text": {
+        "family": "Inter",
+        "sample": "Components are copied into your project as source you own. Imports are rewritten to your @/ alias if your tsconfig has one, otherwise to relative paths, so no alias setup is needed.",
+        "meta": "Everything else. Line height 1.55."
+      }
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "name": "ease-day",
+      "note": "Motion is slow and ambient, never carries meaning, and stops entirely under prefers-reduced-motion."
+    }
+  },
+  "catalogue": {
+    "title": "What's in it.",
+    "lead": "Each component, block, the theme and the utils have their own version and changelog. The CLI remembers what it installed, so npx sunroom outdated tells you what changed and whether you edited your copy.",
+    "groups": [
+      {
+        "name": "Sunroom",
+        "items": ["arrive", "flow", "mark", "marquee", "shapes", "tile", "window"]
+      },
+      { "name": "Actions", "items": ["button", "button group", "chip"] },
+      {
+        "name": "Forms",
+        "items": [
+          "calendar",
+          "checkbox",
+          "combobox",
+          "date picker",
+          "field",
+          "form",
+          "input",
+          "input group",
+          "input OTP",
+          "label",
+          "native select",
+          "radio group",
+          "select",
+          "slider",
+          "switch",
+          "textarea",
+          "toggle group"
+        ]
+      },
+      {
+        "name": "Data and display",
+        "items": [
+          "accordion",
+          "aspect ratio",
+          "avatar",
+          "badge",
+          "card",
+          "carousel",
+          "chart",
+          "collapsible",
+          "data table",
+          "empty",
+          "item",
+          "kbd",
+          "resizable",
+          "scroll area",
+          "separator",
+          "stat",
+          "table",
+          "typography"
+        ]
+      },
+      {
+        "name": "Overlays",
+        "items": [
+          "alert dialog",
+          "context menu",
+          "dialog",
+          "drawer",
+          "dropdown menu",
+          "hover card",
+          "popover",
+          "sheet",
+          "tooltip"
+        ]
+      },
+      {
+        "name": "Navigation",
+        "items": [
+          "breadcrumb",
+          "command",
+          "menubar",
+          "navigation menu",
+          "pagination",
+          "sidebar",
+          "tabs"
+        ]
+      },
+      {
+        "name": "Feedback",
+        "items": ["alert", "progress", "skeleton", "spinner", "toast"]
+      }
+    ]
+  },
+  "blocks": {
+    "title": "Whole pages, ready to copy.",
+    "lead": "Ten blocks install with sunroom add <name>. Seven of them are below; open any one to see the full page.",
+    "open": "Full image",
+    "shots": [
+      {
+        "id": "landing",
+        "name": "Landing",
+        "src": "/images/projects/sunroom/landing.webp",
+        "width": 1280,
+        "height": 2315,
+        "tall": true,
+        "alt": "Landing block: a hero reading Small apps, made with care on a soft terracotta colour field, four app tiles in terracotta, sage, brass and indigo, three how-it-works steps and a dark marquee strip.",
+        "note": "Colour field hero, four app tiles, three steps and the marquee strip."
+      },
+      {
+        "id": "pricing",
+        "name": "Pricing",
+        "src": "/images/projects/sunroom/pricing.webp",
+        "width": 1280,
+        "height": 2173,
+        "tall": true,
+        "alt": "Pricing block: three plan cards with a monthly and yearly toggle, a plan comparison table, a questions accordion and a closing call to action on a colour field.",
+        "note": "Three plans, a comparison table and a questions accordion."
+      },
+      {
+        "id": "dashboard",
+        "name": "Dashboard",
+        "src": "/images/projects/sunroom/dashboard.webp",
+        "width": 1280,
+        "height": 1592,
+        "tall": true,
+        "alt": "Dashboard block: a sidebar, four stat cards, an area chart and a bar chart in terracotta, a task table with sortable columns and a recent activity list.",
+        "note": "Sidebar, stat cards, two charts, a data table and an activity list."
+      },
+      {
+        "id": "inbox",
+        "name": "Inbox",
+        "src": "/images/projects/sunroom/inbox.webp",
+        "width": 1280,
+        "height": 900,
+        "tall": false,
+        "alt": "Inbox block: a folder list, a searchable message list with the selected message in sage tint, and a reading pane with a reply box.",
+        "note": "Folders, a message list and a reading pane on resizable panels."
+      },
+      {
+        "id": "planner",
+        "name": "Planner",
+        "src": "/images/projects/sunroom/planner.webp",
+        "width": 1280,
+        "height": 1012,
+        "tall": false,
+        "alt": "Planner block: a month calendar with the selected day in terracotta beside a day timeline holding four tasks, one in each app colour's tint.",
+        "note": "A month calendar beside a day timeline."
+      },
+      {
+        "id": "settings",
+        "name": "Settings",
+        "src": "/images/projects/sunroom/settings.webp",
+        "width": 1280,
+        "height": 900,
+        "tall": false,
+        "alt": "Settings block: a section list with Profile selected and a profile card with an avatar, display name, email and bio fields.",
+        "note": "A section list and a profile form."
+      },
+      {
+        "id": "sign-in",
+        "name": "Sign in",
+        "src": "/images/projects/sunroom/sign-in.webp",
+        "width": 1280,
+        "height": 900,
+        "tall": false,
+        "alt": "Sign in block: a tall brass and sage colour field panel with a headline beside a sign-in card with email, password and a keep me signed in checkbox.",
+        "note": "A colour field panel beside the sign-in card."
+      }
+    ],
+    "more": ["not found", "sign up", "Drops upload"],
+    "moreLabel": "Also in the registry"
+  },
+  "cta": {
+    "title": "Copy it in. Make it yours.",
+    "body": "The docs show every component and block with its code, its version and its changelog.",
+    "docs": "Read the docs",
+    "repo": "Source on GitHub",
+    "npm": "sunroom on npm"
+  }
+}
