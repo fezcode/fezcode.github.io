@@ -1,0 +1,335 @@
+{
+  "name": "Texticle",
+  "version": "0.1.5",
+  "tagline": "A native Windows text editor for notes, Markdown, and folders full of plain text.",
+  "subtitle": "Open a folder as a workspace, follow a Markdown file by its outline, and find and replace with live match counts. Built with C# and WinUI 3.",
+  "repo": "https://github.com/fezcode/texticle",
+  "download": "https://github.com/fezcode/texticle/releases/latest",
+  "platforms": ["Windows x64"],
+  "stack": ["C#", "WinUI 3", ".NET 10"],
+  "license": "MIT",
+  "workspace": "texticle",
+  "mark": "/images/projects/texticle/texticle-mark.webp",
+  "cta": {
+    "download": "Download for Windows x64",
+    "short": "Download",
+    "repo": "Read the source",
+    "note": "The installer includes the .NET and Windows App SDK runtimes."
+  },
+  "files": [
+    {
+      "name": "readme.md",
+      "blocks": [
+        { "type": "h1", "text": "Texticle" },
+        {
+          "type": "p",
+          "text": "A native Windows text editor for notes, Markdown, and folders full of plain text."
+        },
+        { "type": "cta" },
+        {
+          "type": "image",
+          "src": "/images/projects/texticle/workspace.webp",
+          "width": 1164,
+          "height": 762,
+          "alt": "A dark Texticle workspace with two open tabs, harbor notes, and a Markdown outline",
+          "caption": "A folder open as a workspace: the Explorer, two tabs, and the outline of the open Markdown file."
+        },
+        { "type": "h2", "text": "A folder is a workspace" },
+        {
+          "type": "p",
+          "text": "Drop a folder onto the window to open it in Explorer. Press [[Ctrl+P]] and type part of a name or path to find a file inside. Texticle follows changes to the folder and remembers it the next time you launch."
+        },
+        {
+          "type": "p",
+          "text": "Each document opens in a tab. Markdown headings appear in the outline as you write. Select a heading to jump there, or press [[F11]] to put the sidebar and tabs away while you work. Drag the edge of the sidebar to resize it; double-click the edge to reset it."
+        },
+        { "type": "h2", "text": "This page is a workspace too" },
+        {
+          "type": "p",
+          "text": "It is laid out the way Texticle lays out a folder: files in the tree, the headings of the open file in the outline, and a find bar that counts its matches. In Texticle the find shortcut is [[Ctrl+F]]. Here that key belongs to your browser, so press [[/]] instead."
+        },
+        {
+          "type": "list",
+          "items": [
+            "[features.md](#features.md): the Markdown preview, find and replace, the Lines and Text menus, settings, and how files are handled.",
+            "[shortcuts.md](#shortcuts.md): every keyboard shortcut, grouped by what it works on.",
+            "[install.md](#install.md): the installer, opening text files with Texticle by default, and building from source."
+          ]
+        },
+        { "type": "h2", "text": "License" },
+        {
+          "type": "p",
+          "text": "MIT. The source is on [GitHub](@repo)."
+        }
+      ]
+    },
+    {
+      "name": "features.md",
+      "blocks": [
+        { "type": "h1", "text": "Features" },
+        {
+          "type": "p",
+          "text": "What Texticle does once a file is open."
+        },
+        { "type": "h2", "text": "Markdown preview" },
+        {
+          "type": "p",
+          "text": "A Markdown file opens with a rendered preview beside it that follows your edits. Press [[Ctrl+Shift+V]] or use the preview button in the tab bar to hide or show it."
+        },
+        {
+          "type": "p",
+          "text": "The preview is built to be safe with files you did not write."
+        },
+        {
+          "type": "list",
+          "items": [
+            "It draws headings, lists, tables, quotes, and code with native text controls. There is no browser engine, so HTML and scripts in a document appear as plain characters and never run.",
+            "Images are not loaded from the network or from disk; the preview shows their description instead.",
+            "Only `http`, `https`, and `mailto` links can be selected, and Texticle shows the full address and asks before opening one.",
+            "Other link types, such as `file:` and app protocols, stay plain text."
+          ]
+        },
+        { "type": "h2", "text": "Find your place" },
+        {
+          "type": "p",
+          "text": "Press [[Ctrl+F]] and start typing. Texticle brings the active match into view, highlights the word, and shows its position among the results. [[Enter]] advances and [[Shift+Enter]] goes back. Use [[Ctrl+H]] to replace one occurrence or all matches in the document."
+        },
+        {
+          "type": "p",
+          "text": "The three buttons beside the Find field match case ([[Alt+C]]), whole words ([[Alt+W]]), and regular expressions ([[Alt+R]]). In a regular expression, `^` and `$` match the start and end of each line, and the replacement can use groups such as `$1`, plus `\\n` and `\\t`. [[Ctrl+F3]] searches for the word under the caret."
+        },
+        {
+          "type": "image",
+          "src": "/images/projects/texticle/find.webp",
+          "width": 1164,
+          "height": 762,
+          "alt": "The word pier highlighted in light mode, with the Find field focused and the match count visible",
+          "caption": "Find in light mode: the active match is highlighted and the bar reads Match 1 of 3."
+        },
+        { "type": "h2", "text": "Shape the text" },
+        { "type": "h3", "text": "The Lines menu" },
+        {
+          "type": "p",
+          "text": "The **Lines** menu works on the selected lines, or on the whole document when nothing is selected."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Sort A to Z, Z to A, natural, by length, reversed, or shuffled.",
+            "Remove duplicate or blank lines, and number lines.",
+            "Trim or collapse whitespace, and convert tabs and spaces.",
+            "Wrap paragraphs at 80, 100, or 120 columns.",
+            "Duplicate, move, join, delete, indent, and comment lines."
+          ]
+        },
+        { "type": "h3", "text": "The Text menu" },
+        {
+          "type": "p",
+          "text": "The **Text** menu works on the selection, or on the word under the caret: change case (including camelCase, snake_case, and kebab-case), surround with brackets or quotes, and apply Markdown formatting such as bold, links, headings, lists, and task items."
+        },
+        {
+          "type": "p",
+          "text": "**Convert** formats or minifies JSON and encodes or decodes Base64, URLs, and HTML. **Document statistics** counts characters, words, sentences, and paragraphs for the document and the selection."
+        },
+        { "type": "h3", "text": "Insert and indentation" },
+        {
+          "type": "p",
+          "text": "**Edit → Insert** adds the date, time, a GUID, the file name, or filler text. [[Enter]] keeps the indentation of the line above and continues a list in Markdown and plain text files. [[Tab]] and [[Shift+Tab]] indent and outdent the selected lines."
+        },
+        { "type": "h2", "text": "Make it yours" },
+        {
+          "type": "p",
+          "text": "Open **Settings** with [[Ctrl+,]]. In **Appearance**, choose a light, dark, or system theme, pick an accent color, and adjust the acrylic transparency. In **Editor**, choose a font and size, choose whether [[Tab]] inserts a tab or spaces, or turn on word wrap, line numbers, spell checking, and automatic saving."
+        },
+        {
+          "type": "p",
+          "text": "These choices apply to open documents and carry over to new ones. Preferences are stored in `%APPDATA%\\fezcode\\Texticle`."
+        },
+        { "type": "h2", "text": "Working with files" },
+        {
+          "type": "p",
+          "text": "Texticle opens UTF-8 and recognizes UTF-16 and UTF-32 by their byte-order marks. A file that is none of these opens as Windows-1252. It preserves the encoding on save. In a file with mixed line endings, edits use the most common ending."
+        },
+        {
+          "type": "p",
+          "text": "The status bar shows the cursor position, the size of the selection, and the document's lines, words, and characters. Select the indentation, encoding, or line-ending button there to change it for the next save. A wrapped line keeps one line number."
+        },
+        {
+          "type": "p",
+          "text": "Texticle reopens the files you had open last time and lists recent files under **File → Open recent**. [[Ctrl+Shift+T]] reopens the tab you just closed. Right-click a tab to close the others, copy its path, or show it in File Explorer; middle-click closes it."
+        },
+        {
+          "type": "p",
+          "text": "If another program changes a file you have not edited, Texticle reloads it when you return to the window. If you have unsaved edits, it asks whether to save a copy or overwrite the file. Closing a tab with unsaved edits gives you a chance to save first."
+        },
+        { "type": "h2", "text": "Hisashi menu bar" },
+        {
+          "type": "p",
+          "text": "When [Hisashi](https://github.com/fezcode/Hisashi) is running, Texticle publishes its menus to Hisashi's menu bar over the hoswl protocol, and a command chosen there runs in the Texticle window. Turn this off under **Settings → Editor → Menus in the Hisashi menu bar**."
+        }
+      ]
+    },
+    {
+      "name": "shortcuts.md",
+      "blocks": [
+        { "type": "h1", "text": "Keyboard shortcuts" },
+        {
+          "type": "p",
+          "text": "Every shortcut in Texticle, grouped by what it works on."
+        },
+        { "type": "h2", "text": "Files and tabs" },
+        {
+          "type": "table",
+          "head": ["Action", "Shortcut"],
+          "rows": [
+            [
+              "Open a file / folder workspace",
+              "[[Ctrl+O]] / [[Ctrl+Shift+O]]"
+            ],
+            ["Find a file in the workspace", "[[Ctrl+P]]"],
+            ["New document / close current tab", "[[Ctrl+N]] / [[Ctrl+W]]"],
+            [
+              "New window / reopen closed tab",
+              "[[Ctrl+Shift+N]] / [[Ctrl+Shift+T]]"
+            ],
+            ["Next tab / previous tab", "[[Ctrl+Tab]] / [[Ctrl+Shift+Tab]]"],
+            ["Save / Save as", "[[Ctrl+S]] / [[Ctrl+Shift+S]]"]
+          ]
+        },
+        { "type": "h2", "text": "Find and go" },
+        {
+          "type": "table",
+          "head": ["Action", "Shortcut"],
+          "rows": [
+            ["Find / replace", "[[Ctrl+F]] / [[Ctrl+H]]"],
+            ["Next match / previous match", "[[F3]] / [[Shift+F3]]"],
+            ["Find the word under the caret", "[[Ctrl+F3]]"],
+            ["Go to line / matching bracket", "[[Ctrl+G]] / [[Ctrl+Shift+\\]]"]
+          ]
+        },
+        { "type": "h3", "text": "Inside the Find field" },
+        {
+          "type": "table",
+          "head": ["Action", "Shortcut"],
+          "rows": [
+            ["Advance / go back", "[[Enter]] / [[Shift+Enter]]"],
+            ["Match case", "[[Alt+C]]"],
+            ["Whole words", "[[Alt+W]]"],
+            ["Regular expressions", "[[Alt+R]]"]
+          ]
+        },
+        { "type": "h2", "text": "Lines" },
+        {
+          "type": "table",
+          "head": ["Action", "Shortcut"],
+          "rows": [
+            ["Duplicate line or selection", "[[Ctrl+D]]"],
+            ["Move lines up / down", "[[Alt+Up]] / [[Alt+Down]]"],
+            ["Delete lines / join lines", "[[Ctrl+Shift+K]] / [[Ctrl+J]]"],
+            [
+              "Insert line below / above",
+              "[[Ctrl+Enter]] / [[Ctrl+Shift+Enter]]"
+            ],
+            [
+              "Indent / outdent lines",
+              "[[Tab]] or [[Ctrl+]]] / [[Shift+Tab]] or [[Ctrl+[]]"
+            ],
+            ["Toggle comment", "[[Ctrl+/]]"],
+            ["Select line / select word", "[[Ctrl+L]] / [[Alt+W]]"]
+          ]
+        },
+        { "type": "h2", "text": "Text and Markdown" },
+        {
+          "type": "table",
+          "head": ["Action", "Shortcut"],
+          "rows": [
+            ["Uppercase / lowercase", "[[Ctrl+Shift+U]] / [[Ctrl+U]]"],
+            [
+              "Bold / italic / inline code / link",
+              "[[Ctrl+Shift+B]] / [[Ctrl+I]] / [[Ctrl+`]] / [[Ctrl+K]]"
+            ],
+            ["Heading 1, 2, 3", "[[Ctrl+1]] / [[Ctrl+2]] / [[Ctrl+3]]"],
+            ["Insert date and time", "[[F5]]"]
+          ]
+        },
+        { "type": "h2", "text": "View and settings" },
+        {
+          "type": "table",
+          "head": ["Action", "Shortcut"],
+          "rows": [
+            ["Word wrap", "[[Alt+Z]]"],
+            [
+              "Text size up / down / reset",
+              "[[Ctrl++]] / [[Ctrl+−]] / [[Ctrl+0]]"
+            ],
+            ["Toggle sidebar / focus mode", "[[Ctrl+B]] / [[F11]]"],
+            ["Markdown preview", "[[Ctrl+Shift+V]]"],
+            ["Open Settings", "[[Ctrl+,]]"]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "install.md",
+      "blocks": [
+        { "type": "h1", "text": "Install" },
+        {
+          "type": "p",
+          "text": "One installer for Windows x64, with the runtimes inside."
+        },
+        {
+          "type": "p",
+          "text": "Download `Texticle-Setup-<version>.exe` from the [latest release](@download) and run it on Windows x64. The installer includes the .NET and Windows App SDK runtimes."
+        },
+        { "type": "cta" },
+        { "type": "h2", "text": "Open text files with Texticle" },
+        {
+          "type": "p",
+          "text": "To open plain text files in Texticle by default, go to **Settings → Editor → Choose default app**. In Windows Settings, select **.txt** and choose **Texticle**."
+        },
+        {
+          "type": "p",
+          "text": "To open just one file, right-click it in Explorer and choose **Open with → Texticle**."
+        },
+        { "type": "h2", "text": "Build from source" },
+        {
+          "type": "p",
+          "text": "Texticle uses C#, WinUI 3, and .NET 10. On Windows x64 with the .NET 10 SDK and Windows SDK installed, run it from the repository root."
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "lines": ["dotnet run --project Texticle.csproj"]
+        },
+        {
+          "type": "p",
+          "text": "To open the repository itself as a workspace with its README in a tab, pass both paths to the editor."
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "lines": ["dotnet run --project Texticle.csproj -- . README.md"]
+        },
+        { "type": "h3", "text": "Publish and package" },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "lines": [
+            ".\\build.ps1        # self-contained publish into dist\\win-x64",
+            ".\\installer.ps1    # publish + Forge installer into dist\\installer",
+            ".\\version.ps1      # check version consistency"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Requires the .NET 10 SDK, and the sibling [Forge](https://github.com/fezcode/Forge) toolkit for the installer."
+        },
+        { "type": "h2", "text": "License" },
+        {
+          "type": "p",
+          "text": "MIT. The source is on [GitHub](@repo)."
+        }
+      ]
+    }
+  ]
+}

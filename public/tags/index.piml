@@ -64,8 +64,8 @@
   > (item)
     (slug) desktop-app
     (label) Desktop app
-    (count) 22
-    (projects) 22
+    (count) 23
+    (projects) 23
   > (item)
     (slug) gaming
     (label) Gaming
@@ -136,11 +136,21 @@
     (logs) 5
     (projects) 2
   > (item)
+    (slug) windows
+    (label) Windows
+    (count) 16
+    (projects) 16
+  > (item)
     (slug) animation
     (label) Animation
     (count) 15
     (posts) 1
     (logs) 14
+  > (item)
+    (slug) csharp
+    (label) C#
+    (count) 15
+    (projects) 15
   > (item)
     (slug) developer-tools
     (label) Developer tools
@@ -149,25 +159,15 @@
     (logs) 4
     (projects) 10
   > (item)
+    (slug) dotnet
+    (label) .NET
+    (count) 15
+    (projects) 15
+  > (item)
     (slug) python
     (label) Python
     (count) 15
     (posts) 15
-  > (item)
-    (slug) windows
-    (label) Windows
-    (count) 15
-    (projects) 15
-  > (item)
-    (slug) csharp
-    (label) C#
-    (count) 14
-    (projects) 14
-  > (item)
-    (slug) dotnet
-    (label) .NET
-    (count) 14
-    (projects) 14
   > (item)
     (slug) mystery
     (label) Mystery
@@ -517,6 +517,12 @@
     (posts) 5
     (projects) 1
   > (item)
+    (slug) writing
+    (label) Writing
+    (count) 6
+    (posts) 1
+    (projects) 5
+  > (item)
     (slug) zombies
     (label) Zombies
     (count) 6
@@ -605,12 +611,6 @@
     (posts) 4
     (logs) 1
   > (item)
-    (slug) writing
-    (label) Writing
-    (count) 5
-    (posts) 1
-    (projects) 4
-  > (item)
     (slug) age-of-empires
     (label) Age of empires
     (count) 4
@@ -687,6 +687,12 @@
     (count) 4
     (logs) 3
     (projects) 1
+  > (item)
+    (slug) markdown
+    (label) Markdown
+    (count) 4
+    (posts) 2
+    (projects) 2
   > (item)
     (slug) martial-arts
     (label) Martial arts
@@ -935,12 +941,6 @@
     (posts) 2
     (logs) 1
   > (item)
-    (slug) markdown
-    (label) Markdown
-    (count) 3
-    (posts) 2
-    (projects) 1
-  > (item)
     (slug) markup-language
     (label) Markup language
     (count) 3
@@ -1063,6 +1063,11 @@
   > (item)
     (slug) webextension
     (label) Webextension
+    (count) 3
+    (projects) 3
+  > (item)
+    (slug) winui-3
+    (label) Winui 3
     (count) 3
     (projects) 3
   > (item)
@@ -1467,6 +1472,11 @@
     (posts) 1
     (logs) 1
   > (item)
+    (slug) text-editor
+    (label) Text editor
+    (count) 2
+    (projects) 2
+  > (item)
     (slug) theatre
     (label) Theatre
     (count) 2
@@ -1525,11 +1535,6 @@
   > (item)
     (slug) window-management
     (label) Window management
-    (count) 2
-    (projects) 2
-  > (item)
-    (slug) winui-3
-    (label) Winui 3
     (count) 2
     (projects) 2
   > (item)
@@ -3373,11 +3378,6 @@
     (count) 1
     (posts) 1
   > (item)
-    (slug) text-editor
-    (label) Text editor
-    (count) 1
-    (projects) 1
-  > (item)
     (slug) the-alchemist
     (label) The alchemist
     (count) 1
@@ -3807,6 +3807,22 @@
       > dotnet
       > winui-3
       > windows-app-sdk
+  > (item)
+    (id) project/texticle
+    (type) project
+    (title) Texticle
+    (path) /projects/texticle
+    (date) 2026-12-13
+    (description) A native Windows text editor built with C# and WinUI 3, with folder workspaces, a Markdown outline, and live find and replace.
+    (tags)
+      > desktop-app
+      > windows
+      > text-editor
+      > markdown
+      > writing
+      > csharp
+      > dotnet
+      > winui-3
   > (item)
     (id) project/tug
     (type) project

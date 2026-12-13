@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Texticle">
+  <rect width="1200" height="800" fill="#f6eedd"/>
+
+  <!-- file tree column -->
+  <rect width="262" height="744" fill="#ede1c8"/>
+  <rect x="261" width="2" height="744" fill="#1d1712"/>
+  <g font-family="'Courier New', Courier, monospace" font-size="22" fill="#1d1712">
+    <text x="34" y="74" font-size="15" font-weight="700" letter-spacing="3.5" fill="#5c5043">EXPLORER</text>
+    <text x="34" y="128" font-weight="700">texticle/</text>
+    <rect x="0" y="152" width="261" height="46" fill="#5a1ee6"/>
+    <text x="58" y="183" font-weight="700" fill="#fff8e8">readme.md</text>
+    <text x="58" y="233">features.md</text>
+    <text x="58" y="283">shortcuts.md</text>
+    <text x="58" y="333">install.md</text>
+    <text x="34" y="560" font-size="15" font-weight="700" letter-spacing="3.5" fill="#5c5043">OUTLINE</text>
+    <rect x="0" y="582" width="5" height="40" fill="#5a1ee6"/>
+    <text x="34" y="609" font-weight="700">Texticle</text>
+    <text x="52" y="655" fill="#5c5043">A folder is a</text>
+    <text x="52" y="683" fill="#5c5043">workspace</text>
+  </g>
+
+  <!-- gutter -->
+  <rect x="345" width="1" height="744" fill="#1d1712" fill-opacity=".18"/>
+  <g font-family="'Courier New', Courier, monospace" font-size="20" fill="#6b5c48" text-anchor="end">
+    <text x="326" y="292">1</text>
+    <text x="326" y="356">2</text>
+    <text x="326" y="412">3</text>
+    <text x="326" y="460">4</text>
+    <text x="326" y="508">5</text>
+    <text x="326" y="566">6</text>
+    <text x="326" y="640">7</text>
+  </g>
+
+  <!-- oversized margin glyph -->
+  <text x="1236" y="238" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="300" font-weight="700" font-style="italic" fill="#5a1ee6" fill-opacity=".1">.md</text>
+
+  <!-- title line -->
+  <text x="376" y="292" font-family="'Courier New', Courier, monospace" font-size="84" font-weight="700" fill="#5a1ee6" textLength="50" lengthAdjust="spacingAndGlyphs">#</text>
+  <text x="452" y="292" font-family="Georgia, 'Times New Roman', serif" font-size="150" font-weight="700" fill="#1d1712" letter-spacing="-4" textLength="610" lengthAdjust="spacingAndGlyphs">Texticle</text>
+  <rect x="1078" y="182" width="12" height="114" fill="#5a1ee6"/>
+
+  <!-- body lines: 18px per character -->
+  <g font-family="'Courier New', Courier, monospace" font-size="30" fill="#1d1712">
+    <rect x="674" y="383" width="84" height="40" fill="#5a1ee6"/>
+    <text x="376" y="412" textLength="288">A native Windows</text>
+    <text x="680" y="412" textLength="72" font-weight="700" fill="#fff8e8">text</text>
+    <text x="770" y="412" textLength="108">editor</text>
+    <text x="376" y="460" textLength="432">for notes, Markdown, and</text>
+    <text x="376" y="508" textLength="270">folders full of</text>
+    <rect x="658" y="479" width="192" height="40" fill="#5a1ee6" fill-opacity=".2"/>
+    <text x="664" y="508" textLength="180">plain text</text>
+    <text x="846" y="508">.</text>
+  </g>
+
+  <!-- second heading -->
+  <text x="376" y="640" font-family="'Courier New', Courier, monospace" font-size="34" font-weight="700" fill="#5a1ee6" textLength="42" lengthAdjust="spacingAndGlyphs">##</text>
+  <text x="436" y="640" font-family="Georgia, 'Times New Roman', serif" font-size="52" font-weight="700" fill="#1d1712" letter-spacing="-1">A folder is a workspace</text>
+
+  <!-- status bar -->
+  <rect y="744" width="1200" height="56" fill="#5a1ee6"/>
+  <rect x="970" y="744" width="230" height="56" fill="#1d1712"/>
+  <g font-family="'Courier New', Courier, monospace" font-size="20" fill="#fff8e8">
+    <text x="34" y="779" font-weight="700">texticle/readme.md</text>
+    <text x="330" y="779">Match 1 of 2</text>
+    <text x="560" y="779">UTF-8</text>
+    <text x="660" y="779">LF</text>
+    <text x="1085" y="779" text-anchor="middle" font-weight="700" fill="#f6eedd">Windows x64</text>
+  </g>
+</svg>

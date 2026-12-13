@@ -613,6 +613,30 @@
     (image) /images/projects/tug/cover.svg
 
   > (project)
+    (slug) texticle
+    (tags)
+      > desktop-app
+      > windows
+      > text-editor
+      > markdown
+      > writing
+    (title) Texticle
+    (style) texticle
+    (version) 0.1.5
+    (size) 2
+    (repo_link) https://github.com/fezcode/texticle
+    (demo_link) https://github.com/fezcode/texticle/releases/latest
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > C#
+      > .NET 10
+      > WinUI 3
+    (shortDescription) A native Windows text editor built with C# and WinUI 3, with folder workspaces, a Markdown outline, and live find and replace.
+    (date) 2026-12-13
+    (image) /images/projects/texticle/cover.svg
+
+  > (project)
     (slug) go-piml
     (tags)
       > data-format
