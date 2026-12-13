@@ -1,230 +1,480 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
-  CirclesFourIcon,
   ArrowsClockwiseIcon,
-  InfoIcon,
-  ShieldCheckIcon,
+  SpeakerHighIcon,
+  SpeakerSlashIcon,
   TrophyIcon,
+  SparkleIcon,
 } from '@phosphor-icons/react';
 import Seo from '../../components/Seo';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
 import { useAchievements } from '../../context/AchievementContext';
-import GenerativeArt from '../../components/GenerativeArt';
+import '../../styles/StudioApp.css';
+import './BubbleWrap.css';
 
-const BUBBLE_COUNT = 100;
+const GRID_PRESETS = [
+  { size: 6, label: '6 × 6', count: 36 },
+  { size: 8, label: '8 × 8', count: 64 },
+  { size: 10, label: '10 × 10', count: 100 },
+];
+
+const RATE_WINDOW_MS = 2500;
 
 const BubbleWrapPage = () => {
   const { unlockAchievement } = useAchievements();
-  const [bubbles, setBubbles] = useState(Array(BUBBLE_COUNT).fill(false));
-  const [popCount, setPopCount] = useState(0);
-  const [audioContext, setAudioContext] = useState(null);
 
-  useEffect(() => {
-    setAudioContext(new (window.AudioContext || window.webkitAudioContext)());
+  const [gridSize, setGridSize] = useState(10);
+  const totalBubbles = gridSize * gridSize;
+
+  const [bubbles, setBubbles] = useState(() => Array(100).fill(false));
+  const [popCount, setPopCount] = useState(0);
+  const [sessionTotal, setSessionTotal] = useState(0);
+  const [sheetsCleared, setSheetsCleared] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [autoRefill, setAutoRefill] = useState(false);
+  const [popsPerSec, setPopsPerSec] = useState(0);
+  const [peakRate, setPeakRate] = useState(0);
+
+  const audioCtxRef = useRef(null);
+  const noiseBufferRef = useRef(null);
+  const popTimesRef = useRef([]);
+  const isPointerDownRef = useRef(false);
+  const sheetCountedRef = useRef(false);
+  const refillTimerRef = useRef(null);
+  const bubblesRef = useRef(bubbles);
+
+  const ensureAudio = useCallback(() => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new AudioCtx();
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (!noiseBufferRef.current) {
+      const length = Math.floor(ctx.sampleRate * 0.045);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        // Tapered white noise burst for a crisp plastic snap
+        const env = Math.pow(1 - i / length, 2.2);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      noiseBufferRef.current = buffer;
+    }
+    return ctx;
   }, []);
 
+  const playPopSound = useCallback(() => {
+    if (muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const pitchJitter = 0.88 + Math.random() * 0.28;
+
+    // 1. Crisp filtered noise snap
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBufferRef.current;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1650 * pitchJitter, now);
+    filter.Q.setValueAtTime(1.4, now);
+
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.42, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + 0.042);
+
+    // 2. Quick pitch-dropping body thump
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520 * pitchJitter, now);
+    osc.frequency.exponentialRampToValueAtTime(115 * pitchJitter, now + 0.042);
+
+    oscGain.gain.setValueAtTime(0.32, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }, [muted, ensureAudio]);
+
   useEffect(() => {
-    if (popCount === BUBBLE_COUNT) {
-      unlockAchievement('entropy_increaser');
+    return () => {
+      if (refillTimerRef.current) clearTimeout(refillTimerRef.current);
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
+
+  const resetSheet = useCallback((nextSize) => {
+    if (refillTimerRef.current) {
+      clearTimeout(refillTimerRef.current);
+      refillTimerRef.current = null;
     }
-  }, [popCount, unlockAchievement]);
-
-  const playPopSound = () => {
-    if (!audioContext) return;
-
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-
-    oscillator.type = 'square';
-    oscillator.frequency.value = 100 + Math.random() * 200;
-
-    const now = audioContext.currentTime;
-    gainNode.gain.setValueAtTime(0.5, now);
-    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-
-    oscillator.start(now);
-    oscillator.stop(now + 0.08);
-  };
-
-  const popBubble = (index) => {
-    if (bubbles[index]) return;
-
-    const newBubbles = [...bubbles];
-    newBubbles[index] = true;
-    setBubbles(newBubbles);
-    setPopCount((prev) => prev + 1);
-    playPopSound();
-  };
-
-  const resetBubbles = () => {
-    setBubbles(Array(BUBBLE_COUNT).fill(false));
+    const targetSize = nextSize ?? gridSize;
+    sheetCountedRef.current = false;
+    const fresh = Array(targetSize * targetSize).fill(false);
+    bubblesRef.current = fresh;
+    setBubbles(fresh);
     setPopCount(0);
+  }, [gridSize]);
+
+  const handlePresetChange = (size) => {
+    if (size === gridSize) return;
+    setGridSize(size);
+    resetSheet(size);
   };
 
-  const progress = Math.round((popCount / BUBBLE_COUNT) * 100);
+  // Achievement & sheet completion handling
+  useEffect(() => {
+    if (popCount === totalBubbles && totalBubbles > 0) {
+      unlockAchievement('entropy_increaser');
+      if (!sheetCountedRef.current) {
+        sheetCountedRef.current = true;
+        setSheetsCleared((prev) => prev + 1);
+      }
+      if (autoRefill) {
+        refillTimerRef.current = setTimeout(() => {
+          resetSheet(gridSize);
+        }, 700);
+      }
+    }
+    return () => {
+      if (refillTimerRef.current) {
+        clearTimeout(refillTimerRef.current);
+        refillTimerRef.current = null;
+      }
+    };
+  }, [popCount, totalBubbles, unlockAchievement, autoRefill, resetSheet, gridSize]);
+
+  // Smooth rolling pops-per-second ticker
+  useEffect(() => {
+    const id = setInterval(() => {
+      const cutoff = performance.now() - RATE_WINDOW_MS;
+      const recent = popTimesRef.current.filter((t) => t >= cutoff);
+      popTimesRef.current = recent;
+      const rate = recent.length / (RATE_WINDOW_MS / 1000);
+      setPopsPerSec(rate);
+    }, 180);
+    return () => clearInterval(id);
+  }, []);
+
+  // End pointer drag globally
+  useEffect(() => {
+    const stopDrag = () => {
+      isPointerDownRef.current = false;
+    };
+    window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointercancel', stopDrag);
+    return () => {
+      window.removeEventListener('pointerup', stopDrag);
+      window.removeEventListener('pointercancel', stopDrag);
+    };
+  }, []);
+
+  // Keyboard shortcuts: R for fresh sheet, M for mute
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        resetSheet();
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        setMuted((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [resetSheet]);
+
+  const popBubble = useCallback(
+    (index) => {
+      if (bubblesRef.current[index]) return;
+      const next = [...bubblesRef.current];
+      next[index] = true;
+      bubblesRef.current = next;
+      setBubbles(next);
+
+      const now = performance.now();
+      popTimesRef.current.push(now);
+      const cutoff = now - RATE_WINDOW_MS;
+      const recent = popTimesRef.current.filter((t) => t >= cutoff);
+      popTimesRef.current = recent;
+      const rate = recent.length / (RATE_WINDOW_MS / 1000);
+      setPopsPerSec(rate);
+      setPeakRate((best) => (rate > best ? rate : best));
+
+      setPopCount((c) => c + 1);
+      setSessionTotal((s) => s + 1);
+      playPopSound();
+    },
+    [playPopSound],
+  );
+
+  const progress = Math.round((popCount / totalBubbles) * 100);
+  const isCleared = popCount === totalBubbles;
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Bubble Wrap | Fezcodex"
-        description="Pop some virtual bubble wrap to relieve stress."
+        description="Pop virtual bubble wrap with crisp synthesized audio, custom sheet sizes, and live pop rate tracking."
         keywords={['Fezcodex', 'bubble wrap', 'stress relief', 'pop', 'game']}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <header className="mb-24">
-          <Link
-            to="/apps"
-            className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]"
-          >
-            <ArrowLeftIcon
-              weight="bold"
-              className="transition-transform group-hover:-translate-x-1"
-            />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title="Bubble Wrap"
-                slug="pop"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Digital stress relief. Pop virtual cells to satisfy your tactile
-                cravings.
-              </p>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">PLAY · TACTILE</p>
+            <h1 className="std-title">Bubble wrap</h1>
+            <p className="std-intro">
+              A fresh sheet of virtual bubble wrap whenever you need a quick
+              break. Tap or drag across bubbles to pop them with crisp
+              synthesized sound.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={() => setMuted((v) => !v)}
+              aria-pressed={muted}
+            >
+              {muted ? (
+                <>
+                  <SpeakerSlashIcon weight="bold" size={16} aria-hidden="true" />
+                  Sound off
+                </>
+              ) : (
+                <>
+                  <SpeakerHighIcon weight="bold" size={16} aria-hidden="true" />
+                  Sound on
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-main"
+              onClick={() => resetSheet()}
+            >
+              <ArrowsClockwiseIcon weight="bold" size={16} aria-hidden="true" />
+              Fresh sheet
+            </button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Controls & Configuration */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-10">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                <CirclesFourIcon weight="fill" />
-                Status
-              </h3>
+        <div className="bwrap-grid">
+          <section
+            className="sapp-stage std-flow bwrap-stage"
+            aria-labelledby="bwrap-stage-title"
+          >
+            <StudioFlow />
+            <StudioShapes />
+            <h2 id="bwrap-stage-title" className="sapp-sr">
+              Bubble wrap sheet
+            </h2>
 
-              <div className="space-y-8">
-                <div className="space-y-4">
-                  <div className="flex justify-between items-end">
-                    <label className="font-mono text-[10px] text-gray-500 uppercase tracking-widest">
-                      Completion
-                    </label>
-                    <span className="text-xl font-black text-emerald-500">
-                      {progress}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-gray-800 h-1 rounded-sm overflow-hidden">
-                    <div
-                      className="bg-emerald-500 h-full transition-all duration-300"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-4 pt-4 border-t border-white/5">
-                  <div className="flex justify-between items-end">
-                    <label className="font-mono text-[10px] text-gray-500 uppercase">
-                      Popped Cells
-                    </label>
-                    <span className="text-xl font-black text-white">
-                      {popCount}{' '}
-                      <span className="text-gray-600 text-sm">
-                        / {BUBBLE_COUNT}
-                      </span>
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={resetBubbles}
-                  className="w-full py-3 border border-white/10 hover:border-white text-gray-400 hover:text-white transition-all text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2"
-                >
-                  <ArrowsClockwiseIcon size={16} weight="bold" />
-                  Reset Sheet
-                </button>
-              </div>
-            </div>
-
-            <div className="p-8 border border-white/10 bg-white/[0.01] rounded-sm flex items-start gap-4">
-              <InfoIcon size={24} className="text-gray-700 shrink-0" />
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] leading-relaxed text-gray-500">
-                Popping all cells triggers a completion event. Use this tool to
-                reduce anxiety or procrastinate effectively.
-              </p>
-            </div>
-          </div>
-
-          {/* Game Area */}
-          <div className="lg:col-span-8 space-y-12">
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 md:p-12 rounded-sm overflow-hidden group min-h-[600px] flex items-center justify-center">
-              <div className="absolute inset-0 opacity-[0.03] pointer-events-none grayscale">
-                <GenerativeArt seed="bubblewrap" className="w-full h-full" />
+            <div className="bwrap-stage-top">
+              <div className="sapp-tabs" role="group" aria-label="Sheet size">
+                {GRID_PRESETS.map((preset) => (
+                  <button
+                    key={preset.size}
+                    type="button"
+                    className="sapp-tab"
+                    aria-pressed={gridSize === preset.size}
+                    onClick={() => handlePresetChange(preset.size)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
 
-              <div className="relative z-10 w-full max-w-2xl">
-                <div className="grid grid-cols-10 gap-2 sm:gap-3 md:gap-4 justify-items-center">
-                  {bubbles.map((isPopped, index) => (
-                    <button
-                      key={index}
-                      onClick={() => popBubble(index)}
-                      className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-all duration-200 relative overflow-hidden focus:outline-none group/bubble
-                        ${
-                          isPopped
-                            ? 'bg-transparent border-gray-800 scale-90'
-                            : 'bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/20 hover:border-emerald-500 hover:scale-105 cursor-pointer'
-                        }`}
-                    >
-                      {!isPopped && (
-                        <>
-                          <div className="absolute inset-0 opacity-0 group-hover/bubble:opacity-100 transition-opacity bg-emerald-400/10" />
-                          <div className="absolute top-1.5 left-1.5 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-white rounded-full opacity-20 blur-[0.5px] pointer-events-none" />
-                        </>
-                      )}
-                      {isPopped && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-1 h-1 bg-gray-800 rounded-full" />
-                        </div>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="p-8 border border-white/10 bg-white/[0.01] rounded-sm flex items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                <ShieldCheckIcon size={32} className="text-emerald-500/50" />
-                <span className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">
-                  Audio Engine: Active
+              {isCleared ? (
+                <span className="bwrap-cleared-banner" role="status">
+                  <TrophyIcon weight="fill" size={15} aria-hidden="true" />
+                  {autoRefill ? 'Sheet cleared — refilling…' : 'Sheet cleared'}
                 </span>
-              </div>
-              {popCount === BUBBLE_COUNT && (
-                <div className="flex items-center gap-2 text-emerald-500 animate-pulse">
-                  <TrophyIcon weight="fill" />
-                  <span className="text-[10px] font-mono uppercase tracking-widest font-bold">
-                    Sheet Cleared
-                  </span>
-                </div>
+              ) : (
+                <span className="sapp-chip sapp-chip-neutral">
+                  {totalBubbles - popCount} left
+                </span>
               )}
             </div>
+
+            <div
+              className="bwrap-sheet-wrap"
+              onPointerLeave={() => {
+                isPointerDownRef.current = false;
+              }}
+            >
+              <div
+                className="bwrap-sheet"
+                style={{ '--bwrap-cols': gridSize }}
+                role="grid"
+                aria-label={`${gridSize} by ${gridSize} bubble wrap sheet`}
+              >
+                {bubbles.map((isPopped, index) => (
+                  <button
+                    key={`${gridSize}-${index}`}
+                    type="button"
+                    aria-label={
+                      isPopped
+                        ? `Bubble ${index + 1}, popped`
+                        : `Pop bubble ${index + 1}`
+                    }
+                    aria-pressed={isPopped}
+                    className={`bwrap-bubble${isPopped ? ' is-popped' : ''}`}
+                    onPointerDown={(e) => {
+                      if (e.button !== 0) return;
+                      isPointerDownRef.current = true;
+                      popBubble(index);
+                    }}
+                    onPointerEnter={() => {
+                      if (isPointerDownRef.current) {
+                        popBubble(index);
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        popBubble(index);
+                      }
+                    }}
+                  >
+                    <span className="bwrap-bubble-dimple" aria-hidden="true" />
+                    {isPopped && (
+                      <span className="bwrap-bubble-burst" aria-hidden="true" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="bwrap-stage-foot">
+              <span>Click or sweep across bubbles to pop</span>
+              <span>
+                <kbd className="sapp-kbd">R</kbd> Fresh sheet ·{' '}
+                <kbd className="sapp-kbd">M</kbd> Mute
+              </span>
+            </div>
+          </section>
+
+          <div className="sapp-stack">
+            <section className="sapp-card" aria-labelledby="bwrap-stats-title">
+              <div className="sapp-card-head">
+                <h2 id="bwrap-stats-title">Sheet progress</h2>
+                <span className="bwrap-progress-pct">{progress}%</span>
+              </div>
+
+              <div
+                className="bwrap-progress-track"
+                role="progressbar"
+                aria-valuenow={progress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className={`bwrap-progress-fill${isCleared ? ' is-done' : ''}`}
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Popped</dt>
+                  <dd>
+                    {popCount} / {totalBubbles}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Pops / sec</dt>
+                  <dd>{popsPerSec.toFixed(1)}</dd>
+                </div>
+                <div>
+                  <dt>Session total</dt>
+                  <dd>{sessionTotal}</dd>
+                </div>
+                <div>
+                  <dt>Peak rate</dt>
+                  <dd>{peakRate.toFixed(1)}/s</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="sapp-card" aria-labelledby="bwrap-opts-title">
+              <div className="sapp-card-head">
+                <h2 id="bwrap-opts-title">Options</h2>
+                {sheetsCleared > 0 && (
+                  <span className="sapp-chip sapp-chip-sage">
+                    <SparkleIcon weight="fill" size={13} aria-hidden="true" />
+                    {sheetsCleared}{' '}
+                    {sheetsCleared === 1 ? 'sheet cleared' : 'sheets cleared'}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="sapp-toggle"
+                aria-pressed={autoRefill}
+                onClick={() => setAutoRefill((v) => !v)}
+              >
+                <span>Auto-refill sheet when cleared</span>
+                <span className="sapp-switch" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="sapp-toggle"
+                aria-pressed={!muted}
+                onClick={() => setMuted((v) => !v)}
+              >
+                <span>Pop sound effects</span>
+                <span className="sapp-switch" aria-hidden="true" />
+              </button>
+
+              <div className="bwrap-actions">
+                <button
+                  type="button"
+                  className="sapp-btn-main"
+                  onClick={() => resetSheet()}
+                >
+                  <ArrowsClockwiseIcon
+                    weight="bold"
+                    size={16}
+                    aria-hidden="true"
+                  />
+                  Roll a fresh sheet
+                </button>
+              </div>
+            </section>
           </div>
         </div>
-
-        <footer className="mt-32 pt-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-gray-600 font-mono text-[10px] uppercase tracking-[0.3em]">
-          <span>Fezcodex_Bubble_Wrap_v1.0.0</span>
-          <span className="text-gray-800">SIMULATION // ACTIVE</span>
-        </footer>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 

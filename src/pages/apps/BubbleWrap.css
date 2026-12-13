@@ -1,0 +1,237 @@
+/* Bubble Wrap — Studio (Daylight) styles */
+
+.bwrap-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 340px);
+  gap: 16px;
+  align-items: start;
+}
+
+.bwrap-stage {
+  align-items: center;
+  min-height: 520px;
+}
+
+.bwrap-stage-top {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bwrap-sheet-wrap {
+  width: 100%;
+  max-width: 580px;
+  margin: auto;
+  padding: clamp(14px, 2.4vw, 24px);
+  border-radius: 26px;
+  background: #ffffffbf;
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 20px 44px -28px #53331c33;
+  touch-action: none;
+  user-select: none;
+}
+
+.bwrap-sheet {
+  display: grid;
+  grid-template-columns: repeat(var(--bwrap-cols, 10), minmax(0, 1fr));
+  gap: clamp(6px, 1.1vw, 11px);
+  width: 100%;
+}
+
+.bwrap-bubble {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #ffffff 0%,
+    #f6f2ea 36%,
+    #dfe9e2 76%,
+    #c6dacd 100%
+  );
+  box-shadow:
+    inset 0 -3px 6px #3f7a5c30,
+    inset 0 2px 4px #ffffffeb,
+    0 3px 8px -3px #16130f26,
+    0 0 0 1px #3f7a5c33;
+  transition:
+    transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 150ms ease,
+    background 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bwrap-bubble::before {
+  content: '';
+  position: absolute;
+  top: 17%;
+  left: 20%;
+  width: 28%;
+  height: 18%;
+  border-radius: 50%;
+  background: #ffffffd9;
+  transform: rotate(-28deg);
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.bwrap-bubble:hover:not(.is-popped) {
+  transform: scale(1.06);
+  box-shadow:
+    inset 0 -3px 7px #3f7a5c45,
+    inset 0 2px 5px #ffffff,
+    0 6px 14px -5px #16130f33,
+    0 0 0 1.5px #3f7a5c66;
+}
+
+.bwrap-bubble:active:not(.is-popped) {
+  transform: scale(0.88);
+}
+
+.bwrap-bubble.is-popped {
+  cursor: default;
+  transform: scale(0.9);
+  background: radial-gradient(
+    circle at 50% 50%,
+    #e8e4dc 0%,
+    #f2f0eb 68%,
+    #e5e1d9 100%
+  );
+  box-shadow:
+    inset 0 2px 5px #16130f1a,
+    inset 0 0 0 1px #16130f16;
+}
+
+.bwrap-bubble.is-popped::before {
+  opacity: 0;
+}
+
+.bwrap-bubble-dimple {
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  border: 1.5px dashed #16130f22;
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bwrap-bubble.is-popped .bwrap-bubble-dimple {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.bwrap-bubble-burst {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--std-terra);
+  pointer-events: none;
+  opacity: 0;
+  animation: bwrap-pop-ring 340ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes bwrap-pop-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.bwrap-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  overflow: hidden;
+}
+
+.bwrap-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--std-accent);
+  transition: width 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bwrap-progress-fill.is-done {
+  background: var(--std-terra);
+}
+
+.bwrap-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bwrap-progress-pct {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bwrap-stage-foot {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: #4a433c;
+}
+
+.bwrap-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bwrap-actions .sapp-btn-main,
+.bwrap-actions .sapp-btn-soft {
+  width: 100%;
+}
+
+.bwrap-cleared-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--std-accent-soft);
+  color: #28543d;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .bwrap-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bwrap-stage {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bwrap-bubble-burst {
+    animation: none;
+  }
+}
