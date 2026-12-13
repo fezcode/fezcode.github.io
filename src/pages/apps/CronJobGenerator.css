@@ -1,0 +1,339 @@
+/* Cron Job Generator — Studio (Daylight) app styles. Extends StudioApp.css. */
+
+.cron-stage {
+  margin-bottom: 16px;
+}
+
+.cron-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cron-display-box {
+  background: #ffffffd9;
+  border-radius: 22px;
+  padding: clamp(20px, 3vw, 30px) clamp(18px, 3vw, 28px);
+  box-shadow: inset 0 0 0 1px #16130f12;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cron-tokens {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cron-token {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--std-bg);
+  color: var(--std-fg);
+  box-shadow: inset 0 0 0 1px #16130f10;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    box-shadow 150ms,
+    transform 120ms;
+}
+
+.cron-token:hover {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--std-fg);
+}
+
+.cron-token.is-active {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.cron-token.is-invalid {
+  background: var(--std-terra-tint);
+  box-shadow: inset 0 0 0 1.5px var(--std-terra);
+}
+
+.cron-token-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: clamp(1.35rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--std-fg);
+  word-break: break-all;
+  text-align: center;
+}
+
+.cron-token-label {
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.cron-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #16130f12;
+}
+
+.cron-human {
+  margin: 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--std-fg);
+}
+
+.cron-human.is-error {
+  color: #8a3d22;
+}
+
+.cron-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cron-presets-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cron-presets-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #4a433c;
+  margin-right: 4px;
+}
+
+.cron-stage .sapp-pill {
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.cron-stage .sapp-pill:hover {
+  background: #fff;
+}
+
+.cron-stage .sapp-pill[aria-pressed='true'] {
+  background: var(--std-fg);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* — field builder — */
+.cron-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cron-field-card {
+  background: var(--std-sunken);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 160ms;
+}
+
+.cron-field-card.is-active {
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+  background: #f5f8f5;
+}
+
+.cron-field-card.is-invalid {
+  box-shadow: inset 0 0 0 1.5px var(--std-terra);
+  background: #fdf4f0;
+}
+
+.cron-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cron-field-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--std-fg);
+}
+
+.cron-field-range {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--std-muted);
+}
+
+.cron-field-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.cron-field-card .sapp-input,
+.cron-field-card .sapp-select {
+  background: #fff;
+}
+
+.cron-field-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cron-field-chip {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  transition:
+    background 140ms,
+    color 140ms;
+}
+
+.cron-field-chip:hover {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.cron-field-chip[aria-pressed='true'] {
+  background: var(--std-fg);
+  color: #fff;
+  box-shadow: none;
+}
+
+.cron-field-err {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #8a3d22;
+}
+
+/* — next runs list — */
+.cron-runs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cron-run-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+}
+
+.cron-run-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cron-run-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--std-muted);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.cron-run-date {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--std-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.cron-run-iso {
+  margin: 2px 0 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--std-muted);
+}
+
+.cron-run-rel {
+  flex-shrink: 0;
+}
+
+.cron-syntax-table {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.cron-syntax-table dt {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 700;
+  color: var(--std-fg);
+  background: var(--std-sunken);
+  padding: 2px 8px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.cron-syntax-table dd {
+  margin: 0;
+  color: var(--std-muted);
+  align-self: center;
+}
+
+@media (max-width: 680px) {
+  .cron-tokens {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .cron-token {
+    padding: 10px 4px;
+  }
+
+  .cron-field-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
