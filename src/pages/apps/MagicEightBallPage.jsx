@@ -1,253 +1,594 @@
-import React, { useState, useContext } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
-  QuestionIcon,
   ArrowsClockwiseIcon,
-  AtomIcon,
-  TargetIcon,
-  EyeIcon,
+  CheckIcon,
+  CopySimpleIcon,
+  SparkleIcon,
+  SpeakerHighIcon,
+  SpeakerSlashIcon,
+  TrashIcon,
 } from '@phosphor-icons/react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useToast } from '../../hooks/useToast';
 import Seo from '../../components/Seo';
-import { ToastContext } from '../../context/ToastContext';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
-import GenerativeArt from '../../components/GenerativeArt';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import '../../styles/StudioApp.css';
+import './MagicEightBall.css';
 
-const magicEightBallAnswers = [
-  'IT_IS_CERTAIN',
-  'DECIDEDLY_SO',
-  'WITHOUT_A_DOUBT',
-  'YES_DEFINITELY',
-  'RELY_ON_IT',
-  'AS_I_SEE_IT_YES',
-  'MOST_LIKELY',
-  'OUTLOOK_GOOD',
-  'YES',
-  'SIGNS_POINT_TO_YES',
-  'REPLY_HAZY_RETRY',
-  'ASK_AGAIN_LATER',
-  'BETTER_NOT_TELL',
-  'CANNOT_PREDICT',
-  'CONCENTRATE_ASK',
-  'DONT_COUNT_ON_IT',
-  'MY_REPLY_IS_NO',
-  'SOURCES_SAY_NO',
-  'OUTLOOK_NOT_GOOD',
-  'VERY_DOUBTFUL',
+const STORAGE_KEY = 'fezcodex_magic_eight_ball_history';
+
+const ANSWERS = [
+  // 10 Affirmative
+  { text: 'It is certain', short: 'Certain', tone: 'affirmative' },
+  { text: 'It is decidedly so', short: 'Decidedly', tone: 'affirmative' },
+  { text: 'Without a doubt', short: 'No doubt', tone: 'affirmative' },
+  { text: 'Yes, definitely', short: 'Definitely', tone: 'affirmative' },
+  { text: 'You may rely on it', short: 'Rely on it', tone: 'affirmative' },
+  { text: 'As I see it, yes', short: 'Yes', tone: 'affirmative' },
+  { text: 'Most likely', short: 'Likely', tone: 'affirmative' },
+  { text: 'Outlook good', short: 'Good', tone: 'affirmative' },
+  { text: 'Yes', short: 'Yes', tone: 'affirmative' },
+  { text: 'Signs point to yes', short: 'Point yes', tone: 'affirmative' },
+  // 5 Neutral
+  { text: 'Reply hazy, try again', short: 'Try again', tone: 'neutral' },
+  { text: 'Ask again later', short: 'Ask later', tone: 'neutral' },
+  { text: 'Better not tell you now', short: 'Not now', tone: 'neutral' },
+  { text: 'Cannot predict now', short: 'Unclear', tone: 'neutral' },
+  { text: 'Concentrate and ask again', short: 'Ask again', tone: 'neutral' },
+  // 5 Negative
+  { text: "Don't count on it", short: 'Doubtful', tone: 'negative' },
+  { text: 'My reply is no', short: 'No', tone: 'negative' },
+  { text: 'My sources say no', short: 'Sources no', tone: 'negative' },
+  { text: 'Outlook not so good', short: 'Not good', tone: 'negative' },
+  { text: 'Very doubtful', short: 'Very dim', tone: 'negative' },
 ];
 
-const MagicEightBallPage = () => {
-  const appName = 'Magic 8-Ball';
+const TONE_META = {
+  affirmative: {
+    label: 'Affirmative',
+    chipClass: 'sapp-chip-sage',
+    dieClass: 'is-sage',
+    freq: 523.25,
+  },
+  neutral: {
+    label: 'Neutral',
+    chipClass: 'sapp-chip-brass',
+    dieClass: 'is-brass',
+    freq: 392.0,
+  },
+  negative: {
+    label: 'Negative',
+    chipClass: 'sapp-chip-terra',
+    dieClass: 'is-terra',
+    freq: 293.66,
+  },
+};
 
-  const { addToast } = useContext(ToastContext);
-  const [question, setQuestion] = useState('');
-  const [answer, setAnswer] = useState('AWAITING_QUERY...');
-  const [isShaking, setIsShaking] = useState(false);
+const SAMPLE_QUESTIONS = [
+  'Should I ship it today?',
+  'Will coffee help right now?',
+  'Is it time for a break?',
+  'Should I take the leap?',
+];
 
-  const askEightBall = () => {
-    if (!question.trim()) {
-      addToast({
-        message: 'INPUT_REQUIRED: Question field is null.',
-        type: 'error',
-      });
-      setAnswer('QUERY_FIELD_EMPTY');
-      return;
-    }
+function loadHistory() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
-    setIsShaking(true);
-    setAnswer('PROCESSING_PROBABILITY...');
-
+function playRevealTone(freq) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(
+      freq * 1.12,
+      ctx.currentTime + 0.16,
+    );
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.36);
     setTimeout(() => {
-      const randomIndex = Math.floor(
-        Math.random() * magicEightBallAnswers.length,
-      );
-      setAnswer(magicEightBallAnswers[randomIndex]);
-      setIsShaking(false);
-      addToast({ message: 'PROBABILITY_MAP_SYNCED', type: 'info' });
-    }, 1500);
+      ctx.close().catch(() => {});
+    }, 450);
+  } catch {
+    // Audio playback is optional
+  }
+}
+
+function formatClock(ts) {
+  try {
+    return new Date(ts).toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return '';
+  }
+}
+
+const MagicEightBallPage = () => {
+  const { addToast } = useToast();
+
+  const [question, setQuestion] = useState('');
+  const [lastAsked, setLastAsked] = useState('');
+  const [currentAnswer, setCurrentAnswer] = useState(null);
+  const [isShaking, setIsShaking] = useState(false);
+  const [shakeTick, setShakeTick] = useState(0);
+  const [soundOn, setSoundOn] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [filterTone, setFilterTone] = useState('all');
+  const [history, setHistory] = useState(loadHistory);
+
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [history]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const shakeOrb = useCallback(
+    (overrideQuestion) => {
+      if (isShaking) return;
+      const rawQ =
+        typeof overrideQuestion === 'string' ? overrideQuestion : question;
+      const cleanedQ = rawQ.trim();
+      const displayQ = cleanedQ || 'Silent question';
+
+      setIsShaking(true);
+      setShakeTick((n) => n + 1);
+      setCopied(false);
+      setLastAsked(displayQ);
+
+      timerRef.current = setTimeout(() => {
+        const picked = ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
+        setCurrentAnswer(picked);
+        setIsShaking(false);
+
+        if (soundOn) {
+          playRevealTone(TONE_META[picked.tone].freq);
+        }
+
+        const entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          question: displayQ,
+          answer: picked.text,
+          tone: picked.tone,
+          timestamp: Date.now(),
+        };
+        setHistory((prev) => [entry, ...prev].slice(0, 30));
+      }, 900);
+    },
+    [isShaking, question, soundOn],
+  );
+
+  // Space shakes the orb when focus is not inside a text input or button.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      )
+        return;
+      if (
+        (tag === 'button' || tag === 'a') &&
+        !e.target.classList.contains('m8b-orb')
+      )
+        return;
+      e.preventDefault();
+      shakeOrb();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [shakeOrb]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    shakeOrb();
   };
 
+  const copyReading = async (qText, aText, markStage = false) => {
+    if (!aText) return;
+    const formatted =
+      qText && qText !== 'Silent question' ? `${qText} — ${aText}` : aText;
+    try {
+      await navigator.clipboard.writeText(formatted);
+      if (markStage) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }
+      addToast({
+        title: 'Copied',
+        message: 'Oracle reading copied to clipboard.',
+        duration: 2000,
+      });
+    } catch {
+      addToast({
+        title: 'Copy failed',
+        message: 'Could not access the clipboard.',
+        type: 'error',
+      });
+    }
+  };
+
+  const toneCounts = useMemo(() => {
+    return history.reduce(
+      (acc, item) => {
+        if (acc[item.tone] !== undefined) acc[item.tone] += 1;
+        return acc;
+      },
+      { affirmative: 0, neutral: 0, negative: 0 },
+    );
+  }, [history]);
+
+  const filteredHistory = useMemo(() => {
+    if (filterTone === 'all') return history;
+    return history.filter((item) => item.tone === filterTone);
+  }, [history, filterTone]);
+
+  const activeMeta = currentAnswer ? TONE_META[currentAnswer.tone] : null;
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Magic 8-Ball | Fezcodex"
-        description="Ask a yes/no question and let the Magic 8-Ball reveal your fate in this high-tech adaptation."
+        description="Ask a yes-or-no question, shake the tactile oracle orb, and track every reading in your answer history."
         keywords={[
           'Fezcodex',
           'magic 8-ball',
           'decision maker',
+          'oracle',
           'fun app',
           'random answer',
-          'brutalist',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        {/* Header Section */}
-        <header className="mb-20">
-          <Link
-            to="/apps"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
-          <BreadcrumbTitle title={appName} slug="8ball" variant="brutalist" />
+      <div className="std-page sapp m8b">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div>
-              <p className="text-gray-400 font-mono text-sm max-w-md uppercase tracking-widest leading-relaxed">
-                Probability assessment engine. Formulate a boolean query to{' '}
-                <span className="text-emerald-400 font-bold">extract</span> a
-                cosmic response.
-              </p>
-            </div>
-
-            <div className="flex gap-12 font-mono">
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Process_ID
-                </span>
-                <span className="text-3xl font-black text-emerald-500">
-                  8B_CORE
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Status
-                </span>
-                <span
-                  className={`text-3xl font-black ${isShaking ? 'text-white' : 'text-emerald-500'}`}
-                >
-                  {isShaking ? 'CALCULATING' : 'READY'}
-                </span>
-              </div>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">FUN · ORACLE</p>
+            <h1 className="std-title">Magic 8-ball</h1>
+            <p className="std-intro">
+              Ask a yes-or-no question—or keep it in your head—and shake the
+              orb. Every reading is logged with its affirmative, neutral, or
+              negative lean.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              aria-pressed={soundOn}
+              onClick={() => setSoundOn((v) => !v)}
+            >
+              {soundOn ? (
+                <>
+                  <SpeakerHighIcon weight="bold" size={16} aria-hidden="true" />
+                  Sound on
+                </>
+              ) : (
+                <>
+                  <SpeakerSlashIcon
+                    weight="bold"
+                    size={16}
+                    aria-hidden="true"
+                  />
+                  Sound off
+                </>
+              )}
+            </button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Main Interface Column */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="relative border border-white/10 bg-white/[0.02] backdrop-blur-sm p-8 md:p-12 rounded-sm overflow-hidden group">
-              <div className="absolute inset-0 opacity-5 pointer-events-none">
-                <GenerativeArt seed={appName} className="w-full h-full" />
-              </div>
-              <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-emerald-500 transition-all duration-500" />
+        <div className="sapp-grid">
+          <section
+            className="sapp-stage std-flow m8b-stage"
+            aria-labelledby="m8b-stage-title"
+          >
+            <StudioFlow />
+            <StudioShapes />
+            <h2 id="m8b-stage-title" className="sapp-sr">
+              Oracle orb
+            </h2>
 
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-12 flex items-center gap-2">
-                <TargetIcon weight="fill" />
-                Query_Input
-              </h3>
-
-              <div className="space-y-8 relative z-10">
-                <div className="space-y-4">
-                  <label className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">
-                    Formulate_Question
-                  </label>
-                  <input
-                    type="text"
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && askEightBall()}
-                    className="w-full bg-transparent border-b-2 border-white/10 py-4 text-2xl font-mono text-white focus:border-emerald-500 focus:outline-none transition-colors uppercase"
-                    placeholder="ENTER_QUERY..."
-                  />
-                </div>
-
-                <button
-                  onClick={askEightBall}
-                  disabled={isShaking}
-                  className="w-full py-4 bg-white text-black font-black uppercase tracking-[0.3em] hover:bg-emerald-400 disabled:opacity-50 transition-all text-sm flex items-center justify-center gap-3"
-                >
-                  <QuestionIcon weight="bold" size={18} />
-                  Execute_Extraction
-                </button>
-              </div>
+            <div className="m8b-stage-top">
+              <span className="sapp-chip sapp-chip-neutral">
+                {isShaking
+                  ? 'Consulting the orb…'
+                  : currentAnswer
+                    ? 'Reading settled'
+                    : 'Ready to shake'}
+              </span>
+              {activeMeta && !isShaking && (
+                <span className={`sapp-chip ${activeMeta.chipClass}`}>
+                  {activeMeta.label}
+                </span>
+              )}
             </div>
 
-            <div className="bg-white/5 border border-white/10 p-6 rounded-sm">
-              <div className="flex items-center gap-3 mb-4 text-emerald-500">
-                <AtomIcon size={20} weight="bold" />
-                <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest">
-                  Engine_Core
-                </h4>
-              </div>
-              <p className="text-xs font-mono text-gray-500 uppercase tracking-wider leading-relaxed">
-                The extraction process utilizes a pseudo-random seed to
-                interface with the local probability matrix. Responses are
-                absolute and non-negotiable.
+            <div className="m8b-orb-area">
+              <span
+                key={shakeTick}
+                className={`m8b-ripple${shakeTick > 0 ? ' is-on' : ''}`}
+                aria-hidden="true"
+              />
+              <span className="m8b-orb-shadow" aria-hidden="true" />
+              <button
+                type="button"
+                className={`m8b-orb${isShaking ? ' is-shaking' : ''}`}
+                onClick={() => shakeOrb()}
+                disabled={isShaking}
+                aria-label="Shake the Magic 8-Ball"
+              >
+                <span className="m8b-window" aria-hidden="true">
+                  {!currentAnswer && !isShaking ? (
+                    <span className="m8b-idle-eight">8</span>
+                  ) : (
+                    <span
+                      className={`m8b-die ${
+                        activeMeta ? activeMeta.dieClass : 'is-brass'
+                      }${isShaking ? ' is-swirling' : ''}`}
+                    >
+                      <span className="m8b-die-label">
+                        {isShaking ? '…' : currentAnswer?.short}
+                      </span>
+                    </span>
+                  )}
+                </span>
+              </button>
+            </div>
+
+            <div
+              className="m8b-answer-box"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {lastAsked && (
+                <p className="m8b-answer-question">“{lastAsked}”</p>
+              )}
+              <p className="m8b-answer-text">
+                {isShaking
+                  ? 'Shaking the orb…'
+                  : currentAnswer
+                    ? currentAnswer.text
+                    : 'Tap the orb or press Shake'}
               </p>
             </div>
-          </div>
 
-          {/* Response Column */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2 px-2">
-              <EyeIcon weight="fill" className="text-emerald-500" />
-              Extraction_Output
-            </h3>
+            <div className="m8b-stage-actions">
+              <button
+                type="button"
+                className="sapp-btn-main"
+                onClick={() => shakeOrb()}
+                disabled={isShaking}
+              >
+                <ArrowsClockwiseIcon
+                  weight="bold"
+                  size={18}
+                  aria-hidden="true"
+                />
+                {isShaking ? 'Shaking…' : 'Shake orb'}
+              </button>
 
-            <div className="flex-grow border border-white/10 bg-white/[0.01] rounded-sm p-8 flex flex-col items-center justify-center relative overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={answer}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    x: isShaking ? [0, -10, 10, -10, 10, 0] : 0,
-                  }}
-                  exit={{ opacity: 0, scale: 1.05 }}
-                  transition={{
-                    x: isShaking
-                      ? { repeat: Infinity, duration: 0.1 }
-                      : { duration: 0.3 },
-                    opacity: { duration: 0.2 },
-                  }}
-                  className="text-center space-y-12"
+              {currentAnswer && !isShaking && (
+                <button
+                  type="button"
+                  className="sapp-btn-glass"
+                  onClick={() =>
+                    copyReading(lastAsked, currentAnswer.text, true)
+                  }
                 >
-                  <div className="relative">
-                    <div
-                      className={`w-48 h-48 md:w-64 md:h-64 rounded-full border-4 flex items-center justify-center bg-black transition-all duration-500 ${isShaking ? 'border-emerald-500 shadow-[0_0_50px_rgba(16,185,129,0.3)]' : 'border-white/10'}`}
-                    >
-                      <span
-                        className={`text-6xl font-black font-mono transition-colors ${isShaking ? 'text-emerald-500' : 'text-white/20'}`}
-                      >
-                        8
-                      </span>
-                    </div>
-                    {isShaking && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <ArrowsClockwiseIcon
-                          size={120}
-                          weight="thin"
-                          className="text-emerald-500/20 animate-spin"
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="h-px w-12 bg-emerald-500 mx-auto" />
-                    <h2
-                      className={`text-3xl md:text-5xl font-black font-mono uppercase tracking-tighter transition-all ${isShaking ? 'text-gray-700' : 'text-emerald-400'}`}
-                    >
-                      {answer}
-                    </h2>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              <div className="absolute bottom-8 left-8 right-8 flex justify-between items-center opacity-20 font-mono text-[8px] uppercase tracking-[0.5em] text-gray-500">
-                <span>LOCAL_SYNC_ACTIVE</span>
-                <span>8B_v2.0.4</span>
-              </div>
+                  {copied ? (
+                    <>
+                      <CheckIcon weight="bold" size={16} aria-hidden="true" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <CopySimpleIcon
+                        weight="bold"
+                        size={16}
+                        aria-hidden="true"
+                      />
+                      Copy reading
+                    </>
+                  )}
+                </button>
+              )}
             </div>
+
+            <p className="m8b-hint">
+              Press <kbd className="sapp-kbd">Space</kbd> to shake anytime
+            </p>
+          </section>
+
+          <div className="sapp-stack">
+            <section className="sapp-card" aria-labelledby="m8b-ask-title">
+              <h2 id="m8b-ask-title">Ask a question</h2>
+              <form className="m8b-form" onSubmit={handleSubmit}>
+                <div>
+                  <label htmlFor="m8b-question" className="sapp-label">
+                    Your yes-or-no question (optional)
+                  </label>
+                  <div className="m8b-input-row">
+                    <input
+                      id="m8b-question"
+                      type="text"
+                      value={question}
+                      onChange={(e) => setQuestion(e.target.value)}
+                      placeholder="Will today go smoothly?"
+                      className="sapp-input"
+                    />
+                    <button
+                      type="submit"
+                      className="sapp-btn-sage"
+                      disabled={isShaking}
+                      style={{ flexShrink: 0, padding: '12px 18px' }}
+                    >
+                      <SparkleIcon weight="bold" size={16} aria-hidden="true" />
+                      Ask
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="sapp-label">Quick prompts</span>
+                  <div className="m8b-samples">
+                    {SAMPLE_QUESTIONS.map((prompt) => (
+                      <button
+                        key={prompt}
+                        type="button"
+                        className="sapp-pill"
+                        onClick={() => {
+                          setQuestion(prompt);
+                          shakeOrb(prompt);
+                        }}
+                        disabled={isShaking}
+                      >
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <section className="sapp-card" aria-labelledby="m8b-history-title">
+              <div className="sapp-card-head">
+                <h2 id="m8b-history-title">Answer history</h2>
+                {history.length > 0 && (
+                  <button
+                    type="button"
+                    className="sapp-btn-sm"
+                    onClick={() => setHistory([])}
+                  >
+                    <TrashIcon weight="bold" size={14} aria-hidden="true" />
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              <dl className="m8b-tone-counts">
+                <div>
+                  <dt>Affirmative</dt>
+                  <dd>{toneCounts.affirmative}</dd>
+                </div>
+                <div>
+                  <dt>Neutral</dt>
+                  <dd>{toneCounts.neutral}</dd>
+                </div>
+                <div>
+                  <dt>Negative</dt>
+                  <dd>{toneCounts.negative}</dd>
+                </div>
+              </dl>
+
+              {history.length > 0 && (
+                <div
+                  className="m8b-filter-row"
+                  role="group"
+                  aria-label="Filter history by tone"
+                >
+                  {[
+                    { id: 'all', label: `All (${history.length})` },
+                    { id: 'affirmative', label: 'Affirmative' },
+                    { id: 'neutral', label: 'Neutral' },
+                    { id: 'negative', label: 'Negative' },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      className="sapp-pill"
+                      aria-pressed={filterTone === tab.id}
+                      onClick={() => setFilterTone(tab.id)}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {filteredHistory.length > 0 ? (
+                <ul className="m8b-history-list">
+                  {filteredHistory.map((item) => {
+                    const meta = TONE_META[item.tone] || TONE_META.neutral;
+                    return (
+                      <li key={item.id} className="m8b-history-item">
+                        <div className="m8b-history-top">
+                          <span className="m8b-history-answer">
+                            {item.answer}
+                          </span>
+                          <span className={`sapp-chip ${meta.chipClass}`}>
+                            {meta.label}
+                          </span>
+                        </div>
+                        <div className="m8b-history-meta">
+                          <span className="m8b-history-q">
+                            {item.question}
+                          </span>
+                          <span className="m8b-history-time">
+                            {formatClock(item.timestamp)}
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p
+                  className="std-muted"
+                  style={{ margin: 0, fontSize: '0.9375rem' }}
+                >
+                  {history.length === 0
+                    ? 'Shake the orb to log your first reading here.'
+                    : 'No readings match this tone filter yet.'}
+                </p>
+              )}
+            </section>
           </div>
         </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
