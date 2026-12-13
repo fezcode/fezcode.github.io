@@ -1,238 +1,863 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
-  BaseballHelmetIcon,
-  BroomIcon,
   CopySimpleIcon,
-  InfoIcon,
-  ShieldCheckIcon,
+  CheckIcon,
+  TrashIcon,
+  SparkleIcon,
+  TableIcon,
+  EyeIcon,
+  FileCsvIcon,
+  DownloadSimpleIcon,
+  TextAlignLeftIcon,
+  TextAlignCenterIcon,
+  TextAlignRightIcon,
   TaxiIcon,
-  FileCodeIcon,
-  BookOpenIcon
+  CodeIcon,
 } from '@phosphor-icons/react';
-import { useToast } from '../../hooks/useToast';
 import Seo from '../../components/Seo';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
-import formatMarkdownTable from '../../utils/markdownUtils';
-import { useSidePanel } from '../../context/SidePanelContext';
-import GenerativeArt from '../../components/GenerativeArt';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import { useToast } from '../../hooks/useToast';
+import '../../styles/StudioApp.css';
+import './MarkdownTableFormatter.css';
+
+const SAMPLE_MARKDOWN = `| Film | Director | Year | Rating |
+|---|---|:---:|---:|
+| **Taxi Driver** | Martin Scorsese | 1976 | \`9.2\` |
+| Blade Runner | Ridley Scott | 1982 | \`9.0\` |
+| In the Mood for Love | Wong Kar-wai | 2000 | \`9.4\` |
+| Parasite | Bong Joon-ho | 2019 | \`9.1\` |`;
+
+const SAMPLE_CSV = `Component,Category,Status,Bundle (kB)
+StudioSurface,Layout,Ready,1.4
+StudioFlow,Shader,Ready,3.2
+"Table, Preview",Utility,Ready,2.8
+"CSV ""Smart"" Parser",Import,Ready,1.9`;
+
+const INPUT_MODES = [
+  { id: 'auto', label: 'Auto-detect' },
+  { id: 'markdown', label: 'Markdown' },
+  { id: 'csv', label: 'CSV' },
+  { id: 'tsv', label: 'TSV' },
+];
+
+function splitMarkdownRow(line) {
+  let content = line.trim();
+  if (content.startsWith('|')) content = content.slice(1);
+  if (content.endsWith('|') && !content.endsWith('\\|')) {
+    content = content.slice(0, -1);
+  }
+  const cells = [];
+  let current = '';
+  for (let i = 0; i < content.length; i += 1) {
+    if (content[i] === '\\' && content[i + 1] === '|') {
+      current += '\\|';
+      i += 1;
+    } else if (content[i] === '|') {
+      cells.push(current.trim());
+      current = '';
+    } else {
+      current += content[i];
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function parseDelimited(text, delimiter) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const next = text[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        field += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"' && field === '') {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      row.push(field.trim());
+      field = '';
+    } else if (ch === '\r' && next === '\n') {
+      row.push(field.trim());
+      if (row.some((c) => c !== '')) rows.push(row);
+      row = [];
+      field = '';
+      i += 1;
+    } else if (ch === '\n' || ch === '\r') {
+      row.push(field.trim());
+      if (row.some((c) => c !== '')) rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+
+  row.push(field.trim());
+  if (row.some((c) => c !== '')) rows.push(row);
+  return rows;
+}
+
+function isSeparatorCells(cells) {
+  return (
+    cells.length > 0 &&
+    cells.every((cell) => /^:?-+:?$/.test(cell.replace(/\s+/g, '')))
+  );
+}
+
+function parseAlignment(sepCell) {
+  const clean = (sepCell || '').replace(/\s+/g, '');
+  const left = clean.startsWith(':');
+  const right = clean.endsWith(':');
+  if (left && right) return 'center';
+  if (right) return 'right';
+  return 'left';
+}
+
+function detectFormat(raw) {
+  const lines = raw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return 'markdown';
+  if (lines.some((l) => l.includes('|'))) return 'markdown';
+  if (lines.some((l) => l.includes('\t'))) return 'tsv';
+  if (lines.some((l) => l.includes(','))) return 'csv';
+  return 'markdown';
+}
+
+function parseTableInput(raw, mode) {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const detected = mode === 'auto' ? detectFormat(trimmed) : mode;
+
+  let rawRows = [];
+  let alignments = [];
+
+  if (detected === 'csv' || detected === 'tsv') {
+    const delimiter = detected === 'tsv' ? '\t' : ',';
+    rawRows = parseDelimited(trimmed, delimiter).map((r) =>
+      r.map((cell) => cell.replace(/\|/g, '\\|')),
+    );
+  } else {
+    const lines = trimmed
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const parsed = lines.map(splitMarkdownRow);
+    if (parsed.length >= 2 && isSeparatorCells(parsed[1])) {
+      alignments = parsed[1].map(parseAlignment);
+      rawRows = [parsed[0], ...parsed.slice(2)];
+    } else {
+      rawRows = parsed;
+    }
+  }
+
+  if (rawRows.length === 0) return null;
+
+  const colCount = Math.max(...rawRows.map((r) => r.length), 1);
+  const normalizeRow = (r) =>
+    Array.from({ length: colCount }, (_, i) => (r[i] ?? '').trim());
+
+  const headers = normalizeRow(rawRows[0]);
+  const rows = rawRows.slice(1).map(normalizeRow);
+  const resolvedAlignments = Array.from(
+    { length: colCount },
+    (_, i) => alignments[i] || 'left',
+  );
+
+  return {
+    headers,
+    rows,
+    alignments: resolvedAlignments,
+    detected,
+    colCount,
+  };
+}
+
+function padCell(text, width, align) {
+  const extra = Math.max(0, width - text.length);
+  if (align === 'right') return `${' '.repeat(extra)}${text}`;
+  if (align === 'center') {
+    const left = Math.floor(extra / 2);
+    const right = extra - left;
+    return `${' '.repeat(left)}${text}${' '.repeat(right)}`;
+  }
+  return `${text}${' '.repeat(extra)}`;
+}
+
+function buildSeparator(width, align, compact) {
+  if (compact) {
+    if (align === 'center') return ':---:';
+    if (align === 'right') return '---:';
+    return '---';
+  }
+  const innerWidth = Math.max(3, width);
+  if (align === 'center') {
+    return `:${'-'.repeat(Math.max(1, innerWidth - 2))}:`;
+  }
+  if (align === 'right') {
+    return `${'-'.repeat(Math.max(2, innerWidth - 1))}:`;
+  }
+  return `:${'-'.repeat(Math.max(2, innerWidth - 1))}`;
+}
+
+function formatTableToMarkdown(parsed, alignments, compact) {
+  if (!parsed) return '';
+  const { headers, rows, colCount } = parsed;
+  const allRows = [headers, ...rows];
+
+  const colWidths = Array.from({ length: colCount }, (_, colIdx) =>
+    Math.max(
+      3,
+      ...allRows.map((r) => (r[colIdx] || '').length),
+    ),
+  );
+
+  const renderRow = (row) => {
+    const cells = row.map((cell, i) =>
+      compact ? cell : padCell(cell, colWidths[i], alignments[i] || 'left'),
+    );
+    return `| ${cells.join(' | ')} |`;
+  };
+
+  const sepCells = colWidths.map((w, i) =>
+    buildSeparator(w, alignments[i] || 'left', compact),
+  );
+  const sepLine = `| ${sepCells.join(' | ')} |`;
+
+  return [renderRow(headers), sepLine, ...rows.map(renderRow)].join('\n');
+}
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildHtmlString(parsed, alignments) {
+  if (!parsed) return '';
+  const { headers, rows } = parsed;
+  const alignAttr = (i) => {
+    const a = alignments[i] || 'left';
+    return a === 'left' ? '' : ` style="text-align: ${a}"`;
+  };
+  const headHtml = headers
+    .map((h, i) => `      <th${alignAttr(i)}>${escapeHtml(h.replace(/\\\|/g, '|'))}</th>`)
+    .join('\n');
+  const bodyHtml = rows
+    .map(
+      (r) =>
+        `    <tr>\n${r
+          .map(
+            (c, i) =>
+              `      <td${alignAttr(i)}>${escapeHtml(c.replace(/\\\|/g, '|'))}</td>`,
+          )
+          .join('\n')}\n    </tr>`,
+    )
+    .join('\n');
+
+  return `<table>\n  <thead>\n    <tr>\n${headHtml}\n    </tr>\n  </thead>\n  <tbody>\n${bodyHtml}\n  </tbody>\n</table>`;
+}
+
+// Safe inline Markdown renderer for visual table preview (bold, italic, code, strike).
+function renderInlineMarkdown(text) {
+  const unescaped = text.replace(/\\\|/g, '|');
+  const pattern = /(\*\*[^*]+\*\*|~~[^~]+~~|`[^`]+`|\*[^*]+\*)/g;
+  const parts = unescaped.split(pattern);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('~~') && part.endsWith('~~') && part.length > 4) {
+      return <del key={idx}>{part.slice(2, -2)}</del>;
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code key={idx} className="mtf-inline-code">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={idx}>{part.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
 
 const MarkdownTableFormatterPage = () => {
-  const appName = 'Markdown Table Formatter';
+  const [inputText, setInputText] = useState(SAMPLE_MARKDOWN);
+  const [inputMode, setInputMode] = useState('auto');
+  const [outputTab, setOutputTab] = useState('markdown');
+  const [compact, setCompact] = useState(false);
+  const [alignOverrides, setAlignOverrides] = useState({});
+  const [copiedKey, setCopiedKey] = useState('');
 
-  const [inputText, setInputText] = useState('');
-  const [outputText, setOutputText] = useState('');
   const { addToast } = useToast();
-  const { openSidePanel } = useSidePanel();
+  const copyTimerRef = useRef(null);
 
-  const ReasonComponent = () => {
-    return (
-      <div className="space-y-8 font-mono">
-        <div className="flex items-center justify-center gap-4 py-8 border-y border-white/10">
-          <TaxiIcon size={32} weight="fill" className="text-yellow-500" />
-          <h2 className="text-white text-xl font-black uppercase tracking-widest text-center">
-            Origins // Taxi Driver
-          </h2>
-          <TaxiIcon size={32} weight="fill" className="text-yellow-500" />
-        </div>
-        <div className="space-y-6">
-          <p className="text-sm text-gray-400 leading-relaxed uppercase tracking-wider">
-            Created after watching Taxi Driver (1976). While writing a review, I realized that manual Markdown Table creation is an exercise in futility.
-          </p>
-          <div className="p-4 bg-emerald-500/5 border border-emerald-500/20 rounded-sm">
-             <p className="text-[10px] text-emerald-500 font-bold uppercase tracking-[0.2em]">
-                System Log: 05:00 AM // Development Complete
-             </p>
-          </div>
-          <p className="text-sm text-gray-400 leading-relaxed uppercase tracking-wider">
-            This tool ensures perfectly aligned pipes and consistent spacing, so you can focus on the content, not the syntax.
-          </p>
-        </div>
-      </div>
-    );
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+  const parsed = useMemo(
+    () => parseTableInput(inputText, inputMode),
+    [inputText, inputMode],
+  );
+
+  const effectiveAlignments = useMemo(() => {
+    if (!parsed) return [];
+    return parsed.alignments.map((base, idx) => alignOverrides[idx] || base);
+  }, [parsed, alignOverrides]);
+
+  const formattedMarkdown = useMemo(
+    () => formatTableToMarkdown(parsed, effectiveAlignments, compact),
+    [parsed, effectiveAlignments, compact],
+  );
+
+  const htmlOutput = useMemo(
+    () => buildHtmlString(parsed, effectiveAlignments),
+    [parsed, effectiveAlignments],
+  );
+
+  const handleInputChange = (value) => {
+    setInputText(value);
   };
 
-  const convertMarkdownTable = () => {
-    try {
-      if (!inputText.trim()) {
-        setOutputText('');
-        return;
-      }
-      let formattedTable = formatMarkdownTable(inputText);
-      setOutputText(formattedTable);
-      addToast({
-        title: 'Success',
-        message: 'Table formatted successfully.',
-        duration: 2000,
-      });
-    } catch (error) {
-      addToast({
-        title: 'Error',
-        message: 'Failed to format given markdown table text.',
-        duration: 3000,
-      });
-      setOutputText('');
+  const handleLoadSample = (sample, label) => {
+    setInputText(sample);
+    setInputMode('auto');
+    setAlignOverrides({});
+    addToast({
+      title: 'Sample loaded',
+      message: `Loaded ${label} sample table.`,
+      duration: 1800,
+    });
+  };
+
+  const handleClear = () => {
+    setInputText('');
+    setAlignOverrides({});
+  };
+
+  const handleSetColumnAlign = (colIdx, align) => {
+    setAlignOverrides((prev) => ({ ...prev, [colIdx]: align }));
+  };
+
+  const handleSetAllAlign = (align) => {
+    if (!parsed) return;
+    const next = {};
+    for (let i = 0; i < parsed.colCount; i += 1) {
+      next[i] = align;
     }
+    setAlignOverrides(next);
   };
 
-  const copyToClipboard = (text) => {
+  const handleCopy = (text, key, label) => {
     if (!text) return;
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        addToast({
-          title: 'Success',
-          message: 'Copied to clipboard!',
-          duration: 2000,
-        });
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedKey(key);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedKey(''), 1800);
+      addToast({
+        title: 'Copied',
+        message: `${label} copied to clipboard.`,
+        duration: 1800,
       });
+    });
   };
+
+  const handleDownloadMd = () => {
+    if (!formattedMarkdown) return;
+    const blob = new Blob([`${formattedMarkdown}\n`], {
+      type: 'text/markdown;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'table.md';
+    a.click();
+    URL.revokeObjectURL(url);
+    addToast({
+      title: 'Downloaded',
+      message: 'Saved table.md.',
+      duration: 1800,
+    });
+  };
+
+  const handleApplyToInput = () => {
+    if (!formattedMarkdown) return;
+    setInputText(formattedMarkdown);
+    setInputMode('markdown');
+    setAlignOverrides({});
+    addToast({
+      title: 'Formatted',
+      message: 'Replaced input with the aligned Markdown table.',
+      duration: 1800,
+    });
+  };
+
+  const detectedLabel = parsed
+    ? parsed.detected === 'csv'
+      ? 'CSV detected'
+      : parsed.detected === 'tsv'
+        ? 'TSV detected'
+        : 'Markdown table'
+    : 'Empty';
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Markdown Table Formatter | Fezcodex"
-        description="Format your markdown tables into clean, readable structures."
-        keywords={['Fezcodex', 'md', 'markdown', 'table', 'formatter']}
+        description="Auto-format Markdown tables, align columns left, center, or right, import CSV or TSV data, and preview rendered HTML tables."
+        keywords={[
+          'Fezcodex',
+          'md',
+          'markdown',
+          'table',
+          'formatter',
+          'csv to markdown',
+          'tsv to markdown',
+        ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-        <header className="mb-24">
-          <Link to="/apps" className="group mb-12 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-[0.3em]">
-            <ArrowLeftIcon weight="bold" className="transition-transform group-hover:-translate-x-1" />
-            <span>Applications</span>
-          </Link>
-
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
-            <div className="space-y-4">
-              <BreadcrumbTitle
-                title={appName}
-                slug="mtf"
-                variant="brutalist"
-              />
-              <p className="text-xl text-gray-400 max-w-2xl font-light leading-relaxed">
-                Structural integrity for your documentation. Transform messy table syntax into perfectly aligned blocks.
-              </p>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">WRITING · MARKDOWN UTILITIES</p>
+            <h1 className="std-title">Markdown table formatter</h1>
+            <p className="std-intro">
+              Tidy up messy pipe syntax, import spreadsheet data from CSV or
+              TSV, tune every column&apos;s alignment, and inspect the rendered
+              table side by side.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={() => handleLoadSample(SAMPLE_MARKDOWN, 'Markdown')}
+            >
+              <SparkleIcon weight="bold" size={16} aria-hidden="true" />
+              Sample table
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={() => handleLoadSample(SAMPLE_CSV, 'CSV')}
+            >
+              <FileCsvIcon weight="bold" size={16} aria-hidden="true" />
+              Sample CSV
+            </button>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={handleClear}
+              disabled={!inputText}
+            >
+              <TrashIcon weight="bold" size={16} aria-hidden="true" />
+              Clear
+            </button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <section
+          className="sapp-stage std-flow"
+          aria-labelledby="mtf-stage-title"
+        >
+          <StudioFlow />
+          <StudioShapes />
+          <h2 id="mtf-stage-title" className="sapp-sr">
+            Markdown table workspace
+          </h2>
 
-          {/* Controls & Info */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="border border-white/10 bg-white/[0.02] p-8 rounded-sm space-y-10">
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                <FileCodeIcon weight="fill" />
-                Actions
-              </h3>
-
-              <div className="space-y-4">
+          <div className="mtf-toolbar">
+            <div
+              className="sapp-tabs"
+              role="tablist"
+              aria-label="Input format mode"
+            >
+              {INPUT_MODES.map((m) => (
                 <button
-                  onClick={convertMarkdownTable}
-                  className="w-full py-4 bg-white text-black hover:bg-emerald-500 hover:text-black transition-all text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2"
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={inputMode === m.id}
+                  className={`sapp-tab${inputMode === m.id ? ' is-active' : ''}`}
+                  onClick={() => setInputMode(m.id)}
                 >
-                  <BaseballHelmetIcon size={20} weight="bold" />
-                  Format Table
+                  {m.label}
                 </button>
-
-                <button
-                  onClick={() => { setInputText(''); setOutputText(''); }}
-                  className="w-full py-3 border border-white/10 hover:border-red-500 hover:text-red-500 text-gray-500 transition-all text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2"
-                >
-                  <BroomIcon size={16} weight="bold" />
-                  Clear Data
-                </button>
-              </div>
-
-              <div className="pt-8 border-t border-white/5">
-                <button
-                  onClick={() =>
-                    openSidePanel(
-                      'WHY_THIS_TOOL?',
-                      <ReasonComponent />,
-                      400,
-                    )
-                  }
-                  className="w-full text-left font-mono text-[10px] text-gray-500 hover:text-white uppercase tracking-widest flex items-center justify-between group"
-                >
-                  <span className="flex items-center gap-2">
-                    <BookOpenIcon weight="fill" />
-                    View Documentation / History
-                  </span>
-                  <span className="opacity-0 group-hover:opacity-100 transition-opacity">-&gt;</span>
-                </button>
-              </div>
+              ))}
             </div>
 
-            <div className="p-8 border border-white/10 bg-white/[0.01] rounded-sm flex items-start gap-4">
-              <InfoIcon size={24} className="text-gray-700 shrink-0" />
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] leading-relaxed text-gray-500">
-                The algorithm aligns columns by calculating the maximum character width of each cell across all rows.
-              </p>
+            <div className="mtf-inline-actions">
+              <button
+                type="button"
+                className={`sapp-pill${!compact ? ' is-active' : ''}`}
+                aria-pressed={!compact}
+                onClick={() => setCompact(false)}
+              >
+                Aligned padding
+              </button>
+              <button
+                type="button"
+                className={`sapp-pill${compact ? ' is-active' : ''}`}
+                aria-pressed={compact}
+                onClick={() => setCompact(true)}
+              >
+                Compact
+              </button>
+              <span
+                className={`sapp-chip ${parsed ? 'sapp-chip-sage' : 'sapp-chip-neutral'}`}
+              >
+                {detectedLabel}
+              </span>
             </div>
           </div>
 
-          {/* Editor Area */}
-          <div className="lg:col-span-8 space-y-12">
-            <div className="relative border border-white/10 bg-white/[0.02] p-8 md:p-12 rounded-sm overflow-hidden group">
-              <div className="absolute inset-0 opacity-[0.03] pointer-events-none grayscale">
-                <GenerativeArt seed="md-formatter" className="w-full h-full" />
+          <div className="sapp-grid-even">
+            <div className="sapp-glass mtf-pane">
+              <div className="mtf-pane-head">
+                <label htmlFor="mtf-input" className="mtf-pane-title">
+                  <TableIcon weight="bold" size={16} aria-hidden="true" />
+                  Input (Markdown, CSV, or TSV)
+                </label>
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={handleApplyToInput}
+                  disabled={!formattedMarkdown}
+                  title="Replace input with the formatted Markdown output"
+                >
+                  Apply formatted
+                </button>
               </div>
+              <textarea
+                id="mtf-input"
+                value={inputText}
+                onChange={(e) => handleInputChange(e.target.value)}
+                className="sapp-textarea is-mono mtf-textarea"
+                placeholder="Paste a Markdown table, CSV rows, or tab-separated spreadsheet cells..."
+                spellCheck={false}
+              />
+            </div>
 
-              <div className="relative z-10 space-y-12">
-                <div className="space-y-4">
-                  <label className="font-mono text-[10px] text-gray-500 uppercase tracking-widest flex items-center gap-2">
-                    <span className="h-px w-4 bg-gray-800" /> Input Markdown
-                  </label>
-                  <textarea
-                    value={inputText}
-                    onChange={(e) => setInputText(e.target.value)}
-                    placeholder="Paste your unformatted markdown table here..."
-                    className="w-full h-48 p-8 bg-black/40 border border-white/5 rounded-sm font-mono text-sm leading-relaxed focus:border-emerald-500/50 focus:ring-0 transition-all resize-none shadow-inner"
-                  />
+            <div className="sapp-glass mtf-pane">
+              <div className="mtf-pane-head">
+                <div
+                  className="sapp-tabs"
+                  role="tablist"
+                  aria-label="Output view"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={outputTab === 'markdown'}
+                    className={`sapp-tab${outputTab === 'markdown' ? ' is-active' : ''}`}
+                    onClick={() => setOutputTab('markdown')}
+                  >
+                    <CodeIcon weight="bold" size={15} aria-hidden="true" />
+                    Markdown
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={outputTab === 'preview'}
+                    className={`sapp-tab${outputTab === 'preview' ? ' is-active' : ''}`}
+                    onClick={() => setOutputTab('preview')}
+                  >
+                    <EyeIcon weight="bold" size={15} aria-hidden="true" />
+                    Visual preview
+                  </button>
                 </div>
 
-                <div className="relative group/output">
-                  <div className="flex justify-between items-center mb-6">
-                    <label className="font-mono text-[10px] text-emerald-500 uppercase tracking-widest font-black flex items-center gap-2">
-                      <span className="h-px w-4 bg-emerald-500/20" /> Result
-                    </label>
+                <div className="mtf-inline-actions">
+                  {outputTab === 'preview' ? (
                     <button
-                      onClick={() => copyToClipboard(outputText)}
-                      disabled={!outputText}
-                      className="text-emerald-500 hover:text-white transition-colors disabled:opacity-0"
+                      type="button"
+                      className="sapp-btn-sm"
+                      onClick={() =>
+                        handleCopy(htmlOutput, 'html', 'HTML table')
+                      }
+                      disabled={!htmlOutput}
                     >
-                      <CopySimpleIcon size={24} weight="bold" />
+                      {copiedKey === 'html' ? (
+                        <>
+                          <CheckIcon
+                            weight="bold"
+                            size={14}
+                            aria-hidden="true"
+                          />
+                          Copied HTML
+                        </>
+                      ) : (
+                        <>
+                          <CopySimpleIcon
+                            weight="bold"
+                            size={14}
+                            aria-hidden="true"
+                          />
+                          Copy HTML
+                        </>
+                      )}
                     </button>
-                  </div>
-                  <textarea
-                    readOnly
-                    value={outputText}
-                    placeholder="Waiting for input..."
-                    className={`w-full h-64 p-8 border border-emerald-500/20 bg-emerald-500/[0.02] rounded-sm font-mono text-xs whitespace-pre overflow-x-auto resize-none transition-colors duration-500 focus:outline-none ${outputText ? 'text-white' : 'text-gray-800'}`}
-                  />
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="sapp-btn-sm"
+                        onClick={handleDownloadMd}
+                        disabled={!formattedMarkdown}
+                      >
+                        <DownloadSimpleIcon
+                          weight="bold"
+                          size={14}
+                          aria-hidden="true"
+                        />
+                        .md
+                      </button>
+                      <button
+                        type="button"
+                        className="sapp-btn-main"
+                        style={{ padding: '7px 14px', fontSize: '0.8125rem' }}
+                        onClick={() =>
+                          handleCopy(
+                            formattedMarkdown,
+                            'markdown',
+                            'Formatted Markdown',
+                          )
+                        }
+                        disabled={!formattedMarkdown}
+                      >
+                        {copiedKey === 'markdown' ? (
+                          <>
+                            <CheckIcon
+                              weight="bold"
+                              size={14}
+                              aria-hidden="true"
+                            />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <CopySimpleIcon
+                              weight="bold"
+                              size={14}
+                              aria-hidden="true"
+                            />
+                            Copy Markdown
+                          </>
+                        )}
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
-            </div>
 
-            <div className="p-8 border border-white/10 bg-white/[0.01] rounded-sm flex items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                <ShieldCheckIcon size={32} className="text-emerald-500/50" />
-                <span className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">Formatting Engine: v2.4.0-STABLE</span>
-              </div>
+              {!parsed ? (
+                <div className="mtf-empty">
+                  Paste a Markdown table, CSV, or TSV on the left—or load a
+                  sample table to start.
+                </div>
+              ) : outputTab === 'markdown' ? (
+                <pre className="mtf-output-pre">{formattedMarkdown}</pre>
+              ) : (
+                <div className="mtf-preview-wrap">
+                  <table className="mtf-preview-table">
+                    <thead>
+                      <tr>
+                        {parsed.headers.map((header, i) => (
+                          <th
+                            key={i}
+                            style={{
+                              textAlign: effectiveAlignments[i] || 'left',
+                            }}
+                          >
+                            {renderInlineMarkdown(header)}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {parsed.rows.map((row, rowIdx) => (
+                        <tr key={rowIdx}>
+                          {row.map((cell, colIdx) => (
+                            <td
+                              key={colIdx}
+                              style={{
+                                textAlign:
+                                  effectiveAlignments[colIdx] || 'left',
+                              }}
+                            >
+                              {renderInlineMarkdown(cell)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
+        </section>
 
+        <div className="sapp-grid mtf-section-gap">
+          <section className="sapp-card" aria-labelledby="mtf-align-title">
+            <div className="sapp-card-head">
+              <h2 id="mtf-align-title">Column alignment</h2>
+              <div className="mtf-inline-actions">
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={() => handleSetAllAlign('left')}
+                  disabled={!parsed}
+                >
+                  All left
+                </button>
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={() => handleSetAllAlign('center')}
+                  disabled={!parsed}
+                >
+                  All center
+                </button>
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={() => handleSetAllAlign('right')}
+                  disabled={!parsed}
+                >
+                  All right
+                </button>
+              </div>
+            </div>
+
+            {parsed ? (
+              <div className="mtf-align-grid">
+                {parsed.headers.map((header, i) => {
+                  const current = effectiveAlignments[i] || 'left';
+                  return (
+                    <div key={i} className="mtf-col-card">
+                      <span className="mtf-col-name" title={header}>
+                        <span className="mtf-col-idx">#{i + 1}</span>
+                        {header || `Column ${i + 1}`}
+                      </span>
+                      <div
+                        className="mtf-align-btns"
+                        role="group"
+                        aria-label={`Alignment for ${header || `Column ${i + 1}`}`}
+                      >
+                        <button
+                          type="button"
+                          className={`mtf-align-btn${current === 'left' ? ' is-active' : ''}`}
+                          aria-pressed={current === 'left'}
+                          title="Align left"
+                          onClick={() => handleSetColumnAlign(i, 'left')}
+                        >
+                          <TextAlignLeftIcon
+                            weight="bold"
+                            size={15}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          className={`mtf-align-btn${current === 'center' ? ' is-active' : ''}`}
+                          aria-pressed={current === 'center'}
+                          title="Align center"
+                          onClick={() => handleSetColumnAlign(i, 'center')}
+                        >
+                          <TextAlignCenterIcon
+                            weight="bold"
+                            size={15}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          className={`mtf-align-btn${current === 'right' ? ' is-active' : ''}`}
+                          aria-pressed={current === 'right'}
+                          title="Align right"
+                          onClick={() => handleSetColumnAlign(i, 'right')}
+                        >
+                          <TextAlignRightIcon
+                            weight="bold"
+                            size={15}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="mtf-empty" style={{ minHeight: 110 }}>
+                Column alignment controls appear here once a table is parsed.
+              </div>
+            )}
+          </section>
+
+          <div className="sapp-stack">
+            <section className="sapp-card" aria-labelledby="mtf-stats-title">
+              <h2 id="mtf-stats-title">Table summary</h2>
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Columns</dt>
+                  <dd>{parsed ? parsed.colCount : 0}</dd>
+                </div>
+                <div>
+                  <dt>Data rows</dt>
+                  <dd>{parsed ? parsed.rows.length : 0}</dd>
+                </div>
+                <div>
+                  <dt>Characters</dt>
+                  <dd>{formattedMarkdown.length}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="sapp-card" aria-labelledby="mtf-origin-title">
+              <div className="mtf-origin-card">
+                <div className="mtf-origin-icon" aria-hidden="true">
+                  <TaxiIcon size={20} weight="fill" />
+                </div>
+                <div>
+                  <h3 id="mtf-origin-title">Origin note · Taxi Driver</h3>
+                  <p className="mtf-origin-text">
+                    Built at 5:00 AM after watching <em>Taxi Driver</em> (1976)
+                    and realizing while writing a review that aligning Markdown
+                    pipes by hand is an exercise in futility.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
-
-        <footer className="mt-32 pt-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-gray-600 font-mono text-[10px] uppercase tracking-[0.3em]">
-          <span>Fezcodex_MD_Table_Formatter_v1.2.4</span>
-          <span className="text-gray-800">PIPES // ALIGNED</span>
-        </footer>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
