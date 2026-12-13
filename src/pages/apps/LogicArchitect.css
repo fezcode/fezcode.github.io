@@ -1,0 +1,557 @@
+/* Logic Architect — Studio (Daylight) Digital Circuit Workbench */
+
+.lga-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 310px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.lga-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lga-side-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lga-side-section + .lga-side-section {
+  padding-top: 16px;
+  border-top: 1px solid var(--std-rule);
+}
+
+/* — Gate Palette — */
+.lga-palette {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lga-palette-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f0d;
+  transition:
+    background 150ms,
+    color 150ms,
+    transform 120ms;
+}
+
+.lga-palette-btn:hover {
+  background: var(--std-accent-soft);
+  color: #1e4230;
+}
+
+.lga-palette-btn:active {
+  transform: scale(0.97);
+}
+
+.lga-palette-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.lga-palette-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.lga-palette-badge {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #ffffffc8;
+  color: var(--std-muted);
+}
+
+.lga-palette-btn:hover .lga-palette-badge {
+  color: #28543d;
+}
+
+.lga-palette-hint {
+  font-size: 0.75rem;
+  color: var(--std-muted);
+  line-height: 1.3;
+}
+
+.lga-palette-btn:hover .lga-palette-hint {
+  color: #2e5d45;
+}
+
+.lga-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lga-side-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* — Workspace Column — */
+.lga-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lga-board-card {
+  padding: 16px;
+  gap: 12px;
+}
+
+.lga-board-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.lga-board-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lga-sheet-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: auto;
+  border: 1px solid var(--std-rule);
+  background: #fffefb;
+}
+
+.lga-sheet {
+  position: relative;
+  width: 100%;
+  min-width: 720px;
+  height: 520px;
+  background-color: #fffefb;
+  background-image:
+    linear-gradient(rgba(22, 19, 15, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 19, 15, 0.065) 1px, transparent 1px),
+    linear-gradient(rgba(22, 19, 15, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 19, 15, 0.028) 1px, transparent 1px);
+  background-size:
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.lga-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lga-wire {
+  fill: none;
+  stroke: #9c958b;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 120ms;
+}
+
+.lga-wire--live {
+  stroke: var(--std-accent);
+  stroke-width: 2.8;
+}
+
+.lga-wire-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.lga-wire-hit:hover + .lga-wire {
+  stroke: var(--std-terra);
+  stroke-dasharray: 5 4;
+}
+
+.lga-junction {
+  fill: #9c958b;
+}
+
+.lga-junction--live {
+  fill: var(--std-accent);
+}
+
+/* — Gate Parts — */
+.lga-part {
+  position: absolute;
+  width: 140px;
+  height: 100px;
+  z-index: 10;
+  cursor: grab;
+  touch-action: none;
+}
+
+.lga-part:active {
+  cursor: grabbing;
+}
+
+.lga-sym {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lga-sym-body {
+  fill: #ffffffeb;
+  stroke: var(--std-fg);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  transition:
+    fill 140ms,
+    stroke 140ms;
+}
+
+.lga-sym-body--live {
+  fill: var(--std-accent-soft);
+  stroke: var(--std-accent);
+}
+
+.lga-sym-lead {
+  stroke: #756e65;
+  stroke-width: 1.8;
+  fill: none;
+  transition: stroke 140ms;
+}
+
+.lga-sym-lead--live {
+  stroke: var(--std-accent);
+  stroke-width: 2.4;
+}
+
+.lga-sym-txt {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--std-fg);
+  text-anchor: middle;
+}
+
+.lga-sym-ref {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: var(--std-muted);
+  text-anchor: middle;
+}
+
+.lga-sym-ref--live {
+  fill: #28543d;
+}
+
+.lga-node-tag {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  pointer-events: none;
+}
+
+.lga-node-tag.is-live {
+  background: var(--std-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.lga-kill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 99px;
+  background: #fff;
+  border: 0;
+  box-shadow: inset 0 0 0 1px #16130f1a;
+  color: var(--std-muted);
+  opacity: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    opacity 140ms,
+    background 140ms,
+    color 140ms;
+}
+
+.lga-part:hover .lga-kill,
+.lga-kill:focus-visible {
+  opacity: 1;
+}
+
+.lga-kill:hover {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.lga-pin {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid var(--std-fg);
+  background: #fff;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    transform 120ms,
+    border-color 120ms,
+    background-color 120ms;
+}
+
+.lga-pin:hover {
+  transform: scale(1.25);
+  border-color: var(--std-terra);
+}
+
+.lga-pin--live {
+  background: var(--std-accent);
+  border-color: var(--std-accent);
+}
+
+.lga-pin--armed {
+  border-color: var(--std-terra);
+  background: var(--std-terra);
+  transform: scale(1.3);
+}
+
+.lga-lever {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 62px;
+  height: 36px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.lga-prompt {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px;
+  border-radius: 99px;
+  background: var(--std-fg);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: 0 12px 24px -12px #16130f99;
+}
+
+.lga-prompt-cancel {
+  border: 0;
+  background: #ffffff24;
+  color: #fff;
+  border-radius: 99px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lga-board-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px 0;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+/* — Truth Table — */
+.lga-tt-wrap {
+  overflow-x: auto;
+}
+
+.lga-tt {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.84rem;
+}
+
+.lga-tt th,
+.lga-tt td {
+  padding: 8px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--std-rule);
+}
+
+.lga-tt th {
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--std-muted);
+  background: var(--std-sunken);
+}
+
+.lga-tt th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.lga-tt th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.lga-tt-out-head {
+  border-left: 2px solid var(--std-rule);
+}
+
+.lga-tt tbody tr {
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.lga-tt tbody tr:hover {
+  background: var(--std-sunken);
+}
+
+.lga-tt tbody tr.is-current {
+  background: var(--std-accent-soft);
+}
+
+.lga-tt-out-cell {
+  border-left: 2px solid var(--std-rule);
+}
+
+.lga-bit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.lga-bit--1 {
+  background: var(--std-accent);
+  color: #fff;
+}
+
+.lga-bit--0 {
+  background: var(--std-sunken);
+  color: var(--std-muted);
+}
+
+.lga-tt tbody tr.is-current .lga-bit--0 {
+  background: #ffffffc8;
+  color: var(--std-fg);
+}
+
+.lga-tt-empty {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-muted);
+  font-size: 0.875rem;
+}
+
+/* — Studio Daylight Confirm Modal — */
+.lga-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(22, 19, 15, 0.45);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.lga-modal {
+  background: var(--std-panel);
+  color: var(--std-fg);
+  max-width: 420px;
+  width: 100%;
+  padding: 28px;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px -18px rgba(22, 19, 15, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lga-modal h2 {
+  font-size: 1.45rem;
+  margin: 0;
+}
+
+.lga-modal p {
+  margin: 0;
+  color: var(--std-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.lga-modal-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 1020px) {
+  .lga-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
