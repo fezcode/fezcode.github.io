@@ -173,7 +173,7 @@
       > tools
     (title) Airlift
     (style) bentos
-    (version) 0.3.6
+    (version) 0.3.11
     (size) 2
     (repo_link) https://github.com/fezcode/Airlift
     (demo_link) https://github.com/fezcode/Airlift/releases
@@ -224,7 +224,7 @@
       > productivity
     (title) Descry
     (style) graph
-    (version) 0.94.2
+    (version) 0.98.3
     (size) 2
     (repo_link) https://github.com/fezcode/Descry
     (demo_link) https://github.com/fezcode/Descry/releases
@@ -249,7 +249,7 @@
       > music-player
     (title) Timp
     (style) hifi
-    (version) 0.13.1
+    (version) 0.14.1
     (size) 2
     (repo_link) https://github.com/fezcode/timp
     (demo_link) https://github.com/fezcode/timp/releases
@@ -275,7 +275,7 @@
       > media
     (title) tivi
     (style) filmstrip
-    (version) 0.5.2
+    (version) 0.6.1
     (size) 2
     (repo_link) https://github.com/fezcode/tivi
     (demo_link) https://github.com/fezcode/tivi/releases
@@ -327,7 +327,7 @@
       > tools
     (title) osXos
     (style) osxos
-    (version) 0.2.8
+    (version) 0.2.12
     (size) 2
     (repo_link) https://github.com/fezcode/osXos
     (demo_link) https://github.com/fezcode/osXos/releases/latest
@@ -376,7 +376,7 @@
       > desktop-app
     (title) Cogas
     (style) shelf
-    (version) 0.18.0
+    (version) 0.21.2
     (size) 2
     (repo_link) https://github.com/fezcode/Cogas
     (demo_link) https://github.com/fezcode/Cogas/releases
@@ -401,7 +401,7 @@
       > media
     (title) Lounge
     (style) lounge
-    (version) 1.0.31
+    (version) 1.0.32
     (size) 2
     (repo_link) https://github.com/fezcode/Lounge
     (demo_link) https://github.com/fezcode/Lounge/releases/latest
@@ -450,7 +450,7 @@
       > documents
     (title) pidi
     (style) document
-    (version) 0.2.2
+    (version) 0.4.0
     (size) 1
     (repo_link) https://github.com/fezcode/pidi
     (demo_link) https://github.com/fezcode/pidi/releases
@@ -525,7 +525,7 @@
       > automation
     (title) Beetle
     (style) beetle
-    (version) 0.1.3
+    (version) 0.1.4
     (size) 2
     (repo_link) https://github.com/fezcode/Beetle
     (demo_link) https://github.com/fezcode/Beetle/releases/latest

@@ -5,7 +5,7 @@
   "subtitle": "Written in C with raylib and PDFium. Outline and thumbnails, full-text search, text selection, markup saved back into the file, AcroForm filling and 300 DPI printing — in one small resizable window.",
   "accent": "#B8763C",
   "accent2": "#8E5527",
-  "version": "0.2.2",
+  "version": "0.4.0",
   "platforms": [
     "Windows"
   ],
