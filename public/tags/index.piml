@@ -118,16 +118,21 @@
     (count) 18
     (projects) 18
   > (item)
+    (slug) csharp
+    (label) C#
+    (count) 17
+    (projects) 17
+  > (item)
+    (slug) dotnet
+    (label) .NET
+    (count) 17
+    (projects) 17
+  > (item)
     (slug) algorithms
     (label) Algorithms
     (count) 16
     (posts) 15
     (projects) 1
-  > (item)
-    (slug) csharp
-    (label) C#
-    (count) 16
-    (projects) 16
   > (item)
     (slug) developer-tools
     (label) Developer tools
@@ -135,11 +140,6 @@
     (posts) 1
     (logs) 4
     (projects) 11
-  > (item)
-    (slug) dotnet
-    (label) .NET
-    (count) 16
-    (projects) 16
   > (item)
     (slug) horror
     (label) Horror
@@ -164,6 +164,12 @@
     (posts) 1
     (logs) 14
   > (item)
+    (slug) open-source
+    (label) Open source
+    (count) 15
+    (logs) 4
+    (projects) 11
+  > (item)
     (slug) python
     (label) Python
     (count) 15
@@ -173,12 +179,6 @@
     (label) Mystery
     (count) 14
     (logs) 14
-  > (item)
-    (slug) open-source
-    (label) Open source
-    (count) 14
-    (logs) 4
-    (projects) 10
   > (item)
     (slug) open-world
     (label) Open world
@@ -421,10 +421,22 @@
     (posts) 1
     (logs) 6
   > (item)
+    (slug) data-format
+    (label) Data format
+    (count) 7
+    (posts) 2
+    (projects) 5
+  > (item)
     (slug) literature
     (label) Literature
     (count) 7
     (logs) 7
+  > (item)
+    (slug) markup
+    (label) Markup
+    (count) 7
+    (posts) 2
+    (projects) 5
   > (item)
     (slug) real-time-strategy
     (label) Real-time strategy
@@ -458,12 +470,6 @@
     (count) 6
     (posts) 6
   > (item)
-    (slug) data-format
-    (label) Data format
-    (count) 6
-    (posts) 2
-    (projects) 4
-  > (item)
     (slug) feat
     (label) Feat
     (count) 6
@@ -479,16 +485,16 @@
     (count) 6
     (posts) 6
   > (item)
-    (slug) markup
-    (label) Markup
-    (count) 6
-    (posts) 2
-    (projects) 4
-  > (item)
     (slug) multiplayer
     (label) Multiplayer
     (count) 6
     (logs) 6
+  > (item)
+    (slug) parser
+    (label) Parser
+    (count) 6
+    (posts) 1
+    (projects) 5
   > (item)
     (slug) piml
     (label) PIML
@@ -511,6 +517,12 @@
     (label) Retro
     (count) 6
     (logs) 6
+  > (item)
+    (slug) serialization
+    (label) Serialization
+    (count) 6
+    (posts) 2
+    (projects) 4
   > (item)
     (slug) surreal
     (label) Surreal
@@ -572,12 +584,6 @@
     (count) 5
     (logs) 5
   > (item)
-    (slug) parser
-    (label) Parser
-    (count) 5
-    (posts) 1
-    (projects) 4
-  > (item)
     (slug) resident-evil
     (label) Resident evil
     (count) 5
@@ -593,12 +599,6 @@
     (count) 5
     (logs) 4
     (projects) 1
-  > (item)
-    (slug) serialization
-    (label) Serialization
-    (count) 5
-    (posts) 2
-    (projects) 3
   > (item)
     (slug) sitcom
     (label) Sitcom
@@ -2088,6 +2088,11 @@
     (count) 1
     (posts) 1
   > (item)
+    (slug) dotnet-standard-2-0
+    (label) Dotnet standard 2 0
+    (count) 1
+    (projects) 1
+  > (item)
     (slug) downloader
     (label) Downloader
     (count) 1
@@ -2825,6 +2830,11 @@
   > (item)
     (slug) note-taking
     (label) Note taking
+    (count) 1
+    (projects) 1
+  > (item)
+    (slug) nuget
+    (label) Nuget
     (count) 1
     (projects) 1
   > (item)
@@ -3842,6 +3852,23 @@
       > dotnet
       > winui-3
       > windows-app-sdk
+  > (item)
+    (id) project/piml.net
+    (type) project
+    (title) piml.net
+    (path) /projects/piml.net
+    (date) 2026-12-13
+    (description) The official .NET implementation of PIML (Parenthesis Intended Markup Language): a parser, a canonical writer, a typed serializer and lossless document editing.
+    (tags)
+      > data-format
+      > serialization
+      > parser
+      > markup
+      > open-source
+      > csharp
+      > dotnet
+      > dotnet-standard-2-0
+      > nuget
   > (item)
     (id) project/stagecraft
     (type) project

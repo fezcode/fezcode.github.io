@@ -116,6 +116,9 @@ const StagecraftProjectPage = lazy(
 const XboardProjectPage = lazy(
   () => import('../pages/project-pages/XboardProjectPage'),
 );
+const PimlNetProjectPage = lazy(
+  () => import('../pages/project-pages/PimlNetProjectPage'),
+);
 
 const ProjectRouteHandler = () => {
   const { slug } = useParams();
@@ -225,6 +228,7 @@ const ProjectRouteHandler = () => {
     lounge: LoungeProjectPage,
     hammeros: HammerOsProjectPage,
     beetle: BeetleProjectPage,
+    'piml-net': PimlNetProjectPage,
     xboard: XboardProjectPage,
     stagecraft: StagecraftProjectPage,
     sunroom: SunroomProjectPage,

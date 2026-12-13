@@ -1,0 +1,301 @@
+{
+  "name": "piml.net",
+  "version": "1.0.0",
+  "tagline": "The official .NET library for PIML: a parser, a canonical writer, a typed serializer and a lossless document editor.",
+  "subtitle": "One NuGet package, no dependencies. Implements PIML spec v1.2.0 and is checked against the shared compliance suite.",
+  "repo": "https://github.com/fezcode/piml.net",
+  "download": "https://www.nuget.org/packages/Piml",
+  "package": "Piml",
+  "license": "MIT",
+  "specVersion": "1.2.0",
+  "platforms": ["net10.0", "netstandard2.0"],
+  "stack": ["C#", ".NET", "NuGet"],
+  "hero": {
+    "comment": "# Parenthesis Intended Markup Language, for .NET",
+    "facts": ["NuGet: Piml", "MIT", "net10.0 + netstandard2.0"]
+  },
+  "install": [
+    {
+      "id": "cli",
+      "label": ".NET CLI",
+      "lang": "shell",
+      "code": "dotnet add package Piml"
+    },
+    {
+      "id": "xml",
+      "label": "PackageReference",
+      "lang": "xml",
+      "code": "<PackageReference Include=\"Piml\" Version=\"1.0.0\" />"
+    }
+  ],
+  "rosetta": {
+    "label": "rosetta",
+    "title": "One config, two languages.",
+    "intro": "The same data as PIML text and as the C# type it binds to. Point at a key or a property to find its counterpart on the other side.",
+    "hint": "Hover, focus or tap a highlighted key or property.",
+    "source": "The Config class and its output are from the library's serializer tests, trimmed to fit.",
+    "directions": [
+      {
+        "id": "serialize",
+        "label": "Serialize",
+        "from": "csharp",
+        "call": "string back = Piml.Serialize(cfg);",
+        "note": "The object graph is written as canonical PIML. Keys are camelCase by default, and a value is quoted only when it would not parse back unchanged."
+      },
+      {
+        "id": "deserialize",
+        "label": "Deserialize",
+        "from": "piml",
+        "call": "var cfg = Piml.Deserialize<Config>(text)!;",
+        "note": "The text is parsed and bound to Config. Unknown keys are ignored, and nil becomes null, a default or an empty collection depending on the target type."
+      }
+    ],
+    "piml": {
+      "title": "PIML",
+      "file": "config.piml",
+      "lines": [
+        [{ "t": "(siteName)", "id": "site" }, { "t": " My Awesome Site" }],
+        [{ "t": "(port)", "id": "port" }, { "t": " 8080" }],
+        [{ "t": "(isProduction)", "id": "prod" }, { "t": " true" }],
+        [{ "t": "(features)", "id": "features" }],
+        [{ "t": "  > auth" }],
+        [{ "t": "  > logging" }],
+        [{ "t": "(lastUpdated)", "id": "updated" }, { "t": " 2023-11-10T15:30:00Z" }],
+        [{ "t": "(log level)", "id": "level" }, { "t": " Info" }],
+        [{ "t": "(limits)", "id": "limits" }],
+        [{ "t": "  (cpu) 2" }],
+        [{ "t": "  (mem) 512" }]
+      ]
+    },
+    "csharp": {
+      "title": "C#",
+      "file": "Config.cs",
+      "lines": [
+        [{ "t": "public sealed class Config" }],
+        [{ "t": "{" }],
+        [{ "t": "    public string " }, { "t": "SiteName", "id": "site" }, { "t": " { get; set; } = \"\";" }],
+        [{ "t": "    public int " }, { "t": "Port", "id": "port" }, { "t": " { get; set; }" }],
+        [{ "t": "    public bool " }, { "t": "IsProduction", "id": "prod" }, { "t": " { get; set; }" }],
+        [{ "t": "    public string[] " }, { "t": "Features", "id": "features" }, { "t": " { get; set; } = Array.Empty<string>();" }],
+        [{ "t": "    public DateTime " }, { "t": "LastUpdated", "id": "updated" }, { "t": " { get; set; }" }],
+        [{ "t": "    " }, { "t": "[PimlOmitEmpty]", "id": "omit" }, { "t": " public string OptionalVal { get; set; } = \"\";" }],
+        [{ "t": "    [PimlKey(" }, { "t": "\"log level\"", "id": "level" }, { "t": ")] public Level " }, { "t": "LogLevel", "id": "level" }, { "t": " { get; set; }" }],
+        [{ "t": "    " }, { "t": "[PimlIgnore]", "id": "ignore" }, { "t": " public string Secret { get; set; } = \"hidden\";" }],
+        [{ "t": "    public Dictionary<string, int> " }, { "t": "Limits", "id": "limits" }, { "t": " { get; set; } = new();" }],
+        [{ "t": "}" }]
+      ]
+    },
+    "pairs": [
+      {
+        "id": "site",
+        "piml": "(siteName)",
+        "csharp": "SiteName",
+        "note": "SiteName is written as (siteName). camelCase is the default key naming policy; PimlNaming.SnakeCase would give (site_name)."
+      },
+      {
+        "id": "port",
+        "piml": "(port)",
+        "csharp": "Port",
+        "note": "An int is written unquoted. Reading is schema-aware, so a quoted \"8080\" still binds to this int."
+      },
+      {
+        "id": "prod",
+        "piml": "(isProduction)",
+        "csharp": "IsProduction",
+        "note": "A bool is the lowercase true or false."
+      },
+      {
+        "id": "features",
+        "piml": "(features)",
+        "csharp": "Features",
+        "note": "Arrays and lists become > items, one level deeper than their key."
+      },
+      {
+        "id": "updated",
+        "piml": "(lastUpdated)",
+        "csharp": "LastUpdated",
+        "note": "A DateTime is written as RFC 3339."
+      },
+      {
+        "id": "level",
+        "piml": "(log level)",
+        "csharp": "[PimlKey(\"log level\")] LogLevel",
+        "note": "[PimlKey] names the key verbatim, and keys may contain spaces. The enum is written by name and binds back case-insensitively."
+      },
+      {
+        "id": "limits",
+        "piml": "(limits)",
+        "csharp": "Limits",
+        "note": "A Dictionary<string, int> becomes a nested object, one entry per key."
+      },
+      {
+        "id": "omit",
+        "piml": "",
+        "csharp": "[PimlOmitEmpty] OptionalVal",
+        "note": "[PimlOmitEmpty]: the value is an empty string here, so no key is written for it."
+      },
+      {
+        "id": "ignore",
+        "piml": "",
+        "csharp": "[PimlIgnore] Secret",
+        "note": "[PimlIgnore]: never written, and left untouched when reading, even if the text has a (secret) key."
+      }
+    ]
+  },
+  "capabilitiesIntro": {
+    "label": "capabilities",
+    "title": "Four parts, one static class.",
+    "body": "Everything starts at Piml: Parse, Write, Serialize and Deserialize, ParseDocument."
+  },
+  "capabilities": [
+    {
+      "id": "parse",
+      "label": "Parse",
+      "title": "Text in, ordered tree out.",
+      "body": "Piml.Parse reads a document into a PimlObject that keeps key order. Types are inferred exactly as the spec says, and every violation throws PimlSyntaxException with line and column.",
+      "points": [
+        "2-space indentation, nil, quoted strings, inline comments, \\# escapes, multi-line blocks and labeled list items.",
+        "Quote a value (\"08080\") to force a string.",
+        "A nil or a bare key is null, an empty list or an empty object, depending on the target type."
+      ],
+      "chipsLabel": "Value tree",
+      "chips": ["PimlObject", "PimlArray", "PimlString", "PimlInteger", "PimlFloat", "PimlBoolean", "PimlNull"],
+      "tableLabel": "Type inference for unquoted values",
+      "table": [
+        { "from": "nil", "to": "null" },
+        { "from": "true / false", "to": "bool" },
+        { "from": "^-?(0|[1-9][0-9]*)$", "to": "long" },
+        { "from": "^-?(0|[1-9][0-9]*)\\.[0-9]+$", "to": "double" },
+        { "from": "anything else", "to": "string" }
+      ],
+      "code": {
+        "label": "Parse.cs",
+        "lang": "csharp",
+        "text": "using Piml;\n\nvar root = Piml.Parse(\"\"\"\n(site_name) PIML Demo\n(port) 8080\n(features)\n  > auth\n  > logging\n(description)\n  Multi-line\n  text.\n\"\"\");\n\nlong port = ((PimlInteger)root[\"port\"]).Value;          // 8080\nvar features = (PimlArray)root[\"features\"];             // [\"auth\", \"logging\"]"
+      },
+      "panes": []
+    },
+    {
+      "id": "write",
+      "label": "Write",
+      "title": "Canonical text that parses back unchanged.",
+      "body": "Piml.Write turns a tree into canonical PIML. A string is quoted only when it would not parse back unchanged, multi-line content becomes an indented block, and empty collections are written as nil.",
+      "points": [
+        "\"08080\" stays bare because it is not a valid integer; \"true\" is quoted so it stays a string.",
+        "PimlWriterOptions sets NewLine and LabelObjectItems.",
+        "NaN and Infinity are rejected with a PimlException."
+      ],
+      "code": {
+        "label": "Write.cs",
+        "lang": "csharp",
+        "text": "var root = new PimlObject\n{\n    { \"site_name\", \"My Awesome Site\" },\n    { \"port\", 8080 },\n    { \"zip\", \"08080\" },\n    { \"word\", \"true\" },\n    { \"features\", new PimlArray { \"auth\", \"logging\" } },\n    { \"description\", \"This is a multi-line\\ndescription for the site.\" },\n    { \"metadata\", new PimlObject() },\n    { \"nothing\", PimlNull.Instance },\n};\n\nstring text = Piml.Write(root);"
+      },
+      "panes": [
+        {
+          "label": "text",
+          "lang": "piml",
+          "text": "(site_name) My Awesome Site\n(port) 8080\n(zip) 08080\n(word) \"true\"\n(features)\n  > auth\n  > logging\n(description)\n  This is a multi-line\n  description for the site.\n(metadata) nil\n(nothing) nil"
+        }
+      ]
+    },
+    {
+      "id": "serialize",
+      "label": "Serialize",
+      "title": "Your types, in both directions.",
+      "body": "Piml.Serialize<T> and Piml.Deserialize<T> work over public properties and fields. Keys are camelCase by default; switch to snake_case with a naming policy, or name a single key yourself with [PimlKey].",
+      "points": [
+        "[PimlKey], [PimlIgnore] and [PimlOmitEmpty] attributes.",
+        "Records, enums, RFC 3339 dates, collections and dictionaries.",
+        "Schema-aware coercion: a quoted \"8080\" binds to an int."
+      ],
+      "code": {
+        "label": "Typed.cs",
+        "lang": "csharp",
+        "text": "public sealed class Config\n{\n    public string SiteName { get; set; } = \"\";\n    public int Port { get; set; }\n    public List<string> Features { get; set; } = new();\n    [PimlKey(\"last_updated\")] public DateTime LastUpdated { get; set; }\n    [PimlOmitEmpty] public string Notes { get; set; } = \"\";\n}\n\nvar cfg = Piml.Deserialize<Config>(text)!;\nstring back = Piml.Serialize(cfg);                       // keys are camelCase by default\nstring snake = Piml.Serialize(cfg, new PimlSerializerOptions { KeyNamingPolicy = PimlNaming.SnakeCase });"
+      },
+      "panes": []
+    },
+    {
+      "id": "edit",
+      "label": "Edit",
+      "badge": "lossless",
+      "title": "Change one value. Keep every comment.",
+      "body": "Piml.ParseDocument returns a PimlDocument whose Set and Remove rewrite only the affected lines. Comments, blank lines, key order, quoting and CRLF survive.",
+      "points": [
+        "Set creates missing parents and appends a new key after its parent's last line.",
+        "Array items are addressed by index: \"editor\", \"rulers\", \"0\".",
+        "ToString() on an unedited document returns the original text."
+      ],
+      "code": {
+        "label": "Edit.cs",
+        "lang": "csharp",
+        "text": "var doc = Piml.ParseDocument(File.ReadAllText(\"settings.piml\"));\ndoc.Set(new[] { \"editor\", \"fontSize\" }, 16);            // rewrites one line, keeps \"# px\"\ndoc.Set(\"version\", 2);                                   // appends at the end\ndoc.Remove(\"editor\", \"rulers\");\nFile.WriteAllText(\"settings.piml\", doc.ToString());"
+      },
+      "panes": [
+        {
+          "label": "settings.piml, before",
+          "lang": "piml",
+          "text": "# fez settings\n(editor)\n  (fontSize) 14 # px\n  (fontFamily) JetBrains Mono\n\n  (rulers)\n    > 80\n    > 120\n(theme) studio-fluent\n(notes)\n  first line\n  second line",
+          "marks": { "3": "chg", "6": "del", "7": "del", "8": "del" }
+        },
+        {
+          "label": "settings.piml, after",
+          "lang": "piml",
+          "text": "# fez settings\n(editor)\n  (fontSize) 16 # px\n  (fontFamily) JetBrains Mono\n\n(theme) studio-fluent\n(notes)\n  first line\n  second line\n(version) 2",
+          "marks": { "3": "chg", "10": "add" }
+        }
+      ],
+      "legend": [
+        { "mark": "chg", "label": "rewritten" },
+        { "mark": "del", "label": "removed" },
+        { "mark": "add", "label": "appended" }
+      ]
+    }
+  ],
+  "conformance": {
+    "label": "conformance",
+    "title": "What it targets, what it is held to.",
+    "items": [
+      {
+        "key": "spec",
+        "value": "v1.2.0",
+        "detail": "The PIML specification version this library implements, also exposed as Piml.SpecVersion."
+      },
+      {
+        "key": "targets",
+        "list": ["net10.0", "netstandard2.0"],
+        "detail": "Two target frameworks in one package."
+      },
+      {
+        "key": "dependencies",
+        "value": "nil",
+        "detail": "None. In PIML, nil is also how an empty list is written."
+      },
+      {
+        "key": "compliance",
+        "value": "every case",
+        "detail": "ComplianceTests.cs runs every parse, error and round-trip case in the shared piml/tests/compliance.json."
+      }
+    ]
+  },
+  "links": [
+    {
+      "id": "nuget",
+      "label": "Piml on NuGet",
+      "detail": "dotnet add package Piml",
+      "href": "https://www.nuget.org/packages/Piml"
+    },
+    {
+      "id": "repo",
+      "label": "Source on GitHub",
+      "detail": "fezcode/piml.net, MIT",
+      "href": "https://github.com/fezcode/piml.net"
+    },
+    {
+      "id": "spec",
+      "label": "The PIML spec",
+      "detail": "The format itself, on this site",
+      "to": "/projects/piml"
+    }
+  ]
+}

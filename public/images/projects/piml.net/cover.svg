@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="piml.net">
+  <defs>
+    <pattern id="guides" width="40" height="800" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1.5" height="800" fill="#512BD4" opacity="0.09"/>
+    </pattern>
+  </defs>
+
+  <!-- paper -->
+  <rect width="1200" height="800" fill="#F5F2E9"/>
+  <rect width="1200" height="800" fill="url(#guides)"/>
+
+  <!-- sheet header -->
+  <rect x="64" y="96" width="1072" height="3" fill="#15101F"/>
+  <text x="64" y="76" font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace" font-size="24" font-style="italic" font-weight="600" fill="#55506A"># Parenthesis Intended Markup Language, for .NET</text>
+  <text x="1136" y="76" text-anchor="end" font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace" font-size="24" font-weight="700" fill="#512BD4">(spec) v1.2.0</text>
+
+  <!-- wordmark, set as a PIML line: a key and its value -->
+  <text x="52" y="408" font-family="'Arial Narrow', 'Helvetica Neue', Arial, sans-serif" font-size="330" font-weight="900" letter-spacing="-8" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#512BD4">(piml)</text>
+  <text x="772" y="408" font-family="'Arial Narrow', 'Helvetica Neue', Arial, sans-serif" font-size="330" font-weight="900" letter-spacing="-8" textLength="330" lengthAdjust="spacingAndGlyphs" fill="#15101F">.net</text>
+  <rect x="1112" y="182" width="24" height="226" fill="#FF4B14"/>
+
+  <!-- the two languages, side by side -->
+  <rect x="0" y="488" width="1200" height="312" fill="#512BD4"/>
+  <rect x="0" y="488" width="1200" height="5" fill="#15101F"/>
+
+  <g font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace" font-size="30" font-weight="700">
+    <text x="64" y="556" fill="#FFFFFF" opacity="0.75" font-size="20" letter-spacing="3">PIML</text>
+    <text x="64" y="612" fill="#FFFFFF">(siteName) <tspan font-weight="400">My Awesome Site</tspan></text>
+    <text x="64" y="660" fill="#FFFFFF">(port) <tspan font-weight="400">8080</tspan></text>
+    <text x="64" y="708" fill="#FFFFFF">(features)</text>
+    <text x="98" y="756" fill="#FFFFFF">&gt; <tspan font-weight="400">auth</tspan></text>
+
+    <rect x="566" y="528" width="6" height="240" fill="#FF4B14"/>
+
+    <text x="612" y="556" fill="#FFFFFF" opacity="0.75" font-size="20" letter-spacing="3">C#</text>
+    <text x="612" y="612" fill="#FFFFFF"><tspan font-weight="400">string</tspan> SiteName</text>
+    <text x="612" y="660" fill="#FFFFFF"><tspan font-weight="400">int</tspan> Port</text>
+    <text x="612" y="708" fill="#FFFFFF"><tspan font-weight="400">string[]</tspan> Features</text>
+    <text x="612" y="756" fill="#FFFFFF" font-weight="400">Piml.Serialize(cfg);</text>
+  </g>
+</svg>

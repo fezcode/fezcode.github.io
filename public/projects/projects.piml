@@ -708,6 +708,30 @@
     (image) /images/projects/xboard/cover.svg
 
   > (project)
+    (slug) piml.net
+    (tags)
+      > data-format
+      > serialization
+      > parser
+      > markup
+      > open-source
+    (title) piml.net
+    (style) piml-net
+    (size) 1
+    (repo_link) https://github.com/fezcode/piml.net
+    (demo_link) https://www.nuget.org/packages/Piml
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > C#
+      > .NET 10
+      > .NET Standard 2.0
+      > NuGet
+    (shortDescription) The official .NET implementation of PIML (Parenthesis Intended Markup Language): a parser, a canonical writer, a typed serializer and lossless document editing.
+    (date) 2026-12-13
+    (image) /images/projects/piml.net/cover.svg
+
+  > (project)
     (slug) go-piml
     (tags)
       > data-format
