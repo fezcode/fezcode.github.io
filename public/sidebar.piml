@@ -134,8 +134,8 @@
         (to) /design
         (icon) PaletteIcon
       > (item)
-        (label) Daylight UI
-        (url) https://fezcode.com/daylight-ui/
+        (label) Sunroom
+        (url) https://fezcode.com/sunroom/
         (icon) SunIcon
         (external) true
 
