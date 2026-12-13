@@ -1,0 +1,257 @@
+/* Whiteboard, Studio (Daylight) style. Tokens from Studio.css. */
+
+.wb-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wb-toolbar {
+  position: sticky;
+  top: 16px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border-radius: 22px;
+  background: #ffffffeb;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 16px 36px -26px #16130f40;
+}
+
+.wb-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--std-rule);
+  margin: 0 2px;
+}
+
+.wb-tool-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--std-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 100ms ease;
+}
+
+.wb-tool-btn:hover:not(:disabled) {
+  background: var(--std-sunken);
+  color: var(--std-fg);
+}
+
+.wb-tool-btn[aria-pressed='true'] {
+  background: var(--std-fg);
+  color: #ffffff;
+}
+
+.wb-tool-btn.is-accent[aria-pressed='true'] {
+  background: var(--std-accent);
+  color: #ffffff;
+}
+
+.wb-tool-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* — Daylight color swatches — */
+.wb-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+}
+
+.wb-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f22;
+  transition:
+    transform 130ms ease,
+    box-shadow 130ms ease;
+}
+
+.wb-swatch:hover {
+  transform: scale(1.12);
+}
+
+.wb-swatch[aria-pressed='true'] {
+  transform: scale(1.16);
+  border-color: #ffffff;
+  box-shadow:
+    0 0 0 2px var(--std-fg),
+    0 3px 8px #16130f26;
+}
+
+.wb-color-custom {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px dashed #16130f44;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: conic-gradient(
+    #c96442,
+    #e3b65b,
+    #3f7a5c,
+    #365c97,
+    #77518b,
+    #c96442
+  );
+}
+
+.wb-color-custom input {
+  position: absolute;
+  inset: -6px;
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* — brush size controls — */
+.wb-size-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+}
+
+.wb-size-preview {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.wb-size-dot {
+  border-radius: 50%;
+  background: var(--std-fg);
+  transition:
+    width 120ms ease,
+    height 120ms ease,
+    background 120ms ease;
+}
+
+.wb-size-slider {
+  width: 84px;
+  accent-color: var(--std-fg);
+  cursor: pointer;
+}
+
+.wb-size-num {
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-muted);
+  min-width: 24px;
+  text-align: right;
+}
+
+/* — canvas surface + paper patterns — */
+.wb-canvas-card {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px #16130f16,
+    0 20px 50px -36px #16130f33;
+}
+
+.wb-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(460px, 64vh, 660px);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  background-color: #ffffff;
+}
+
+.wb-canvas-wrap.is-dots {
+  background-color: #fffefb;
+  background-image: radial-gradient(#16130f26 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+.wb-canvas-wrap.is-grid {
+  background-color: #fffefb;
+  background-image:
+    linear-gradient(to right, #16130f12 1px, transparent 1px),
+    linear-gradient(to bottom, #16130f12 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.wb-canvas-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wb-canvas-preview {
+  pointer-events: none;
+}
+
+/* — status strip — */
+.wb-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 6px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+.wb-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .wb-toolbar {
+    position: static;
+  }
+  .wb-divider {
+    display: none;
+  }
+}
