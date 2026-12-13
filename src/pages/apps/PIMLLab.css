@@ -1,0 +1,163 @@
+/* App-specific layout extensions for PIML Lab (Studio Daylight) */
+
+.plab-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.plab-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.plab-workspace {
+  margin-top: 16px;
+}
+
+.plab-panel {
+  min-height: 540px;
+}
+
+.plab-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.plab-textarea {
+  flex: 1 1 auto;
+  min-height: 390px;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.plab-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+/* Recessed ink canvas inside the Daylight card so existing Fezcodex dark cards
+   (ProjectCard, LogCard, PostTile, RoadmapCard) render with accurate contrast. */
+.plab-preview-canvas {
+  flex: 1 1 auto;
+  min-height: 390px;
+  border-radius: 18px;
+  background: var(--std-fg);
+  padding: clamp(20px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  box-shadow: inset 0 0 0 1px #16130f22;
+}
+
+.plab-preview-slot {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.plab-preview-slot.is-project {
+  max-width: 600px;
+}
+
+.plab-preview-slot.is-log {
+  max-width: 340px;
+}
+
+.plab-preview-slot.is-post {
+  max-width: 380px;
+}
+
+.plab-preview-slot.is-roadmap {
+  max-width: 420px;
+}
+
+.plab-json-view {
+  flex: 1 1 auto;
+  min-height: 390px;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  overflow: auto;
+  white-space: pre;
+  box-shadow: inset 0 0 0 1px #16130f10;
+}
+
+.plab-error-box {
+  flex: 1 1 auto;
+  min-height: 390px;
+  border-radius: 18px;
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: inset 0 0 0 1px #c9644233;
+}
+
+.plab-error-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.plab-error-msg {
+  margin: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.plab-error-hint {
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  color: #6f331d;
+}
+
+.plab-empty-box {
+  flex: 1 1 auto;
+  min-height: 390px;
+  border-radius: 18px;
+  background: var(--std-sunken);
+  color: var(--std-muted);
+  padding: 28px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.9375rem;
+}
+
+.plab-note-bar {
+  margin-top: 16px;
+}
+
+.plab-note-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+  line-height: 1.55;
+}
