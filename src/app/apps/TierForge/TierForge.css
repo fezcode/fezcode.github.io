@@ -1,0 +1,452 @@
+/* Tier Forge, Studio (Daylight) style. Tokens from Studio.css. */
+
+.tf-root {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* — toolbar — */
+.tf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  background: var(--std-panel);
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.tf-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* — chart container (captured by html2canvas) — */
+.tf-board-wrap {
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--std-panel);
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 20px 44px -34px #16130f33;
+}
+
+.tf-board-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: #faf9f6;
+  border-bottom: 1px solid var(--std-rule);
+}
+
+.tf-title-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--std-fg);
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  padding: 2px 4px;
+  border-radius: 8px;
+}
+
+.tf-title-input::placeholder {
+  color: #a69e94;
+}
+
+.tf-title-input:focus {
+  outline: none;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--std-fg);
+}
+
+.tf-board-meta {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  white-space: nowrap;
+}
+
+/* — tier row — */
+.tf-row {
+  display: flex;
+  min-height: 104px;
+  border-bottom: 1px solid var(--std-rule);
+  background: var(--std-panel);
+  transition: background 150ms ease;
+}
+
+.tf-row:last-of-type {
+  border-bottom: 0;
+}
+
+.tf-row-badge {
+  position: relative;
+  width: 118px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10px;
+  border-right: 1px solid #16130f12;
+  user-select: none;
+  overflow: hidden;
+}
+
+.tf-row-label {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  word-break: break-word;
+  cursor: pointer;
+}
+
+.tf-row-actions {
+  position: absolute;
+  inset: 0;
+  background: rgba(22, 19, 15, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tf-row-badge:hover .tf-row-actions,
+.tf-row-badge:focus-within .tf-row-actions {
+  opacity: 1;
+}
+
+.tf-row-action-pair {
+  display: flex;
+  gap: 6px;
+}
+
+.tf-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background 130ms ease,
+    transform 100ms ease;
+}
+
+.tf-icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.tf-icon-btn.is-danger:hover:not(:disabled) {
+  background: var(--std-terra);
+}
+
+.tf-icon-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* — row drop zone — */
+.tf-dropzone {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px;
+  transition:
+    background 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.tf-dropzone.is-over {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--std-accent);
+}
+
+.tf-drop-empty {
+  width: 100%;
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8125rem;
+  color: #b4aba0;
+  pointer-events: none;
+}
+
+/* — draggable card — */
+.tf-item {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--std-sunken);
+  box-shadow:
+    inset 0 0 0 1px #16130f16,
+    0 4px 12px -8px #16130f44;
+  cursor: grab;
+  flex-shrink: 0;
+  transition:
+    transform 130ms ease,
+    box-shadow 130ms ease;
+}
+
+.tf-item:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1.5px var(--std-accent),
+    0 10px 20px -14px #16130f55;
+}
+
+.tf-item:active {
+  cursor: grabbing;
+  transform: scale(0.97);
+}
+
+.tf-item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.tf-item-text-wrap {
+  width: 100%;
+  height: 100%;
+  padding: 7px;
+  display: grid;
+  place-items: center;
+  background: #faf9f6;
+  color: var(--std-fg);
+  text-align: center;
+  overflow: hidden;
+}
+
+.tf-item-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.tf-item-delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(22, 19, 15, 0.78);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 130ms ease,
+    background 130ms ease;
+}
+
+.tf-item:hover .tf-item-delete,
+.tf-item:focus-within .tf-item-delete {
+  opacity: 1;
+}
+
+.tf-item-delete:hover {
+  background: var(--std-terra);
+}
+
+/* — export footer — */
+.tf-board-footer {
+  padding: 9px 18px;
+  background: #faf9f6;
+  border-top: 1px solid var(--std-rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+/* — unranked pool — */
+.tf-pool-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tf-text-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+  max-width: 400px;
+}
+
+.tf-pool-drop {
+  min-height: 132px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--std-sunken);
+  border: 1.5px dashed #16130f22;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.tf-pool-drop.is-over {
+  background: var(--std-accent-soft);
+  border-color: var(--std-accent);
+}
+
+.tf-pool-empty {
+  width: 100%;
+  min-height: 98px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--std-muted);
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+/* — Daylight modal & dialog — */
+.tf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(22, 19, 15, 0.42);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.tf-modal {
+  width: 100%;
+  max-width: 430px;
+  border-radius: 26px;
+  background: var(--std-panel);
+  color: var(--std-fg);
+  padding: 24px;
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 28px 60px -24px #16130f55;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tf-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tf-modal-head h2 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.tf-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tf-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.tf-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tf-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f22;
+  transition: transform 120ms ease;
+}
+
+.tf-swatch:hover {
+  transform: scale(1.08);
+}
+
+.tf-swatch[aria-pressed='true'] {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--std-fg);
+}
+
+.tf-color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tf-color-input {
+  width: 42px;
+  height: 38px;
+  border: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .tf-row-badge {
+    width: 84px;
+  }
+  .tf-row-label {
+    font-size: 1.35rem;
+  }
+  .tf-item {
+    width: 72px;
+    height: 72px;
+  }
+}

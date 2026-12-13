@@ -6,37 +6,82 @@ import {
   FloppyDiskIcon,
   DownloadSimpleIcon,
   EraserIcon,
-  InfoIcon,
+  CheckCircleIcon,
+  ArrowUpIcon,
+  ArrowDownIcon,
+  PencilSimpleIcon,
+  TrashIcon,
+  UploadSimpleIcon,
+  XIcon,
+  SparkleIcon,
 } from '@phosphor-icons/react';
 import html2canvas from 'html2canvas';
-import TierRow from './components/TierRow';
-import ItemPool from './components/ItemPool';
 import { useToast } from '../../../hooks/useToast';
-import BrutalistDialog from '../../../components/BrutalistDialog';
+import './TierForge.css';
 
 const DEFAULT_TIERS = [
-  { id: 't1', label: 'S', color: '#ff7f7f', items: [] },
-  { id: 't2', label: 'A', color: '#ffbf7f', items: [] },
-  { id: 't3', label: 'B', color: '#ffdf7f', items: [] },
-  { id: 't4', label: 'C', color: '#ffff7f', items: [] },
-  { id: 't5', label: 'D', color: '#bfff7f', items: [] },
+  { id: 't1', label: 'S', color: '#e87d67', items: [] },
+  { id: 't2', label: 'A', color: '#f0ae6b', items: [] },
+  { id: 't3', label: 'B', color: '#ebd075', items: [] },
+  { id: 't4', label: 'C', color: '#9bc99b', items: [] },
+  { id: 't5', label: 'D', color: '#9bb7d4', items: [] },
+];
+
+const TIER_SWATCHES = [
+  '#e87d67',
+  '#f0ae6b',
+  '#ebd075',
+  '#9bc99b',
+  '#9bb7d4',
+  '#c5a3d6',
+  '#c96442',
+  '#3f7a5c',
+  '#365c97',
+  '#77518b',
+  '#d8d3c9',
+  '#16130f',
+];
+
+const SAMPLE_ITEMS = [
+  'Pour-over',
+  'Espresso',
+  'Matcha',
+  'Cold brew',
+  'Chai latte',
+  'Earl Grey',
 ];
 
 const LOCAL_STORAGE_KEY = 'fezcodex_tier_forge_data';
 
+function getContrastInk(hex) {
+  if (!hex || !hex.startsWith('#') || hex.length !== 7) return '#16130f';
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.52 ? '#16130f' : '#ffffff';
+}
+
 const TierForge = () => {
+  const [boardTitle, setBoardTitle] = useState('My Tier List');
   const [tiers, setTiers] = useState(DEFAULT_TIERS);
   const [poolItems, setPoolItems] = useState([]);
   const [dragData, setDragData] = useState(null);
+  const [dragOverTarget, setDragOverTarget] = useState(null);
   const [hasSavedData, setHasSavedData] = useState(false);
+  const [textInput, setTextInput] = useState('');
+  const [editingTier, setEditingTier] = useState(null);
   const [confirmation, setConfirmation] = useState({
     isOpen: false,
     title: '',
     message: '',
     confirmText: '',
+    tone: 'main',
     onConfirm: () => {},
   });
+
   const chartRef = useRef(null);
+  const fileInputRef = useRef(null);
   const { addToast } = useToast();
 
   useEffect(() => {
@@ -46,87 +91,134 @@ const TierForge = () => {
     }
   }, []);
 
+  // Close open modals with Escape
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (editingTier) setEditingTier(null);
+      if (confirmation.isOpen) {
+        setConfirmation((prev) => ({ ...prev, isOpen: false }));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editingTier, confirmation.isOpen]);
+
   const handleDragStart = (e, itemId, sourceId) => {
     setDragData({ itemId, sourceId });
-    // Required for Firefox
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', JSON.stringify({ itemId, sourceId }));
   };
 
-  const handleDragOver = (e) => {
+  const handleDragOver = (e, targetId) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
+    if (dragOverTarget !== targetId) {
+      setDragOverTarget(targetId);
+    }
+  };
+
+  const handleDragLeave = (e, targetId) => {
+    if (!e.currentTarget.contains(e.relatedTarget) && dragOverTarget === targetId) {
+      setDragOverTarget(null);
+    }
+  };
+
+  const readImageFiles = (fileList) => {
+    const files = Array.from(fileList).filter((f) =>
+      f.type.startsWith('image/'),
+    );
+    if (files.length === 0) return;
+
+    const loaded = [];
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        loaded.push({
+          id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+          type: 'image',
+          content: event.target.result,
+          name: file.name,
+        });
+        if (loaded.length === files.length) {
+          setPoolItems((prev) => [...prev, ...loaded]);
+          addToast({
+            title: 'Images added',
+            message: `${loaded.length} ${loaded.length === 1 ? 'image' : 'images'} added to unranked pool.`,
+          });
+        }
+      };
+      reader.readAsDataURL(file);
+    });
   };
 
   const handleDrop = (e, targetId) => {
     e.preventDefault();
+    setDragOverTarget(null);
+
+    // Allow dropping external image files straight onto the pool
+    if (
+      targetId === 'pool' &&
+      e.dataTransfer.files &&
+      e.dataTransfer.files.length > 0
+    ) {
+      readImageFiles(e.dataTransfer.files);
+      return;
+    }
 
     let data;
     try {
-      // Fallback for data if state isn't reliable (rare but possible in some DnD scenarios)
       const rawData = e.dataTransfer.getData('text/plain');
-      if (!rawData) return;
-
+      if (!rawData && !dragData) return;
       data = dragData || JSON.parse(rawData);
-    } catch (error) {
-      // Ignored, likely external drag
+    } catch {
       addToast({
-        title: 'Invalid Drop',
-        message: 'Only Tier Forge items can be dropped here.',
+        title: 'Invalid drop',
+        message: 'Only Tier Forge items or images can be dropped here.',
         type: 'error',
       });
       return;
     }
 
     if (!data || !data.itemId || !data.sourceId) {
-      addToast({
-        title: 'Invalid Drop',
-        message: 'Unknown item format.',
-        type: 'error',
-      });
       return;
     }
 
     const { itemId, sourceId } = data;
+    if (sourceId === targetId) {
+      setDragData(null);
+      return;
+    }
 
-    if (sourceId === targetId) return; // Dropped in same place (for now, no reorder within same container logic implemented)
-
-    // Find Item
     let item;
     if (sourceId === 'pool') {
       item = poolItems.find((i) => i.id === itemId);
     } else {
       const sourceTier = tiers.find((t) => t.id === sourceId);
-      item = sourceTier.items.find((i) => i.id === itemId);
+      item = sourceTier?.items.find((i) => i.id === itemId);
     }
 
     if (!item) return;
 
-    // Remove from Source
     if (sourceId === 'pool') {
       setPoolItems((prev) => prev.filter((i) => i.id !== itemId));
     } else {
       setTiers((prev) =>
-        prev.map((t) => {
-          if (t.id === sourceId) {
-            return { ...t, items: t.items.filter((i) => i.id !== itemId) };
-          }
-          return t;
-        }),
+        prev.map((t) =>
+          t.id === sourceId
+            ? { ...t, items: t.items.filter((i) => i.id !== itemId) }
+            : t,
+        ),
       );
     }
 
-    // Add to Target
     if (targetId === 'pool') {
       setPoolItems((prev) => [...prev, item]);
     } else {
       setTiers((prev) =>
-        prev.map((t) => {
-          if (t.id === targetId) {
-            return { ...t, items: [...t.items, item] };
-          }
-          return t;
-        }),
+        prev.map((t) =>
+          t.id === targetId ? { ...t, items: [...t.items, item] } : t,
+        ),
       );
     }
 
@@ -134,43 +226,52 @@ const TierForge = () => {
   };
 
   const addTier = () => {
+    const nextColor =
+      TIER_SWATCHES[tiers.length % TIER_SWATCHES.length] || '#d8d3c9';
     const newTier = {
       id: `t-${Date.now()}`,
       label: 'NEW',
-      color: '#cccccc',
+      color: nextColor,
       items: [],
     };
-    setTiers([...tiers, newTier]);
+    setTiers((prev) => [...prev, newTier]);
   };
 
-  const updateTier = (id, updates) => {
-    setTiers(tiers.map((t) => (t.id === id ? { ...t, ...updates } : t)));
+  const saveTierEdit = (e) => {
+    e.preventDefault();
+    if (!editingTier) return;
+    const cleanLabel = editingTier.label.trim() || 'TIER';
+    setTiers((prev) =>
+      prev.map((t) =>
+        t.id === editingTier.id
+          ? { ...t, label: cleanLabel, color: editingTier.color }
+          : t,
+      ),
+    );
+    setEditingTier(null);
   };
 
   const deleteTier = (id) => {
     const tierToDelete = tiers.find((t) => t.id === id);
-    // Return items to pool
-    setPoolItems((prev) => [...prev, ...tierToDelete.items]);
-    setTiers(tiers.filter((t) => t.id !== id));
+    if (!tierToDelete) return;
+    if (tierToDelete.items.length > 0) {
+      setPoolItems((prev) => [...prev, ...tierToDelete.items]);
+    }
+    setTiers((prev) => prev.filter((t) => t.id !== id));
   };
 
   const moveTier = (id, direction) => {
-    const index = tiers.findIndex((t) => t.id === id);
-    if (index < 0) return;
-
-    const newTiers = [...tiers];
-    if (direction === 'up' && index > 0) {
-      [newTiers[index], newTiers[index - 1]] = [
-        newTiers[index - 1],
-        newTiers[index],
-      ];
-    } else if (direction === 'down' && index < newTiers.length - 1) {
-      [newTiers[index], newTiers[index + 1]] = [
-        newTiers[index + 1],
-        newTiers[index],
-      ];
-    }
-    setTiers(newTiers);
+    setTiers((prev) => {
+      const index = prev.findIndex((t) => t.id === id);
+      if (index < 0) return prev;
+      const next = [...prev];
+      if (direction === 'up' && index > 0) {
+        [next[index], next[index - 1]] = [next[index - 1], next[index]];
+      } else if (direction === 'down' && index < next.length - 1) {
+        [next[index], next[index + 1]] = [next[index + 1], next[index]];
+      }
+      return next;
+    });
   };
 
   const deleteItem = (itemId, sourceId) => {
@@ -178,31 +279,78 @@ const TierForge = () => {
       setPoolItems((prev) => prev.filter((i) => i.id !== itemId));
     } else {
       setTiers((prev) =>
-        prev.map((t) => {
-          if (t.id === sourceId) {
-            return { ...t, items: t.items.filter((i) => i.id !== itemId) };
-          }
-          return t;
-        }),
+        prev.map((t) =>
+          t.id === sourceId
+            ? { ...t, items: t.items.filter((i) => i.id !== itemId) }
+            : t,
+        ),
       );
     }
   };
 
+  const handleFileChange = (e) => {
+    if (e.target.files?.length) {
+      readImageFiles(e.target.files);
+    }
+    e.target.value = null;
+  };
+
+  const handleTextAdd = (e) => {
+    if (e) e.preventDefault();
+    if (!textInput.trim()) return;
+
+    const parts = textInput
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return;
+
+    const created = parts.map((text, idx) => ({
+      id: `txt-${Date.now()}-${idx}`,
+      type: 'text',
+      content: text,
+    }));
+
+    setPoolItems((prev) => [...prev, ...created]);
+    setTextInput('');
+    addToast({
+      title: 'Items added',
+      message: `${created.length} text ${created.length === 1 ? 'card' : 'cards'} added to pool.`,
+      duration: 2000,
+    });
+  };
+
+  const loadStarterPack = () => {
+    const starter = SAMPLE_ITEMS.map((label, idx) => ({
+      id: `sample-${Date.now()}-${idx}`,
+      type: 'text',
+      content: label,
+    }));
+    setPoolItems((prev) => [...prev, ...starter]);
+    addToast({
+      title: 'Starter items loaded',
+      message: 'Drag cards into any tier row to rank them.',
+      duration: 2200,
+    });
+  };
+
   const closeConfirmation = () => {
-    setConfirmation({ ...confirmation, isOpen: false });
+    setConfirmation((prev) => ({ ...prev, isOpen: false }));
   };
 
   const handleReset = () => {
     setConfirmation({
       isOpen: true,
-      title: 'RESET_PROTOCOL',
-      message: 'Reset all tiers? Current items will be returned to the pool.',
-      confirmText: 'EXECUTE_RESET',
+      title: 'Reset tier board?',
+      message:
+        'All ranked items will return to the unranked pool and rows will reset to S through D.',
+      confirmText: 'Reset board',
+      tone: 'main',
       onConfirm: () => {
         const allItems = tiers.flatMap((t) => t.items);
         setPoolItems((prev) => [...prev, ...allItems]);
         setTiers(DEFAULT_TIERS.map((t) => ({ ...t, items: [] })));
-        addToast({ title: 'Reset', message: 'Board reset to defaults.' });
+        addToast({ title: 'Board reset', message: 'Items returned to pool.' });
         closeConfirmation();
       },
     });
@@ -211,16 +359,17 @@ const TierForge = () => {
   const handleClear = () => {
     setConfirmation({
       isOpen: true,
-      title: 'CLEAR_DATA',
+      title: 'Clear all items?',
       message:
-        'WARNING: This will permanently remove ALL items from the board and pool.',
-      confirmText: 'PURGE_ALL',
+        'This removes every card from the board and pool, and clears any saved browser draft.',
+      confirmText: 'Clear everything',
+      tone: 'terra',
       onConfirm: () => {
         setPoolItems([]);
         setTiers(DEFAULT_TIERS.map((t) => ({ ...t, items: [] })));
         localStorage.removeItem(LOCAL_STORAGE_KEY);
         setHasSavedData(false);
-        addToast({ title: 'Cleared', message: 'All data purged.' });
+        addToast({ title: 'Cleared', message: 'All items removed.' });
         closeConfirmation();
       },
     });
@@ -228,15 +377,18 @@ const TierForge = () => {
 
   const handleSaveToLocal = () => {
     try {
-      const data = { tiers, poolItems, timestamp: Date.now() };
+      const data = { boardTitle, tiers, poolItems, timestamp: Date.now() };
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
       setHasSavedData(true);
-      addToast({ title: 'Saved', message: 'Layout saved to local storage.' });
+      addToast({
+        title: 'Saved locally',
+        message: 'Your tier list is stored in this browser.',
+      });
     } catch (error) {
       console.error('Save failed:', error);
       addToast({
-        title: 'Error',
-        message: 'Failed to save data.',
+        title: 'Save failed',
+        message: 'Could not save data (browser storage may be full).',
         type: 'error',
       });
     }
@@ -247,31 +399,33 @@ const TierForge = () => {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (!saved) {
         addToast({
-          title: 'No Data',
-          message: 'No saved layout found.',
+          title: 'Nothing saved yet',
+          message: 'Save a tier list first to reload it later.',
           type: 'info',
         });
         return;
       }
-      const { tiers: savedTiers, poolItems: savedPool } = JSON.parse(saved);
+      const parsed = JSON.parse(saved);
 
       setConfirmation({
         isOpen: true,
-        title: 'LOAD_PROTOCOL',
-        message: 'Load saved layout? Current unsaved changes will be lost.',
-        confirmText: 'LOAD_DATA',
+        title: 'Load saved tier list?',
+        message: 'Your current unsaved changes will be replaced.',
+        confirmText: 'Load saved',
+        tone: 'sage',
         onConfirm: () => {
-          setTiers(savedTiers || DEFAULT_TIERS);
-          setPoolItems(savedPool || []);
-          addToast({ title: 'Loaded', message: 'Layout loaded successfully.' });
+          if (parsed.boardTitle) setBoardTitle(parsed.boardTitle);
+          setTiers(parsed.tiers || DEFAULT_TIERS);
+          setPoolItems(parsed.poolItems || []);
+          addToast({ title: 'Loaded', message: 'Saved tier list restored.' });
           closeConfirmation();
         },
       });
     } catch (error) {
       console.error('Load failed:', error);
       addToast({
-        title: 'Error',
-        message: 'Failed to load data.',
+        title: 'Load failed',
+        message: 'Saved data could not be read.',
         type: 'error',
       });
     }
@@ -282,34 +436,35 @@ const TierForge = () => {
 
     try {
       addToast({
-        title: 'Processing',
-        message: 'Generating image artifact...',
+        title: 'Exporting PNG',
+        message: 'Rendering your tier list...',
+        duration: 1800,
       });
+
       const canvas = await html2canvas(chartRef.current, {
-        backgroundColor: '#050505',
+        backgroundColor: '#faf9f6',
         useCORS: true,
         allowTaint: true,
-        scale: 2, // Higher quality
+        scale: 2,
         scrollX: 0,
-        scrollY: -window.scrollY, // Fix for scrolled content
-        onclone: (document) => {
-          // Ensure the cloned chart has correct overflow to capture everything
-          const chart = document.getElementById('tier-forge-chart');
+        scrollY: -window.scrollY,
+        onclone: (doc) => {
+          const chart = doc.getElementById('tier-forge-chart');
           if (chart) {
             chart.style.overflow = 'visible';
             chart.style.height = 'auto';
           }
-
-          // Fix vertical alignment for text in capture (html2canvas often renders text lower)
-          const labels = document.querySelectorAll('.tier-label-text');
-          labels.forEach((label) => {
-            label.style.transform = 'translateY(-10px)'; // Nudge text up
-          });
-
-          const items = document.querySelectorAll('.item-text-content');
-          items.forEach((item) => {
-            item.style.transform = 'translateY(-4px)';
-          });
+          // Replace the title input with plain heading text for clean rendering
+          const titleInput = doc.querySelector('.tf-title-input');
+          if (titleInput) {
+            const heading = doc.createElement('div');
+            heading.textContent = titleInput.value || 'Tier List';
+            heading.style.fontFamily = "'Studio Display', system-ui, sans-serif";
+            heading.style.fontSize = '1.45rem';
+            heading.style.fontWeight = '700';
+            heading.style.color = '#16130f';
+            titleInput.replaceWith(heading);
+          }
         },
       });
 
@@ -317,138 +472,486 @@ const TierForge = () => {
       link.download = `tier-forge-${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
-      addToast({ title: 'Success', message: 'Artifact captured.' });
+      addToast({ title: 'PNG downloaded', message: 'Tier list saved to device.' });
     } catch (err) {
       console.error(err);
       addToast({
-        title: 'Error',
-        message: 'Failed to capture artifact.',
+        title: 'Export failed',
+        message: 'Could not capture the tier list image.',
         type: 'error',
       });
     }
   };
 
-  const handleAddItemsToPool = (newItems) => {
-    setPoolItems((prev) => [...prev, ...newItems]);
-    addToast({
-      title: 'Uploaded',
-      message: `${newItems.length} assets added to pool.`,
-    });
-  };
+  const rankedCount = tiers.reduce((sum, t) => sum + t.items.length, 0);
+  const totalCount = rankedCount + poolItems.length;
 
   return (
-    <div className="space-y-8 font-mono">
-      {/* Controls Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 border border-white/10 bg-white/[0.02] rounded-sm">
-        <div className="flex gap-2">
-          <button
-            onClick={addTier}
-            className="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-black border border-emerald-500/20 rounded-sm transition-all text-xs font-bold uppercase tracking-widest"
-          >
-            <PlusIcon weight="bold" />
-            Add Tier
+    <div className="tf-root">
+      {/* Studio Action Bar */}
+      <div className="tf-toolbar">
+        <div className="tf-toolbar-group">
+          <button type="button" className="sapp-btn-sage" onClick={addTier}>
+            <PlusIcon weight="bold" size={16} aria-hidden="true" />
+            Add tier
           </button>
-          <button
-            onClick={handleReset}
-            className="flex items-center gap-2 px-4 py-2 bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/10 rounded-sm transition-all text-xs font-bold uppercase tracking-widest"
-          >
-            <ArrowCounterClockwiseIcon weight="bold" />
+          <button type="button" className="sapp-btn-soft" onClick={handleReset}>
+            <ArrowCounterClockwiseIcon
+              weight="bold"
+              size={15}
+              aria-hidden="true"
+            />
             Reset
           </button>
-          <button
-            onClick={handleClear}
-            className="flex items-center gap-2 px-4 py-2 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 rounded-sm transition-all text-xs font-bold uppercase tracking-widest"
-          >
-            <EraserIcon weight="bold" />
-            Clear
+          <button type="button" className="sapp-btn-soft" onClick={handleClear}>
+            <EraserIcon weight="bold" size={15} aria-hidden="true" />
+            Clear all
           </button>
         </div>
 
-        <div className="flex gap-2 items-center">
+        <div className="tf-toolbar-group">
           <button
+            type="button"
+            className="sapp-btn-soft"
             onClick={handleSaveToLocal}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white border border-blue-500/20 rounded-sm transition-all text-xs font-bold uppercase tracking-widest"
-            title="Save to Browser Storage"
+            title="Save tier list to browser storage"
           >
-            <FloppyDiskIcon weight="bold" />
+            <FloppyDiskIcon weight="bold" size={15} aria-hidden="true" />
             Save
           </button>
           <button
+            type="button"
+            className="sapp-btn-soft"
             onClick={handleLoadFromLocal}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-500/10 text-purple-400 hover:bg-purple-500 hover:text-white border border-purple-500/20 rounded-sm transition-all text-xs font-bold uppercase tracking-widest"
-            title="Load from Browser Storage"
+            title="Load saved tier list"
           >
-            <DownloadSimpleIcon weight="bold" />
+            <DownloadSimpleIcon weight="bold" size={15} aria-hidden="true" />
             Load
           </button>
           {hasSavedData && (
-            <div className="flex items-center gap-2 px-3 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-sm animate-pulse">
-              <InfoIcon weight="fill" className="text-emerald-500" size={12} />
-              <span className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest leading-none">
-                Saved Data Exists
+            <span className="sapp-chip sapp-chip-sage">
+              <CheckCircleIcon weight="fill" size={14} aria-hidden="true" />
+              Saved draft
+            </span>
+          )}
+          <button type="button" className="sapp-btn-main" onClick={handleExport}>
+            <CameraIcon weight="fill" size={17} aria-hidden="true" />
+            Export PNG
+          </button>
+        </div>
+      </div>
+
+      {/* Main Tier Board */}
+      <div ref={chartRef} id="tier-forge-chart" className="tf-board-wrap">
+        <div className="tf-board-header">
+          <input
+            type="text"
+            value={boardTitle}
+            onChange={(e) => setBoardTitle(e.target.value)}
+            placeholder="Name your tier list..."
+            className="tf-title-input"
+            aria-label="Tier list title"
+          />
+          <span className="tf-board-meta">
+            {rankedCount} ranked · {tiers.length} tiers
+          </span>
+        </div>
+
+        {tiers.map((tier, index) => {
+          const inkColor = getContrastInk(tier.color);
+          const isOver = dragOverTarget === tier.id;
+          return (
+            <div key={tier.id} className="tf-row">
+              <div
+                className="tf-row-badge"
+                style={{ backgroundColor: tier.color, color: inkColor }}
+              >
+                <span
+                  className="tf-row-label"
+                  onDoubleClick={() =>
+                    setEditingTier({
+                      id: tier.id,
+                      label: tier.label,
+                      color: tier.color,
+                    })
+                  }
+                  title="Double-click to edit tier"
+                >
+                  {tier.label}
+                </span>
+
+                <div className="tf-row-actions" data-html2canvas-ignore="true">
+                  <div className="tf-row-action-pair">
+                    <button
+                      type="button"
+                      className="tf-icon-btn"
+                      onClick={() => moveTier(tier.id, 'up')}
+                      disabled={index === 0}
+                      title="Move tier up"
+                      aria-label={`Move ${tier.label} up`}
+                    >
+                      <ArrowUpIcon weight="bold" size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="tf-icon-btn"
+                      onClick={() => moveTier(tier.id, 'down')}
+                      disabled={index === tiers.length - 1}
+                      title="Move tier down"
+                      aria-label={`Move ${tier.label} down`}
+                    >
+                      <ArrowDownIcon weight="bold" size={14} />
+                    </button>
+                  </div>
+                  <div className="tf-row-action-pair">
+                    <button
+                      type="button"
+                      className="tf-icon-btn"
+                      onClick={() =>
+                        setEditingTier({
+                          id: tier.id,
+                          label: tier.label,
+                          color: tier.color,
+                        })
+                      }
+                      title="Edit label and color"
+                      aria-label={`Edit ${tier.label}`}
+                    >
+                      <PencilSimpleIcon weight="bold" size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="tf-icon-btn is-danger"
+                      onClick={() => deleteTier(tier.id)}
+                      title="Delete tier (items move to pool)"
+                      aria-label={`Delete ${tier.label}`}
+                    >
+                      <TrashIcon weight="bold" size={14} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className={`tf-dropzone${isOver ? ' is-over' : ''}`}
+                onDrop={(e) => handleDrop(e, tier.id)}
+                onDragOver={(e) => handleDragOver(e, tier.id)}
+                onDragLeave={(e) => handleDragLeave(e, tier.id)}
+              >
+                {tier.items.map((item) => (
+                  <div
+                    key={item.id}
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, item.id, tier.id)}
+                    className="tf-item"
+                  >
+                    {item.type === 'image' ? (
+                      <img
+                        src={item.content}
+                        alt={item.name || 'Tier item'}
+                        className="tf-item-img"
+                      />
+                    ) : (
+                      <div className="tf-item-text-wrap">
+                        <span className="tf-item-text">{item.content}</span>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      className="tf-item-delete"
+                      onClick={() => deleteItem(item.id, tier.id)}
+                      title="Remove item"
+                      aria-label="Remove item"
+                      data-html2canvas-ignore="true"
+                    >
+                      <XIcon weight="bold" size={12} />
+                    </button>
+                  </div>
+                ))}
+
+                {tier.items.length === 0 && (
+                  <div className="tf-drop-empty" data-html2canvas-ignore="true">
+                    Drop items here
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        <div className="tf-board-footer">
+          <span>Fezcodex · Tier Forge</span>
+          <span>Hover any tier label to reorder or customize</span>
+        </div>
+      </div>
+
+      {/* Unranked Item Pool */}
+      <section className="sapp-card" aria-labelledby="tf-pool-title">
+        <div className="sapp-card-head">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <h2 id="tf-pool-title">Unranked items</h2>
+            <span className="sapp-chip sapp-chip-neutral">
+              {poolItems.length}
+            </span>
+          </div>
+
+          <div className="tf-pool-controls">
+            <form className="tf-text-add" onSubmit={handleTextAdd}>
+              <input
+                type="text"
+                value={textInput}
+                onChange={(e) => setTextInput(e.target.value)}
+                placeholder="Add text cards (comma-separated)..."
+                className="sapp-input"
+                style={{ padding: '9px 13px', fontSize: '0.875rem' }}
+                aria-label="Add text item"
+              />
+              <button
+                type="submit"
+                className="sapp-btn-soft"
+                disabled={!textInput.trim()}
+              >
+                <PlusIcon weight="bold" size={15} aria-hidden="true" />
+                Add
+              </button>
+            </form>
+
+            <button
+              type="button"
+              className="sapp-btn-main"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <UploadSimpleIcon weight="bold" size={16} aria-hidden="true" />
+              Upload images
+            </button>
+            <input
+              type="file"
+              multiple
+              accept="image/*"
+              ref={fileInputRef}
+              style={{ display: 'none' }}
+              onChange={handleFileChange}
+            />
+          </div>
+        </div>
+
+        <div
+          className={`tf-pool-drop${dragOverTarget === 'pool' ? ' is-over' : ''}`}
+          onDrop={(e) => handleDrop(e, 'pool')}
+          onDragOver={(e) => handleDragOver(e, 'pool')}
+          onDragLeave={(e) => handleDragLeave(e, 'pool')}
+        >
+          {poolItems.map((item) => (
+            <div
+              key={item.id}
+              draggable
+              onDragStart={(e) => handleDragStart(e, item.id, 'pool')}
+              className="tf-item"
+            >
+              {item.type === 'image' ? (
+                <img
+                  src={item.content}
+                  alt={item.name || 'Unranked item'}
+                  className="tf-item-img"
+                />
+              ) : (
+                <div className="tf-item-text-wrap">
+                  <span className="tf-item-text">{item.content}</span>
+                </div>
+              )}
+              <button
+                type="button"
+                className="tf-item-delete"
+                onClick={() => deleteItem(item.id, 'pool')}
+                title="Remove item"
+                aria-label="Remove item"
+              >
+                <XIcon weight="bold" size={12} />
+              </button>
+            </div>
+          ))}
+
+          {poolItems.length === 0 && (
+            <div className="tf-pool-empty">
+              <span>
+                Upload images, drop image files here, or type text labels above.
               </span>
+              {totalCount === 0 && (
+                <button
+                  type="button"
+                  className="sapp-btn-sm"
+                  onClick={loadStarterPack}
+                >
+                  <SparkleIcon weight="fill" size={14} aria-hidden="true" />
+                  Try starter cards
+                </button>
+              )}
             </div>
           )}
         </div>
+      </section>
 
-        <button
-          onClick={handleExport}
-          className="flex items-center gap-2 px-6 py-2 bg-white text-black hover:bg-gray-200 rounded-sm transition-all text-xs font-black uppercase tracking-widest shadow-[0_0_15px_rgba(255,255,255,0.1)]"
+      {/* Edit Tier Modal */}
+      {editingTier && (
+        <div
+          className="tf-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tf-edit-title"
+          onClick={() => setEditingTier(null)}
         >
-          <CameraIcon weight="fill" size={16} />
-          Capture Artifact
-        </button>
-      </div>
+          <form
+            className="tf-modal"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={saveTierEdit}
+          >
+            <div className="tf-modal-head">
+              <h2 id="tf-edit-title">Edit tier</h2>
+              <button
+                type="button"
+                className="sapp-btn-sm"
+                onClick={() => setEditingTier(null)}
+                aria-label="Close"
+              >
+                <XIcon weight="bold" size={14} />
+              </button>
+            </div>
 
-      {/* Main Chart Area */}
-      <div
-        ref={chartRef}
-        id="tier-forge-chart"
-        className="flex flex-col border border-white/10 bg-[#050505] shadow-2xl"
-      >
-        {tiers.map((tier, index) => (
-          <TierRow
-            key={tier.id}
-            tier={tier}
-            isFirst={index === 0}
-            isLast={index === tiers.length - 1}
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-            onDragStart={handleDragStart}
-            onUpdateTier={updateTier}
-            onDeleteTier={deleteTier}
-            onMoveUp={(id) => moveTier(id, 'up')}
-            onMoveDown={(id) => moveTier(id, 'down')}
-            onDeleteItem={deleteItem}
-          />
-        ))}
+            <div className="tf-modal-body">
+              <div>
+                <label htmlFor="tf-tier-label" className="sapp-label">
+                  Label
+                </label>
+                <input
+                  id="tf-tier-label"
+                  type="text"
+                  value={editingTier.label}
+                  onChange={(e) =>
+                    setEditingTier((prev) => ({
+                      ...prev,
+                      label: e.target.value,
+                    }))
+                  }
+                  className="sapp-input"
+                  placeholder="e.g. S, Top Pick, Classics"
+                  autoFocus
+                />
+              </div>
 
-        {/* Footer Branding for Export */}
-        <div className="w-full bg-[#111] border-t border-white/10 p-2 text-center">
-          <span className="text-[10px] text-gray-600 uppercase tracking-[0.5em] font-black">
-            FEZCODEX // TIER_FORGE
-          </span>
+              <div>
+                <span className="sapp-label">Color</span>
+                <div className="tf-swatches">
+                  {TIER_SWATCHES.map((swatch) => (
+                    <button
+                      key={swatch}
+                      type="button"
+                      className="tf-swatch"
+                      style={{ backgroundColor: swatch }}
+                      aria-label={`Select color ${swatch}`}
+                      aria-pressed={editingTier.color === swatch}
+                      onClick={() =>
+                        setEditingTier((prev) => ({ ...prev, color: swatch }))
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="tf-color-row">
+                <input
+                  type="color"
+                  value={editingTier.color}
+                  onChange={(e) =>
+                    setEditingTier((prev) => ({
+                      ...prev,
+                      color: e.target.value,
+                    }))
+                  }
+                  className="tf-color-input"
+                  aria-label="Custom tier color"
+                />
+                <input
+                  type="text"
+                  value={editingTier.color}
+                  onChange={(e) =>
+                    setEditingTier((prev) => ({
+                      ...prev,
+                      color: e.target.value,
+                    }))
+                  }
+                  className="sapp-input is-mono"
+                  aria-label="Hex color value"
+                />
+              </div>
+            </div>
+
+            <div className="tf-modal-actions">
+              <button
+                type="button"
+                className="sapp-btn-soft"
+                onClick={() => setEditingTier(null)}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="sapp-btn-main">
+                Save changes
+              </button>
+            </div>
+          </form>
         </div>
-      </div>
+      )}
 
-      {/* Item Pool */}
-      <ItemPool
-        items={poolItems}
-        onDrop={handleDrop}
-        onDragOver={handleDragOver}
-        onDragStart={handleDragStart}
-        onAddItems={handleAddItemsToPool}
-        onDelete={deleteItem}
-      />
+      {/* Confirmation Dialog */}
+      {confirmation.isOpen && (
+        <div
+          className="tf-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tf-confirm-title"
+          onClick={closeConfirmation}
+        >
+          <div className="tf-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="tf-modal-head">
+              <h2 id="tf-confirm-title">{confirmation.title}</h2>
+              <button
+                type="button"
+                className="sapp-btn-sm"
+                onClick={closeConfirmation}
+                aria-label="Close"
+              >
+                <XIcon weight="bold" size={14} />
+              </button>
+            </div>
 
-      <BrutalistDialog
-        isOpen={confirmation.isOpen}
-        title={confirmation.title}
-        message={confirmation.message}
-        confirmText={confirmation.confirmText}
-        onClose={closeConfirmation}
-        onConfirm={confirmation.onConfirm}
-      />
+            <p className="std-muted" style={{ margin: 0 }}>
+              {confirmation.message}
+            </p>
+
+            <div className="tf-modal-actions">
+              <button
+                type="button"
+                className="sapp-btn-soft"
+                onClick={closeConfirmation}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={
+                  confirmation.tone === 'terra'
+                    ? 'sapp-btn-terra'
+                    : confirmation.tone === 'sage'
+                      ? 'sapp-btn-sage'
+                      : 'sapp-btn-main'
+                }
+                onClick={confirmation.onConfirm}
+              >
+                {confirmation.confirmText}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
