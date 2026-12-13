@@ -1,0 +1,272 @@
+/* Symbol Flow, Studio (Daylight) style. Extends StudioApp.css. */
+
+.sf-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sf-preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+
+.sf-preset-btn:hover {
+  background: #eae6dd;
+}
+
+.sf-preset-btn[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+
+.sf-preset-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px #16130f22;
+}
+
+.sf-preset-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sf-preset-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sf-preset-mode {
+  font-size: 0.7rem;
+  color: var(--std-muted);
+}
+
+.sf-ink-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sf-color-input {
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--std-sunken);
+  box-shadow: inset 0 0 0 1px #16130f18;
+  cursor: pointer;
+}
+
+.sf-ink-swatch {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 99px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f26;
+  transition: transform 130ms, box-shadow 130ms;
+}
+
+.sf-ink-swatch:hover {
+  transform: scale(1.08);
+}
+
+.sf-ink-swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--std-fg);
+}
+
+.sf-symbol-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-symbol-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.sf-symbol-btn:hover {
+  background: #e7e2d8;
+}
+
+.sf-symbol-btn[aria-pressed='true'] {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.sf-symbol-preview {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  opacity: 0.65;
+  letter-spacing: 0.08em;
+}
+
+.sf-slider-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sf-slider-head label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.sf-slider-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-stage-col {
+  position: sticky;
+  top: 24px;
+}
+
+.sf-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sf-canvas-shell {
+  background: #ffffffd6;
+  border-radius: 24px;
+  padding: clamp(10px, 1.5vw, 16px);
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 24px 48px -28px #16130f40;
+}
+
+.sf-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 360px;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: crosshair;
+  box-shadow: inset 0 0 0 1px #16130f18;
+}
+
+.sf-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sf-canvas-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  transition: opacity 200ms;
+}
+
+.sf-canvas-badge.is-light {
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--std-fg);
+  box-shadow: inset 0 0 0 1px #16130f14;
+}
+
+.sf-canvas-badge.is-dark {
+  background: rgba(22, 19, 15, 0.72);
+  color: #faf9f6;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.sf-stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sf-hints {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: #4a433c;
+}
+
+.sf-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 960px) {
+  .sf-stage-col {
+    position: static;
+  }
+}
