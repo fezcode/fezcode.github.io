@@ -1,0 +1,309 @@
+/* Simon Says — Studio (Daylight) app styles. Extends StudioApp.css & Studio.css (--std-*). */
+
+.sim-stage {
+  min-height: 560px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sim-stage-bar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sim-stage-bar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-pad-shell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: auto 0;
+}
+
+.sim-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: min(100%, 400px);
+  padding: 16px;
+  border-radius: 32px;
+  background: #ffffffd4;
+  box-shadow:
+    inset 0 0 0 1px #16130f14,
+    0 24px 48px -32px #16130f55;
+}
+
+.sim-board.is-error {
+  animation: sim-shake 300ms ease-in-out;
+}
+
+@keyframes sim-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  80% {
+    transform: translateX(-3px);
+  }
+}
+
+.sim-pad {
+  position: relative;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 130ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+
+.sim-pad:disabled {
+  cursor: default;
+}
+
+.sim-pad:not(:disabled):hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.sim-pad:not(:disabled):active,
+.sim-pad.is-lit {
+  transform: scale(0.97);
+}
+
+/* 4 rich Daylight tones: sage, terra, brass, slate */
+.sim-pad-sage {
+  background: var(--std-accent);
+  color: #f7faf8;
+  box-shadow: inset 0 1px 0 #ffffff33;
+}
+.sim-pad-sage.is-lit {
+  background: #58a67e;
+  box-shadow:
+    inset 0 0 0 3px #ffffffcc,
+    0 0 0 5px var(--std-accent-soft),
+    0 18px 34px -12px #3f7a5caa;
+}
+
+.sim-pad-terra {
+  background: var(--std-terra);
+  color: #fff8f5;
+  box-shadow: inset 0 1px 0 #ffffff33;
+}
+.sim-pad-terra.is-lit {
+  background: #e58360;
+  box-shadow:
+    inset 0 0 0 3px #ffffffcc,
+    0 0 0 5px var(--std-terra-tint),
+    0 18px 34px -12px #c96442aa;
+}
+
+.sim-pad-brass {
+  background: var(--std-brass);
+  color: var(--std-fg);
+  box-shadow: inset 0 1px 0 #ffffff55;
+}
+.sim-pad-brass.is-lit {
+  background: #f5d284;
+  box-shadow:
+    inset 0 0 0 3px #ffffffdd,
+    0 0 0 5px #f6e9cc,
+    0 18px 34px -12px #c79532aa;
+}
+
+.sim-pad-slate {
+  background: #4b6782;
+  color: #f4f8fc;
+  box-shadow: inset 0 1px 0 #ffffff33;
+}
+.sim-pad-slate.is-lit {
+  background: #6c8ead;
+  box-shadow:
+    inset 0 0 0 3px #ffffffcc,
+    0 0 0 5px #dce6f0,
+    0 18px 34px -12px #4b6782aa;
+}
+
+.sim-pad.is-dimmed {
+  opacity: 0.72;
+}
+
+.sim-pad-key {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #ffffff2e;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px #ffffff30;
+}
+
+.sim-pad-brass .sim-pad-key {
+  background: #16130f14;
+  box-shadow: inset 0 0 0 1px #16130f18;
+}
+
+.sim-pad-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sim-pad-name {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.sim-pad-note {
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.82;
+}
+
+.sim-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.sim-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #16130f22;
+  transition: background 140ms ease, transform 140ms ease;
+}
+
+.sim-dot.is-done {
+  background: var(--std-accent);
+  transform: scale(1.1);
+}
+
+.sim-dot.is-next {
+  background: var(--std-fg);
+  transform: scale(1.2);
+}
+
+.sim-status-banner {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--std-fg);
+  text-align: center;
+}
+
+.sim-stage-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sim-controls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sim-toggle-title {
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.sim-toggle-desc {
+  font-size: 0.78rem;
+  color: var(--std-muted);
+}
+
+.sim-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--std-muted);
+  line-height: 1.45;
+}
+
+.sim-rule-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-board.is-error,
+  .sim-pad,
+  .sim-dot {
+    animation: none;
+    transition: none;
+  }
+}

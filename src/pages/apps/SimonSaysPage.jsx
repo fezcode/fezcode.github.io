@@ -1,318 +1,616 @@
-import React, { useState, useEffect, useCallback, useContext } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useContext,
+  useRef,
+} from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
   ArrowCounterClockwiseIcon,
   PlayIcon,
+  StopIcon,
   TrophyIcon,
-  ChartBarIcon,
-  CirclesFourIcon,
+  SpeakerHighIcon,
+  SpeakerSlashIcon,
+  ShieldCheckIcon,
 } from '@phosphor-icons/react';
-import { motion } from 'framer-motion';
 import Seo from '../../components/Seo';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
 import { ToastContext } from '../../context/ToastContext';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
-import GenerativeArt from '../../components/GenerativeArt';
+import '../../styles/StudioApp.css';
+import './SimonSays.css';
 
-const colorsList = [
-  {
-    id: 'green',
-    color: 'bg-emerald-500',
-    active: 'bg-emerald-300',
-    glow: 'shadow-[0_0_30px_rgba(16,185,129,0.6)]',
-  },
-  {
-    id: 'red',
-    color: 'bg-rose-500',
-    active: 'bg-rose-300',
-    glow: 'shadow-[0_0_30px_rgba(244,63,94,0.6)]',
-  },
-  {
-    id: 'yellow',
-    color: 'bg-amber-500',
-    active: 'bg-amber-300',
-    glow: 'shadow-[0_0_30px_rgba(245,158,11,0.6)]',
-  },
-  {
-    id: 'blue',
-    color: 'bg-sky-500',
-    active: 'bg-sky-300',
-    glow: 'shadow-[0_0_30px_rgba(14,165,233,0.6)]',
-  },
+const HIGH_SCORE_KEY = 'simon_high_score';
+
+const PADS = [
+  { id: 'sage', label: 'Sage', note: 'E4', freq: 329.63, key: '1' },
+  { id: 'terra', label: 'Terra', note: 'A4', freq: 440.0, key: '2' },
+  { id: 'brass', label: 'Brass', note: 'C#5', freq: 554.37, key: '3' },
+  { id: 'slate', label: 'Slate', note: 'E5', freq: 659.25, key: '4' },
 ];
 
-const SimonSaysPage = () => {
-  const appName = 'Simon Says';
+const PAD_BY_ID = Object.fromEntries(PADS.map((p) => [p.id, p]));
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function loadHighScore() {
+  try {
+    const val = parseInt(localStorage.getItem(HIGH_SCORE_KEY) || '0', 10);
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveHighScore(val) {
+  try {
+    localStorage.setItem(HIGH_SCORE_KEY, String(val));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+const SimonSaysPage = () => {
   const { addToast } = useContext(ToastContext);
+
   const [sequence, setSequence] = useState([]);
   const [userSequence, setUserSequence] = useState([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [gameActive, setGameActive] = useState(false);
-  const [score, setScore] = useState(0);
-  const [activeColor, setActiveColor] = useState(null);
   const [gameOver, setGameOver] = useState(false);
-  const [highScore, setHighScore] = useState(() => {
-    return parseInt(localStorage.getItem('simon_high_score') || '0');
-  });
+  const [score, setScore] = useState(0);
+  const [activePad, setActivePad] = useState(null);
+  const [errorFlash, setErrorFlash] = useState(false);
+  const [statusMessage, setStatusMessage] = useState(
+    'Press Start or Space to begin.',
+  );
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [strictMode, setStrictMode] = useState(true);
+  const [highScore, setHighScore] = useState(loadHighScore);
 
-  const addToSequence = useCallback(() => {
-    const randomColor =
-      colorsList[Math.floor(Math.random() * colorsList.length)].id;
-    setSequence((prev) => [...prev, randomColor]);
-  }, []);
-
-  const playSequence = useCallback(async (currentSequence) => {
-    setIsPlaying(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    for (let i = 0; i < currentSequence.length; i++) {
-      const colorId = currentSequence[i];
-      setActiveColor(colorId);
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      setActiveColor(null);
-      await new Promise((resolve) => setTimeout(resolve, 200));
-    }
-    setIsPlaying(false);
-  }, []);
+  const audioCtxRef = useRef(null);
+  const runIdRef = useRef(0);
+  const padTimerRef = useRef(null);
+  const errorTimerRef = useRef(null);
+  const soundEnabledRef = useRef(soundEnabled);
 
   useEffect(() => {
-    if (gameActive && sequence.length > 0 && userSequence.length === 0) {
-      playSequence(sequence);
-    }
-  }, [gameActive, sequence, userSequence.length, playSequence]);
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
-  const startGame = () => {
+  const getAudioContext = useCallback(() => {
+    if (typeof window === 'undefined') return null;
+    if (!audioCtxRef.current) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtxRef.current = new Ctx();
+    }
+    if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
+      audioCtxRef.current.resume().catch(() => {});
+    }
+    return audioCtxRef.current;
+  }, []);
+
+  const playTone = useCallback(
+    (freq, durationMs = 280, type = 'triangle', peakGain = 0.22) => {
+      if (!soundEnabledRef.current) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const dur = durationMs / 1000;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    },
+    [getAudioContext],
+  );
+
+  const playErrorTone = useCallback(() => {
+    playTone(155, 340, 'sawtooth', 0.14);
+  }, [playTone]);
+
+  const playSequence = useCallback(
+    async (seq, runId) => {
+      setIsPlaying(true);
+      setActivePad(null);
+      setStatusMessage('Watch and listen closely…');
+
+      // Gently tighten pace as rounds progress.
+      const litMs = Math.max(250, 480 - seq.length * 18);
+      const gapMs = Math.max(110, 190 - seq.length * 6);
+
+      await wait(520);
+      if (runIdRef.current !== runId) return;
+
+      for (let i = 0; i < seq.length; i += 1) {
+        if (runIdRef.current !== runId) return;
+        const padId = seq[i];
+        const pad = PAD_BY_ID[padId];
+        setActivePad(padId);
+        if (pad) playTone(pad.freq, litMs);
+        await wait(litMs);
+        if (runIdRef.current !== runId) return;
+        setActivePad(null);
+        await wait(gapMs);
+      }
+
+      if (runIdRef.current !== runId) return;
+      setIsPlaying(false);
+      setStatusMessage(`Your turn — repeat ${seq.length} ${seq.length === 1 ? 'step' : 'steps'}.`);
+    },
+    [playTone],
+  );
+
+  const pickRandomPad = () => PADS[Math.floor(Math.random() * PADS.length)].id;
+
+  const startGame = useCallback(() => {
+    getAudioContext();
+    runIdRef.current += 1;
+    const runId = runIdRef.current;
+    clearTimeout(padTimerRef.current);
+    clearTimeout(errorTimerRef.current);
+
+    const firstSeq = [pickRandomPad()];
     setGameActive(true);
     setGameOver(false);
+    setErrorFlash(false);
     setScore(0);
+    setUserSequence([]);
+    setSequence(firstSeq);
+    playSequence(firstSeq, runId);
+  }, [getAudioContext, playSequence]);
+
+  const stopGame = useCallback(() => {
+    runIdRef.current += 1;
+    clearTimeout(padTimerRef.current);
+    clearTimeout(errorTimerRef.current);
+    setGameActive(false);
+    setIsPlaying(false);
+    setActivePad(null);
+    setGameOver(false);
     setSequence([]);
     setUserSequence([]);
-    setTimeout(addToSequence, 200);
-  };
+    setStatusMessage('Session stopped. Press Start to play again.');
+  }, []);
 
-  const handleColorClick = (colorId) => {
-    if (!gameActive || isPlaying || gameOver) return;
-    if (userSequence.length === sequence.length) return;
+  const handlePadPress = useCallback(
+    (padId) => {
+      if (!gameActive || isPlaying || gameOver) return;
+      if (userSequence.length >= sequence.length) return;
 
-    setActiveColor(colorId);
-    setTimeout(() => setActiveColor(null), 200);
+      const pad = PAD_BY_ID[padId];
+      const nextIndex = userSequence.length;
+      const isCorrect = sequence[nextIndex] === padId;
 
-    const newUserSequence = [...userSequence, colorId];
-    setUserSequence(newUserSequence);
+      clearTimeout(padTimerRef.current);
+      setActivePad(padId);
+      padTimerRef.current = setTimeout(() => setActivePad(null), 210);
 
-    const currentIndex = newUserSequence.length - 1;
-    if (newUserSequence[currentIndex] !== sequence[currentIndex]) {
-      setGameOver(true);
-      setGameActive(false);
-      addToast({
-        message: 'SEQUENCE_TERMINATED: Error detected.',
-        type: 'error',
-      });
-      if (score > highScore) {
-        setHighScore(score);
-        localStorage.setItem('simon_high_score', score.toString());
-        addToast({ message: 'NEW_RECORD_ESTABLISHED', type: 'success' });
+      if (!isCorrect) {
+        playErrorTone();
+        setErrorFlash(true);
+        clearTimeout(errorTimerRef.current);
+        errorTimerRef.current = setTimeout(() => setErrorFlash(false), 380);
+
+        if (strictMode) {
+          runIdRef.current += 1;
+          setGameOver(true);
+          setGameActive(false);
+          setStatusMessage(
+            `Wrong tile on step ${nextIndex + 1}. Final streak: ${score}.`,
+          );
+          addToast({
+            message: 'Wrong tile — run ended.',
+            type: 'error',
+          });
+          if (score > highScore) {
+            setHighScore(score);
+            saveHighScore(score);
+            addToast({ message: 'New best streak saved!', type: 'success' });
+          }
+        } else {
+          // Forgiving mode: replay the current sequence for another try.
+          const runId = runIdRef.current;
+          setUserSequence([]);
+          setIsPlaying(true);
+          setStatusMessage('Not quite — watch the pattern again.');
+          setTimeout(() => {
+            if (runIdRef.current === runId) {
+              playSequence(sequence, runId);
+            }
+          }, 700);
+        }
+        return;
       }
-      return;
-    }
 
-    if (newUserSequence.length === sequence.length) {
-      setScore(sequence.length);
-      setTimeout(() => {
-        addToSequence();
-        setUserSequence([]);
-      }, 1000);
-    }
-  };
+      if (pad) playTone(pad.freq, 220);
+
+      const nextUserSeq = [...userSequence, padId];
+      setUserSequence(nextUserSeq);
+
+      if (nextUserSeq.length === sequence.length) {
+        const completedStreak = sequence.length;
+        setScore(completedStreak);
+        if (completedStreak > highScore) {
+          setHighScore(completedStreak);
+          saveHighScore(completedStreak);
+        }
+
+        const runId = runIdRef.current;
+        setIsPlaying(true);
+        setStatusMessage('Nice! Adding one more step…');
+        const nextSeq = [...sequence, pickRandomPad()];
+        setTimeout(() => {
+          if (runIdRef.current !== runId) return;
+          setSequence(nextSeq);
+          setUserSequence([]);
+          playSequence(nextSeq, runId);
+        }, 720);
+      }
+    },
+    [
+      gameActive,
+      isPlaying,
+      gameOver,
+      userSequence,
+      sequence,
+      strictMode,
+      score,
+      highScore,
+      playTone,
+      playErrorTone,
+      playSequence,
+      addToast,
+    ],
+  );
+
+  // Keyboard 1–4 controls for the four pads; Space starts when idle.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        e.target.isContentEditable
+      )
+        return;
+
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      if (idx !== -1) {
+        if (gameActive && !isPlaying && !gameOver) {
+          e.preventDefault();
+          handlePadPress(PADS[idx].id);
+        }
+        return;
+      }
+
+      if (!gameActive && (e.code === 'Space' || e.key === ' ')) {
+        if (tag === 'button' || tag === 'a') return;
+        e.preventDefault();
+        startGame();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [gameActive, isPlaying, gameOver, handlePadPress, startGame]);
+
+  useEffect(() => {
+    const currentAudio = audioCtxRef;
+    return () => {
+      runIdRef.current += 1;
+      clearTimeout(padTimerRef.current);
+      clearTimeout(errorTimerRef.current);
+      if (currentAudio.current) {
+        currentAudio.current.close().catch(() => {});
+      }
+    };
+  }, []);
+
+  const canInput = gameActive && !isPlaying && !gameOver;
+
+  const statusChip = gameActive
+    ? isPlaying
+      ? { label: 'Watching', cls: 'sapp-chip-brass' }
+      : { label: 'Your turn', cls: 'sapp-chip-sage' }
+    : gameOver
+      ? { label: 'Round over', cls: 'sapp-chip-terra' }
+      : { label: 'Ready', cls: 'sapp-chip-neutral' };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Simon Says | Fezcodex"
-        description="Test your memory by repeating the sequence of colors in this high-tech adaptation."
+        description="Train your memory by repeating musical color sequences across four Studio Daylight tones with keyboard controls and strict mode."
         keywords={[
           'Fezcodex',
           'simon says',
           'memory game',
           'color sequence',
-          'brutalist',
+          'audio memory',
         ]}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        {/* Header Section */}
-        <header className="mb-20">
-          <Link
-            to="/apps"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
-          <BreadcrumbTitle title={appName} slug="simon" variant="brutalist" />
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <div className="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div>
-              <p className="text-gray-400 font-mono text-sm max-w-md uppercase tracking-widest leading-relaxed">
-                Neural memory assessment. Replicate the generated{' '}
-                <span className="text-emerald-400 font-bold">
-                  light sequence
-                </span>{' '}
-                to proceed.
-              </p>
-            </div>
-
-            <div className="flex gap-12 font-mono">
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Active_Score
-                </span>
-                <span className="text-3xl font-black text-emerald-500">
-                  {score.toString().padStart(2, '0')}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  System_Status
-                </span>
-                <span
-                  className={`text-3xl font-black ${gameActive ? (isPlaying ? 'text-white' : 'text-emerald-500') : gameOver ? 'text-rose-500' : 'text-gray-700'}`}
-                >
-                  {gameActive
-                    ? isPlaying
-                      ? 'WATCHING'
-                      : 'LISTENING'
-                    : gameOver
-                      ? 'TERMINATED'
-                      : 'IDLE'}
-                </span>
-              </div>
-            </div>
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">MEMORY · SEQUENCE</p>
+            <h1 className="std-title">Simon says</h1>
+            <p className="std-intro">
+              Watch and listen as the four pads chime in order, then repeat the
+              sequence back. Every completed round adds one more step.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <button
+              type="button"
+              className="sapp-pill"
+              aria-pressed={soundEnabled}
+              onClick={() => setSoundEnabled((prev) => !prev)}
+            >
+              {soundEnabled ? (
+                <SpeakerHighIcon weight="bold" size={16} aria-hidden="true" />
+              ) : (
+                <SpeakerSlashIcon weight="bold" size={16} aria-hidden="true" />
+              )}
+              {soundEnabled ? 'Sound on' : 'Muted'}
+            </button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Controls Column */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="relative border border-white/10 bg-white/[0.02] backdrop-blur-sm p-8 rounded-sm overflow-hidden group">
-              <div className="absolute inset-0 opacity-5 pointer-events-none">
-                <GenerativeArt seed={appName} className="w-full h-full" />
-              </div>
-              <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-emerald-500 transition-all duration-500" />
+        <div className="sapp-grid">
+          <section
+            className="sapp-stage std-flow sim-stage"
+            aria-labelledby="sim-board-heading"
+          >
+            <StudioFlow />
+            <StudioShapes />
+            <h2 id="sim-board-heading" className="sapp-sr">
+              Sequence pads
+            </h2>
 
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-8 flex items-center gap-2">
-                <ChartBarIcon weight="fill" />
-                Session_Metrics
-              </h3>
-
-              <div className="space-y-6 relative z-10">
-                <div className="p-4 border border-white/5 bg-white/5">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-gray-500">
-                      Highest_Seq
-                    </span>
-                    <TrophyIcon size={14} className="text-amber-500" />
-                  </div>
-                  <div className="text-3xl font-black font-mono">
-                    {highScore.toString().padStart(2, '0')}
-                  </div>
-                </div>
-
-                {!gameActive ? (
-                  <button
-                    onClick={startGame}
-                    className="w-full py-4 bg-white text-black font-black uppercase tracking-[0.3em] hover:bg-emerald-400 transition-all text-sm flex items-center justify-center gap-3"
-                  >
-                    <PlayIcon weight="bold" size={18} />
-                    {gameOver ? 'REBOOT_SESSION' : 'INIT_SEQUENCE'}
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => {
-                      setGameActive(false);
-                      setGameOver(true);
-                    }}
-                    className="w-full py-4 border border-rose-500/50 text-rose-500 hover:bg-rose-500 hover:text-black transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-center gap-3"
-                  >
-                    <ArrowCounterClockwiseIcon weight="bold" size={16} />
-                    ABORT_SESSION
-                  </button>
+            <div className="sim-stage-bar">
+              <div className="sim-stage-bar-group">
+                <span className={`sapp-chip ${statusChip.cls}`}>
+                  {statusChip.label}
+                </span>
+                {strictMode && (
+                  <span className="sapp-chip sapp-chip-neutral">
+                    <ShieldCheckIcon
+                      weight="fill"
+                      size={14}
+                      aria-hidden="true"
+                    />
+                    Strict
+                  </span>
                 )}
               </div>
+              <span className="sapp-chip sapp-chip-neutral">
+                Streak: {score}
+              </span>
             </div>
 
-            <div className="bg-white/5 border border-white/10 p-6 rounded-sm">
-              <div className="flex items-center gap-3 mb-4 text-emerald-500">
-                <CirclesFourIcon size={20} weight="bold" />
-                <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest">
-                  Protocol_Details
-                </h4>
+            <div className="sim-pad-shell">
+              <div
+                className={`sim-board${errorFlash ? ' is-error' : ''}`}
+                role="group"
+                aria-label="Four color tones"
+              >
+                {PADS.map((pad) => {
+                  const isLit = activePad === pad.id;
+                  const isDimmed = activePad !== null && !isLit;
+                  return (
+                    <button
+                      key={pad.id}
+                      type="button"
+                      disabled={!canInput}
+                      onPointerDown={(e) => {
+                        if (e.button === 0 && canInput) {
+                          handlePadPress(pad.id);
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (
+                          (e.key === 'Enter' || e.key === ' ') &&
+                          !e.repeat &&
+                          canInput
+                        ) {
+                          e.preventDefault();
+                          handlePadPress(pad.id);
+                        }
+                      }}
+                      aria-label={`${pad.label} pad, key ${pad.key}, note ${pad.note}`}
+                      className={`sim-pad sim-pad-${pad.id}${isLit ? ' is-lit' : ''}${isDimmed ? ' is-dimmed' : ''}`}
+                    >
+                      <span className="sim-pad-key" aria-hidden="true">
+                        {pad.key}
+                      </span>
+                      <span className="sim-pad-meta">
+                        <span className="sim-pad-name">{pad.label}</span>
+                        <span className="sim-pad-note">{pad.note}</span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-              <ul className="space-y-3 text-xs font-mono text-gray-500 uppercase tracking-wider">
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">01</span> Observation
-                  phase: memorize the light pattern.
+
+              <div className="sim-progress" aria-hidden="true">
+                {sequence.map((_, idx) => {
+                  const isDone = idx < userSequence.length;
+                  const isNext = canInput && idx === userSequence.length;
+                  return (
+                    <span
+                      key={idx}
+                      className={`sim-dot${isDone ? ' is-done' : ''}${isNext ? ' is-next' : ''}`}
+                    />
+                  );
+                })}
+              </div>
+
+              <p className="sim-status-banner" role="status" aria-live="polite">
+                {statusMessage}
+              </p>
+            </div>
+
+            <div className="sim-stage-actions">
+              {!gameActive ? (
+                <button
+                  type="button"
+                  className="sapp-btn-main"
+                  onClick={startGame}
+                >
+                  <PlayIcon weight="fill" size={16} aria-hidden="true" />
+                  {gameOver ? 'Play again' : 'Start game'}
+                </button>
+              ) : (
+                <>
+                  {!strictMode && !isPlaying && (
+                    <button
+                      type="button"
+                      className="sapp-btn-glass"
+                      onClick={() => {
+                        const runId = runIdRef.current;
+                        setUserSequence([]);
+                        playSequence(sequence, runId);
+                      }}
+                    >
+                      <ArrowCounterClockwiseIcon
+                        weight="bold"
+                        size={15}
+                        aria-hidden="true"
+                      />
+                      Replay pattern
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="sapp-btn-glass"
+                    onClick={stopGame}
+                  >
+                    <StopIcon weight="fill" size={15} aria-hidden="true" />
+                    Stop
+                  </button>
+                </>
+              )}
+            </div>
+          </section>
+
+          <div className="sapp-stack">
+            <section className="sapp-card" aria-labelledby="sim-score-heading">
+              <div className="sapp-card-head">
+                <h2 id="sim-score-heading">Progress</h2>
+                <span className="sapp-chip sapp-chip-sage">
+                  <TrophyIcon weight="fill" size={14} aria-hidden="true" />
+                  Best: {highScore}
+                </span>
+              </div>
+
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Current streak</dt>
+                  <dd>{score}</dd>
+                </div>
+                <div>
+                  <dt>Best streak</dt>
+                  <dd>{highScore}</dd>
+                </div>
+                <div>
+                  <dt>Pattern length</dt>
+                  <dd>{sequence.length || '—'}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section
+              className="sapp-card"
+              aria-labelledby="sim-settings-heading"
+            >
+              <h2 id="sim-settings-heading">Settings</h2>
+              <div className="sim-controls-list">
+                <button
+                  type="button"
+                  className="sapp-toggle"
+                  aria-pressed={soundEnabled}
+                  onClick={() => setSoundEnabled((prev) => !prev)}
+                >
+                  <span className="sim-toggle-copy">
+                    <span className="sim-toggle-title">Audio tones</span>
+                    <span className="sim-toggle-desc">
+                      Play harmonic Web Audio notes for each pad
+                    </span>
+                  </span>
+                  <span className="sapp-switch" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  className="sapp-toggle"
+                  aria-pressed={strictMode}
+                  onClick={() => setStrictMode((prev) => !prev)}
+                >
+                  <span className="sim-toggle-copy">
+                    <span className="sim-toggle-title">Strict mode</span>
+                    <span className="sim-toggle-desc">
+                      {strictMode
+                        ? 'One mistake ends the run immediately'
+                        : 'Mistakes replay the current pattern for another try'}
+                    </span>
+                  </span>
+                  <span className="sapp-switch" aria-hidden="true" />
+                </button>
+              </div>
+            </section>
+
+            <section className="sapp-card" aria-labelledby="sim-how-heading">
+              <h2 id="sim-how-heading">How to play</h2>
+              <ul className="sim-rules">
+                <li>
+                  <span className="sim-rule-num">1</span>
+                  <span>
+                    Watch the four pads light up and listen to their tones.
+                  </span>
                 </li>
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">02</span> Execution phase:
-                  replicate the exact sequence.
+                <li>
+                  <span className="sim-rule-num">2</span>
+                  <span>
+                    Repeat the sequence by clicking the pads or pressing keys{' '}
+                    <kbd className="sapp-kbd">1</kbd>–
+                    <kbd className="sapp-kbd">4</kbd>.
+                  </span>
                 </li>
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">03</span> Sequence
-                  increments by +1 per successful cycle.
+                <li>
+                  <span className="sim-rule-num">3</span>
+                  <span>
+                    Each round adds one more step and gently picks up speed.
+                    Your best streak is saved automatically.
+                  </span>
                 </li>
               </ul>
-            </div>
-          </div>
-
-          {/* Game Column */}
-          <div className="lg:col-span-8 flex flex-col gap-6">
-            <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2 px-2">
-              <CirclesFourIcon weight="fill" className="text-emerald-500" />
-              Input_Matrix_Interface
-            </h3>
-
-            <div className="flex-grow border border-white/10 bg-white/[0.01] rounded-sm p-8 flex items-center justify-center">
-              <div className="grid grid-cols-2 gap-4 md:gap-8 w-full max-w-md aspect-square">
-                {colorsList.map((color) => (
-                  <motion.button
-                    key={color.id}
-                    whileHover={
-                      gameActive && !isPlaying && !gameOver
-                        ? { scale: 1.02 }
-                        : {}
-                    }
-                    whileTap={
-                      gameActive && !isPlaying && !gameOver
-                        ? { scale: 0.95 }
-                        : {}
-                    }
-                    onClick={() => handleColorClick(color.id)}
-                    disabled={!gameActive || isPlaying || gameOver}
-                    className={`
-                      relative aspect-square border-4 border-black/40 transition-all duration-150
-                      ${activeColor === color.id ? `${color.active} ${color.glow} z-10 scale-[0.98]` : `${color.color} opacity-40`}
-                      ${!gameActive || isPlaying || gameOver ? 'cursor-not-allowed' : 'cursor-pointer hover:opacity-80'}
-                    `}
-                  >
-                    <div className="absolute inset-0 bg-black/10 pointer-events-none" />
-                    {activeColor === color.id && (
-                      <motion.div
-                        layoutId="active-glow"
-                        className="absolute -inset-4 border border-white/20 pointer-events-none"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                      />
-                    )}
-                  </motion.button>
-                ))}
-              </div>
-            </div>
+            </section>
           </div>
         </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
