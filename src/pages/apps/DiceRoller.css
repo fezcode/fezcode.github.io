@@ -1,0 +1,428 @@
+/* Dice Roller — Studio (Daylight) styles */
+
+.dice-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.dice-stage {
+  min-height: 460px;
+}
+
+.dice-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dice-formula-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.dice-hero-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 6px 0 4px;
+}
+
+.dice-total-num {
+  margin: 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(4.25rem, 10vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+}
+
+.dice-total-sub {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  color: #4a433c;
+}
+
+/* Tactile Daylight dice tray */
+.dice-results-box {
+  background: #ffffffc2;
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  min-height: 152px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.dice-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.dice-tile {
+  position: relative;
+  width: 72px;
+  height: 78px;
+  border-radius: 16px;
+  background: var(--std-panel);
+  color: var(--std-fg);
+  box-shadow:
+    inset 0 0 0 1.5px #16130f1a,
+    0 6px 14px -8px #16130f33;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  user-select: none;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.dice-tile.is-max {
+  background: var(--std-accent-soft);
+  color: #214934;
+  box-shadow:
+    inset 0 0 0 2px var(--std-accent),
+    0 8px 16px -8px #3f7a5c55;
+}
+
+.dice-tile.is-min {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+  box-shadow:
+    inset 0 0 0 2px var(--std-terra),
+    0 8px 16px -8px #c9644244;
+}
+
+.dice-tile.is-rolling {
+  animation: dice-wobble 260ms ease-in-out infinite alternate;
+}
+
+@keyframes dice-wobble {
+  0% {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+  100% {
+    transform: translateY(2px) rotate(5deg);
+  }
+}
+
+.dice-tile-tag {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  line-height: 1;
+}
+
+.dice-tile.is-max .dice-tile-tag {
+  color: #28543d;
+}
+
+.dice-tile.is-min .dice-tile-tag {
+  color: #8a3d22;
+}
+
+.dice-tile-val {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.7rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 8px;
+}
+
+/* d6 pip face */
+.dice-pips {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-top: 10px;
+}
+
+.dice-pip {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+
+.dice-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #16130f12;
+}
+
+.dice-breakdown-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  font-size: 0.8125rem;
+  color: var(--std-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.dice-breakdown-item strong {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+}
+
+.dice-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dice-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Tray builder */
+.dice-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.dice-type-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+  box-shadow: inset 0 0 0 1px #16130f0f;
+  transition: background 150ms, box-shadow 150ms;
+}
+
+.dice-type-card.is-active {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1.5px #3f7a5c55;
+}
+
+.dice-type-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dice-type-name {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--std-fg);
+}
+
+.dice-type-sub {
+  font-size: 0.72rem;
+  color: var(--std-muted);
+}
+
+.dice-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dice-step-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffffd6;
+  color: var(--std-fg);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  transition: background 140ms, transform 100ms;
+}
+
+.dice-step-btn:hover:not(:disabled) {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.dice-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.dice-step-count {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 24px;
+  text-align: center;
+}
+
+.dice-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.dice-mod-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--std-sunken);
+}
+
+.dice-mod-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dice-mod-input {
+  width: 68px;
+  text-align: center;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--std-fg);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #16130f14;
+}
+
+.dice-mod-input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+
+/* History */
+.dice-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.dice-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+}
+
+.dice-history-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dice-history-formula {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.dice-history-detail {
+  font-size: 0.78rem;
+  color: var(--std-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dice-history-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dice-history-total {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--std-fg);
+  min-width: 34px;
+  text-align: right;
+}
+
+.dice-empty {
+  text-align: center;
+  padding: 18px 12px;
+  color: var(--std-muted);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 960px) {
+  .dice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dice-stage {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dice-tile.is-rolling {
+    animation: none;
+  }
+}
