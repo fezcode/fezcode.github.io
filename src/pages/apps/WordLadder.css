@@ -1,0 +1,469 @@
+/* Word Ladder, Studio (Daylight) style. Tokens come from Studio.css (--std-*). */
+
+.wl-stage {
+  min-height: 490px;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+}
+
+.wl-stage-top {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wl-stage-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+/* — bridge banner: current word -> target word — */
+.wl-bridge {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 28px);
+}
+
+.wl-word-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.wl-word-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.wl-tiles {
+  display: inline-flex;
+  gap: 7px;
+}
+
+.wl-tile {
+  width: clamp(44px, 6.2vw, 56px);
+  height: clamp(50px, 7vw, 62px);
+  border-radius: 14px;
+  background: var(--std-panel);
+  color: var(--std-fg);
+  box-shadow:
+    inset 0 0 0 1px #16130f16,
+    0 10px 22px -16px #16130f55;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  display: grid;
+  place-items: center;
+  transition: background 180ms, color 180ms, box-shadow 180ms;
+}
+
+.wl-tile.is-match {
+  background: var(--std-accent-soft);
+  color: #25563d;
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.wl-tile.is-target {
+  background: #ffffffbf;
+  box-shadow: inset 0 0 0 1.5px #16130f22;
+}
+
+.wl-bridge-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 99px;
+  background: #ffffffc8;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  color: var(--std-muted);
+  display: grid;
+  place-items: center;
+  margin-top: 22px;
+}
+
+/* — input panel inside stage — */
+.wl-form {
+  position: relative;
+  z-index: 1;
+  width: min(460px, 100%);
+  background: #ffffffd6;
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wl-input-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.wl-word-input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--std-panel);
+  color: var(--std-fg);
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+  box-shadow: inset 0 0 0 1.5px #16130f1c;
+  transition: box-shadow 150ms, background 150ms;
+}
+
+.wl-word-input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--std-fg);
+}
+
+.wl-word-input.is-valid {
+  box-shadow: inset 0 0 0 2px var(--std-accent);
+}
+
+.wl-word-input.is-invalid {
+  box-shadow: inset 0 0 0 2px var(--std-terra);
+}
+
+.wl-word-input::placeholder {
+  color: #16130f2e;
+}
+
+.wl-live-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background 150ms, color 150ms;
+}
+
+.wl-live-pill.is-neutral {
+  background: var(--std-sunken);
+  color: var(--std-muted);
+}
+
+.wl-live-pill.is-valid {
+  background: var(--std-accent-soft);
+  color: #25563d;
+}
+
+.wl-live-pill.is-warn {
+  background: #f6e9cc;
+  color: #6e4f12;
+}
+
+.wl-live-pill.is-error {
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.wl-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.wl-form-actions .sapp-btn-main {
+  flex: 1 1 170px;
+}
+
+.wl-hint-bar {
+  position: relative;
+  z-index: 1;
+  width: min(460px, 100%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 15px;
+  border-radius: 16px;
+  background: #ffffffdf;
+  box-shadow: inset 0 0 0 1px #16130f14;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.wl-hint-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--std-fg);
+}
+
+.wl-hint-msg svg {
+  color: #9e7319;
+  flex-shrink: 0;
+}
+
+/* — victory state inside stage — */
+.wl-win-box {
+  position: relative;
+  z-index: 1;
+  width: min(460px, 100%);
+  background: #ffffffeb;
+  border-radius: 22px;
+  padding: 24px 22px;
+  box-shadow:
+    inset 0 0 0 1.5px var(--std-accent),
+    0 20px 40px -24px #16130f55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.wl-win-box h3 {
+  margin: 0;
+  font-size: 1.55rem;
+}
+
+.wl-win-box p {
+  margin: 0;
+  color: var(--std-muted);
+  font-size: 0.9375rem;
+}
+
+/* — rung list in sidebar — */
+.wl-rungs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.wl-rung {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+}
+
+.wl-rung.is-start {
+  background: #efece5;
+}
+
+.wl-rung.is-won {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1px #3f7a5c38;
+}
+
+.wl-rung.is-goal-ghost {
+  background: transparent;
+  border: 1.5px dashed var(--std-rule);
+}
+
+.wl-rung-idx {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--std-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+}
+
+.wl-rung-letters {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.wl-rung-char {
+  width: 30px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--std-panel);
+  color: var(--std-fg);
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px #16130f10;
+}
+
+.wl-rung-char.is-changed {
+  background: var(--std-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.wl-rung-char.is-ghost {
+  background: var(--std-sunken);
+  color: var(--std-muted);
+}
+
+.wl-rung-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+
+.wl-rung.is-won .wl-rung-tag {
+  color: #25563d;
+}
+
+/* — solution reveal strip — */
+.wl-solution {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--std-accent-soft);
+  color: #25563d;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wl-solution-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wl-solution-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.wl-solution-word {
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #ffffffc8;
+  color: var(--std-fg);
+}
+
+.wl-solution-word.is-end {
+  background: var(--std-accent);
+  color: #fff;
+}
+
+/* — preset grid — */
+.wl-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 8px;
+}
+
+.wl-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #16130f0d;
+  transition: background 150ms, box-shadow 150ms, transform 120ms;
+}
+
+.wl-preset-btn:hover {
+  background: #eae6dd;
+  transform: translateY(-1px);
+}
+
+.wl-preset-btn.is-active {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--std-accent);
+}
+
+.wl-preset-pair {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.wl-preset-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.76rem;
+  color: var(--std-muted);
+}
+
+.wl-preset-done {
+  color: var(--std-accent);
+  margin-left: auto;
+}
+
+.wl-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wl-card-actions > button {
+  flex: 1 1 130px;
+}
+
+@media (max-width: 600px) {
+  .wl-bridge-arrow {
+    margin-top: 0;
+  }
+}

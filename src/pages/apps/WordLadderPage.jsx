@@ -4,23 +4,32 @@ import React, {
   useRef,
   useContext,
   useCallback,
+  useMemo,
 } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
+  ArrowRightIcon,
   LightbulbIcon,
   ArrowCounterClockwiseIcon,
-  LadderSimpleIcon,
-  HashIcon,
-  TargetIcon,
+  ArrowUUpLeftIcon,
+  CheckCircleIcon,
+  WarningCircleIcon,
+  ShuffleIcon,
+  TrophyIcon,
+  EyeIcon,
+  SparkleIcon,
 } from '@phosphor-icons/react';
-import { motion, AnimatePresence } from 'framer-motion';
 import Seo from '../../components/Seo';
 import { ToastContext } from '../../context/ToastContext';
-import GenerativeArt from '../../components/GenerativeArt';
-import BreadcrumbTitle from '../../components/BreadcrumbTitle';
+import usePersistentState from '../../hooks/usePersistentState';
+import StudioSurface from '../../components/studio/StudioSurface';
+import StudioFlow from '../../components/studio/StudioFlow';
+import StudioShapes from '../../components/studio/StudioShapes';
+import '../../styles/StudioApp.css';
+import './WordLadder.css';
 
-// Placeholder dictionary
+// Core 4-letter word dictionary
 const DICTIONARY = new Set([
   'able',
   'acid',
@@ -578,359 +587,816 @@ const DICTIONARY = new Set([
   'zone',
 ]);
 
-const generateRandomWord = (length) => {
-  const words = Array.from(DICTIONARY).filter((word) => word.length === length);
-  if (words.length === 0) return '';
-  return words[Math.floor(Math.random() * words.length)];
+const WORDS_LIST = Array.from(DICTIONARY);
+
+const countDiffLetters = (word1, word2) => {
+  if (!word1 || !word2 || word1.length !== word2.length) return -1;
+  let diff = 0;
+  for (let i = 0; i < word1.length; i++) {
+    if (word1[i] !== word2[i]) diff++;
+  }
+  return diff;
 };
 
-const isOneLetterDifferent = (word1, word2) => {
-  if (word1.length !== word2.length) return false;
-  let diffCount = 0;
-  for (let i = 0; i < word1.length; i++) {
-    if (word1[i] !== word2[i]) diffCount++;
+// Precompute 1-letter neighbor graph once for instant BFS hints & generation
+const ADJACENCY = (() => {
+  const map = new Map();
+  for (const w of WORDS_LIST) map.set(w, []);
+  for (let i = 0; i < WORDS_LIST.length; i++) {
+    for (let j = i + 1; j < WORDS_LIST.length; j++) {
+      if (countDiffLetters(WORDS_LIST[i], WORDS_LIST[j]) === 1) {
+        map.get(WORDS_LIST[i]).push(WORDS_LIST[j]);
+        map.get(WORDS_LIST[j]).push(WORDS_LIST[i]);
+      }
+    }
   }
-  return diffCount === 1;
+  return map;
+})();
+
+const findShortestPath = (start, end, blocked = null) => {
+  if (!DICTIONARY.has(start) || !DICTIONARY.has(end)) return null;
+  if (start === end) return [start];
+  const queue = [{ word: start, path: [start] }];
+  const visited = new Set([start]);
+  let head = 0;
+  while (head < queue.length) {
+    const { word, path } = queue[head++];
+    const neighbors = ADJACENCY.get(word) || [];
+    for (const next of neighbors) {
+      if (visited.has(next)) continue;
+      if (blocked && blocked.has(next) && next !== end) continue;
+      if (next === end) return [...path, next];
+      visited.add(next);
+      queue.push({ word: next, path: [...path, next] });
+    }
+  }
+  return null;
+};
+
+const DIFFICULTIES = [
+  { id: 'easy', label: 'Easy', minSteps: 3, maxSteps: 4 },
+  { id: 'medium', label: 'Medium', minSteps: 5, maxSteps: 6 },
+  { id: 'hard', label: 'Hard', minSteps: 7, maxSteps: 9 },
+];
+
+const PRESET_LADDERS = [
+  { id: 'fire-wind', start: 'fire', end: 'wind', difficulty: 'easy', par: 3 },
+  { id: 'book-code', start: 'book', end: 'code', difficulty: 'easy', par: 4 },
+  { id: 'wild-calm', start: 'wild', end: 'calm', difficulty: 'easy', par: 4 },
+  { id: 'coal-gold', start: 'coal', end: 'gold', difficulty: 'medium', par: 5 },
+  { id: 'east-west', start: 'east', end: 'west', difficulty: 'medium', par: 5 },
+  { id: 'cold-warm', start: 'cold', end: 'warm', difficulty: 'medium', par: 6 },
+  { id: 'hand-foot', start: 'hand', end: 'foot', difficulty: 'medium', par: 6 },
+  { id: 'king-duke', start: 'king', end: 'duke', difficulty: 'hard', par: 7 },
+  { id: 'rich-poor', start: 'rich', end: 'poor', difficulty: 'hard', par: 8 },
+  { id: 'work-play', start: 'work', end: 'play', difficulty: 'hard', par: 9 },
+];
+
+const pickRandomPair = (difficultyId) => {
+  const cfg =
+    DIFFICULTIES.find((d) => d.id === difficultyId) || DIFFICULTIES[1];
+
+  for (let attempt = 0; attempt < 250; attempt++) {
+    const start = WORDS_LIST[Math.floor(Math.random() * WORDS_LIST.length)];
+    const end = WORDS_LIST[Math.floor(Math.random() * WORDS_LIST.length)];
+    if (start === end) continue;
+    const path = findShortestPath(start, end);
+    if (!path) continue;
+    const steps = path.length - 1;
+    if (steps >= cfg.minSteps && steps <= cfg.maxSteps) {
+      return { start, end, path };
+    }
+  }
+
+  // Safe fallback to a verified preset of the requested difficulty
+  const fallback =
+    PRESET_LADDERS.find((p) => p.difficulty === difficultyId) ||
+    PRESET_LADDERS[0];
+  return {
+    start: fallback.start,
+    end: fallback.end,
+    path: findShortestPath(fallback.start, fallback.end),
+  };
 };
 
 const WordLadderPage = () => {
-  const appName = 'Word Ladder';
-
   const { addToast } = useContext(ToastContext);
-  const [startWord, setStartWord] = useState('');
-  const [endWord, setEndWord] = useState('');
+  const [difficulty, setDifficulty] = useState('medium');
+  const [activePresetId, setActivePresetId] = useState('cold-warm');
+  const [startWord, setStartWord] = useState('cold');
+  const [endWord, setEndWord] = useState('warm');
   const [currentGuess, setCurrentGuess] = useState('');
-  const [ladder, setLadder] = useState([]);
+  const [ladder, setLadder] = useState(['cold']);
   const [gameStatus, setGameStatus] = useState('playing');
-  const [message, setMessage] = useState('');
-  const [solution, setSolution] = useState(null);
+  const [solution, setSolution] = useState(() =>
+    findShortestPath('cold', 'warm'),
+  );
   const [isRevealed, setIsRevealed] = useState(false);
+  const [hintWord, setHintWord] = useState(null);
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [records, setRecords] = usePersistentState('word-ladder-records', {
+    solvedCount: 0,
+    parMatches: 0,
+    bestByPuzzle: {},
+  });
+
   const inputRef = useRef(null);
 
-  const findShortestPath = useCallback((start, end, dict) => {
-    const queue = [{ word: start, path: [start] }];
-    const visited = new Set([start]);
-    while (queue.length > 0) {
-      const { word, path } = queue.shift();
-      if (word === end) return path;
-      for (const dictWord of dict) {
-        if (
-          dictWord.length === start.length &&
-          !visited.has(dictWord) &&
-          isOneLetterDifferent(word, dictWord)
-        ) {
-          visited.add(dictWord);
-          queue.push({ word: dictWord, path: [...path, dictWord] });
-        }
-      }
-    }
-    return null;
+  const loadPuzzle = useCallback((start, end, presetId = null, diff = null) => {
+    const path = findShortestPath(start, end);
+    setStartWord(start);
+    setEndWord(end);
+    setActivePresetId(presetId);
+    if (diff) setDifficulty(diff);
+    setLadder([start]);
+    setGameStatus('playing');
+    setCurrentGuess('');
+    setSolution(path);
+    setIsRevealed(false);
+    setHintWord(null);
+    setHintsUsed(0);
+    setTimeout(() => inputRef.current?.focus(), 10);
   }, []);
 
-  const initGame = useCallback(
-    (wordLength = 4) => {
-      let newStartWord = generateRandomWord(wordLength);
-      let newEndWord = generateRandomWord(wordLength);
-      let path = findShortestPath(newStartWord, newEndWord, DICTIONARY);
-
-      while (
-        newStartWord === newEndWord ||
-        !newStartWord ||
-        !newEndWord ||
-        !path ||
-        path.length < 3
-      ) {
-        newStartWord = generateRandomWord(wordLength);
-        newEndWord = generateRandomWord(wordLength);
-        path = findShortestPath(newStartWord, newEndWord, DICTIONARY);
-      }
-
-      setStartWord(newStartWord);
-      setEndWord(newEndWord);
-      setLadder([newStartWord]);
+  const startRandomPuzzle = useCallback(
+    (diffId = difficulty) => {
+      const { start, end, path } = pickRandomPair(diffId);
+      setStartWord(start);
+      setEndWord(end);
+      setActivePresetId(null);
+      setDifficulty(diffId);
+      setLadder([start]);
       setGameStatus('playing');
-      setMessage('');
       setCurrentGuess('');
       setSolution(path);
       setIsRevealed(false);
+      setHintWord(null);
+      setHintsUsed(0);
       setTimeout(() => inputRef.current?.focus(), 10);
     },
-    [findShortestPath],
+    [difficulty],
   );
 
-  useEffect(() => {
-    initGame(4);
-  }, [initGame]);
+  const puzzleKey = `${startWord}-${endWord}`;
+  const currentWord = ladder[ladder.length - 1] || startWord;
+  const moves = Math.max(0, ladder.length - 1);
+  const par = solution ? solution.length - 1 : null;
+  const bestForPuzzle = records.bestByPuzzle?.[puzzleKey] ?? null;
+
+  // Live validation feedback as the player types
+  const liveStatus = useMemo(() => {
+    const clean = currentGuess.toLowerCase().trim();
+    if (!clean) {
+      return {
+        tone: 'neutral',
+        valid: false,
+        text: `Change one letter from ${currentWord.toUpperCase()}`,
+      };
+    }
+    if (clean.length < startWord.length) {
+      const remaining = startWord.length - clean.length;
+      return {
+        tone: 'neutral',
+        valid: false,
+        text: `${remaining} more ${remaining === 1 ? 'letter' : 'letters'} needed`,
+      };
+    }
+    if (clean === currentWord) {
+      return {
+        tone: 'error',
+        valid: false,
+        text: 'Change one letter to move forward',
+      };
+    }
+    if (ladder.includes(clean)) {
+      return {
+        tone: 'warn',
+        valid: false,
+        text: 'Already used in this ladder',
+      };
+    }
+    const diff = countDiffLetters(currentWord, clean);
+    if (diff !== 1) {
+      return {
+        tone: 'error',
+        valid: false,
+        text: `${diff} letters changed — change exactly 1`,
+      };
+    }
+    if (!DICTIONARY.has(clean)) {
+      return {
+        tone: 'error',
+        valid: false,
+        text: 'Not in the word list',
+      };
+    }
+    return {
+      tone: 'valid',
+      valid: true,
+      text:
+        clean === endWord
+          ? 'Target reached — submit to win!'
+          : 'Valid word · Ready to submit',
+    };
+  }, [currentGuess, currentWord, startWord.length, ladder, endWord]);
+
+  const commitWord = useCallback(
+    (rawWord) => {
+      const guess = rawWord.toLowerCase().trim();
+      if (!guess || gameStatus === 'won') return;
+
+      if (guess.length !== startWord.length) {
+        addToast({
+          message: `Word must be ${startWord.length} letters.`,
+          type: 'error',
+        });
+        return;
+      }
+      if (ladder.includes(guess)) {
+        addToast({ message: 'Word already used in ladder.', type: 'warning' });
+        return;
+      }
+      if (countDiffLetters(currentWord, guess) !== 1) {
+        addToast({
+          message: 'Must differ by exactly one letter.',
+          type: 'error',
+        });
+        return;
+      }
+      if (!DICTIONARY.has(guess)) {
+        addToast({ message: 'Not a valid word.', type: 'error' });
+        return;
+      }
+
+      const newLadder = [...ladder, guess];
+      setLadder(newLadder);
+      setCurrentGuess('');
+      setHintWord(null);
+
+      if (guess === endWord) {
+        const finalMoves = newLadder.length - 1;
+        setGameStatus('won');
+        const hitPar = par !== null && finalMoves <= par;
+
+        setRecords((prev) => {
+          const prevBest = prev.bestByPuzzle?.[puzzleKey];
+          const nextBest =
+            prevBest === undefined
+              ? finalMoves
+              : Math.min(prevBest, finalMoves);
+          return {
+            solvedCount: (prev.solvedCount || 0) + 1,
+            parMatches: (prev.parMatches || 0) + (hitPar ? 1 : 0),
+            bestByPuzzle: {
+              ...(prev.bestByPuzzle || {}),
+              [puzzleKey]: nextBest,
+            },
+          };
+        });
+
+        addToast({
+          title: hitPar ? 'Optimal par!' : 'Puzzle solved',
+          message: `Reached ${endWord.toUpperCase()} in ${finalMoves} ${finalMoves === 1 ? 'step' : 'steps'}.`,
+          type: 'success',
+        });
+      }
+    },
+    [
+      gameStatus,
+      startWord.length,
+      ladder,
+      currentWord,
+      endWord,
+      par,
+      puzzleKey,
+      setRecords,
+      addToast,
+    ],
+  );
 
   const handleGuessSubmit = (e) => {
     e.preventDefault();
-    const guess = currentGuess.toLowerCase().trim();
-    if (!guess) return;
-
-    if (guess.length !== startWord.length) {
-      addToast({
-        message: `Word must be ${startWord.length} letters.`,
-        type: 'error',
-      });
-      return;
-    }
-    if (ladder.includes(guess)) {
-      addToast({ message: 'Word already used in ladder.', type: 'warning' });
-      return;
-    }
-    if (!DICTIONARY.has(guess)) {
-      addToast({ message: 'Not a valid word.', type: 'error' });
-      return;
-    }
-
-    const lastWordInLadder = ladder[ladder.length - 1];
-    if (!isOneLetterDifferent(lastWordInLadder, guess)) {
-      addToast({
-        message: 'Must differ by exactly one letter.',
-        type: 'error',
-      });
-      return;
-    }
-
-    const newLadder = [...ladder, guess];
-    setLadder(newLadder);
-    setCurrentGuess('');
-
-    if (guess === endWord) {
-      setGameStatus('won');
-      setMessage(
-        `Transformation Complete :: Success in ${newLadder.length - 1} steps.`,
-      );
-      addToast({ message: 'Puzzle Solved!', type: 'success' });
-    }
+    commitWord(currentGuess);
   };
 
+  const handleUndo = useCallback(() => {
+    if (ladder.length <= 1 || gameStatus === 'won') return;
+    setLadder((prev) => prev.slice(0, -1));
+    setHintWord(null);
+    setCurrentGuess('');
+    setTimeout(() => inputRef.current?.focus(), 10);
+  }, [ladder.length, gameStatus]);
+
+  const handleRestartCurrent = useCallback(() => {
+    setLadder([startWord]);
+    setGameStatus('playing');
+    setCurrentGuess('');
+    setHintWord(null);
+    setIsRevealed(false);
+    setTimeout(() => inputRef.current?.focus(), 10);
+  }, [startWord]);
+
+  const handleHint = useCallback(() => {
+    if (gameStatus === 'won') return;
+    const usedSet = new Set(ladder.slice(0, -1));
+    const pathFromHere =
+      findShortestPath(currentWord, endWord, usedSet) ||
+      findShortestPath(currentWord, endWord);
+
+    if (pathFromHere && pathFromHere.length >= 2) {
+      const nextStep = pathFromHere[1];
+      setHintWord(nextStep);
+      setHintsUsed((n) => n + 1);
+    } else {
+      addToast({
+        message: 'Try undoing a step to open a new path.',
+        type: 'info',
+      });
+    }
+  }, [gameStatus, ladder, currentWord, endWord, addToast]);
+
+  // Ctrl+Z / Cmd+Z shortcut for Undo
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        if (ladder.length > 1 && gameStatus === 'playing') {
+          e.preventDefault();
+          handleUndo();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [handleUndo, ladder.length, gameStatus]);
+
+  const parDelta = par !== null ? moves - par : null;
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 font-sans">
+    <StudioSurface>
       <Seo
         title="Word Ladder | Fezcodex"
         description="Transform words one letter at a time in this logic puzzle."
         keywords={['Fezcodex', 'word ladder', 'word game', 'puzzle', 'logic']}
       />
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        {/* Header Section */}
-        <header className="mb-20">
-          <Link
-            to="/apps"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
-          >
-            <ArrowLeftIcon weight="bold" />
-            <span>Applications</span>
-          </Link>
+      <div className="std-page sapp">
+        <Link to="/apps" className="sapp-back">
+          <ArrowLeftIcon weight="bold" aria-hidden="true" /> All apps
+        </Link>
 
-          <BreadcrumbTitle title={appName} slug="wl" variant="brutalist" />
-
-          <div className="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div>
-              <p className="text-gray-400 font-mono text-sm max-w-md uppercase tracking-widest leading-relaxed">
-                Transform{' '}
-                <span className="text-emerald-400 font-bold">{startWord}</span>{' '}
-                into{' '}
-                <span className="text-emerald-400 font-bold">{endWord}</span>.
-              </p>
-            </div>
-
-            <div className="flex gap-12 font-mono">
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Steps
-                </span>
-                <span className="text-3xl font-black text-emerald-500">
-                  {ladder.length - 1}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-600 uppercase tracking-widest">
-                  Status
-                </span>
-                <span
-                  className={`text-3xl font-black ${gameStatus === 'won' ? 'text-emerald-500' : 'text-white'}`}
+        <header className="sapp-head">
+          <div>
+            <p className="std-eyebrow">GAMES · WORD PUZZLE</p>
+            <h1 className="std-title">Word ladder</h1>
+            <p className="std-intro">
+              Bridge the start word to the target word one letter at a time.
+              Every rung must be a valid word, and fewer steps beat par.
+            </p>
+          </div>
+          <div className="sapp-head-actions">
+            <div className="sapp-tabs" role="group" aria-label="Difficulty">
+              {DIFFICULTIES.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  className="sapp-tab"
+                  aria-pressed={difficulty === d.id}
+                  onClick={() => startRandomPuzzle(d.id)}
                 >
-                  {gameStatus === 'won' ? 'COMPLETED' : 'IN_PROGRESS'}
-                </span>
-              </div>
+                  {d.label}
+                </button>
+              ))}
             </div>
+            <button
+              type="button"
+              className="sapp-btn-soft"
+              onClick={() => startRandomPuzzle(difficulty)}
+            >
+              <ShuffleIcon weight="bold" size={16} aria-hidden="true" />
+              New puzzle
+            </button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Main Input Column */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="relative border border-white/10 bg-white/[0.02] backdrop-blur-sm p-8 md:p-12 rounded-sm overflow-hidden group">
-              <div className="absolute inset-0 opacity-5 pointer-events-none">
-                <GenerativeArt seed={appName} className="w-full h-full" />
-              </div>
-              <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-emerald-500 transition-all duration-500" />
+        <div className="sapp-grid">
+          {/* Primary Puzzle Stage */}
+          <div className="sapp-stack">
+            <section
+              className="sapp-stage std-flow wl-stage"
+              aria-labelledby="wl-stage-title"
+            >
+              <StudioFlow />
+              <StudioShapes />
+              <h2 id="wl-stage-title" className="sapp-sr">
+                Active word ladder
+              </h2>
 
-              <h3 className="font-mono text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-12 flex items-center gap-2">
-                <TargetIcon weight="fill" />
-                Word_Input
-              </h3>
+              <div className="wl-stage-top">
+                <span className="wl-badge">
+                  {activePresetId ? 'Preset ladder' : `Random · ${difficulty}`}
+                </span>
+                <div className="wl-stage-chips">
+                  {par !== null && (
+                    <span className="sapp-chip sapp-chip-sage">
+                      Par {par}
+                    </span>
+                  )}
+                  <span className="sapp-chip sapp-chip-brass">
+                    Best {bestForPuzzle !== null ? bestForPuzzle : '—'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="wl-bridge">
+                <div className="wl-word-block">
+                  <span className="wl-word-label">Current word</span>
+                  <div
+                    className="wl-tiles"
+                    aria-label={`Current word: ${currentWord}`}
+                  >
+                    {currentWord.split('').map((ch, idx) => (
+                      <span
+                        key={idx}
+                        className={`wl-tile${ch === endWord[idx] ? ' is-match' : ''}`}
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <span className="wl-bridge-arrow" aria-hidden="true">
+                  <ArrowRightIcon weight="bold" size={18} />
+                </span>
+
+                <div className="wl-word-block">
+                  <span className="wl-word-label">Target word</span>
+                  <div
+                    className="wl-tiles"
+                    aria-label={`Target word: ${endWord}`}
+                  >
+                    {endWord.split('').map((ch, idx) => (
+                      <span
+                        key={idx}
+                        className={`wl-tile is-target${currentWord[idx] === ch ? ' is-match' : ''}`}
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
               {gameStatus === 'playing' ? (
-                <form
-                  onSubmit={handleGuessSubmit}
-                  className="flex flex-col gap-8 relative z-10"
-                >
-                  <div className="flex flex-col gap-4">
-                    <label className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">
-                      Next Word Segment
-                    </label>
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      value={currentGuess}
-                      onChange={(e) =>
-                        setCurrentGuess(
-                          e.target.value.replace(/[^a-zA-Z]/g, ''),
-                        )
-                      }
-                      maxLength={startWord.length}
-                      className="bg-transparent border-b-2 border-white/10 py-4 text-5xl font-mono text-white focus:border-emerald-500 focus:outline-none transition-colors tracking-[0.2em] text-center uppercase"
-                      placeholder="----"
-                      autoFocus
-                    />
-                  </div>
+                <>
+                  <form onSubmit={handleGuessSubmit} className="wl-form">
+                    <div className="wl-input-row">
+                      <label htmlFor="wl-guess-input" className="sapp-sr">
+                        Next 4-letter word
+                      </label>
+                      <input
+                        id="wl-guess-input"
+                        ref={inputRef}
+                        type="text"
+                        value={currentGuess}
+                        onChange={(e) =>
+                          setCurrentGuess(
+                            e.target.value.replace(/[^a-zA-Z]/g, ''),
+                          )
+                        }
+                        maxLength={startWord.length}
+                        className={`wl-word-input${
+                          currentGuess.length === startWord.length
+                            ? liveStatus.valid
+                              ? ' is-valid'
+                              : ' is-invalid'
+                            : ''
+                        }`}
+                        placeholder={currentWord}
+                        autoComplete="off"
+                        spellCheck={false}
+                      />
+                      <span
+                        className={`wl-live-pill is-${liveStatus.tone}`}
+                        aria-live="polite"
+                      >
+                        {liveStatus.tone === 'valid' ? (
+                          <CheckCircleIcon
+                            weight="fill"
+                            size={15}
+                            aria-hidden="true"
+                          />
+                        ) : liveStatus.tone === 'error' ||
+                          liveStatus.tone === 'warn' ? (
+                          <WarningCircleIcon
+                            weight="fill"
+                            size={15}
+                            aria-hidden="true"
+                          />
+                        ) : null}
+                        {liveStatus.text}
+                      </span>
+                    </div>
 
-                  <button
-                    type="submit"
-                    className="w-full py-4 bg-white text-black font-black uppercase tracking-[0.3em] hover:bg-emerald-400 transition-all text-sm flex items-center justify-center gap-3"
-                  >
-                    <LadderSimpleIcon weight="bold" size={18} />
-                    Submit Step
-                  </button>
-                </form>
+                    <div className="wl-form-actions">
+                      <button
+                        type="submit"
+                        className="sapp-btn-main"
+                        disabled={!liveStatus.valid}
+                      >
+                        Submit step
+                      </button>
+                      <button
+                        type="button"
+                        className="sapp-btn-soft"
+                        onClick={handleUndo}
+                        disabled={ladder.length <= 1}
+                      >
+                        <ArrowUUpLeftIcon
+                          weight="bold"
+                          size={16}
+                          aria-hidden="true"
+                        />
+                        Undo
+                      </button>
+                      <button
+                        type="button"
+                        className="sapp-btn-soft"
+                        onClick={handleHint}
+                      >
+                        <LightbulbIcon
+                          weight="bold"
+                          size={16}
+                          aria-hidden="true"
+                        />
+                        Hint
+                      </button>
+                    </div>
+                  </form>
+
+                  {hintWord && (
+                    <div className="wl-hint-bar" aria-live="polite">
+                      <span className="wl-hint-msg">
+                        <LightbulbIcon
+                          weight="fill"
+                          size={18}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          Suggested next rung:{' '}
+                          <strong>{hintWord.toUpperCase()}</strong>
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        className="sapp-btn-sm"
+                        onClick={() => commitWord(hintWord)}
+                      >
+                        Apply step
+                      </button>
+                    </div>
+                  )}
+                </>
               ) : (
-                <div className="text-center py-8 relative z-10">
-                  <p className="text-xl font-mono text-emerald-400 mb-8 leading-relaxed uppercase">
-                    {message}
+                <div className="wl-win-box" aria-live="polite">
+                  <span className="sapp-chip sapp-chip-sage">
+                    <TrophyIcon weight="fill" size={14} aria-hidden="true" />
+                    {parDelta !== null && parDelta <= 0
+                      ? 'Matched optimal par'
+                      : `+${parDelta} over par`}
+                  </span>
+                  <h3>
+                    Solved in {moves} {moves === 1 ? 'step' : 'steps'}
+                  </h3>
+                  <p>
+                    {startWord.toUpperCase()} → {endWord.toUpperCase()}
+                    {hintsUsed > 0
+                      ? ` · ${hintsUsed} ${hintsUsed === 1 ? 'hint' : 'hints'} used`
+                      : ' · No hints used'}
                   </p>
-                  <button
-                    onClick={() => initGame(startWord.length)}
-                    className="w-full py-4 bg-emerald-500 text-black font-black uppercase tracking-[0.3em] hover:bg-white transition-all text-sm"
-                  >
-                    New Transformation
-                  </button>
+                  <div className="wl-form-actions">
+                    <button
+                      type="button"
+                      className="sapp-btn-sage"
+                      onClick={() => startRandomPuzzle(difficulty)}
+                    >
+                      <SparkleIcon weight="fill" size={16} aria-hidden="true" />
+                      Next puzzle
+                    </button>
+                    <button
+                      type="button"
+                      className="sapp-btn-soft"
+                      onClick={handleRestartCurrent}
+                    >
+                      Replay
+                    </button>
+                  </div>
                 </div>
               )}
-            </div>
+            </section>
 
-            <div className="bg-white/5 border border-white/10 p-6 rounded-sm">
-              <div className="flex items-center gap-3 mb-4 text-emerald-500">
-                <LightbulbIcon size={20} weight="bold" />
-                <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest">
-                  Rules of Engagement
-                </h4>
+            {/* Preset Ladders Card */}
+            <section className="sapp-card" aria-labelledby="wl-presets-title">
+              <div className="sapp-card-head">
+                <h2 id="wl-presets-title">Preset ladders</h2>
+                <span className="sapp-chip sapp-chip-neutral">
+                  {PRESET_LADDERS.length} curated pairs
+                </span>
               </div>
-              <ul className="space-y-3 text-xs font-mono text-gray-500 uppercase tracking-wider">
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">01</span> Change exactly
-                  one letter at a time.
-                </li>
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">02</span> Every step must
-                  be a valid word.
-                </li>
-                <li className="flex gap-3">
-                  <span className="text-emerald-500">03</span> Reach the target
-                  word in the fewest steps possible.
-                </li>
-              </ul>
-            </div>
 
-            <div className="flex gap-4">
-              <button
-                onClick={() => initGame(startWord.length)}
-                className="flex-1 py-3 border border-white/10 text-gray-500 hover:text-white hover:bg-white/5 transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-center gap-2"
-              >
-                <ArrowCounterClockwiseIcon />
-                Reset Current
-              </button>
-
-              <button
-                onClick={() => setIsRevealed(true)}
-                disabled={isRevealed || gameStatus === 'won'}
-                className="flex-1 py-3 border border-white/10 text-gray-500 hover:text-white hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-mono text-[10px] uppercase tracking-widest flex items-center justify-center gap-2"
-              >
-                <LightbulbIcon />
-                Reveal Solution
-              </button>
-            </div>
-
-            {isRevealed && solution && (
-              <div className="bg-emerald-500/10 border border-emerald-500/20 p-6 rounded-sm">
-                <div className="flex items-center gap-3 mb-4 text-emerald-400">
-                  <LightbulbIcon size={20} weight="bold" />
-                  <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest">
-                    Optimal Solution
-                  </h4>
-                </div>
-                <div className="flex flex-wrap gap-2 text-[10px] font-mono text-gray-400 uppercase leading-relaxed">
-                  {solution.map((word, idx) => (
-                    <span key={word + idx} className="flex items-center gap-2">
-                      <span
-                        className={
-                          idx === 0 || idx === solution.length - 1
-                            ? 'text-emerald-400 font-bold'
-                            : ''
-                        }
-                      >
-                        {word}
+              <div className="wl-presets">
+                {PRESET_LADDERS.map((preset) => {
+                  const key = `${preset.start}-${preset.end}`;
+                  const best = records.bestByPuzzle?.[key];
+                  const isActive =
+                    startWord === preset.start && endWord === preset.end;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`wl-preset-btn${isActive ? ' is-active' : ''}`}
+                      onClick={() =>
+                        loadPuzzle(
+                          preset.start,
+                          preset.end,
+                          preset.id,
+                          preset.difficulty,
+                        )
+                      }
+                    >
+                      <span className="wl-preset-pair">
+                        <span>{preset.start}</span>
+                        <ArrowRightIcon
+                          size={12}
+                          weight="bold"
+                          aria-hidden="true"
+                        />
+                        <span>{preset.end}</span>
+                        {best !== undefined && (
+                          <CheckCircleIcon
+                            weight="fill"
+                            size={15}
+                            className="wl-preset-done"
+                            aria-label="Solved"
+                          />
+                        )}
                       </span>
-                      {idx < solution.length - 1 && (
-                        <span className="text-gray-700">→</span>
-                      )}
-                    </span>
-                  ))}
-                </div>
+                      <span className="wl-preset-meta">
+                        <span>Par {preset.par}</span>
+                        <span>
+                          {best !== undefined ? `Best ${best}` : preset.difficulty}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </section>
           </div>
 
-          {/* History Column */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <h3 className="font-mono text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2 px-2">
-              <HashIcon weight="fill" className="text-emerald-500" />
-              Evolution_Path
-            </h3>
-
-            <div className="flex-grow border border-white/10 bg-white/[0.01] rounded-sm p-8">
-              <div className="flex flex-wrap gap-4 justify-center">
-                <AnimatePresence>
-                  {ladder.map((word, index) => (
-                    <motion.div
-                      key={word + index}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="flex items-center gap-4"
-                    >
-                      <div
-                        className={`
-                          px-6 py-3 border font-mono text-xl font-black uppercase tracking-widest rounded-sm transition-all
-                          ${index === 0 ? 'border-white text-white bg-white/10' : ''}
-                          ${index === ladder.length - 1 && gameStatus === 'won' ? 'border-emerald-500 text-emerald-400 bg-emerald-500/10' : ''}
-                          ${index > 0 && !(index === ladder.length - 1 && gameStatus === 'won') ? 'border-white/10 text-gray-500 bg-white/5' : ''}
-                        `}
-                      >
-                        {word}
-                      </div>
-                      {index < ladder.length - 1 && (
-                        <span className="text-gray-700 font-mono">→</span>
-                      )}
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
+          {/* Right Column: Stats & Ladder Rungs */}
+          <div className="sapp-stack">
+            <section className="sapp-card" aria-labelledby="wl-stats-title">
+              <div className="sapp-card-head">
+                <h2 id="wl-stats-title">Scoreboard</h2>
+                <span
+                  className={`sapp-chip ${gameStatus === 'won' ? 'sapp-chip-sage' : 'sapp-chip-neutral'}`}
+                >
+                  {gameStatus === 'won' ? 'Solved' : 'In progress'}
+                </span>
               </div>
-            </div>
+
+              <dl className="sapp-stats">
+                <div>
+                  <dt>Moves</dt>
+                  <dd>{moves}</dd>
+                </div>
+                <div>
+                  <dt>Par</dt>
+                  <dd>{par !== null ? par : '—'}</dd>
+                </div>
+                <div>
+                  <dt>Best here</dt>
+                  <dd>{bestForPuzzle !== null ? bestForPuzzle : '—'}</dd>
+                </div>
+                <div>
+                  <dt>Solved</dt>
+                  <dd>{records.solvedCount || 0}</dd>
+                </div>
+              </dl>
+
+              <div className="wl-card-actions">
+                <button
+                  type="button"
+                  className="sapp-btn-soft"
+                  onClick={handleRestartCurrent}
+                  disabled={ladder.length <= 1 && gameStatus !== 'won'}
+                >
+                  <ArrowCounterClockwiseIcon
+                    weight="bold"
+                    size={15}
+                    aria-hidden="true"
+                  />
+                  Restart
+                </button>
+                <button
+                  type="button"
+                  className="sapp-btn-soft"
+                  onClick={() => setIsRevealed(true)}
+                  disabled={isRevealed || !solution}
+                >
+                  <EyeIcon weight="bold" size={15} aria-hidden="true" />
+                  Reveal solution
+                </button>
+              </div>
+
+              {isRevealed && solution && (
+                <div className="wl-solution">
+                  <span className="wl-solution-title">
+                    <LightbulbIcon weight="fill" size={15} aria-hidden="true" />
+                    Shortest path ({solution.length - 1} steps)
+                  </span>
+                  <div className="wl-solution-chain">
+                    {solution.map((word, idx) => (
+                      <React.Fragment key={`${word}-${idx}`}>
+                        <span
+                          className={`wl-solution-word${idx === 0 || idx === solution.length - 1 ? ' is-end' : ''}`}
+                        >
+                          {word}
+                        </span>
+                        {idx < solution.length - 1 && (
+                          <span aria-hidden="true">→</span>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <section className="sapp-card" aria-labelledby="wl-path-title">
+              <div className="sapp-card-head">
+                <h2 id="wl-path-title">Your ladder</h2>
+                <span className="sapp-chip sapp-chip-neutral">
+                  {moves} {moves === 1 ? 'step' : 'steps'}
+                </span>
+              </div>
+
+              <ol className="wl-rungs">
+                {ladder.map((word, index) => {
+                  const prevWord = index > 0 ? ladder[index - 1] : null;
+                  const isWonRung =
+                    index === ladder.length - 1 && gameStatus === 'won';
+                  return (
+                    <li
+                      key={`${word}-${index}`}
+                      className={`wl-rung${index === 0 ? ' is-start' : ''}${isWonRung ? ' is-won' : ''}`}
+                    >
+                      <span className="wl-rung-idx">
+                        {index === 0 ? 'Start' : `Step ${index}`}
+                      </span>
+                      <span className="wl-rung-letters">
+                        {word.split('').map((ch, charIdx) => {
+                          const changed = prevWord && prevWord[charIdx] !== ch;
+                          return (
+                            <span
+                              key={charIdx}
+                              className={`wl-rung-char${changed ? ' is-changed' : ''}`}
+                            >
+                              {ch}
+                            </span>
+                          );
+                        })}
+                      </span>
+                      <span className="wl-rung-tag">
+                        {isWonRung
+                          ? 'Target'
+                          : index === 0
+                            ? 'Base'
+                            : 'Changed'}
+                      </span>
+                    </li>
+                  );
+                })}
+
+                {gameStatus === 'playing' && (
+                  <li className="wl-rung is-goal-ghost">
+                    <span className="wl-rung-idx">Goal</span>
+                    <span className="wl-rung-letters">
+                      {endWord.split('').map((ch, idx) => (
+                        <span key={idx} className="wl-rung-char is-ghost">
+                          {ch}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="wl-rung-tag">Target</span>
+                  </li>
+                )}
+              </ol>
+            </section>
           </div>
         </div>
       </div>
-    </div>
+    </StudioSurface>
   );
 };
 
