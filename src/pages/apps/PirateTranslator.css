@@ -1,0 +1,282 @@
+/* Pirate translator, Studio (Daylight) style. Extends StudioApp.css tokens (--std-*). */
+
+.pir-stage {
+  min-height: 290px;
+  justify-content: space-between;
+}
+
+.pir-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pir-output-glass {
+  min-height: 148px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(20px, 3vw, 30px);
+  background: #ffffffd9;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+
+.pir-quote {
+  margin: 0;
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+  color: var(--std-fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pir-quote.is-empty {
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--std-muted);
+}
+
+.pir-swap-mark {
+  display: inline;
+  padding: 1px 6px;
+  margin: 0 1px;
+  border-radius: 8px;
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+}
+
+.pir-flair-mark {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #f6e9cc;
+  color: #6e4f12;
+}
+
+.pir-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pir-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Intensity control */
+.pir-intensity-box {
+  background: var(--std-sunken);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pir-intensity-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pir-intensity-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--std-fg);
+}
+
+.pir-intensity-stops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pir-stop-btn {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #ffffff99;
+  color: var(--std-muted);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+
+.pir-stop-btn:hover {
+  background: #fff;
+  color: var(--std-fg);
+}
+
+.pir-stop-btn.is-active {
+  background: var(--std-fg);
+  color: #fff;
+}
+
+.pir-intensity-desc {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+/* Sample phrases */
+.pir-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pir-sample-pill {
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.pir-sample-pill:hover {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+/* Dictionary highlights & glossary */
+.pir-match-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pir-match-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  background: var(--std-terra-tint);
+  color: #8a3d22;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.pir-match-src {
+  opacity: 0.72;
+  font-weight: 500;
+}
+
+.pir-search-wrap {
+  position: relative;
+}
+
+.pir-search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--std-muted);
+  pointer-events: none;
+}
+
+.pir-search-input {
+  padding-left: 38px;
+}
+
+.pir-glossary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 310px;
+  overflow-y: auto;
+}
+
+.pir-glossary-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 140ms,
+    color 140ms;
+}
+
+.pir-glossary-btn:hover {
+  background: var(--std-accent-soft);
+  color: #28543d;
+}
+
+.pir-glossary-en {
+  color: var(--std-muted);
+  font-weight: 500;
+}
+
+.pir-glossary-btn:hover .pir-glossary-en {
+  color: inherit;
+}
+
+.pir-glossary-pir {
+  font-weight: 700;
+  color: var(--std-fg);
+  text-align: right;
+}
+
+.pir-glossary-btn:hover .pir-glossary-pir {
+  color: #28543d;
+}
+
+.pir-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--std-muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 560px) {
+  .pir-glossary-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pir-intensity-stops {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
