@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="t">
+  <title id="t">Open Desktop App: one island, many skins</title>
+  <defs>
+    <radialGradient id="wash" cx="50%" cy="0%" r="75%">
+      <stop offset="0" stop-color="#5865f2" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#1ed760" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#0a0a0d" stop-opacity="0"/>
+    </radialGradient>
+    <!-- What sits inside every island: a disc and two lines of copy. -->
+    <g id="guts" fill="#0a0a0d">
+      <circle cx="38" cy="38" r="20" opacity=".9"/>
+      <rect x="72" y="24" width="96" height="10" rx="5" opacity=".78"/>
+      <rect x="72" y="43" width="62" height="8" rx="4" opacity=".42"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="800" fill="#0a0a0d"/>
+  <rect width="1200" height="800" fill="url(#wash)"/>
+
+  <!-- Row 1 -->
+  <g transform="translate(-70 62)">
+    <rect width="330" height="76" rx="38" fill="#1ed760"/>
+    <use href="#guts"/>
+    <rect x="232" y="20" width="80" height="36" rx="18" fill="#0a0a0d" opacity=".88"/>
+  </g>
+  <g transform="translate(282 62)">
+    <rect width="250" height="76" rx="38" fill="#66c0f4"/>
+    <use href="#guts"/>
+  </g>
+  <g transform="translate(554 62)">
+    <rect width="370" height="76" rx="38" fill="#5865f2"/>
+    <use href="#guts"/>
+    <rect x="270" y="20" width="80" height="36" rx="18" fill="#0a0a0d" opacity=".88"/>
+  </g>
+  <g transform="translate(946 62)">
+    <rect width="340" height="76" rx="38" fill="#ecb22e"/>
+    <use href="#guts"/>
+  </g>
+
+  <!-- Row 2 -->
+  <g transform="translate(36 160)">
+    <rect width="270" height="76" rx="38" fill="#0b5cff"/>
+    <use href="#guts"/>
+  </g>
+  <g transform="translate(328 160)">
+    <rect width="390" height="76" rx="38" fill="#7b83eb"/>
+    <use href="#guts"/>
+    <rect x="290" y="20" width="80" height="36" rx="18" fill="#0a0a0d" opacity=".88"/>
+  </g>
+  <g transform="translate(740 160)">
+    <rect width="230" height="76" rx="38" fill="#a259ff"/>
+    <use href="#guts"/>
+  </g>
+  <g transform="translate(992 160)">
+    <rect width="330" height="76" rx="38" fill="#ffffff"/>
+    <use href="#guts"/>
+  </g>
+
+  <!-- Row 3 -->
+  <g transform="translate(-96 258)">
+    <rect width="360" height="76" rx="38" fill="#2aabee"/>
+    <use href="#guts"/>
+    <rect x="260" y="20" width="80" height="36" rx="18" fill="#0a0a0d" opacity=".88"/>
+  </g>
+  <g transform="translate(286 258)">
+    <rect width="270" height="76" rx="38" fill="#25d366"/>
+    <use href="#guts"/>
+  </g>
+  <g transform="translate(578 258)">
+    <rect width="320" height="76" rx="38" fill="#26bbff"/>
+    <use href="#guts"/>
+    <rect x="220" y="20" width="80" height="36" rx="18" fill="#0a0a0d" opacity=".88"/>
+  </g>
+  <g transform="translate(920 258)">
+    <rect width="340" height="76" rx="38" fill="#5e6ad2"/>
+    <use href="#guts"/>
+  </g>
+
+  <!-- The move itself: a pill drops, then opens out. -->
+  <g fill="none" stroke="#f4f3ee" stroke-width="3" stroke-linecap="round">
+    <circle cx="1010" cy="452" r="22" opacity=".9"/>
+    <path d="M1010 492v52" stroke-dasharray="2 12" opacity=".6"/>
+    <rect x="850" y="566" width="270" height="68" rx="34" opacity=".9"/>
+  </g>
+  <circle cx="1010" cy="452" r="8" fill="#f4f3ee"/>
+  <circle cx="884" cy="600" r="16" fill="#f4f3ee"/>
+  <rect x="912" y="588" width="84" height="9" rx="4.5" fill="#f4f3ee" opacity=".8"/>
+  <rect x="912" y="605" width="54" height="7" rx="3.5" fill="#f4f3ee" opacity=".45"/>
+  <rect x="1030" y="584" width="72" height="32" rx="16" fill="#f4f3ee"/>
+
+  <!-- Name -->
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" fill="#f4f3ee">
+    <text x="80" y="462" font-size="22" font-weight="600" letter-spacing="5" fill="#b9b8c4">FIREFOX EXTENSION</text>
+    <text x="74" y="582" font-size="112" font-weight="800" letter-spacing="-4">Open</text>
+    <text x="74" y="694" font-size="112" font-weight="800" letter-spacing="-4">Desktop App</text>
+    <text x="80" y="744" font-size="26" font-weight="500" fill="#b9b8c4">One island, many skins.</text>
+  </g>
+</svg>

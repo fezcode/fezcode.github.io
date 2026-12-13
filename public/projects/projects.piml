@@ -732,6 +732,26 @@
     (image) /images/projects/piml.net/cover.svg
 
   > (project)
+    (slug) open-desktop-app
+    (tags)
+      > browser-extension
+      > firefox
+      > productivity
+    (title) Open Desktop App
+    (style) open-desktop-app
+    (size) 1
+    (repo_link) https://github.com/fezcode/open-desktop-app
+    (demo_link) https://github.com/fezcode/open-desktop-app/releases/latest
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > JavaScript
+      > WebExtensions
+    (shortDescription) A Firefox extension that opens Spotify, Steam, Discord, Slack, Zoom, Teams and more in their desktop apps through a brand-coloured dynamic-island prompt.
+    (date) 2026-12-13
+    (image) /images/projects/open-desktop-app/cover.svg
+
+  > (project)
     (slug) go-piml
     (tags)
       > data-format

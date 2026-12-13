@@ -119,6 +119,9 @@ const XboardProjectPage = lazy(
 const PimlNetProjectPage = lazy(
   () => import('../pages/project-pages/PimlNetProjectPage'),
 );
+const OpenDesktopAppProjectPage = lazy(
+  () => import('../pages/project-pages/OpenDesktopAppProjectPage'),
+);
 
 const ProjectRouteHandler = () => {
   const { slug } = useParams();
@@ -228,6 +231,7 @@ const ProjectRouteHandler = () => {
     lounge: LoungeProjectPage,
     hammeros: HammerOsProjectPage,
     beetle: BeetleProjectPage,
+    'open-desktop-app': OpenDesktopAppProjectPage,
     'piml-net': PimlNetProjectPage,
     xboard: XboardProjectPage,
     stagecraft: StagecraftProjectPage,

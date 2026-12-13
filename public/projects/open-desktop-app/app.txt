@@ -1,0 +1,295 @@
+{
+  "name": "Open Desktop App",
+  "version": "0.1.0",
+  "tagline": "One island, many skins.",
+  "subtitle": "A Firefox WebExtension that offers to open the current website in its desktop app through a dynamic-island style prompt that takes on each app's own colours.",
+  "repo": "https://github.com/fezcode/open-desktop-app",
+  "download": "https://github.com/fezcode/open-desktop-app",
+  "platforms": ["Firefox 142+"],
+  "stack": ["WebExtension", "Manifest V3", "JavaScript"],
+  "hero": {
+    "eyebrow": "Firefox extension",
+    "chipsLabel": "Pick a site",
+    "chipsHint": "Arrow keys move between apps.",
+    "addressLabel": "Address",
+    "linkLabel": "Open sends",
+    "demoNote": "A simulation: nothing leaves this page. The real island also closes itself after about 9 seconds if you ignore it."
+  },
+  "island": {
+    "offer": "Open in {app}",
+    "offerSub": "Continue in the desktop app",
+    "open": "Open",
+    "dismiss": "Not now",
+    "launching": "Opening {app}…",
+    "launchingSub": "Handing off to the desktop app",
+    "done": "Sent to {app}",
+    "dismissed": "Dismissed the {app} prompt",
+    "replay": "Replay"
+  },
+  "apps": [
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "url": "open.spotify.com/track/…",
+      "link": "spotify:track:…",
+      "sites": ["open.spotify.com"],
+      "scheme": "spotify:<type>:<id>",
+      "bg": "#000000",
+      "bg2": "#121212",
+      "fg": "#ffffff",
+      "accent": "#1ed760",
+      "onAccent": "#000000",
+      "ink": "#1ed760"
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "url": "store.steampowered.com/app/…",
+      "link": "steam://openurl/https://store.steampowered.com/app/…",
+      "sites": ["store.steampowered.com", "steamcommunity.com", "help.steampowered.com"],
+      "scheme": "steam://openurl/<url>",
+      "bg": "#171a21",
+      "bg2": "#1b2838",
+      "fg": "#c7d5e0",
+      "accent": "#66c0f4",
+      "onAccent": "#0e1a26",
+      "ink": "#66c0f4"
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "url": "discord.com/channels/…",
+      "link": "discord://-/channels/…",
+      "sites": ["discord.com", "discord.gg"],
+      "scheme": "discord://-/channels/… · discord://-/invite/…",
+      "bg": "#1e1f22",
+      "bg2": "#2b2d31",
+      "fg": "#f2f3f5",
+      "accent": "#5865f2",
+      "onAccent": "#ffffff",
+      "ink": "#8c96ff"
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "url": "app.slack.com/client/…",
+      "link": "slack://channel?team=…&id=…",
+      "sites": ["*.slack.com"],
+      "scheme": "slack://channel?team=…&id=…",
+      "bg": "#3f0e40",
+      "bg2": "#4a154b",
+      "fg": "#ffffff",
+      "accent": "#ecb22e",
+      "onAccent": "#1d1c1d",
+      "ink": "#ecb22e"
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom",
+      "url": "zoom.us/j/…",
+      "link": "zoommtg://zoom.us/join?action=join&confno=…",
+      "sites": ["*.zoom.us"],
+      "note": "Meeting links only",
+      "scheme": "zoommtg://…/join?confno=…&pwd=…",
+      "bg": "#0b1a3d",
+      "bg2": "#0e2a66",
+      "fg": "#ffffff",
+      "accent": "#0b5cff",
+      "onAccent": "#ffffff",
+      "ink": "#6ea0ff"
+    },
+    {
+      "id": "microsoftteams",
+      "name": "Microsoft Teams",
+      "url": "teams.microsoft.com/l/meetup-join/…",
+      "link": "msteams:/l/meetup-join/…",
+      "sites": ["teams.microsoft.com", "teams.live.com"],
+      "scheme": "msteams:/l/…",
+      "bg": "#1f1f3a",
+      "bg2": "#2b2b52",
+      "fg": "#ffffff",
+      "accent": "#7b83eb",
+      "onAccent": "#14142b",
+      "ink": "#9aa0f5"
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "url": "www.figma.com/design/…",
+      "link": "figma://design/…",
+      "sites": ["figma.com"],
+      "note": "Files only",
+      "scheme": "figma://design/…",
+      "bg": "#1e1e1e",
+      "bg2": "#2c2c2c",
+      "fg": "#ffffff",
+      "accent": "#a259ff",
+      "onAccent": "#120822",
+      "ink": "#b47cff"
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "url": "www.notion.so/…",
+      "link": "notion://www.notion.so/…",
+      "sites": ["notion.so", "*.notion.site"],
+      "scheme": "notion://www.notion.so/…",
+      "bg": "#191919",
+      "bg2": "#252525",
+      "fg": "#ffffff",
+      "accent": "#ffffff",
+      "onAccent": "#191919",
+      "ink": "#ffffff"
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "url": "t.me/…",
+      "link": "tg://resolve?domain=…",
+      "sites": ["t.me", "web.telegram.org"],
+      "scheme": "tg://resolve?domain=…",
+      "bg": "#17212b",
+      "bg2": "#1e2c3a",
+      "fg": "#ffffff",
+      "accent": "#2aabee",
+      "onAccent": "#06202e",
+      "ink": "#2aabee"
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "url": "wa.me/…",
+      "link": "whatsapp://send?phone=…",
+      "sites": ["wa.me", "web.whatsapp.com"],
+      "scheme": "whatsapp://send?phone=…",
+      "bg": "#0b141a",
+      "bg2": "#111b21",
+      "fg": "#e9edef",
+      "accent": "#25d366",
+      "onAccent": "#0b141a",
+      "ink": "#25d366"
+    },
+    {
+      "id": "epicgames",
+      "name": "Epic Games",
+      "url": "store.epicgames.com/p/…",
+      "link": "com.epicgames.launcher://store/p/…",
+      "sites": ["store.epicgames.com"],
+      "scheme": "com.epicgames.launcher://store/p/…",
+      "bg": "#101014",
+      "bg2": "#18181c",
+      "fg": "#ffffff",
+      "accent": "#26bbff",
+      "onAccent": "#101014",
+      "ink": "#26bbff"
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "url": "linear.app/…/issue/…",
+      "link": "linear://…/issue/…",
+      "sites": ["linear.app"],
+      "note": "Workspace pages only",
+      "scheme": "linear://…",
+      "bg": "#08090a",
+      "bg2": "#151619",
+      "fg": "#f7f8f8",
+      "accent": "#5e6ad2",
+      "onAccent": "#ffffff",
+      "ink": "#8b95f0"
+    }
+  ],
+  "how": {
+    "eyebrow": "How it works",
+    "title": "Offer, hand over, get out of the way.",
+    "beats": [
+      {
+        "id": "offer",
+        "title": "A pill drops in",
+        "body": "On a supported site, a small pill drops in at the top of the page and expands into an Open in … prompt, styled in that app's colours."
+      },
+      {
+        "id": "launch",
+        "title": "Open hands over",
+        "body": "The island changes to Opening…, sends the app's deep link, shows a check mark that draws itself, then collapses and disappears."
+      },
+      {
+        "id": "ignore",
+        "title": "Ignore it and it leaves",
+        "body": "A thin countdown line runs along the bottom and the island closes itself after about 9 seconds. Hovering pauses the countdown; × or Esc closes it right away. Once dismissed or used, it stays away for that app for the rest of the tab session."
+      }
+    ]
+  },
+  "triggers": {
+    "eyebrow": "Other ways in",
+    "title": "No island needed.",
+    "items": [
+      {
+        "title": "Toolbar popup",
+        "body": "Shows the current page's app and deep link, with a one-click button."
+      },
+      {
+        "title": "Right-click",
+        "body": "Right-click a page and choose Open Desktop App, or right-click a link to a supported site anywhere on the web and choose Open link in desktop app."
+      },
+      {
+        "title": "Shortcut",
+        "body": "Opens the current page in its desktop app.",
+        "keys": ["Alt", "Shift", "O"]
+      },
+      {
+        "title": "Quiet when you want it",
+        "body": "The popup has a switch to turn off the automatic island, plus a grid for muting it per app."
+      }
+    ]
+  },
+  "supported": {
+    "eyebrow": "Supported apps",
+    "title": "Twelve apps, twelve skins.",
+    "body": "Each one matches its sites and maps the page onto the app's own deep link. Pick a pill to try its skin on the island above.",
+    "sitesLabel": "Sites",
+    "linkLabel": "Deep link"
+  },
+  "privacy": {
+    "eyebrow": "Privacy",
+    "title": "No data collection. No network requests.",
+    "body": "Content scripts only run on the supported sites listed above. The only things stored, in storage.local, are your auto-show and per-app mute choices.",
+    "permissionsLabel": "Permissions it asks for",
+    "permissions": ["storage", "contextMenus", "activeTab", "scripting"],
+    "caveatTitle": "It doesn't know what you have installed",
+    "caveat": "The extension does not check whether the app is installed; Firefox has no API for that. It just tries the deep link. If the app is installed, Firefox asks once (“Allow this site to open the spotify link?”) and then hands over."
+  },
+  "shot": {
+    "eyebrow": "The real thing",
+    "title": "On an actual track page.",
+    "src": "/images/projects/open-desktop-app/spotify.webp",
+    "width": 804,
+    "height": 396,
+    "alt": "The island at the top of a Spotify track page in Firefox: a black pill reading Open in Spotify, Continue in the desktop app, with a green Open button and a round close button.",
+    "caption": "The island on a Spotify track page."
+  },
+  "install": {
+    "eyebrow": "Install",
+    "title": "Load it into Firefox.",
+    "body": "For now it installs as a temporary add-on from the source, on Firefox 142 or newer.",
+    "steps": [
+      {
+        "before": "Open ",
+        "code": "about:debugging#/runtime/this-firefox",
+        "after": "."
+      },
+      {
+        "before": "Click Load Temporary Add-on… and select ",
+        "code": "manifest.json",
+        "after": " in the repository folder."
+      },
+      {
+        "before": "Temporary add-ons are removed when Firefox restarts; reload it the same way.",
+        "code": "",
+        "after": ""
+      }
+    ],
+    "cta": "Get the source on GitHub"
+  },
+  "credits": "All brand names are trademarks of their respective owners; this extension isn't affiliated with any of them."
+}

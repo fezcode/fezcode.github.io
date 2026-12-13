@@ -101,17 +101,17 @@
     (count) 21
     (logs) 21
   > (item)
+    (slug) productivity
+    (label) Productivity
+    (count) 20
+    (posts) 5
+    (logs) 4
+    (projects) 11
+  > (item)
     (slug) dark-comedy
     (label) Dark comedy
     (count) 19
     (logs) 19
-  > (item)
-    (slug) productivity
-    (label) Productivity
-    (count) 19
-    (posts) 5
-    (logs) 4
-    (projects) 10
   > (item)
     (slug) windows
     (label) Windows
@@ -263,6 +263,12 @@
     (count) 11
     (logs) 11
   > (item)
+    (slug) javascript
+    (label) JavaScript
+    (count) 11
+    (posts) 5
+    (projects) 6
+  > (item)
     (slug) satire
     (label) Satire
     (count) 11
@@ -279,12 +285,6 @@
     (label) Hip-hop
     (count) 10
     (logs) 10
-  > (item)
-    (slug) javascript
-    (label) JavaScript
-    (count) 10
-    (posts) 5
-    (projects) 5
   > (item)
     (slug) space
     (label) Space
@@ -632,6 +632,11 @@
     (count) 4
     (logs) 4
   > (item)
+    (slug) browser-extension
+    (label) Browser extension
+    (count) 4
+    (projects) 4
+  > (item)
     (slug) c11
     (label) C11
     (count) 4
@@ -654,6 +659,11 @@
   > (item)
     (slug) ffmpeg
     (label) Ffmpeg
+    (count) 4
+    (projects) 4
+  > (item)
+    (slug) firefox
+    (label) Firefox
     (count) 4
     (projects) 4
   > (item)
@@ -802,11 +812,6 @@
     (logs) 1
     (projects) 2
   > (item)
-    (slug) browser-extension
-    (label) Browser extension
-    (count) 3
-    (projects) 3
-  > (item)
     (slug) coming-of-age
     (label) Coming of age
     (count) 3
@@ -860,11 +865,6 @@
     (label) Fezcodex
     (count) 3
     (posts) 3
-  > (item)
-    (slug) firefox
-    (label) Firefox
-    (count) 3
-    (projects) 3
   > (item)
     (slug) first-person
     (label) First person
@@ -3643,6 +3643,11 @@
     (count) 1
     (projects) 1
   > (item)
+    (slug) webextensions
+    (label) Webextensions
+    (count) 1
+    (projects) 1
+  > (item)
     (slug) weird-al
     (label) Weird al
     (count) 1
@@ -3852,6 +3857,19 @@
       > dotnet
       > winui-3
       > windows-app-sdk
+  > (item)
+    (id) project/open-desktop-app
+    (type) project
+    (title) Open Desktop App
+    (path) /projects/open-desktop-app
+    (date) 2026-12-13
+    (description) A Firefox extension that opens Spotify, Steam, Discord, Slack, Zoom, Teams and more in their desktop apps through a brand-coloured dynamic-island prompt.
+    (tags)
+      > browser-extension
+      > firefox
+      > productivity
+      > javascript
+      > webextensions
   > (item)
     (id) project/piml.net
     (type) project
