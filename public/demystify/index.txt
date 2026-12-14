@@ -17,8 +17,17 @@ route: /demystify/movie
 blurb: Cinema decoded — what the frame, the cut and the score are actually doing, and why it lands.
 
 ===
-id: game
+id: director
 rank: 03
+name: DIRECTOR
+tag: FILM
+status: LIVE
+route: /demystify/director
+blurb: My favourite directors, in order — each with their best-known films, linked to the ones logged or taken apart here.
+
+===
+id: game
+rank: 04
 name: GAME
 tag: INTERACTIVE
 status: PENDING

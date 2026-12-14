@@ -932,6 +932,139 @@ a.dm-card-link:focus-visible :is(.dm-card-tag, .dm-card-status) {
   outline: none;
 }
 
+/* --- Director collection -------------------------------------------------- */
+
+.dm-dir-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.dm-dir-head {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid var(--dm-muted);
+}
+
+.dm-dir-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--dm-highlight);
+  overflow-wrap: anywhere;
+}
+
+.dm-dir-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dm-dir-name a:hover,
+.dm-dir-name a:focus-visible {
+  color: var(--dm-accent);
+  outline: none;
+}
+
+.dm-dir-years {
+  font-size: 0.76rem;
+  color: var(--dm-muted);
+  white-space: nowrap;
+}
+
+.dm-film-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 calc(3ch + 1rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.dm-film {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: 0.22rem 0;
+  font-size: 0.88rem;
+  color: var(--dm-muted);
+}
+
+.dm-film-year {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dm-film-title {
+  overflow-wrap: anywhere;
+}
+
+.dm-film.is-filed .dm-film-title {
+  font-weight: 700;
+  color: var(--dm-highlight);
+}
+
+.dm-film-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem 0.5rem;
+}
+
+.dm-film-link {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dm-accent);
+  text-decoration: none;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 0 6px;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.dm-film-link.is-log {
+  background: var(--dm-accent);
+  color: var(--dm-bg);
+  border-color: var(--dm-accent);
+}
+
+.dm-film-link:hover,
+.dm-film-link:focus-visible {
+  background: var(--dm-fg);
+  border-color: var(--dm-fg);
+  color: var(--dm-bg);
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .dm-film-list {
+    padding-left: 0;
+  }
+
+  .dm-film {
+    grid-template-columns: 4ch minmax(0, 1fr);
+  }
+
+  .dm-film-links {
+    grid-column: 2;
+    justify-content: flex-start;
+    padding: 0.15rem 0 0.3rem;
+  }
+}
+
 /* --- Footer -------------------------------------------------------------- */
 
 .dm-footer {

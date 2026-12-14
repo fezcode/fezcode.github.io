@@ -126,6 +126,15 @@ export const tracks = (fields, key) =>
     })
     .filter((track) => track.title);
 
+/**
+ * Reads `- title | year | log-slug` lines out of a field. The slug is the
+ * film's discovery log under /logs/movie, when there is one.
+ */
+export const films = (fields, key) =>
+  rows(fields, key)
+    .map(([title, year = '', log = '']) => ({ title, year, log }))
+    .filter((film) => film.title);
+
 export const numbers = (fields, key, fallback) => {
   const parsed = text(fields, key)
     .split(',')
@@ -174,6 +183,7 @@ export const toEntry = (fields) => ({
   prod: paragraphs(fields, 'prod'),
   tracks: tracks(fields, 'tracks'),
   examples: items(fields, 'examples'),
+  films: films(fields, 'films'),
 });
 
 export const isLive = (collection) =>

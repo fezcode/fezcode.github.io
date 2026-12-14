@@ -1,0 +1,270 @@
+===
+id: michael-mann
+rank: 01
+name: MICHAEL MANN
+years: 1981 → present
+sub: Nine films, from Thief to Public Enemies
+films:
+ - Thief | 1981
+ - Manhunter | 1986
+ - The Last of the Mohicans | 1992
+ - Heat | 1995 | heat-1995-movie
+ - The Insider | 1999
+ - Ali | 2001
+ - Collateral | 2004 | collateral-2004-movie
+ - Miami Vice | 2006
+ - Public Enemies | 2009
+
+===
+id: christopher-nolan
+rank: 02
+name: CHRISTOPHER NOLAN
+years: 1998 → present
+sub: Ten films, from Memento to Oppenheimer
+films:
+ - Memento | 2000
+ - Batman Begins | 2005
+ - The Prestige | 2006
+ - The Dark Knight | 2008
+ - Inception | 2010
+ - The Dark Knight Rises | 2012
+ - Interstellar | 2014
+ - Dunkirk | 2017
+ - Tenet | 2020
+ - Oppenheimer | 2023
+
+===
+id: guy-ritchie
+rank: 03
+name: GUY RITCHIE
+years: 1998 → present
+sub: Eight films, from Lock, Stock and Two Smoking Barrels to Wrath of Man
+films:
+ - Lock, Stock and Two Smoking Barrels | 1998 | lock-stock-and-two-smoking-barrels-movie
+ - Snatch | 2000
+ - RocknRolla | 2008
+ - Sherlock Holmes | 2009
+ - The Man from U.N.C.L.E. | 2015
+ - Aladdin | 2019
+ - The Gentlemen | 2019
+ - Wrath of Man | 2021
+
+===
+id: martin-scorsese
+rank: 04
+name: MARTIN SCORSESE
+years: 1967 → present
+sub: Eleven films, from Mean Streets to Killers of the Flower Moon
+films:
+ - Mean Streets | 1973
+ - Taxi Driver | 1976 | taxi-driver-1976
+ - Raging Bull | 1980
+ - Goodfellas | 1990
+ - Casino | 1995
+ - Gangs of New York | 2002
+ - The Departed | 2006
+ - Shutter Island | 2010
+ - The Wolf of Wall Street | 2013
+ - The Irishman | 2019
+ - Killers of the Flower Moon | 2023
+
+===
+id: m-night-shyamalan
+rank: 05
+name: M. NIGHT SHYAMALAN
+years: 1992 → present
+sub: Seven films, from The Sixth Sense to Glass
+films:
+ - The Sixth Sense | 1999
+ - Unbreakable | 2000
+ - Signs | 2002
+ - The Village | 2004
+ - The Visit | 2015
+ - Split | 2016
+ - Glass | 2019
+
+===
+id: quentin-tarantino
+rank: 06
+name: QUENTIN TARANTINO
+years: 1992 → present
+sub: Nine films, from Reservoir Dogs to Once Upon a Time in Hollywood
+films:
+ - Reservoir Dogs | 1992
+ - Pulp Fiction | 1994
+ - Jackie Brown | 1997
+ - Kill Bill: Vol. 1 | 2003
+ - Kill Bill: Vol. 2 | 2004
+ - Inglourious Basterds | 2009
+ - Django Unchained | 2012
+ - The Hateful Eight | 2015
+ - Once Upon a Time in Hollywood | 2019
+
+===
+id: john-mctiernan
+rank: 07
+name: JOHN MCTIERNAN
+years: 1986 → 2003
+sub: Six films, from Predator to The Thomas Crown Affair
+films:
+ - Predator | 1987
+ - Die Hard | 1988 | die-hard
+ - The Hunt for Red October | 1990 | the-hunt-for-red-october
+ - Last Action Hero | 1993
+ - Die Hard with a Vengeance | 1995
+ - The Thomas Crown Affair | 1999
+
+===
+id: david-fincher
+rank: 08
+name: DAVID FINCHER
+years: 1992 → present
+sub: Eleven films, from Se7en to The Killer
+films:
+ - Se7en | 1995
+ - The Game | 1997
+ - Fight Club | 1999
+ - Panic Room | 2002
+ - Zodiac | 2007
+ - The Curious Case of Benjamin Button | 2008
+ - The Social Network | 2010
+ - The Girl with the Dragon Tattoo | 2011
+ - Gone Girl | 2014
+ - Mank | 2020
+ - The Killer | 2023
+
+===
+id: denis-villeneuve
+rank: 09
+name: DENIS VILLENEUVE
+years: 1998 → present
+sub: Eight films, from Incendies to Dune: Part Two
+films:
+ - Incendies | 2010
+ - Prisoners | 2013
+ - Enemy | 2013
+ - Sicario | 2015
+ - Arrival | 2016
+ - Blade Runner 2049 | 2017
+ - Dune | 2021
+ - Dune: Part Two | 2024
+
+===
+id: david-lynch
+rank: 10
+name: DAVID LYNCH
+years: 1977 → 2006
+sub: Ten films, from Eraserhead to Inland Empire
+films:
+ - Eraserhead | 1977
+ - The Elephant Man | 1980
+ - Dune | 1984
+ - Blue Velvet | 1986
+ - Wild at Heart | 1990
+ - Twin Peaks: Fire Walk with Me | 1992
+ - Lost Highway | 1997
+ - The Straight Story | 1999
+ - Mulholland Drive | 2001
+ - Inland Empire | 2006
+
+===
+id: wes-anderson
+rank: 11
+name: WES ANDERSON
+years: 1996 → present
+sub: Ten films, from Rushmore to Asteroid City
+films:
+ - Rushmore | 1998
+ - The Royal Tenenbaums | 2001
+ - The Life Aquatic with Steve Zissou | 2004
+ - The Darjeeling Limited | 2007
+ - Fantastic Mr. Fox | 2009
+ - Moonrise Kingdom | 2012
+ - The Grand Budapest Hotel | 2014
+ - Isle of Dogs | 2018
+ - The French Dispatch | 2021
+ - Asteroid City | 2023
+
+===
+id: steven-spielberg
+rank: 12
+name: STEVEN SPIELBERG
+years: 1971 → present
+sub: Ten films, from Jaws to Munich
+films:
+ - Jaws | 1975
+ - Close Encounters of the Third Kind | 1977
+ - Raiders of the Lost Ark | 1981
+ - E.T. the Extra-Terrestrial | 1982
+ - Jurassic Park | 1993
+ - Schindler's List | 1993
+ - Saving Private Ryan | 1998
+ - Minority Report | 2002
+ - Catch Me If You Can | 2002
+ - Munich | 2005
+
+===
+id: ridley-scott
+rank: 13
+name: RIDLEY SCOTT
+years: 1977 → present
+sub: Nine films, from Alien to The Martian
+films:
+ - Alien | 1979
+ - Blade Runner | 1982
+ - Thelma & Louise | 1991
+ - Gladiator | 2000
+ - Black Hawk Down | 2001
+ - Kingdom of Heaven | 2005
+ - American Gangster | 2007
+ - Prometheus | 2012
+ - The Martian | 2015
+
+===
+id: danny-boyle
+rank: 14
+name: DANNY BOYLE
+years: 1994 → present
+sub: Eight films, from Shallow Grave to 28 Years Later
+films:
+ - Shallow Grave | 1994
+ - Trainspotting | 1996
+ - 28 Days Later | 2002 | 28-days-later-movie
+ - Sunshine | 2007
+ - Slumdog Millionaire | 2008
+ - 127 Hours | 2010
+ - Steve Jobs | 2015
+ - 28 Years Later | 2025
+
+===
+id: edgar-wright
+rank: 15
+name: EDGAR WRIGHT
+years: 1995 → present
+sub: Seven films, from Shaun of the Dead to The Running Man
+films:
+ - Shaun of the Dead | 2004
+ - Hot Fuzz | 2007
+ - Scott Pilgrim vs. the World | 2010
+ - The World's End | 2013
+ - Baby Driver | 2017
+ - Last Night in Soho | 2021
+ - The Running Man | 2025
+
+===
+id: kevin-smith
+rank: 16
+name: KEVIN SMITH
+years: 1994 → present
+sub: Ten films, from Clerks to Clerks III
+films:
+ - Clerks | 1994
+ - Mallrats | 1995
+ - Chasing Amy | 1997
+ - Dogma | 1999
+ - Jay and Silent Bob Strike Back | 2001
+ - Jersey Girl | 2004
+ - Clerks II | 2006
+ - Zack and Miri Make a Porno | 2008
+ - Red State | 2011
+ - Clerks III | 2022

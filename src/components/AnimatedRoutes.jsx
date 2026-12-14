@@ -267,6 +267,9 @@ const GenreCollectionPage = lazy(
 const MovieCollectionPage = lazy(
   () => import('../pages/demystify/MovieCollectionPage'),
 );
+const DirectorCollectionPage = lazy(
+  () => import('../pages/demystify/DirectorCollectionPage'),
+);
 const ProjectRouteHandler = lazy(
   () => import('../components/ProjectRouteHandler'),
 );
@@ -965,6 +968,38 @@ const AnimatedRoutes = ({
             >
               <Suspense fallback={<Loading />}>
                 <MovieCollectionPage />
+              </Suspense>
+            </motion.div>
+          }
+        />
+        <Route
+          path="/demystify/director"
+          element={
+            <motion.div
+              initial="initial"
+              animate="in"
+              exit="out"
+              variants={pageVariants}
+              transition={pageTransition}
+            >
+              <Suspense fallback={<Loading />}>
+                <DirectorCollectionPage />
+              </Suspense>
+            </motion.div>
+          }
+        />
+        <Route
+          path="/demystify/director/:entryId"
+          element={
+            <motion.div
+              initial="initial"
+              animate="in"
+              exit="out"
+              variants={pageVariants}
+              transition={pageTransition}
+            >
+              <Suspense fallback={<Loading />}>
+                <DirectorCollectionPage />
               </Suspense>
             </motion.div>
           }
