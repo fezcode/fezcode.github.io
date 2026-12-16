@@ -640,11 +640,6 @@
 .std-settings .std-stats {
   display: none;
 }
-.std-view-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .std-about-hero {
   background: var(--std-terra-tint);
   border-radius: 32px;

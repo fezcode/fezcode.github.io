@@ -26,12 +26,6 @@ export const commands = [
         color: 'yellow',
         commandId: 'openLinkedIn',
       },
-      {
-        title: 'Send Email',
-        description: 'Send me email.',
-        color: 'lime',
-        commandId: 'sendEmailFezcode',
-      },
     ],
   },
   {

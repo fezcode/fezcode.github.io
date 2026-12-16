@@ -49,8 +49,6 @@ const generateRssFeed = () => {
     feed_url: 'https://fezcode.com/rss.xml',
     site_url: 'https://fezcode.com',
     image_url: 'https://fezcode.com/logo512.png',
-    managingEditor: 'samil.bulbul@gmail.com (Ahmed Samil Bulbul)',
-    webMaster: 'samil.bulbul@gmail.com (Ahmed Samil Bulbul)',
     copyright: `${new Date().getFullYear()} Ahmed Samil Bulbul`,
     language: 'en',
     pubDate: new Date().toUTCString(),

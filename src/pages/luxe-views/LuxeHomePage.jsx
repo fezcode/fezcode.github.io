@@ -626,7 +626,7 @@ const LuxeHomePage = () => {
             label="Author"
             value="A. S. Bulbul"
             icon={UserIcon}
-            onClick={() => navigate('/about/luxe')}
+            onClick={() => navigate('/about')}
             actionLabel="Profile"
           />
           <StatusItem

@@ -45,12 +45,6 @@
     #   (icon) RedditLogo
 
     > (link)
-      (id) email
-      (label) EMAIL
-      (url) mailto:samil.bulbul@gmail.com
-      (icon) EnvelopeSimple
-
-    > (link)
       (id) repo
       (label) REPO
       (url) https://github.com/fezcode/fezcode.github.io

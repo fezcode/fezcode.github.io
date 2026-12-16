@@ -87,12 +87,7 @@ const Layout = ({
   // These themes keep their sidebar on their own About view.
   const isOrbitAboutPage =
     ['studio', 'orbit', 'knit', 'bliss', 'kilim'].includes(fezcodexTheme) &&
-    [
-      '/about',
-      '/about/',
-      `/about/${fezcodexTheme}`,
-      `/about/${fezcodexTheme}/`,
-    ].includes(location.pathname);
+    ['/about', '/about/'].includes(location.pathname);
   const isGraphPage = location.pathname.startsWith('/graph');
   const isTerminalPage = location.pathname.startsWith('/terminal');
   // From Serfs and Frauds is a full-screen app of its own: no site chrome.

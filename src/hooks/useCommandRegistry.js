@@ -156,14 +156,6 @@ export const useCommandRegistry = ({
           navigate(randomPost.path);
         }
       },
-      sendEmailFezcode: () => {
-        window.open(
-          aboutData.profile.links.find((l) => l.id === 'email')?.url ||
-            'mailto:samil.bulbul@gmail.com',
-          '_blank',
-          'noopener,noreferrer',
-        );
-      },
       openGitHub: () => {
         window.open(
           aboutData.profile.links.find((l) => l.id === 'github')?.url ||

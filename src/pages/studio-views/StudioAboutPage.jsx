@@ -5,17 +5,18 @@ import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
   MapPinIcon,
-  EnvelopeSimpleIcon,
 } from '@phosphor-icons/react';
 import { aboutData } from '../about-views/aboutData';
 import { StudioStamp } from '../../components/studio';
 import Seo from '../../components/Seo';
 import '../../styles/Studio.css';
 
-const StudioAboutView = ({ viewSwitcher }) => {
-  const { profile, experience, skills, traits } = aboutData;
+const StudioAboutView = () => {
+  const { profile, experience, skills, traits, stats, publications } =
+    aboutData;
   const nameParts = profile.name.split(' ');
   const interests = [traits.hobby, traits.tool, traits.gaming];
+  const habits = [traits.superpower, traits.warStory, traits.kryptonite];
   return (
     <div className="std-root std-about">
       <Seo
@@ -43,16 +44,21 @@ const StudioAboutView = ({ viewSwitcher }) => {
               <MapPinIcon size={15} />
               {profile.location}
             </p>
+            <p className="std-stats mt-4">
+              {stats.map(({ label, value, unit }) => (
+                <span key={label}>
+                  <strong>{value}</strong> {unit ? `${unit} · ` : ''}
+                  {label}
+                </span>
+              ))}
+            </p>
             <div className="flex flex-wrap items-center gap-5 mt-8">
-              <a
-                className="std-btn std-btn-primary"
-                href={`mailto:${profile.email}`}
-              >
-                <EnvelopeSimpleIcon size={18} />
-                Say hello
-              </a>
-              <Link className="std-link" to="/projects">
+              <Link className="std-btn std-btn-primary" to="/projects">
                 Explore my work
+                <ArrowUpRightIcon size={17} />
+              </Link>
+              <Link className="std-link" to="/blog">
+                Read the blog
                 <ArrowUpRightIcon size={17} />
               </Link>
             </div>
@@ -82,7 +88,8 @@ const StudioAboutView = ({ viewSwitcher }) => {
             <p>
               I build reliable software, from distributed systems and cloud
               infrastructure to small tools for everyday life. My work has taken
-              me through smart cities, critical infrastructure, and security.
+              me through smart cities, critical infrastructure, security, and
+              device management.
             </p>
             <p>
               Fezcodex is where that engineering meets everything else:
@@ -151,6 +158,52 @@ const StudioAboutView = ({ viewSwitcher }) => {
           </div>
         </section>
 
+        <section className="std-section" aria-labelledby="studio-about-habits">
+          <div className="std-section-head">
+            <h2 id="studio-about-habits">How I work</h2>
+            <span className="std-label">04 / HABITS</span>
+          </div>
+          <div className="std-about-interests">
+            {habits.map(({ title, desc, icon: Icon }) => (
+              <article key={title} className="std-card">
+                <Icon size={28} weight="light" className="std-accent mb-5" />
+                <h3>{title}</h3>
+                <p className="std-muted mt-3">{desc}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section
+          className="std-section"
+          aria-labelledby="studio-about-publications"
+        >
+          <div className="std-section-head">
+            <h2 id="studio-about-publications">Publications</h2>
+            <span className="std-label">05 / RESEARCH</span>
+          </div>
+          <div className="std-about-career">
+            {publications.map((paper) => (
+              <article className="std-about-job" key={paper.url}>
+                <p className="std-label">{paper.year}</p>
+                <div>
+                  <h3>{paper.title}</h3>
+                  <p className="std-muted mt-3">{paper.authors}</p>
+                </div>
+                <a
+                  className="std-link self-start"
+                  href={paper.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Read the paper
+                  <ArrowUpRightIcon size={16} />
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section
           className="std-section"
           aria-labelledby="studio-about-interests"
@@ -185,7 +238,7 @@ const StudioAboutView = ({ viewSwitcher }) => {
                 key={label}
                 href={url}
                 className="std-row-link"
-                target={url.startsWith('mailto:') ? undefined : '_blank'}
+                target="_blank"
                 rel="noopener noreferrer"
               >
                 <Icon size={18} />
@@ -203,13 +256,6 @@ const StudioAboutView = ({ viewSwitcher }) => {
             Things worth keeping ↗
           </Link>
         </div>
-        <footer
-          className="std-section pt-8 border-t"
-          style={{ borderColor: 'var(--std-rule)' }}
-        >
-          <p className="std-label mb-4">Another way to see this page</p>
-          {viewSwitcher}
-        </footer>
       </div>
     </div>
   );

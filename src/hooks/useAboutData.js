@@ -51,10 +51,6 @@ export const useAboutData = () => {
       ...staticAboutData,
       profile: {
         ...staticAboutData.profile,
-        email:
-          config.socials
-            .find((s) => s.id === 'email')
-            ?.url.replace('mailto:', '') || staticAboutData.profile.email,
         links: socialLinks,
       },
     };

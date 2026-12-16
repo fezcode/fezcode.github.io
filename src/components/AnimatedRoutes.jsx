@@ -439,21 +439,10 @@ const AnimatedRoutes = ({
             </Suspense>
           }
         />
+        {/* The About page used to come in a dozen styles: keep old links working */}
         <Route
           path="/about/:viewId"
-          element={
-            <motion.div
-              initial="initial"
-              animate="in"
-              exit="out"
-              variants={pageVariants}
-              transition={pageTransition}
-            >
-              <Suspense fallback={<Loading />}>
-                <AboutPage />
-              </Suspense>
-            </motion.div>
-          }
+          element={<Navigate to="/about" replace />}
         />
         <Route
           path="/about/friends"

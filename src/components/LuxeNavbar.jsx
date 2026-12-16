@@ -50,7 +50,7 @@ const LuxeNavbar = ({
         {/* Right: Actions */}
         <div className="flex items-center gap-4 md:gap-6">
           <Link
-            to="/about/luxe"
+            to="/about"
             className="flex items-center gap-2 text-[#1A1A1A]/60 hover:text-[#1A1A1A] transition-colors"
           >
             <span className="font-outfit text-xs font-medium uppercase tracking-widest">

@@ -1,5 +1,5 @@
 Hello! I'm **A. Samil Bulbul**, a **Senior Software Engineer** with a passion for constructing robust,
-high-performance systems. With over **8 years** of experience, I specialize in **Go** and **system design**,
+high-performance systems. With **9 years** of experience, I specialize in **Go** and **system design**,
 architecting scalable solutions that solve complex real-world problems. 🚀
 
 My journey has taken me from developing critical infrastructure for smart cities to leading product initiatives
@@ -11,9 +11,10 @@ you can find me exploring new tech or enjoying a good cup of coffee ☕.
 
 ## Experience
 
-1.  **Senior Software Engineer** at *Picus Security* (Oct 2022 - Sep 2025)
-2.  **Senior Software Engineer** at *Aselsan - Smart Cities* (Jan 2021 - Oct 2022)
-3.  **Software Engineer & DevOps Engineer** at *Aselsan - Toll Collection Systems* (Jan 2018 - Jan 2021)
+1.  **Senior Software Engineer** at *JumpCloud - Devices Team* (Mar 2026 - Present)
+2.  **Senior Software Engineer** at *Picus Security* (Oct 2022 - Sep 2025)
+3.  **Senior Software Engineer** at *Aselsan - Smart Cities* (Jan 2021 - Oct 2022)
+4.  **Software Engineer & DevOps Engineer** at *Aselsan - Toll Collection Systems* (Jan 2018 - Jan 2021)
 
 ## Technical Expertise
 

@@ -17,7 +17,6 @@ import {
   GameControllerIcon,
   GithubLogoIcon,
   LinkedinLogoIcon,
-  EnvelopeIcon,
   XLogoIcon,
   GraduationCapIcon,
 } from '@phosphor-icons/react';
@@ -28,9 +27,7 @@ export const aboutData = {
     role: 'Senior Software Engineer',
     tagline:
       'turning complex ~distributed~ problems into elegant, reliable code.',
-    location: 'Ankara, Türkiye',
-    email: 'samil.bulbul@gmail.com',
-    avatar: '/images/herdaim.jpg',
+    location: 'Türkiye',
     links: [
       {
         label: 'GitHub',
@@ -43,11 +40,6 @@ export const aboutData = {
         icon: LinkedinLogoIcon,
       },
       {
-        label: 'Email',
-        url: 'mailto:samil.bulbul@gmail.com',
-        icon: EnvelopeIcon,
-      },
-      {
         label: 'X (Twitter)',
         url: 'https://x.com/fezcoddy',
         icon: XLogoIcon,
@@ -56,7 +48,7 @@ export const aboutData = {
     ],
   },
   stats: [
-    { label: 'Experience', value: '8+', unit: 'Years' },
+    { label: 'Experience', value: '9', unit: 'Years' },
     { label: 'Systems Architected', value: 'Critical', unit: 'Scale' },
     { label: 'Valedictorian', value: "of '18" },
     // { label: "Valedictorian", value: "3.89", unit: "GPA" },
@@ -95,6 +87,13 @@ export const aboutData = {
   ],
   experience: [
     {
+      company: 'JumpCloud',
+      role: 'Senior Software Engineer',
+      period: 'Mar 2026 - Present',
+      desc: 'Working on the Devices team.',
+      type: 'Device Management',
+    },
+    {
       company: 'Picus Security',
       role: 'Senior Software Engineer',
       period: 'Oct 2022 - Sep 2025',
@@ -114,6 +113,22 @@ export const aboutData = {
       period: 'Jan 2018 - Jan 2021',
       desc: 'Refactored monolithic C++98 to C++17 microservices with gRPC. Reduced container sizes from 168MB to 8MB. Implemented air-gapped Nexus Repository Manager.',
       type: 'Critical Infra',
+    },
+  ],
+  publications: [
+    {
+      title:
+        'Usability Study of a Novel Tool: The Virtual Cafeteria in Nutrition Education',
+      authors: 'Ufuk Celikcan, Ahmed Samil Bulbul, Cem Aslan',
+      year: '2020',
+      url: 'https://doi.org/10.1016/j.jneb.2020.08.001',
+    },
+    {
+      title:
+        'The Virtual Cafeteria: An Immersive Environment for Interactive Food Portion-Size Education',
+      authors: 'Ufuk Celikcan, Ahmed Samil Bulbul, Cem Aslan',
+      year: '2018',
+      url: 'https://doi.org/10.1145/3279954.3279960',
     },
   ],
   traits: {

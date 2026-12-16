@@ -460,7 +460,7 @@ const DashboardPage = () => {
                   cap="var(--fzx-orange)"
                 />
                 <Keycap
-                  to="/about/skills"
+                  to="/about"
                   glyph="A"
                   label="About"
                   cap="var(--fzx-panel-deep)"
