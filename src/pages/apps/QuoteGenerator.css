@@ -1,0 +1,402 @@
+/* Quote generator, Studio (Daylight) style. Builds on StudioApp.css (sapp-*)
+   and the Studio tokens (--std-*). */
+
+.qg-grid {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+
+/* — the stage: colour field, size bar, the canvas on a mat, export bar — */
+.qg-stage-wrap {
+  position: sticky;
+  top: 24px;
+}
+.qg-stage {
+  position: relative;
+  gap: 18px;
+}
+.qg-stage-bar,
+.qg-mat,
+.qg-export {
+  position: relative;
+  z-index: 2;
+}
+.qg-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qg-ratio {
+  display: inline-block;
+  height: 13px;
+  max-width: 22px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.qg-dims {
+  padding: 7px 13px;
+  border-radius: 99px;
+  background: #ffffffc4;
+  box-shadow: inset 0 0 0 1px #16130f12;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: #4a433c;
+}
+
+.qg-mat {
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+  padding: clamp(16px, 3vw, 36px);
+  border-radius: 26px;
+  background: #ffffffd6;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+.qg-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(64vh, 680px);
+  border-radius: 6px;
+  box-shadow:
+    0 30px 60px -26px #16130f66,
+    0 0 0 1px #16130f1a;
+  animation: qg-settle 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes qg-settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+.qg-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 18px;
+  border-radius: 22px;
+  background: #ffffffd8;
+  box-shadow: inset 0 0 0 1px #16130f12;
+}
+.qg-export-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+.qg-look-now {
+  font-family: 'Studio Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: var(--std-fg);
+}
+.qg-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.qg-export-actions svg {
+  width: 16px;
+  height: 16px;
+}
+/* format picker fused to the download button */
+.qg-download {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 99px;
+  background: var(--std-fg);
+  box-shadow: 0 16px 32px -18px #16130f99;
+}
+.qg-download .sapp-btn-main {
+  box-shadow: none;
+  padding-left: 16px;
+}
+.qg-format {
+  appearance: none;
+  border: 0;
+  border-radius: 99px 0 0 99px;
+  padding: 0 12px 0 18px;
+  background: transparent;
+  color: #ffffffb3;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-right: 1px solid #ffffff2e;
+}
+.qg-format:hover {
+  color: #fff;
+}
+.qg-format option {
+  color: var(--std-fg);
+}
+
+/* — the panel — */
+.qg-panel {
+  gap: 20px;
+}
+.qg-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.qg-tabs .sapp-tab {
+  justify-content: center;
+}
+.qg-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.qg-pane h2 {
+  font-size: 1.45rem;
+  line-height: 1.12;
+  margin: 0;
+}
+
+/* looks gallery */
+.qg-looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+  max-height: 452px;
+  overflow-y: auto;
+  padding: 4px;
+  margin: -4px;
+  scrollbar-width: thin;
+}
+.qg-look {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  cursor: pointer;
+  text-align: left;
+}
+.qg-look-swatch {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  font-size: 1.75rem;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px #16130f1a;
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 160ms;
+}
+.qg-look:hover .qg-look-swatch {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px #16130f1a,
+    0 12px 22px -14px #16130f80;
+}
+.qg-look[aria-pressed='true'] .qg-look-swatch {
+  box-shadow:
+    0 0 0 2px var(--std-panel),
+    0 0 0 4px var(--std-fg);
+}
+.qg-look-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding-left: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qg-look[aria-pressed='true'] .qg-look-name {
+  color: var(--std-fg);
+}
+.qg-look:not([aria-pressed='true']) .qg-look-name {
+  color: #4a433c;
+}
+
+/* words */
+.qg-quote-input {
+  min-height: 150px;
+  font-size: 1rem;
+}
+
+/* typefaces, each shown in itself */
+.qg-fonts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.qg-font {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-size: 1rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+.qg-font:hover {
+  background: #e7e2d8;
+}
+.qg-font[aria-pressed='true'] {
+  background: var(--std-fg);
+  color: #fff;
+}
+.qg-align,
+.qg-bg-type {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: 100%;
+}
+.qg-align .sapp-tab,
+.qg-bg-type .sapp-tab {
+  justify-content: center;
+}
+
+/* sliders */
+.qg-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.qg-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+.qg-slider-val {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--std-fg);
+  font-variant-numeric: tabular-nums;
+}
+.qg-slider-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* colours */
+.qg-color-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.qg-color {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--std-sunken);
+  box-shadow: inset 0 0 0 1px #16130f0f;
+  cursor: pointer;
+}
+.qg-color-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.qg-color-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+.qg-color-hex {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+.qg-color-input {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.qg-color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.qg-color-input::-webkit-color-swatch {
+  border: 1.5px solid #16130f26;
+  border-radius: 99px;
+}
+.qg-color-input::-moz-color-swatch {
+  border: 1.5px solid #16130f26;
+  border-radius: 99px;
+}
+
+@media (max-width: 960px) {
+  .qg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qg-stage-wrap {
+    position: static;
+  }
+  .qg-canvas {
+    max-height: 60vh;
+  }
+}
+@media (max-width: 520px) {
+  .qg-export {
+    padding: 14px;
+  }
+  .qg-export-actions {
+    width: 100%;
+  }
+  .qg-download {
+    margin-left: auto;
+  }
+  .qg-slider-pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qg-canvas {
+    animation: none;
+  }
+  .qg-look-swatch {
+    transition: none;
+  }
+}
+
+/* gallery groups and the variation button */
+.qg-looks-group {
+  grid-column: 1 / -1;
+  margin: 6px 0 -2px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--std-muted);
+}
+.qg-looks-group:first-child {
+  margin-top: 0;
+}
+.qg-variation {
+  align-self: flex-start;
+}
+.qg-variation svg {
+  width: 15px;
+  height: 15px;
+}
