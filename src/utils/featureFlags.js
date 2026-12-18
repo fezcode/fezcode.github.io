@@ -1,7 +1,7 @@
 import piml from 'piml';
-// Vite resolves public assets from the site root. `url` opts into its public
-// asset resolver; `raw` loads that same file's contents for the first render.
-import bundledFlags from '/feature-flag.piml?url&raw';
+// The flags file lives in public/ so the running site can re-fetch it; `raw`
+// inlines the same file's contents for the first render.
+import bundledFlags from '../../public/feature-flag.piml?raw';
 import { isSiteTheme } from './siteThemes';
 import * as LocalStorageManager from './LocalStorageManager';
 
