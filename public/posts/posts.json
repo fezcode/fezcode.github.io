@@ -1,5 +1,23 @@
 [
   {
+    "slug": "the-giraffe-can-wait-until-tomorrow",
+    "title": "The Giraffe Can Wait Until Tomorrow",
+    "date": "2026-12-20",
+    "updated": "2026-12-20",
+    "description": "Days at the job, nights with a dozen AI sessions and a weekly token reset to beat. Then Opus noticed I had typed into the wrong session at one in the morning and told me to go to sleep.",
+    "tags": [
+      "ai",
+      "llm",
+      "agents",
+      "productivity"
+    ],
+    "category": "rant",
+    "filename": "the-giraffe-can-wait-until-tomorrow.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "cato-and-caesar",
     "title": "Cato and Caesar",
     "date": "2026-12-09",

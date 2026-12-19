@@ -5,15 +5,15 @@
   > (item)
     (slug) ai
     (label) AI
-    (count) 62
-    (posts) 58
+    (count) 63
+    (posts) 59
     (logs) 4
     (description) Artificial intelligence: models, agents, and what they mean for the people using them.
   > (item)
     (slug) llm
     (label) LLM
-    (count) 56
-    (posts) 54
+    (count) 57
+    (posts) 55
     (logs) 2
   > (item)
     (slug) action
@@ -90,6 +90,13 @@
     (posts) 20
     (logs) 1
   > (item)
+    (slug) productivity
+    (label) Productivity
+    (count) 21
+    (posts) 6
+    (logs) 4
+    (projects) 11
+  > (item)
     (slug) react
     (label) React
     (count) 21
@@ -100,13 +107,6 @@
     (label) Thriller
     (count) 21
     (logs) 21
-  > (item)
-    (slug) productivity
-    (label) Productivity
-    (count) 20
-    (posts) 5
-    (logs) 4
-    (projects) 11
   > (item)
     (slug) dark-comedy
     (label) Dark comedy
@@ -546,6 +546,11 @@
     (count) 6
     (logs) 6
   > (item)
+    (slug) agents
+    (label) Agents
+    (count) 5
+    (posts) 5
+  > (item)
     (slug) alternate-history
     (label) Alternate history
     (count) 5
@@ -621,11 +626,6 @@
     (label) Age of empires
     (count) 4
     (logs) 4
-  > (item)
-    (slug) agents
-    (label) Agents
-    (count) 4
-    (posts) 4
   > (item)
     (slug) batman
     (label) Batman
@@ -3841,6 +3841,19 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) post/the-giraffe-can-wait-until-tomorrow
+    (type) post
+    (title) The Giraffe Can Wait Until Tomorrow
+    (path) /blog/the-giraffe-can-wait-until-tomorrow
+    (date) 2026-12-20
+    (category) rant
+    (description) Days at the job, nights with a dozen AI sessions and a weekly token reset to beat. Then Opus noticed I had typed into the wrong session at one in the morning and told me to go to…
+    (tags)
+      > ai
+      > llm
+      > agents
+      > productivity
   > (item)
     (id) project/binder
     (type) project
