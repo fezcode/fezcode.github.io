@@ -4,7 +4,7 @@ import { ArrowUpRightIcon } from '@phosphor-icons/react';
 import StudioArt from './StudioArt';
 
 const StudioProjectCard = ({ project }) => (
-  <Link to={`/projects/${project.slug}`} className="std-project-card">
+  <Link to={`/projects/${project.slug}`} className="std-project-card std-pcard">
     <StudioArt item={project} project />
     <h3>
       {project.title}
