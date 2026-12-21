@@ -52,9 +52,9 @@
   > (item)
     (slug) history
     (label) History
-    (count) 28
+    (count) 29
     (posts) 11
-    (logs) 17
+    (logs) 18
   > (item)
     (slug) go
     (label) Go
@@ -470,6 +470,12 @@
     (count) 6
     (posts) 6
   > (item)
+    (slug) essay
+    (label) Essay
+    (count) 6
+    (posts) 5
+    (logs) 1
+  > (item)
     (slug) feat
     (label) Feat
     (count) 6
@@ -566,11 +572,6 @@
     (label) Espionage
     (count) 5
     (logs) 5
-  > (item)
-    (slug) essay
-    (label) Essay
-    (count) 5
-    (posts) 5
   > (item)
     (slug) existentialism
     (label) Existentialism
@@ -1044,6 +1045,12 @@
     (posts) 1
     (logs) 2
   > (item)
+    (slug) technology
+    (label) Technology
+    (count) 3
+    (posts) 1
+    (logs) 2
+  > (item)
     (slug) theory
     (label) Theory
     (count) 3
@@ -1138,6 +1145,12 @@
     (count) 2
     (posts) 1
     (projects) 1
+  > (item)
+    (slug) business
+    (label) Business
+    (count) 2
+    (posts) 1
+    (logs) 1
   > (item)
     (slug) camus
     (label) Camus
@@ -1465,12 +1478,6 @@
     (label) Tailwind css 4
     (count) 2
     (projects) 2
-  > (item)
-    (slug) technology
-    (label) Technology
-    (count) 2
-    (posts) 1
-    (logs) 1
   > (item)
     (slug) text-editor
     (label) Text editor
@@ -1810,11 +1817,6 @@
   > (item)
     (slug) build-tools
     (label) Build tools
-    (count) 1
-    (posts) 1
-  > (item)
-    (slug) business
-    (label) Business
     (count) 1
     (posts) 1
   > (item)
@@ -3841,6 +3843,19 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) log/video/adobe-must-die
+    (type) log
+    (title) Adobe Must Die.
+    (path) /logs/video/adobe-must-die
+    (date) 2026-12-21
+    (category) video
+    (description) hbomberguy's four-and-a-half-hour video essay on Adobe, monopolies and the end of owning your software: Flash, antitrust, Creative Cloud. Probably the longest thing on this list,…
+    (tags)
+      > essay
+      > technology
+      > history
+      > business
   > (item)
     (id) post/the-giraffe-can-wait-until-tomorrow
     (type) post

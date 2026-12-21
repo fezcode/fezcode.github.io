@@ -1,6 +1,27 @@
 (logs)
   > (item)
     (category) Video
+    (date) 2026-12-21
+    (link) https://www.youtube.com/watch?v=5Xhs11FMI0w
+    (rating) 5
+    (slug) adobe-must-die
+    (tags)
+      > essay
+      > technology
+      > history
+      > business
+    (title) Adobe Must Die.
+    (image) /images/discovery/covers/video/adobe-must-die.webp
+    (imageSource)
+      (provider) YouTube
+      (page) https://www.youtube.com/watch?v=5Xhs11FMI0w
+      (url) https://i.ytimg.com/vi/5Xhs11FMI0w/maxresdefault.jpg
+      (width) 720
+      (height) 405
+    (description) hbomberguy's four-and-a-half-hour video essay on Adobe, monopolies and the end of owning your software: Flash, antitrust, Creative Cloud. Probably the longest thing on this list, and worth every minute.
+
+  > (item)
+    (category) Video
     (date) 2026-11-27
     (link) https://www.youtube.com/watch?v=_JGMgpyCTsY
     (rating) 4
