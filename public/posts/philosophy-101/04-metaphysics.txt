@@ -17,7 +17,7 @@ It asks the questions that science takes for granted. Science asks "How does gra
 
 This is the big one.
 *   **Materialism:** Everything is physical matter. Your thoughts are just neurons firing. Love is just dopamine.
-*   **Dualism:** The mind and body are separate. There is a "ghost in the machine."
+*   **[Dualism](/vocab/cartesian-dualism):** The mind and body are separate. There is a "ghost in the machine."
 
 If you are just atoms, how do you have **[Qualia](/vocab/qualia)**—the subjective feeling of the redness of a rose? Atoms aren't red. They don't feel. How does meat become magic?
 

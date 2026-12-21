@@ -51,6 +51,10 @@ export const vocabulary = {
     title: 'Box Plot',
     loader: () => import('./vocab/box-plot'),
   },
+  'cartesian-dualism': {
+    title: 'Cartesian Dualism',
+    loader: () => import('./vocab/cartesian-dualism'),
+  },
   'catiline-conspiracy': {
     title: 'Catiline Conspiracy',
     loader: () => import('./vocab/catiline-conspiracy'),

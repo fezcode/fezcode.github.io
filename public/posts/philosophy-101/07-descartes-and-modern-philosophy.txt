@@ -24,7 +24,7 @@ This single sentence shifted the focus of philosophy from "What is the world?" t
 
 ## Dualism
 
-Descartes concluded that because he could imagine himself without a body, but not without a mind, they must be different things.
+Descartes concluded that because he could imagine himself without a body, but not without a mind, they must be different things. This view is called **[Cartesian dualism](/vocab/cartesian-dualism)**.
 *   **Res Extensa:** Extended things (Matter, the body, physics).
 *   **Res Cogitans:** Thinking things (Mind, soul, consciousness).
 
