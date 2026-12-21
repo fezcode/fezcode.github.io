@@ -13,7 +13,7 @@ const renderCard = (project) =>
   );
 
 describe('StudioProjectCard', () => {
-  it('floats the thumbnail on a Flow pool, with washes when WebGL is missing', () => {
+  it('fills the whole card with Flow water, with washes when WebGL is missing', () => {
     renderCard({
       slug: 'gobake',
       title: 'gobake',
@@ -21,12 +21,12 @@ describe('StudioProjectCard', () => {
       technologies: ['Go'],
     });
     const link = screen.getByRole('link', { name: /gobake/ });
+    expect(Object.keys(FLOW_PALETTES)).toContain(link.dataset.palette);
+    expect(link.style.backgroundImage).toContain('radial-gradient');
     // eslint-disable-next-line testing-library/no-node-access
-    const pool = link.querySelector('.std-pool');
-    expect(Object.keys(FLOW_PALETTES)).toContain(pool.dataset.palette);
-    expect(pool.style.backgroundImage).toContain('radial-gradient');
+    expect(link.querySelector('canvas.std-pool-water')).toBeInTheDocument();
     // eslint-disable-next-line testing-library/no-node-access
-    expect(pool.querySelector('.std-pool-shot img')).toHaveAttribute(
+    expect(link.querySelector('.std-pool-shot img')).toHaveAttribute(
       'src',
       '/images/projects/gobake/gobake-thumbnail.webp',
     );
@@ -40,10 +40,10 @@ describe('StudioProjectCard', () => {
   it('gives the same project the same palette every time', () => {
     const { unmount } = renderCard({ slug: 'tivi', title: 'tivi' });
     // eslint-disable-next-line testing-library/no-node-access
-    const first = document.querySelector('.std-pool').dataset.palette;
+    const first = document.querySelector('.std-pcard').dataset.palette;
     unmount();
     renderCard({ slug: 'tivi', title: 'tivi' });
     // eslint-disable-next-line testing-library/no-node-access
-    expect(document.querySelector('.std-pool').dataset.palette).toBe(first);
+    expect(document.querySelector('.std-pcard').dataset.palette).toBe(first);
   });
 });

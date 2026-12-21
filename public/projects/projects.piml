@@ -86,10 +86,35 @@
       > Productivity
     (shortDescription) A collection of 45 minimalist, high-performance CLI tools for productivity, including todo management, system stats, file exploration, image conversion, web search, password management, secure TOTP (2FA), world radio, network speedtests, DDC/CI monitor control, text editing, and git management.
     (date) 2026-09-12
-    (image) /images/bg/emre.jpg
+    (image) /images/projects/thumbs/atlas-projects.svg
     (backgroundImage) /images/bg/emre.jpg
     (photoCreditText) Photo by Emre on Unsplash
     (photoCreditLink) https://unsplash.com/photos/green-leafed-plant-in-closeup-shot-CBh4D3l0EwM
+
+  > (project)
+    (slug) dush
+    (tags)
+      > terminal
+      > developer-tools
+      > education
+      > open-source
+    (title) Dush
+    (style) editorial
+    (size) 1
+    (repo_link) https://github.com/fezcode/dush
+    (pinned) true
+    (isActive) true
+    (technologies)
+      > Go
+      > Shell
+      > CLI
+      > System
+    (shortDescription) Dush (Dumb Shell) is a custom terminal shell written in Go, intended as a Bash alternative and a learning platform for shell mechanics.
+    (date) 2026-01-12
+    (image) /images/projects/thumbs/dush.svg
+    (backgroundImage) /images/bg/tim_simon.jpg
+    (photoCreditText) Photo by Tim Simon
+    (photoCreditLink) https://unsplash.com/photos/a-plane-flying-in-the-sky-with-a-lot-of-clouds-g3XW9EerLmE
 
   > (project)
     (slug) clockt
@@ -114,7 +139,7 @@
       > Windows
     (shortDescription) clockt is a terminal emulator and multiplexer for Windows. Sessions live in a background daemon, so a closed window never kills your shell. Workspaces, tabs and splits, projects that can run on other machines over SSH, developer panels, a plugin-driven status bar, and 32 themes that style the terminal itself - not just the chrome. Linux and macOS builds ship alongside the Windows installer.
     (date) 2026-09-12
-    (image) /images/projects/clockt/terminal.png
+    (image) /images/projects/thumbs/clockt.svg
 
   > (project)
     (slug) gitland
@@ -187,7 +212,7 @@
       > App Manager
     (shortDescription) Airlift is a modern app manager for independent software. Discover apps, follow their public GitHub releases, and install, update and remove them from one place - with SHA-256 and Forge identity checks before any installer runs, opt-in silent updates, collections, two themes, and an airlift-cli that shares the same core.
     (date) 2026-09-22
-    (image) /images/projects/airlift/discover.webp
+    (image) /images/projects/thumbs/airlift.svg
 
   > (project)
     (slug) qemik
@@ -212,7 +237,7 @@
       > Virtual Machines
     (shortDescription) Qemik is a native QEMU desktop for Windows, inspired by UTM. Create a Linux workspace, keep a Windows sandbox, or give an old system another life - with verified OS downloads, per-machine hardware settings, WHPX acceleration, VirGL graphics in its own guest window, a two-way clipboard, shared folders and reusable blueprints.
     (date) 2026-09-27
-    (image) /images/projects/qemik/banner.webp
+    (image) /images/projects/thumbs/qemik.svg
 
   > (project)
     (slug) descry
@@ -265,7 +290,7 @@
       > macOS
     (shortDescription) Timp is a small, native, album-art-forward music player written in C with raylib. Borderless Hi-Fi window, accent color sampled from the artwork, live spectrum, 10-band EQ, synced lyrics, saved .m3u8 playlists and a slide-out drawer. Ships as a real Windows installer built with Forge, a self-contained Timp.app for macOS, and a Hisashi menu bar. v0.13.0 adds eight EQ presets, output-device selection and a sleep timer.
     (date) 2026-09-01
-    (image) /images/projects/timp/main.png
+    (image) /images/projects/thumbs/timp.svg
 
   > (project)
     (slug) tivi
@@ -291,7 +316,7 @@
       > macOS
     (shortDescription) tivi is a small, native video player that plays everything. FFmpeg demux and decode with D3D11VA / VideoToolbox hardware acceleration, libass subtitles rasterized at display resolution, pitch-preserving 0.25-2x speed, and GPU color adjustments - all inside a borderless Hi-Fi shell styled after Timp.
     (date) 2026-09-01
-    (image) /images/projects/tivi/hero.png
+    (image) /images/projects/thumbs/tivi.svg
 
   > (project)
     (slug) hammeros
@@ -440,7 +465,7 @@
       > Image Viewer
     (shortDescription) Atelier is a high-performance image and SVG viewer built with Avalonia UI and C#. GPU-accelerated SkiaSharp rendering, infinite vector zoom, native HEIC / AVIF / WebP support, EXIF-correct rotation, animated GIF and WebP, six wallpaper modes, and a minimalist dark interface that stays out of the way of the picture.
     (date) 2026-09-01
-    (image) /images/projects/atelier/viewer.png
+    (image) /images/projects/thumbs/atelier.svg
 
   > (project)
     (slug) pidi
@@ -464,7 +489,7 @@
       > Windows
     (shortDescription) pidi is a small, native, resizable PDF reader written in C with raylib and PDFium. Outline and thumbnail panels, full-text search, text selection and copy, highlight / ink / sticky-note markup saved back into the file, AcroForm filling and 300 DPI printing - in the warm Hi-Fi interface of tivi and Timp.
     (date) 2026-09-01
-    (image) /images/projects/covers/pidi.svg
+    (image) /images/projects/thumbs/pidi.svg
 
   > (project)
     (slug) typewriter
@@ -489,7 +514,7 @@
       > macOS
     (shortDescription) A distraction-free text editor with the soul of a mechanical typewriter. Recorded key strikes embedded in the binary, warm paper themes with optional coffee rings and ink spills, and a bell at column 80 - one self-contained executable in C and SDL2.
     (date) 2026-09-05
-    (image) /images/projects/typewriter/banner.png
+    (image) /images/projects/thumbs/typewriter.svg
 
   > (project)
     (slug) sir-word-a-lot
@@ -634,7 +659,7 @@
       > WinUI 3
     (shortDescription) A native Windows text editor built with C# and WinUI 3, with folder workspaces, a Markdown outline, and live find and replace.
     (date) 2026-12-13
-    (image) /images/projects/texticle/cover.svg
+    (image) /images/projects/thumbs/texticle.svg
 
   > (project)
     (slug) sunroom
@@ -772,7 +797,7 @@
       > go
     (shortDescription) go-piml is a Go package that provides functionality to marshal and unmarshal data to and from the PIML format.
     (date) 2025-11-01
-    (image) /images/projects/covers/go-piml.svg
+    (image) /images/projects/thumbs/go-piml.svg
 
   > (project)
     (slug) piml.js
@@ -795,7 +820,7 @@
       > js
     (shortDescription) piml.js is a JavaScript library for parsing and stringifying data in the PIML format.
     (date) 2025-11-01
-    (image) /images/projects/covers/piml.js.svg
+    (image) /images/projects/thumbs/piml.js.svg
 
   > (project)
     (slug) piml-highlighter
@@ -816,7 +841,7 @@
       > Extension
     (shortDescription) This extension provides comprehensive syntax highlighting for PIML (Parenthesis Intended Markup Language) files in Visual Studio Code.
     (date) 2025-11-11
-    (image) /images/projects/covers/piml-highlighter.svg
+    (image) /images/projects/thumbs/piml-highlighter.svg
 
   > (project)
     (slug) runir
@@ -834,32 +859,7 @@
       > Documentation
     (shortDescription) Runir is a modern documentation platform with extended markdown support.
     (date) 2026-04-12
-    (image) /images/projects/runir/banner.png
-
-  > (project)
-    (slug) dush
-    (tags)
-      > terminal
-      > developer-tools
-      > education
-      > open-source
-    (title) Dush
-    (style) editorial
-    (size) 1
-    (repo_link) https://github.com/fezcode/dush
-    (pinned) true
-    (isActive) true
-    (technologies)
-      > Go
-      > Shell
-      > CLI
-      > System
-    (shortDescription) Dush (Dumb Shell) is a custom terminal shell written in Go, intended as a Bash alternative and a learning platform for shell mechanics.
-    (date) 2026-01-12
-    (image) /images/projects/covers/dush.svg
-    (backgroundImage) /images/bg/tim_simon.jpg
-    (photoCreditText) Photo by Tim Simon
-    (photoCreditLink) https://unsplash.com/photos/a-plane-flying-in-the-sky-with-a-lot-of-clouds-g3XW9EerLmE
+    (image) /images/projects/thumbs/runir.svg
 
   > (project)
     (slug) cartogo
@@ -977,28 +977,6 @@
     (photoCreditLink) https://unsplash.com/photos/palm-fronds-against-a-sunset-sky-3ZMkvC45R_E
 
   > (project)
-    (slug) yap
-    (tags)
-      > music
-      > terminal
-      > cli
-      > youtube
-    (title) yap
-    (style) minimal-modern
-    (size) 1
-    (repo_link) https://github.com/fezcode/yap
-    (pinned) false
-    (isActive) true
-    (technologies)
-      > Go
-      > TUI
-      > FFmpeg
-      > Audio
-    (shortDescription) A lightweight, terminal-based YouTube audio player written in Go with synced lyrics and advanced playback controls.
-    (date) 2026-01-12
-    (image) /images/projects/yap/yap-banner.webp
-
-  > (project)
     (slug) villain-couch
     (tags)
       > desktop-app
@@ -1053,7 +1031,7 @@
       > SVG
     (shortDescription) Stroque is a project for procedural box art generation. It draws boxes on a `2000 x 2000` SVG canvas and utilizes a backtracking algorithm.
     (date) 2024-01-01
-    (image) /images/projects/covers/stroque.svg
+    (image) /images/projects/thumbs/stroque.svg
 
   > (project)
     (slug) go-homo-sapiens-time
@@ -1071,7 +1049,7 @@
       > Go
     (shortDescription) Go Homo Sapiens Time is a Go package that provides utilities for converting human-readable time strings to milliseconds and vice-versa. It's a Go port of the popular JavaScript library homo-sapiens-time.
     (date) 2025-11-07
-    (image) /images/projects/covers/go-homo-sapiens-time.svg
+    (image) /images/projects/thumbs/go-homo-sapiens-time.svg
 
   > (project)
     (slug) go-tournament-brackets
@@ -1090,7 +1068,7 @@
       > Go
     (shortDescription) Go Tournament Bracket Generator Lib is a simple and flexible Go library for creating and managing single-elimination tournament brackets. It also includes a fully interactive command-line application to run a tournament from start to finish.
     (date) 2025-11-05
-    (image) /images/projects/covers/go-tournament-brackets.svg
+    (image) /images/projects/thumbs/go-tournament-brackets.svg
 
   > (project)
     (slug) open-tab-with-respect
@@ -1112,7 +1090,7 @@
       > CSS
     (shortDescription) "Open Tab With Respect" is a Firefox/WebExtension that allows users to open new tabs in specific positions relative to the current tab.
     (date) 2024-01-01
-    (image) /images/projects/covers/open-tab-with-respect.svg
+    (image) /images/projects/thumbs/open-tab-with-respect.svg
 
   > (project)
     (slug) clipboard-concat
@@ -1134,7 +1112,7 @@
       > CSS
     (shortDescription) "Clipboard Concat" is a Firefox/WebExtension that allows users to concatenate copied links and selections into their clipboard.
     (date) 2024-01-01
-    (image) /images/projects/covers/clipboard-concat.svg
+    (image) /images/projects/thumbs/clipboard-concat.svg
 
   > (project)
     (slug) scrappy
@@ -1151,7 +1129,7 @@
       > JavaScript
     (shortDescription) Scrappy.js is a simple command-line web scraper.
     (date) 2024-01-01
-    (image) /images/projects/covers/scrappy.svg
+    (image) /images/projects/thumbs/scrappy.svg
 
   > (project)
     (slug) boxer
@@ -1173,7 +1151,7 @@
       > Archiver
     (shortDescription) Boxer is a tool that creates archive files based on instructions provided in a boxerfile. Uses CMake and Ninja for its build system.
     (date) 2024-01-01
-    (image) /images/projects/covers/boxer.svg
+    (image) /images/projects/thumbs/boxer.svg
 
   > (project)
     (slug) firefox-themes
@@ -1195,4 +1173,4 @@
       > CSS
     (shortDescription) These are themes created for Firefox.
     (date) 2024-01-01
-    (image) /images/projects/covers/firefox-themes.svg
+    (image) /images/projects/thumbs/firefox-themes.svg

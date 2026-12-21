@@ -58,9 +58,9 @@
   > (item)
     (slug) go
     (label) Go
-    (count) 27
+    (count) 26
     (posts) 18
-    (projects) 9
+    (projects) 8
   > (item)
     (slug) desktop-app
     (label) Desktop app
@@ -308,11 +308,6 @@
     (posts) 4
     (logs) 6
   > (item)
-    (slug) cli
-    (label) Cli
-    (count) 9
-    (projects) 9
-  > (item)
     (slug) fun
     (label) Fun
     (count) 9
@@ -350,6 +345,11 @@
     (count) 8
     (posts) 4
     (logs) 4
+  > (item)
+    (slug) cli
+    (label) Cli
+    (count) 8
+    (projects) 8
   > (item)
     (slug) css
     (label) CSS
@@ -392,13 +392,6 @@
     (posts) 7
     (logs) 1
   > (item)
-    (slug) music
-    (label) Music
-    (count) 8
-    (posts) 3
-    (logs) 2
-    (projects) 3
-  > (item)
     (slug) noir
     (label) Noir
     (count) 8
@@ -438,6 +431,13 @@
     (posts) 2
     (projects) 5
   > (item)
+    (slug) music
+    (label) Music
+    (count) 7
+    (posts) 3
+    (logs) 2
+    (projects) 2
+  > (item)
     (slug) real-time-strategy
     (label) Real-time strategy
     (count) 7
@@ -447,12 +447,6 @@
     (label) Stealth
     (count) 7
     (logs) 7
-  > (item)
-    (slug) terminal
-    (label) Terminal
-    (count) 7
-    (posts) 1
-    (projects) 6
   > (item)
     (slug) automation
     (label) Automation
@@ -540,6 +534,12 @@
     (count) 6
     (posts) 5
     (projects) 1
+  > (item)
+    (slug) terminal
+    (label) Terminal
+    (count) 6
+    (posts) 1
+    (projects) 5
   > (item)
     (slug) writing
     (label) Writing
@@ -657,11 +657,6 @@
     (label) Eli5
     (count) 4
     (posts) 4
-  > (item)
-    (slug) ffmpeg
-    (label) Ffmpeg
-    (count) 4
-    (projects) 4
   > (item)
     (slug) firefox
     (label) Firefox
@@ -807,12 +802,6 @@
     (count) 3
     (logs) 3
   > (item)
-    (slug) audio
-    (label) Audio
-    (count) 3
-    (logs) 1
-    (projects) 2
-  > (item)
     (slug) coming-of-age
     (label) Coming of age
     (count) 3
@@ -866,6 +855,11 @@
     (label) Fezcodex
     (count) 3
     (posts) 3
+  > (item)
+    (slug) ffmpeg
+    (label) Ffmpeg
+    (count) 3
+    (projects) 3
   > (item)
     (slug) first-person
     (label) First person
@@ -1068,11 +1062,6 @@
     (posts) 1
     (logs) 2
   > (item)
-    (slug) tui
-    (label) Tui
-    (count) 3
-    (projects) 3
-  > (item)
     (slug) turn-based
     (label) Turn based
     (count) 3
@@ -1113,6 +1102,12 @@
     (label) Aliens
     (count) 2
     (logs) 2
+  > (item)
+    (slug) audio
+    (label) Audio
+    (count) 2
+    (logs) 1
+    (projects) 1
   > (item)
     (slug) australian
     (label) Australian
@@ -1498,6 +1493,11 @@
     (label) Trip hop
     (count) 2
     (logs) 2
+  > (item)
+    (slug) tui
+    (label) Tui
+    (count) 2
+    (projects) 2
   > (item)
     (slug) turkish-cuisine
     (label) Turkish cuisine
@@ -3714,11 +3714,6 @@
     (label) Yakuza
     (count) 1
     (logs) 1
-  > (item)
-    (slug) youtube
-    (label) Youtube
-    (count) 1
-    (projects) 1
   > (item)
     (slug) yt-dlp
     (label) Yt dlp
@@ -8542,22 +8537,6 @@
       > shell
       > cli
       > system
-  > (item)
-    (id) project/yap
-    (type) project
-    (title) yap
-    (path) /projects/yap
-    (date) 2026-01-12
-    (description) A lightweight, terminal-based YouTube audio player written in Go with synced lyrics and advanced playback controls.
-    (tags)
-      > music
-      > terminal
-      > cli
-      > youtube
-      > go
-      > tui
-      > ffmpeg
-      > audio
   > (item)
     (id) log/event/rumble-in-the-jungle
     (type) log
