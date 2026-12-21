@@ -3,6 +3,7 @@ import Seo from '../../components/Seo';
 import { useProjects } from '../../utils/projectParser';
 import { useAchievements } from '../../context/AchievementContext';
 import StudioProjectCard from '../../components/studio/StudioProjectCard';
+import StudioSelect from '../../components/studio/StudioSelect';
 import { StudioNotice } from '../../components/studio';
 import TagLink from '../../components/TagLink';
 import '../../styles/Studio.css';
@@ -52,19 +53,16 @@ const StudioProjectsPage = () => {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <select
-            aria-label="Filter projects by technology"
-            className="std-input sm:!w-60"
+          <StudioSelect
+            ariaLabel="Filter projects by technology"
+            className="sm:!w-60 sm:shrink-0"
             value={tag}
-            onChange={(event) => setTag(event.target.value)}
-          >
-            <option value="all">All technologies</option>
-            {tags.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
+            onChange={setTag}
+            options={[
+              { value: 'all', label: 'All technologies' },
+              ...tags.map((value) => ({ value, label: value })),
+            ]}
+          />
         </div>
         {loading ? (
           <StudioNotice>Opening the collection…</StudioNotice>

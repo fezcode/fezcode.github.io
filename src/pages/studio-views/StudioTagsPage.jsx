@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../../components/Seo';
+import StudioSelect from '../../components/studio/StudioSelect';
 import { StudioNotice } from '../../components/studio';
 import '../../styles/Studio.css';
 
@@ -43,17 +44,19 @@ export default function StudioTagsPage({ view }) {
               </button>
             ))}
           </div>
-          <label className="std-actions">
-            Sort topics
-            <select
-              className="std-input !w-auto"
+          <div className="std-actions">
+            <span aria-hidden="true">Sort topics</span>
+            <StudioSelect
+              ariaLabel="Sort topics"
+              className="!w-44"
               value={view.sort}
-              onChange={(event) => view.setSort(event.target.value)}
-            >
-              <option value="count">Most used</option>
-              <option value="az">A–Z</option>
-            </select>
-          </label>
+              onChange={view.setSort}
+              options={[
+                { value: 'count', label: 'Most used' },
+                { value: 'az', label: 'A–Z' },
+              ]}
+            />
+          </div>
         </div>
         {view.status === 'loading' ? (
           <StudioNotice>Loading topics…</StudioNotice>

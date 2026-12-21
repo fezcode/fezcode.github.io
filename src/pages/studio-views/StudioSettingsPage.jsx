@@ -13,6 +13,7 @@ import {
   remove as removeLocalStorageItem,
 } from '../../utils/LocalStorageManager';
 import { StudioFolio, StudioRule, StudioStamp } from '../../components/studio';
+import StudioSelect from '../../components/studio/StudioSelect';
 import '../../styles/Studio.css';
 
 const StudioToggle = ({ id, checked, onChange, label }) => (
@@ -43,23 +44,6 @@ const StudioChipGroup = ({ options, value, onChange }) => (
       </button>
     ))}
   </div>
-);
-
-const StudioSelect = ({ id, options, value, onChange, ariaLabel }) => (
-  <select
-    id={id}
-    className="std-input"
-    style={{ width: 'auto', minWidth: '20ch' }}
-    value={value}
-    onChange={(event) => onChange(event.target.value)}
-    aria-label={ariaLabel}
-  >
-    {options.map((option) => (
-      <option key={option.value} value={option.value}>
-        {option.label}
-      </option>
-    ))}
-  </select>
 );
 
 const SettingRow = ({ number, heading, description, control, stacked }) => (
@@ -485,6 +469,7 @@ const StudioSettingsPage = () => {
               description="Blog-post headings and titles in reader views."
               control={
                 <StudioSelect
+                  className="std-select-auto"
                   id="header-font"
                   ariaLabel="Header font"
                   options={availableFonts.map((f) => ({
@@ -502,6 +487,7 @@ const StudioSettingsPage = () => {
               description="Running text in reader views."
               control={
                 <StudioSelect
+                  className="std-select-auto"
                   id="body-font"
                   ariaLabel="Body font"
                   options={availableFonts.map((f) => ({

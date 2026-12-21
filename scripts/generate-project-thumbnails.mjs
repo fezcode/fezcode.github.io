@@ -150,6 +150,135 @@ const seeded = (seed) => () => {
 
 // — the thumbnails —
 const THUMBS = {
+  // Bookmarks for the shell: named places, saved as ribbons in a terminal.
+  bm: () => {
+    const x = 200,
+      y = 140,
+      w = 1200,
+      h = 720;
+    const row = (i, name, where, color) => {
+      const ry = y + 250 + i * 108;
+      return (
+        rect(x + 50, ry, 1100, 88, '#ffffff0f', 20) +
+        path(`M${x + 84} ${ry + 18}h36v54l-18 -15l-18 15z`, color) +
+        mono(x + 156, ry + 57, name, 38, C.white, 700) +
+        mono(x + 400, ry + 57, where, 34, '#ffffff8c', 500)
+      );
+    };
+    return svg(
+      C.terraT,
+      win(x, y, w, h, { body: '#1d1a17', bar: '#2a2520', dark: true }) +
+        mono(x + 60, y + 172, '~', 46, C.brass, 700) +
+        mono(x + 112, y + 172, 'bm show', 46, C.white, 700) +
+        row(0, 'ws', '~/workspace', C.terra) +
+        row(1, 'home', '~', C.brass) +
+        row(2, 'config', '~/.bm', '#6fae8d') +
+        row(3, 'notes', '~/docs/notes', '#8f98f0') +
+        `<g filter="url(#shadow)">${path(`M${x + 960} ${y - 50}h170v320l-85 -70l-85 70z`, C.terra)}</g>` +
+        stroke(
+          `M${x + 1012} ${y + 50}l36 34l-36 34M${x + 1062} ${y + 122}h34`,
+          C.white,
+          14,
+        ),
+    );
+  },
+
+  // Markdown vault: files, a rendered note with wiki links, and the graph.
+  descry: () => {
+    const x = 140,
+      y = 120,
+      w = 1320,
+      h = 760;
+    const nodes = [
+      [1130, 440, 40, C.terra],
+      [1010, 320, 24, C.sage],
+      [1270, 310, 28, C.indigo],
+      [1330, 480, 20, C.brass],
+      [1240, 620, 30, C.plum],
+      [1030, 610, 22, C.sky],
+      [1150, 760, 18, C.sage],
+      [1350, 730, 18, C.terra],
+    ];
+    const links = [
+      [0, 1],
+      [0, 2],
+      [0, 3],
+      [0, 4],
+      [0, 5],
+      [2, 3],
+      [4, 6],
+      [4, 7],
+    ];
+    const file = (i, wd, indent = 0, on = false) =>
+      (on ? rect(x + 20, y + 107 + i * 66, 230, 56, C.white, 14) : '') +
+      rect(
+        x + 42 + indent,
+        y + 122 + i * 66,
+        22,
+        26,
+        on ? C.terra : '#cfc9bf',
+        5,
+      ) +
+      bar(x + 80 + indent, y + 125 + i * 66, wd, on ? C.ink : '#cfc9bf', 20);
+    return svg(
+      C.sageT,
+      win(x, y, w, h, { body: C.white }) +
+        path(`M${x} ${y + 70}h270v${h - 70}h-240q-30 0 -30 -30z`, C.sunken) +
+        file(0, 130) +
+        file(1, 110, 28, true) +
+        file(2, 90, 28) +
+        file(3, 140) +
+        file(4, 100) +
+        file(5, 90, 28) +
+        file(6, 120) +
+        mono(x + 320, y + 178, '#', 64, C.terra, 700) +
+        bar(x + 384, y + 134, 260, C.ink, 44) +
+        bars(x + 320, y + 236, [400, 350], C.rule) +
+        text(x + 320, y + 392, '[[', 48, C.muted, { font: MONO }) +
+        text(x + 384, y + 390, 'wiki link', 44, C.sage) +
+        text(x + 584, y + 392, ']]', 48, C.muted, { font: MONO }) +
+        bars(x + 320, y + 446, [380, 410], C.rule) +
+        [0, 1, 2]
+          .map(
+            (i) =>
+              rect(
+                x + 320,
+                y + 566 + i * 56,
+                34,
+                34,
+                i < 2 ? C.sage : C.rule,
+                9,
+              ) +
+              (i < 2
+                ? stroke(
+                    `M${x + 328} ${y + 584 + i * 56}l7 7l12 -14`,
+                    C.white,
+                    5,
+                  )
+                : '') +
+              bar(x + 374, y + 572 + i * 56, [250, 310, 200][i], C.rule),
+          )
+          .join('') +
+        path(`M${x + 790} ${y + 70}h530v${h - 100}q0 30 -30 30h-500z`, C.ink) +
+        links
+          .map(([a, b]) =>
+            stroke(
+              `M${nodes[a][0]} ${nodes[a][1]}L${nodes[b][0]} ${nodes[b][1]}`,
+              '#ffffff4d',
+              5,
+            ),
+          )
+          .join('') +
+        nodes
+          .map(
+            ([cx, cy, r, color]) =>
+              circle(cx, cy, r + 12, color, 'opacity="0.28"') +
+              circle(cx, cy, r, color),
+          )
+          .join(''),
+    );
+  },
+
   // 45 small CLI tools: a wall of tool tiles.
   'atlas-projects': () => {
     const glyphs = [
