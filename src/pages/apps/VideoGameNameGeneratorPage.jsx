@@ -23,10 +23,12 @@ import StudioSelect from '../../components/studio/StudioSelect';
 import useStudioDialog from '../../components/studio/useStudioDialog';
 import { GENRES, MOODS, SETTINGS } from '../../data/gameNameWords';
 import {
+  BOLDNESS,
   DEFAULT_OPTIONS,
   EXTRAS,
   NO_LENGTH_LIMIT,
   SHAPES,
+  STYLE_NAMES,
   WORD_COUNTS,
   generateNames,
   matchingTemplates,
@@ -43,10 +45,10 @@ const toOptions = (group) =>
   Object.entries(group).map(([value, { label }]) => ({ value, label }));
 const GENRE_OPTIONS = toOptions(GENRES);
 const SETTING_OPTIONS = [
-  { value: 'any', label: 'Any setting' },
+  { value: 'any', label: 'Any' },
   ...toOptions(SETTINGS),
 ];
-const MOOD_OPTIONS = [{ value: 'any', label: 'Any mood' }, ...toOptions(MOODS)];
+const MOOD_OPTIONS = [{ value: 'any', label: 'Any' }, ...toOptions(MOODS)];
 const THE_OPTIONS = [
   { value: 'any', label: 'Sometimes' },
   { value: 'always', label: 'Always' },
@@ -166,6 +168,7 @@ const VideoGameNameGeneratorPage = () => {
     update({
       genre: pickValue(GENRE_OPTIONS),
       blend: 'none',
+      shape: 'any',
       setting: pickValue(SETTING_OPTIONS),
       mood: pickValue(MOOD_OPTIONS),
     });
@@ -291,6 +294,8 @@ const VideoGameNameGeneratorPage = () => {
   ];
   // A colon stays glued to the last word when the title wraps.
   const colon = current?.tail.startsWith(':') ? ':' : '';
+  const endOf = (token, index, text = '') =>
+    text + token.after + (index === current.tokens.length - 1 ? colon : '');
   const saved = current ? isFavorite(current.title) : false;
 
   return (
@@ -316,7 +321,7 @@ const VideoGameNameGeneratorPage = () => {
             <p className="std-eyebrow">GENERATORS · GAMES</p>
             <h1 className="std-title">Video game name generator</h1>
             <p className="std-intro">
-              Pick a genre, a setting and how many words you want. Lock the
+              Pick a genre, choose how strange it may get and roll. Lock the
               words you like and reroll the rest.
             </p>
           </div>
@@ -364,7 +369,7 @@ const VideoGameNameGeneratorPage = () => {
                     <React.Fragment key={`${index}-${token.text}`}>
                       {index > 0 && ' '}
                       {token.fixed ? (
-                        token.text
+                        endOf(token, index, token.text)
                       ) : (
                         <span className="vgn-glue">
                           <button
@@ -377,7 +382,7 @@ const VideoGameNameGeneratorPage = () => {
                           >
                             {token.text}
                           </button>
-                          {index === current.tokens.length - 1 && colon}
+                          {endOf(token, index)}
                         </span>
                       )}
                     </React.Fragment>
@@ -393,7 +398,7 @@ const VideoGameNameGeneratorPage = () => {
               <p className="vgn-empty" role="status">
                 {possible
                   ? 'No name fits this brief. Try another starting letter, a longer title, or fewer words to avoid.'
-                  : 'No title pattern fits these rules together. Change the word count, the title shape, “The” or where your own word goes.'}
+                  : 'No title pattern fits these rules together. Change the word count, the naming style, “The” or where your own word goes.'}
               </p>
             )}
           </div>
@@ -455,7 +460,7 @@ const VideoGameNameGeneratorPage = () => {
           <div className="fng-hints">
             <span>
               {allLocked
-                ? 'Every word is locked. Unlock one to reroll.'
+                ? 'Nothing left to change. Unlock a word to reroll.'
                 : 'Click a word to lock it'}
             </span>
             <span>
@@ -497,6 +502,25 @@ const VideoGameNameGeneratorPage = () => {
                 })
               }
             />
+            <div>
+              <Choice
+                label="Naming style"
+                options={SHAPES}
+                value={options.shape}
+                onChange={(shape) => update({ shape })}
+              />
+              <p className="vgn-note">
+                Each style borrows its trick from the game in brackets.
+              </p>
+            </div>
+            {options.shape === 'any' && (
+              <Pills
+                label="How strange"
+                options={BOLDNESS}
+                value={options.boldness}
+                onChange={(boldness) => update({ boldness })}
+              />
+            )}
             <Choice
               label="Blend with"
               options={[
@@ -532,12 +556,6 @@ const VideoGameNameGeneratorPage = () => {
                 Subtitles and sequel numbers are extra.
               </p>
             </div>
-            <Choice
-              label="Title shape"
-              options={SHAPES}
-              value={options.shape}
-              onChange={(shape) => update({ shape })}
-            />
             <Pills
               label="Start with “The”"
               options={THE_OPTIONS}
@@ -704,7 +722,8 @@ const VideoGameNameGeneratorPage = () => {
                     >
                       <span className="fng-name-text">{item.title}</span>
                       <span className="fng-name-sub">
-                        {item.title.length} characters
+                        {STYLE_NAMES[item.style]} · {item.title.length}{' '}
+                        characters
                       </span>
                     </button>
                     <div className="fng-row-actions">

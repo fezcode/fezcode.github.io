@@ -43,6 +43,8 @@ describe('VideoGameNameGeneratorPage', () => {
 
   it('keeps a locked word while rolling', async () => {
     renderPage();
+    // Some bold titles have a single word to change, and nothing left to roll.
+    await userEvent.click(button('Classic'));
     await userEvent.click(button('4'));
     const [word] = within(screen.getByTestId('spotlight')).getAllByRole(
       'button',
@@ -66,6 +68,33 @@ describe('VideoGameNameGeneratorPage', () => {
     await userEvent.click(button('2'));
     expect(button('1')).toBeDisabled();
     expect(title()).toMatch(/^The /);
+  });
+
+  it('offers how strange to be until a style is chosen', async () => {
+    renderPage();
+    await userEvent.click(button('Wild'));
+    expect(button('Wild')).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(
+      screen.getByRole('combobox', { name: 'Naming style' }),
+    );
+    await userEvent.click(
+      screen.getByRole('option', { name: /Papers, Please/ }),
+    );
+    expect(screen.queryByRole('button', { name: 'Wild' })).toBeNull();
+    expect(screen.getAllByText(/^Strange sentence ·/)).toHaveLength(12);
+  });
+
+  it('shows the whole title, punctuation included', async () => {
+    renderPage();
+    await userEvent.click(button('Add a subtitle'));
+    await userEvent.click(button('24 names per batch'));
+    const rows = within(screen.getByTestId('batch')).getAllByTitle(
+      'Show in spotlight',
+    );
+    for (const row of rows) {
+      await userEvent.click(row);
+      expect(row.textContent.startsWith(title())).toBe(true);
+    }
   });
 
   it('puts your own word in and remembers saved names', async () => {

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { GENRES, MOODS, SETTINGS } from '../data/gameNameWords';
+import { GENRE_TWISTS, SHARED } from '../data/gameNameTwists';
 import {
   DEFAULT_OPTIONS,
+  SHAPES,
   WORD_COUNTS,
   generateNames,
   matchingTemplates,
@@ -32,10 +34,47 @@ describe('game name generator', () => {
   });
 
   it('keeps every pool entry a single word', () => {
-    for (const group of [GENRES, SETTINGS, MOODS])
+    for (const group of [GENRES, SETTINGS, MOODS, GENRE_TWISTS, { SHARED }])
       for (const { label, sound, ...slots } of Object.values(group))
         for (const words of Object.values(slots))
           for (const word of words) expect(word).toMatch(/^[A-Za-z]+$/);
+  });
+
+  it('has the stranger words for every genre', () => {
+    expect(Object.keys(GENRE_TWISTS).sort()).toEqual(
+      Object.keys(GENRES).sort(),
+    );
+  });
+
+  it.each(SHAPES.slice(1).map(({ value }) => value))(
+    'sticks to the %s style for every genre',
+    (shape) => {
+      for (const genre of Object.keys(GENRES)) {
+        const names = make({ genre, shape }, 6);
+        expect(names).toHaveLength(6);
+        expect(names.every(({ style }) => style === shape)).toBe(true);
+        // A lowercase leftover would be a slot name with a typo in it.
+        const printed = names.flatMap(({ tokens }) =>
+          tokens.filter(({ fixed }) => fixed).map(({ text }) => text),
+        );
+        for (const text of printed)
+          expect(text).toMatch(/^([A-Z].*|the|of|and|an?|in|to|at)$/);
+      }
+    },
+  );
+
+  it('lets the boldness setting choose between plain and strange', () => {
+    const bold = (options) => make(options).map((n) => n.template.bold);
+    expect(bold({ boldness: 'classic' })).not.toContain(true);
+    expect(bold({ boldness: 'wild' })).not.toContain(false);
+    expect(new Set(bold({})).size).toBe(2);
+  });
+
+  it('writes "an" before a vowel', () => {
+    for (const { title } of make({ shape: 'phrase', genre: 'horror' }, 150)) {
+      expect(title).not.toMatch(/\ba [AEIOU]/);
+      expect(title).not.toMatch(/\ban [^AEIOU]/);
+    }
   });
 
   it('obeys the rule for "The"', () => {
