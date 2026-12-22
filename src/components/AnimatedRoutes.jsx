@@ -39,6 +39,9 @@ const ColorPaletteGeneratorPage = lazy(
 const CssUnitConverterPage = lazy(
   () => import('../pages/apps/CssUnitConverterPage'),
 );
+const VideoGameNameGeneratorPage = lazy(
+  () => import('../pages/apps/VideoGameNameGeneratorPage'),
+);
 const FantasyNameGeneratorPage = lazy(
   () => import('../pages/apps/FantasyNameGeneratorPage'),
 );
@@ -1082,6 +1085,10 @@ const AnimatedRoutes = ({
           element={<Navigate to="/apps/fantasy-name-generator" replace />}
         />
         <Route
+          path="/apps::vgn"
+          element={<Navigate to="/apps/video-game-name-generator" replace />}
+        />
+        <Route
           path="/apps::ec"
           element={<Navigate to="/apps/echo-chamber" replace />}
         />
@@ -2103,6 +2110,22 @@ const AnimatedRoutes = ({
             >
               <Suspense fallback={<Loading />}>
                 <FantasyNameGeneratorPage />
+              </Suspense>
+            </motion.div>
+          }
+        />
+        <Route
+          path="/apps/video-game-name-generator"
+          element={
+            <motion.div
+              initial="initial"
+              animate="in"
+              exit="out"
+              variants={pageVariants}
+              transition={pageTransition}
+            >
+              <Suspense fallback={<Loading />}>
+                <VideoGameNameGeneratorPage />
               </Suspense>
             </motion.div>
           }

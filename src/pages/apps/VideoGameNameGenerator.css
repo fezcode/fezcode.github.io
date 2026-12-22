@@ -1,0 +1,90 @@
+/* Video Game Name Generator: only what the fantasy generator's sheet lacks. */
+
+/* A full select menu needs more room than a card's overflow would give it. */
+.vgn-brief {
+  overflow: visible;
+}
+.vgn-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.vgn-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vgn-pills .sapp-pill:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.vgn-note {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--std-muted);
+}
+.vgn-more {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--std-rule);
+}
+
+.vgn-title {
+  text-wrap: balance;
+  font-size: clamp(2.25rem, 5.6vw, 4.5rem);
+}
+.vgn-title.is-long {
+  font-size: clamp(1.75rem, 4vw, 3.1rem);
+}
+.vgn-word {
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+  border: 0;
+  border-radius: 0.16em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: background 150ms;
+}
+.vgn-word:hover {
+  background: #ffffff9c;
+}
+.vgn-word:focus-visible {
+  outline: 3px solid var(--std-accent);
+  outline-offset: 2px;
+}
+.vgn-word[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: inset 0 -0.07em 0 var(--std-accent);
+}
+.vgn-glue {
+  white-space: nowrap;
+}
+.vgn-tail {
+  color: #4a433c;
+}
+.vgn-empty {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.vgn .fng-name-text {
+  white-space: normal;
+  line-height: 1.2;
+}
+.vgn .fng-batch-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+@media (max-width: 640px) {
+  .vgn .fng-batch-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -104,6 +104,7 @@ export const staticRoutes = [
   '/apps/tweet-creator',
   '/apps/url-converter',
   '/apps/uuid-generator',
+  '/apps/video-game-name-generator',
   '/apps/voyager-terminal',
   '/apps/wallpaper-engine',
   '/apps/whack-a-bug',
