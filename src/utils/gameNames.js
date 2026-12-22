@@ -301,13 +301,18 @@ const tooSimilar = (a, b) => {
 
 function fillTemplate(template, options, rng, locked = null) {
   const own = splitWords(options.include).map(capital).join(' ');
-  const hosts = own && !locked ? hostSlots(template, options.position) : [];
+  const hosts =
+    own && !locked?.some((token) => token?.own)
+      ? hostSlots(template, options.position).filter(
+          (index) => !locked?.[index],
+        )
+      : [];
   const host = hosts.length ? pick(hosts, rng) : -1;
   const firstContent = template.slots.findIndex((slot) => slot !== 'the');
   const wanted = initial(options.letter.trim());
   let shared = '';
   if (options.alliterate) {
-    const kept = locked?.find((token) => token.locked && !token.fixed);
+    const kept = locked?.find((token) => token?.locked && !token.fixed);
     shared = (kept && initial(kept.text)) || wanted || (own && initial(own));
   }
 
@@ -316,9 +321,15 @@ function fillTemplate(template, options, rng, locked = null) {
     const kept = locked?.[index];
     if (!SLOTS.has(slot)) {
       const text = index ? slot : capital(slot);
-      tokens.push({ slot, text, after, fixed: true });
+      tokens.push({
+        slot,
+        text,
+        after,
+        fixed: true,
+        locked: Boolean(kept?.locked),
+      });
     } else if (kept && (kept.locked || kept.own)) {
-      tokens.push(kept);
+      tokens.push({ ...kept, after });
     } else if (index === host) {
       tokens.push({ slot, text: own, after, own: true });
     } else {
@@ -418,39 +429,81 @@ function attempt(template, options, rng, locked) {
 // Most real titles are two or three words long.
 const LENGTH_WEIGHTS = [0, 2, 6, 4, 2.5, 1.5, 1];
 
+function drawTemplate(templates, rng) {
+  // "Bold" is mostly the stranger styles, with a classic title now and then.
+  const strange = rng() < 0.8;
+  const mood = templates.filter(({ bold }) => bold === strange);
+  const pool = mood.length ? mood : templates;
+  // Then a length, favouring short titles, then a style, then a pattern, so
+  // that a style with many patterns doesn't crowd out the others.
+  const lengths = [...new Set(pool.map(({ slots }) => slots.length))];
+  let roll =
+    rng() * lengths.reduce((sum, length) => sum + LENGTH_WEIGHTS[length], 0);
+  const length =
+    lengths.find((each) => (roll -= LENGTH_WEIGHTS[each]) <= 0) || lengths[0];
+  const sized = pool.filter(({ slots }) => slots.length === length);
+  const shape = pick([...new Set(sized.map((each) => each.shape))], rng);
+  return pick(
+    sized.filter((each) => each.shape === shape),
+    rng,
+  );
+}
+
 // Up to `count` different names. Fewer (or none) when the brief is too tight.
 export function generateNames(options, count, rng = Math.random) {
   const templates = matchingTemplates(options);
   if (!templates.length) return [];
-  const draw = () => {
-    // "Bold" is mostly the stranger styles, with a classic title now and then.
-    const strange = rng() < 0.8;
-    const mood = templates.filter(({ bold }) => bold === strange);
-    const pool = mood.length ? mood : templates;
-    // Then a length, favouring short titles, then a style, then a pattern, so
-    // that a style with many patterns doesn't crowd out the others.
-    const lengths = [...new Set(pool.map(({ slots }) => slots.length))];
-    let roll =
-      rng() * lengths.reduce((sum, length) => sum + LENGTH_WEIGHTS[length], 0);
-    const length =
-      lengths.find((each) => (roll -= LENGTH_WEIGHTS[each]) <= 0) || lengths[0];
-    const sized = pool.filter(({ slots }) => slots.length === length);
-    const shape = pick([...new Set(sized.map((each) => each.shape))], rng);
-    return pick(
-      sized.filter((each) => each.shape === shape),
-      rng,
-    );
-  };
   const names = new Map();
   for (let i = 0; i < 400 + count * 60 && names.size < count; i += 1) {
-    const name = attempt(draw(), options, rng);
+    const name = attempt(drawTemplate(templates, rng), options, rng);
     if (name && !names.has(name.title)) names.set(name.title, name);
   }
   return [...names.values()];
 }
 
-// Same pattern, new words everywhere except the locked ones.
+// Seats locked words in another pattern, in order, each in the same kind of
+// slot it came from. Null when they don't all fit.
+function seat(held, { slots }) {
+  const seats = [];
+  let from = 0;
+  for (const token of held) {
+    const index = slots.indexOf(token.slot, from);
+    if (index < 0) return null;
+    seats[index] = token;
+    from = index + 1;
+  }
+  return seats;
+}
+
+// New words everywhere except the locked ones. Locking a fixed word, such as
+// "Don’t" in "Don’t Trust Masks", keeps the phrasing; otherwise it changes too.
 export function rerollName(name, options, rng = Math.random) {
+  if (!name.tokens.some((token) => token.fixed && token.locked)) {
+    // Your own word is placed by the brief's rules, so it isn't seated here.
+    const held = name.tokens.filter((token) => token.locked && !token.own);
+    const keepOwn = name.tokens.some((token) => token.locked && token.own);
+    const own = splitWords(options.include).length > 0;
+    const templates = matchingTemplates(options).filter((template) => {
+      const seats = template !== name.template && seat(held, template);
+      return (
+        seats &&
+        (!own ||
+          hostSlots(template, options.position).some((index) => !seats[index]))
+      );
+    });
+    for (let i = 0; i < 400 && templates.length; i += 1) {
+      const template = drawTemplate(templates, rng);
+      const next = attempt(template, options, rng, seat(held, template));
+      if (next && next.title !== name.title) {
+        if (keepOwn)
+          next.tokens.forEach((token) => {
+            if (token.own) token.locked = true;
+          });
+        return next;
+      }
+    }
+  }
+  // Same pattern: the phrasing is locked, or no other pattern fits.
   for (let i = 0; i < 400; i += 1) {
     const next = attempt(name.template, options, rng, name.tokens);
     if (next && next.title !== name.title) return next;

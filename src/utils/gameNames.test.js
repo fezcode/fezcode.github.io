@@ -129,20 +129,72 @@ describe('game name generator', () => {
     }
   });
 
-  it('rerolls everything except the locked words', () => {
-    const options = { ...DEFAULT_OPTIONS, words: 5 };
-    const [name] = generateNames(options, 1, seeded(3));
-    const index = name.tokens.findIndex((token) => !token.fixed);
-    const locked = {
-      ...name,
-      tokens: name.tokens.map((token, i) =>
-        i === index ? { ...token, locked: true } : token,
-      ),
+  const lock = (name, test) => ({
+    ...name,
+    tokens: name.tokens.map((token) => ({ ...token, locked: test(token) })),
+  });
+
+  it('keeps a locked word and gives it new phrasing', () => {
+    for (let seed = 1; seed < 40; seed += 1) {
+      const options = { ...DEFAULT_OPTIONS, shape: 'phrase', words: 3 };
+      const [name] = generateNames(options, 1, seeded(seed));
+      const word = name.tokens.find((token) => !token.fixed);
+      const next = rerollName(
+        lock(name, (token) => !token.fixed),
+        options,
+        seeded(seed + 99),
+      );
+      expect(next.title).not.toBe(name.title);
+      const kept = next.tokens.find((token) => token.locked);
+      expect([kept.text, kept.slot]).toEqual([word.text, word.slot]);
+      expect(count(next.main)).toBe(3);
+    }
+  });
+
+  it('keeps the phrasing and changes the rest when the fixed words are locked', () => {
+    for (let seed = 1; seed < 40; seed += 1) {
+      const options = { ...DEFAULT_OPTIONS, shape: 'phrase' };
+      const [name] = generateNames(options, 1, seeded(seed));
+      const next = rerollName(
+        lock(name, (token) => Boolean(token.fixed)),
+        options,
+        seeded(seed + 99),
+      );
+      expect(next.template).toBe(name.template);
+      expect(next.title).not.toBe(name.title);
+      expect(next.tokens.map((token) => token.locked || false)).toEqual(
+        name.tokens.map((token) => Boolean(token.fixed)),
+      );
+    }
+  });
+
+  it('still obeys the brief when a locked word moves to a new pattern', () => {
+    const options = {
+      ...DEFAULT_OPTIONS,
+      words: 4,
+      include: 'Gerbil',
+      position: 'last',
     };
-    const next = rerollName(locked, options, seeded(9));
-    expect(next.title).not.toBe(name.title);
-    expect(next.tokens[index].text).toBe(name.tokens[index].text);
-    expect(count(next.main)).toBe(5);
+    for (let seed = 1; seed < 40; seed += 1) {
+      const [name] = generateNames(options, 1, seeded(seed));
+      const own = rerollName(
+        lock(name, (token) => Boolean(token.own)),
+        options,
+        seeded(seed + 99),
+      );
+      expect(own.tokens.at(-1)).toMatchObject({ text: 'Gerbil', locked: true });
+      const word = name.tokens.find((token) => !token.fixed && !token.own);
+      if (!word) continue;
+      const next = rerollName(
+        lock(name, (token) => token.text === word.text),
+        options,
+        seeded(seed + 99),
+      );
+      if (!next) continue;
+      expect(next.tokens.at(-1).text).toBe('Gerbil');
+      expect(next.tokens.some((token) => token.text === word.text)).toBe(true);
+      expect(count(next.main)).toBe(4);
+    }
   });
 
   it('returns nothing for rules that cannot go together', () => {

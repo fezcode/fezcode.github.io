@@ -43,14 +43,14 @@ describe('VideoGameNameGeneratorPage', () => {
 
   it('keeps a locked word while rolling', async () => {
     renderPage();
-    // Some bold titles have a single word to change, and nothing left to roll.
-    await userEvent.click(button('Classic'));
     await userEvent.click(button('4'));
-    const [word] = within(screen.getByTestId('spotlight')).getAllByRole(
+    const words = within(screen.getByTestId('spotlight')).getAllByRole(
       'button',
     );
-    const kept = word.textContent;
-    await userEvent.click(word);
+    // Every word can be locked, the fixed ones of a phrase included.
+    expect(words).toHaveLength(4);
+    const kept = words[0].textContent;
+    await userEvent.click(words[0]);
     const before = title();
     await userEvent.click(button('Reroll the rest'));
     expect(title()).not.toBe(before);

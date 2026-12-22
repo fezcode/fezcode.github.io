@@ -173,7 +173,7 @@ const VideoGameNameGeneratorPage = () => {
       mood: pickValue(MOOD_OPTIONS),
     });
 
-  const words = current?.tokens.filter((token) => !token.fixed) || [];
+  const words = current?.tokens || [];
   const lockCount = words.filter((token) => token.locked).length;
   const allLocked = words.length > 0 && lockCount === words.length;
 
@@ -200,13 +200,19 @@ const VideoGameNameGeneratorPage = () => {
     );
   }, [addToast, allLocked, batchSize, current, lockCount, options, show]);
 
+  // The fixed words of a title are one phrase, so they lock together.
   const toggleLock = (index) =>
-    setCurrent((name) => ({
-      ...name,
-      tokens: name.tokens.map((token, i) =>
-        i === index ? { ...token, locked: !token.locked } : token,
-      ),
-    }));
+    setCurrent((name) => {
+      const { fixed, locked } = name.tokens[index];
+      return {
+        ...name,
+        tokens: name.tokens.map((token, i) =>
+          i === index || (fixed && token.fixed)
+            ? { ...token, locked: !locked }
+            : token,
+        ),
+      };
+    });
 
   const copy = useCallback(
     async (text, label, spotlight = false) => {
@@ -294,8 +300,8 @@ const VideoGameNameGeneratorPage = () => {
   ];
   // A colon stays glued to the last word when the title wraps.
   const colon = current?.tail.startsWith(':') ? ':' : '';
-  const endOf = (token, index, text = '') =>
-    text + token.after + (index === current.tokens.length - 1 ? colon : '');
+  const endOf = (token, index) =>
+    token.after + (index === current.tokens.length - 1 ? colon : '');
   const saved = current ? isFavorite(current.title) : false;
 
   return (
@@ -368,23 +374,25 @@ const VideoGameNameGeneratorPage = () => {
                   {current.tokens.map((token, index) => (
                     <React.Fragment key={`${index}-${token.text}`}>
                       {index > 0 && ' '}
-                      {token.fixed ? (
-                        endOf(token, index, token.text)
-                      ) : (
-                        <span className="vgn-glue">
-                          <button
-                            type="button"
-                            className="vgn-word"
-                            aria-pressed={Boolean(token.locked)}
-                            aria-label={`Lock ${token.text}`}
-                            title={token.locked ? 'Unlock' : 'Lock this word'}
-                            onClick={() => toggleLock(index)}
-                          >
-                            {token.text}
-                          </button>
-                          {endOf(token, index)}
-                        </span>
-                      )}
+                      <span className="vgn-glue">
+                        <button
+                          type="button"
+                          className="vgn-word"
+                          aria-pressed={Boolean(token.locked)}
+                          aria-label={`Lock ${token.text}`}
+                          title={
+                            token.locked
+                              ? 'Unlock'
+                              : token.fixed
+                                ? 'Lock the phrasing'
+                                : 'Lock this word'
+                          }
+                          onClick={() => toggleLock(index)}
+                        >
+                          {token.text}
+                        </button>
+                        {endOf(token, index)}
+                      </span>
                     </React.Fragment>
                   ))}
                   {current.tail && (
