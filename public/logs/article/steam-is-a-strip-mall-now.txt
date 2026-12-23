@@ -1,0 +1,14 @@
+# Steam Is a Strip Mall Now
+
+- **Category:** Article
+- **Date:** 2026-12-23
+- **Rating:** 5/5
+- **Link:** [PC Gamer](https://www.pcgamer.com/software/platforms/steam-is-a-strip-mall-now/)
+
+Lincoln Carpenter has gone through 30,222 games in their Steam discovery queue, and browsing it is no longer fun. Steam always had
+its share of shovelware, but generative AI has collapsed the effort needed to make something that looks like a game. The article's example
+is one developer with ten games released in six months and three user reviews between them: "These are games for nobody."
+
+The strip mall of the title is the business model. Listings made with the least possible investment wait for someone to wander in, and Valve
+collects its listing fee and 30% cut either way. The developers making something worth finding pay the same rent and get buried. Valve has
+since admitted that submissions are outpacing its reviewers and cancelled the February 2027 Next Fest to deal with it.

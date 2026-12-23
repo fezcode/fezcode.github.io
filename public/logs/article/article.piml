@@ -1,5 +1,20 @@
 (logs)
   > (item)
+    (author) Lincoln Carpenter
+    (category) Article
+    (date) 2026-12-23
+    (link) https://www.pcgamer.com/software/platforms/steam-is-a-strip-mall-now/
+    (rating) 5
+    (slug) steam-is-a-strip-mall-now
+    (tags)
+      > gaming
+      > steam
+      > ai
+      > business
+    (title) Steam is a strip mall now
+    (image) /images/defaults/adrianna-geo-1rBg5YSi00c-unsplash.jpg
+    (description) Lincoln Carpenter of PC Gamer on how generative AI has flooded Steam with games made for nobody, why Valve gets paid either way, and what it costs the developers trying to be found.
+  > (item)
     (author) needleful
     (category) Article
     (date) 2025-11-03

@@ -5,9 +5,9 @@
   > (item)
     (slug) ai
     (label) AI
-    (count) 63
+    (count) 64
     (posts) 59
-    (logs) 4
+    (logs) 5
     (description) Artificial intelligence: models, agents, and what they mean for the people using them.
   > (item)
     (slug) llm
@@ -69,9 +69,9 @@
   > (item)
     (slug) gaming
     (label) Gaming
-    (count) 23
+    (count) 24
     (posts) 4
-    (logs) 13
+    (logs) 14
     (projects) 6
   > (item)
     (slug) science-fiction
@@ -809,6 +809,12 @@
     (count) 3
     (logs) 3
   > (item)
+    (slug) business
+    (label) Business
+    (count) 3
+    (posts) 1
+    (logs) 2
+  > (item)
     (slug) coming-of-age
     (label) Coming of age
     (count) 3
@@ -1146,12 +1152,6 @@
     (count) 2
     (posts) 1
     (projects) 1
-  > (item)
-    (slug) business
-    (label) Business
-    (count) 2
-    (posts) 1
-    (logs) 1
   > (item)
     (slug) camus
     (label) Camus
@@ -3300,6 +3300,11 @@
     (count) 1
     (posts) 1
   > (item)
+    (slug) steam
+    (label) Steam
+    (count) 1
+    (logs) 1
+  > (item)
     (slug) steganography
     (label) Steganography
     (count) 1
@@ -3852,6 +3857,19 @@
       > graphics
       > shaders
       > algorithms
+  > (item)
+    (id) log/article/steam-is-a-strip-mall-now
+    (type) log
+    (title) Steam is a strip mall now
+    (path) /logs/article/steam-is-a-strip-mall-now
+    (date) 2026-12-23
+    (category) article
+    (description) Lincoln Carpenter of PC Gamer on how generative AI has flooded Steam with games made for nobody, why Valve gets paid either way, and what it costs the developers trying to be foun…
+    (tags)
+      > gaming
+      > steam
+      > ai
+      > business
   > (item)
     (id) log/video/adobe-must-die
     (type) log
