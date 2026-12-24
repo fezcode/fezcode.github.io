@@ -118,6 +118,12 @@
     (count) 18
     (projects) 18
   > (item)
+    (slug) algorithms
+    (label) Algorithms
+    (count) 17
+    (posts) 16
+    (projects) 1
+  > (item)
     (slug) csharp
     (label) C#
     (count) 17
@@ -127,12 +133,6 @@
     (label) .NET
     (count) 17
     (projects) 17
-  > (item)
-    (slug) algorithms
-    (label) Algorithms
-    (count) 16
-    (posts) 15
-    (projects) 1
   > (item)
     (slug) developer-tools
     (label) Developer tools
@@ -475,6 +475,12 @@
     (count) 6
     (posts) 6
   > (item)
+    (slug) generative-art
+    (label) Generative art
+    (count) 6
+    (posts) 4
+    (projects) 2
+  > (item)
     (slug) gist
     (label) Gist
     (count) 6
@@ -579,12 +585,6 @@
     (posts) 2
     (logs) 3
   > (item)
-    (slug) generative-art
-    (label) Generative art
-    (count) 5
-    (posts) 3
-    (projects) 2
-  > (item)
     (slug) mafia
     (label) Mafia
     (count) 5
@@ -667,6 +667,13 @@
     (label) Git
     (count) 4
     (posts) 3
+    (projects) 1
+  > (item)
+    (slug) graphics
+    (label) Graphics
+    (count) 4
+    (posts) 2
+    (logs) 1
     (projects) 1
   > (item)
     (slug) grief
@@ -881,13 +888,6 @@
     (count) 3
     (logs) 3
   > (item)
-    (slug) graphics
-    (label) Graphics
-    (count) 3
-    (posts) 1
-    (logs) 1
-    (projects) 1
-  > (item)
     (slug) hooks
     (label) Hooks
     (count) 3
@@ -976,6 +976,12 @@
     (label) Physics
     (count) 3
     (posts) 3
+  > (item)
+    (slug) procedural-generation
+    (label) Procedural generation
+    (count) 3
+    (posts) 2
+    (projects) 1
   > (item)
     (slug) progressive-metal
     (label) Progressive metal
@@ -1407,12 +1413,6 @@
     (count) 2
     (posts) 2
   > (item)
-    (slug) procedural-generation
-    (label) Procedural generation
-    (count) 2
-    (posts) 1
-    (projects) 1
-  > (item)
     (slug) progressive-rock
     (label) Progressive rock
     (count) 2
@@ -1453,6 +1453,11 @@
     (label) Seth macfarlane
     (count) 2
     (logs) 2
+  > (item)
+    (slug) shaders
+    (label) Shaders
+    (count) 2
+    (posts) 2
   > (item)
     (slug) single-player
     (label) Single player
@@ -3170,11 +3175,6 @@
     (count) 1
     (posts) 1
   > (item)
-    (slug) shaders
-    (label) Shaders
-    (count) 1
-    (posts) 1
-  > (item)
     (slug) shoegaze
     (label) Shoegaze
     (count) 1
@@ -3838,6 +3838,20 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) post/a-city-made-of-rectangles
+    (type) post
+    (title) A City Made of Rectangles
+    (path) /blog/a-city-made-of-rectangles
+    (date) 2026-12-24
+    (category) dev
+    (description) Remember Stroque? There is a new one inspired by it.
+    (tags)
+      > generative-art
+      > procedural-generation
+      > graphics
+      > shaders
+      > algorithms
   > (item)
     (id) log/video/adobe-must-die
     (type) log

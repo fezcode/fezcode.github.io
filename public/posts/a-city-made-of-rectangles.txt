@@ -1,0 +1,280 @@
+# A City Made of Rectangles
+
+[Medina](/apps/medina) draws maps of Andalusian cities that do not exist. A typical one has a river, a wall, a mosque, a market, some eight hundred houses and a name like Medina Lema. There is one rule: **every line is horizontal or vertical**. No curves, no diagonals, not even in the shadows.
+
+![Medina Lema: a walled city with a river across the south, farmland around it and a tiled border, all built from upright rectangles](/images/posts/a-city-made-of-rectangles/hero.webp)
+
+That picture is 49,690 rectangles. This post takes it apart in the order it gets built. I steered and Claude Code wrote most of the code, so part of this is me taking the thing to pieces to see how it works. The snippets are trimmed from the real source.
+
+```mermaid
+flowchart TD
+    A[Seed] --> B[Plan on a grid]
+    B --> C[Pack the lots]
+    C --> D[Fill lots with ornament]
+    D --> E[List of rectangles]
+    E --> F[SVG]
+    E --> G[Two small textures]
+    G --> H[Shader]
+    H --> I[Lit city]
+```
+
+## Step 0: Stroque
+
+In 2022 I wrote [Stroque](/projects/stroque), a small Rust program that fills a page with nested squares. It walks the canvas every 4 pixels. At each stop it tries a random size; if that does not fit, it starts from the largest and shrinks until something does. If nothing fits, it moves on.
+
+![Stroque output: a page tightly filled with nested squares of many sizes, all sharing their top left corners](/images/posts/a-city-made-of-rectangles/stroque.webp)
+
+Squint and it looks a bit like a town seen from above. Medina is that squint taken too far. The packing idea survives almost unchanged in step 5. Everything before it exists to give the packing something interesting to pack around.
+
+## Step 1: A seed
+
+Stroque never drew the same picture twice, which also meant you could never get a good one back. Medina hashes a seed string with [FNV-1a](/vocab/fnv-1a) and feeds the result to [mulberry32](/vocab/mulberry32), a tiny random number generator:
+
+```javascript
+export function seededRandom(seed) {
+  let state = 2166136261;
+  for (const char of String(seed))
+    state = Math.imul(state ^ char.codePointAt(0), 16777619);
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+```
+
+Every random decision comes from this one stream. Same seed and same settings, same city, down to the last door. `Math.random` is not allowed anywhere near it.
+
+## Step 2: A grid of cells
+
+The plan is a `Uint8Array`, one byte per cell, 200 by 200 for a normal city. A cell is free, street, water, wall, moat or taken. That is the whole data model.
+
+This is also where the one rule becomes cheap. If the plan only knows about square cells, a diagonal is not something you have to avoid. It is something you cannot say.
+
+The planner then claims cells in a strict order, and each stage works around what is already there:
+
+![Six stages of one city: water, walls and moat, landmarks and gates, streets, lots, and the finished flat drawing](/images/posts/a-city-made-of-rectangles/plan.webp)
+
+1. **Water.** A river is a band about 5.5% of the map wide. Every 7 to 20 cells it tries to sidestep, and it may not wander more than 11% of the map from its line. From far away that reads as a meander. Every free cell touching water is noted down and becomes a quay.
+2. **Walls.** Two overlapping rectangles, each with random bites taken off its sides, fused into one shape. That is enough to stop it looking like a box.
+3. **Landmarks.** Mosque first, near the middle, then palace, garden, plaza, souk, hammam and citadel. Each one throws darts at the map until a whole rectangle, plus a street around it, lands on free ground.
+4. **Gates.** From each side of the map a road marches inwards until it is through the wall. If it hits water on the way, that side gets no gate.
+5. **Streets**, which deserve their own step.
+
+The walls use a neat trick. Instead of drawing an outline, the code measures how *deep* each cell is inside the town:
+
+```javascript
+if (depth[i] === 1 || depth[i] === 2) grid[i] = WALL;
+else if (depth[i] === 3) grid[i] = STREET; // the ring road
+```
+
+Depth 0 is countryside, 1 and 2 are wall, 3 is the road inside the wall, and anything deeper is town. The moat is every free countryside cell within two cells of the wall. One distance map gives you a wall, a ring road, a moat and two kinds of land, and they follow every notch without knowing the notches exist.
+
+The distance is Chebyshev distance, `max(|dx|, |dy|)`. In that metric a "circle" is a square. It comes back twice more below, because it is how you measure things in a world without diagonals.
+
+## Step 3: Streets that wander
+
+The default plan is recursive subdivision. Take a rectangle, cut it across its longer side, put a street in the cut, repeat with both halves until they are small:
+
+```javascript
+const width = long > 84 ? 4 : long > 46 ? 3 : long > 24 ? 2 : 1;
+const cut = Math.round(long * (0.36 + rng() * 0.28));
+```
+
+The street width comes from the length of the cut, so the first cuts become avenues and the last ones become alleys. A hierarchy of streets falls out for free.
+
+On its own this looks like a circuit board. Three small lies make it look like a medina:
+
+- **Streets sidestep.** Each one may shift sideways a few cells on its way, by as much as the Crookedness slider allows.
+- **Some alleys are dead ends.** Up to 30% of the narrowest ones stop at 65% of their length, depending on the same slider.
+- **Ends keep walking.** A street that sidestepped may no longer reach its neighbour, so each end walks on for up to 9 cells until it bumps into something.
+
+There are three other plans: a grid, concentric square rings, and one single street that spirals out from the centre.
+
+![Four other cities: a grid by the sea, concentric rings, a square spiral and a large metropolis at night](/images/posts/a-city-made-of-rectangles/plans.webp)
+
+## Step 4: Bridges
+
+Only streets wider than two cells may cross the river, and only head on. That sounds sufficient. It is not: a street can sidestep *in the middle of the water*, and then you get a short piece of bridge attached to nothing, floating like a raft.
+
+So after all streets are down, a cleanup pass looks at every span and asks one question. Is there land at both ends? If not, it turns back into river.
+
+## Step 5: Packing, or Stroque again
+
+Whatever is still free is building land. Now the 2022 idea returns: walk the grid row by row, and at the first free cell drop the box you want, or the biggest that fits.
+
+```javascript
+const [low, high] = rural ? [8, 18] : mansion ? [7, 11] : [3, 6];
+// Take the wanted size, but never strand a one-cell sliver.
+const fit = (room, want) => (room - want < 2 ? Math.min(room, high) : want);
+```
+
+The `fit` line is the difference between a town and a mess. If the leftover would be under two cells, the house takes it, unless that would make it too big. Without that rule, the map fills up with houses one cell wide.
+
+Nine percent of tries are mansions, and fields outside the walls are bigger still. For this seed the result is 1,104 lots, 823 of them houses.
+
+## Step 6: Ornament
+
+A lot is an empty rectangle. A motif is a function that takes a rectangle and fills it with smaller ones. That is the only interface, so motifs can call other motifs, and a big panel can be split and filled again.
+
+There are nested boxes (centred, or pinned to one corner exactly like Stroque), frets, weaves, checks, crosses, stepped diamonds, striped roofs, and houses around a patio with a fountain. The strangest one imitates squared Kufic, the calligraphy that turns letters into brick patterns. You can't write Kufic with a random number generator, but from a distance it looks like a labyrinth of even strokes, so it is drawn as one: a depth-first maze where the *corridors* are the ink.
+
+```javascript
+const to = ways[int(0, ways.length - 1)];
+seen[to] = 1;
+stack.push(to);
+// One rectangle joins the two cells: three strokes long, one stroke wide.
+if (sideways) out(ax, ay, t * 3, t, token);
+else out(ax, ay, t, t * 3, token);
+```
+
+It says nothing, and it says it beautifully.
+
+Colour is chosen by district. The map gets 6 to 10 random centres, every house belongs to the nearest one (square distance again), and each district has its own set of tones. This is why you can see a blue quarter and a yellow quarter instead of confetti.
+
+## Step 7: A rectangle is seven values
+
+Everything above ends up as one flat list:
+
+```javascript
+[x, y, w, h, token, z, material]
+```
+
+Positions snap to an eighth of a cell. `token` is a name such as `roof2`, not a colour, so switching from Zellige to Córdoba only looks up new colours and never rebuilds the city. The last two, height and material, did not exist in the first version. We will get there.
+
+The SVG export writes this list directly. Each rectangle becomes `M x y h w v h h -w z`, and those are the only path commands in the file. The rule is not a style guideline, it is checked by a test that fails if a path contains anything else.
+
+## Step 8: Why flat was not enough
+
+The first version had about 4,000 rectangles and my review was "too simple, add more detail". So it grew landmarks, boats, doors, trees and roughly ten times the rectangles.
+
+It was still wrong. A green box was just green. Every part of it was the *same* green. More boxes did not help, because the missing detail was not in the shapes. It was in the surfaces. There was no dirt, no grain and no light. So I asked for PBR, on a map made of flat boxes.
+
+![The same neighbourhood drawn flat on the left, and lit with materials, shadows and dirt on the right](/images/posts/a-city-made-of-rectangles/flat.webp)
+
+You could try to draw the grain with even more rectangles. Please don't. A shader can invent surface for every pixel, and the rectangles only have to tell it what that pixel is made of.
+
+## Step 9: The city becomes two images
+
+The list of rectangles is stamped into two textures, at 8 texels per cell. Positions were already snapped to eighths, so every edge lands exactly on a texel. The first texture holds colour. The second holds facts:
+
+| Channel | Meaning |
+| --- | --- |
+| Red | Height, stored as `(z + 1) * 32` |
+| Green | Material number, 0 to 10 |
+| Blue | A random id for the box |
+
+![The three things the shader reads: plain colour, height as grey levels, and material as flat colour codes](/images/posts/a-city-made-of-rectangles/buffers.webp)
+
+Stamping an upright rectangle is the easiest rasteriser there is. A row of it is one `fill`:
+
+```javascript
+for (let row = t; row < b; row += 1) {
+  color.fill(packed[token], row * width + l, row * width + r);
+  data.fill(info, row * width + l, row * width + r);
+}
+```
+
+Fifty thousand of them take about 70 ms, into two images of 1792 by 1792. No meshes, no 3D library, no triangles apart from the single one that covers the screen.
+
+## Step 10: Light, one layer at a time
+
+For every pixel the fragment shader looks up its colour, height and material, then works out what the light does there. Here is the same courtyard with the layers added one by one:
+
+![Six stages of lighting on one courtyard: plain colour, material recipes, tilted surfaces in the sun, cast shadows, dark corners, and finally gloss, dirt and wear](/images/posts/a-city-made-of-rectangles/light.webp)
+
+**1. Plain colour.** This is what the SVG has.
+
+**2. Material recipes.** Eleven of them, all made of noise and small grids. Terracotta is rows of tiles, each fired slightly differently. Plaster has brush marks and rain streaks, and peels to show the brick. Glaze is zellige: quarter-cell chips, each with its own shade, and grout between them. This is the one place the rule relaxes: every shape is a rectangle, but a crack or a stain may wander as it likes.
+
+```glsl
+// Zellige: hand-cut glazed chips, none of them quite level or alike.
+vec3 k = tile(p, vec2(0.25), 0.011, 0.0, t);
+s.color = shift(s.color, (k.x - 0.5) * 0.5);        // its own shade
+s.tilt = t * 0.35 + (k.xy - 0.5) * 0.3 + lean(p * 9.0) * 0.07;
+s.rough = mix(0.9, 0.16 + 0.22 * k.x, k.z);         // grout is dull
+```
+
+The tilt matters more than the colour. Real zellige glitters because no chip was laid perfectly level, so each one catches the sun differently.
+
+**3. Tilted surfaces.** Height differences between neighbouring boxes become a bevel on their edges. Add the material's own tilt and you have a surface normal, which is all a light needs.
+
+**4. Cast shadows.** This is where the rule bites. The honest way is to walk from the pixel towards the sun and see if something taller is in the way. But a sun in the north-west walks diagonally, and the shadow of a box would get a 45 degree corner. A diagonal line! In my city!
+
+So the shader walks straight west, then straight north, and keeps the darker answer:
+
+```glsl
+for (int i = 1; i <= 12; i++) {
+  float far = reach * float(i) / 12.0;
+  float ray = h + far * slope + 0.04;
+  float west  = heightAt(p - vec2(far, 0.0)) - ray;
+  float north = heightAt(p - vec2(0.0, far)) - ray;
+  shade = max(shade, smoothstep(0.0, 0.14, max(west, north)));
+}
+```
+
+It is physically wrong, and every shadow is now made of boxes. Look at the pictures above again: did you notice?
+
+**5. Dark corners.** Eight directions, two distances. If the surroundings are higher than you, you see less sky, so you are darker.
+
+**6. Gloss, dirt and wear.** The highlights are standard Cook-Torrance with a GGX lobe. The dirt reuses the previous layer: places that see little sky are also places nobody sweeps, so grime settles there. Edges that stick out do the opposite and lose their paint first. One number, two kinds of ageing.
+
+That adds up to 46 texture reads for a dry pixel, before counting antialiasing. Water needs 16 more to find out how close the bank is.
+
+The time of day is mostly one value, `slope`: how fast a shadow drops as it gets longer. Morning is 1.35, noon 2.6, dusk 0.8. Then the sun and the sky each change colour.
+
+![Morning, noon and dusk over the same Córdoba quarter: shadows shorten at noon and turn long and orange at dusk](/images/posts/a-city-made-of-rectangles/hours.webp)
+
+## Step 11: Zooming finds more
+
+The shader only ever draws what is on screen. The canvas stays pinned inside a scrolling box and gets told which cell is in its top left corner. Zoom in eight times and nothing gets blurry, because nothing is being enlarged: the chips and cracks are calculated again at the new size.
+
+The opposite direction needs care. Grain finer than a pixel turns into shimmering noise, so the finest texture fades out as you zoom away:
+
+```glsl
+float blend = 1.0 - smoothstep(0.05, 0.16, pixel); // pixel = cells per pixel
+```
+
+While you drag, each pixel gets one sample. When you stop, it is redrawn with 4 or 9. The JPG export uses the same shader in tiles of 512 pixels, so one big picture does not hold the graphics card hostage.
+
+## Step 12: Construction work
+
+When a new city appears, it starts as an ink survey on paper and gets built outwards from the mosque. The animation costs almost nothing:
+
+```glsl
+vec2 away = abs(p - focus);
+float front = reveal - max(away.x, away.y);
+if (front < 0.0) return paperPlan(p);
+```
+
+The square distance, for the last time. The building front is a growing square, `paperPlan` draws a line wherever the height changes, and a bit of dust hangs over the edge.
+
+![A city halfway through construction: the finished centre inside a square front, and an ink line plan of the rest on paper](/images/posts/a-city-made-of-rectangles/survey.webp)
+
+## What went wrong
+
+- **The spiral you could not see.** At first every plan was also cut up by the recursive subdivision, which buried the rings and the spiral under ordinary streets. Now only the Medina plan gets it.
+- **White tiles on white ground.** In the Cádiz palette, half the border vanished. The border now picks tones that contrast with the ground.
+- **The milky shader.** The first lit version looked like it was photographed through fog. Three causes: brightening a colour mixed in white, the grout turned every distant roof grey, and the gloss was far too strong. Brightening now keeps the hue, and grout fades with distance.
+- **Too real is also a problem.** Physically sensible light made the palette sober. A small saturation boost at the end put the ceramics back. Correct is not the goal here, pretty is.
+
+## The numbers
+
+| Seed 1, default settings | |
+| --- | --- |
+| Rectangles | 49,690 |
+| Houses / patios / landmarks | 823 / 69 / 10 |
+| Planning and drawing the list | about 120 ms |
+| Stamping the textures | about 70 ms |
+| Building animation | 113 fps in a 740 px frame, on my machine |
+| JPG export | 3584 x 3584 |
+| Diagonals | 0 |
+
+## What I take from it
+
+The rule did most of the design work. It gave me the grid, the distance metric, the rasteriser, the export format and even the shadows. Each time something needed deciding, "what would this be if only right angles existed?" already had an answer, and usually it was the cheaper one too.
+
+The other lesson is that "more detail" is a bad request, and I made it twice. The first time it meant more things. The second time it meant that the things should be made of something.
+
+Go [build a city](/apps/medina). Seed `1` is the one in this post, and yours will have a name nobody has ever lived in.

@@ -143,6 +143,10 @@ export const vocabulary = {
     title: 'Filibuster',
     loader: () => import('./vocab/filibuster'),
   },
+  'fnv-1a': {
+    title: 'FNV-1a (Hash Function)',
+    loader: () => import('./vocab/fnv-1a'),
+  },
   'front-channel': {
     title: 'Front Channel vs Back Channel',
     loader: () => import('./vocab/front-channel'),
@@ -222,6 +226,10 @@ export const vocabulary = {
   msg: {
     title: 'MSG (Monosodium Glutamate)',
     loader: () => import('./vocab/msg'),
+  },
+  mulberry32: {
+    title: 'mulberry32 (Random Number Generator)',
+    loader: () => import('./vocab/mulberry32'),
   },
   murakami: {
     title: 'Murakami, Takashi',

@@ -1,5 +1,24 @@
 [
   {
+    "slug": "a-city-made-of-rectangles",
+    "title": "A City Made of Rectangles",
+    "date": "2026-12-24",
+    "updated": "2026-12-24",
+    "description": "Remember Stroque? There is a new one inspired by it.",
+    "tags": [
+      "generative-art",
+      "procedural-generation",
+      "graphics",
+      "shaders",
+      "algorithms"
+    ],
+    "category": "dev",
+    "filename": "a-city-made-of-rectangles.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "the-giraffe-can-wait-until-tomorrow",
     "title": "The Giraffe Can Wait Until Tomorrow",
     "date": "2026-12-20",

@@ -36,7 +36,7 @@ Fezcodex is one person's website, built as a place to keep everything: essays, r
 | [Apps](https://fezcode.com/apps) | Games, generators, converters, utilities and teaching tools that run in the browser | 112 apps |
 | [Projects](https://fezcode.com/projects) | Write-ups of software built outside this site | 43 projects |
 | [Stories](https://fezcode.com/stories) | *From Serfs and Frauds*, a fiction anthology with its own reader | 34 stories in 7 volumes |
-| [Glossary](https://fezcode.com/vocab) | Short explanations of technical and philosophical terms | 96 terms |
+| [Glossary](https://fezcode.com/vocab) | Short explanations of technical and philosophical terms | 98 terms |
 | [Demystify](https://fezcode.com/demystify) | Music genres and films taken apart | 74 entries |
 | [Wordup](https://fezcode.com/wordup) | Invented Turkish and English words | 8 words |
 
