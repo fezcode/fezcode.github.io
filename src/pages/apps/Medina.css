@@ -1,0 +1,184 @@
+/* Medina: the map is the page; everything else stays quiet around it. */
+
+.medina-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.medina-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.medina-palettes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.medina-palette {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--std-sunken);
+  color: var(--std-fg);
+  font-family: 'Studio Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.medina-palette:hover {
+  background: #e7e2d8;
+}
+.medina-palette[aria-pressed='true'] {
+  background: var(--std-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--std-accent);
+}
+.medina-swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.medina-swatches i {
+  height: 16px;
+}
+
+.medina-work {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.medina-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.medina-bar h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.05;
+}
+.medina-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.medina-stage {
+  position: relative;
+}
+/* The frame takes the map's own proportions, and never outgrows the window.
+   Inside it the map grows with the zoom, while the canvas stays put and draws
+   whichever part has scrolled into view. */
+.medina-frame {
+  width: min(100%, max(560px, calc(100vh - 120px)) * var(--ratio));
+  aspect-ratio: var(--ratio);
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--std-sunken);
+  box-shadow: 0 30px 60px -36px #16130f80;
+}
+.medina-frame.is-zoomed {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.medina-frame.is-zoomed::-webkit-scrollbar {
+  display: none;
+}
+.medina-map {
+  aspect-ratio: var(--ratio);
+}
+.medina-canvas {
+  position: sticky;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+  aspect-ratio: var(--ratio);
+  cursor: zoom-in;
+}
+.medina-frame.is-zoomed .medina-canvas {
+  cursor: grab;
+}
+.medina-frame.is-zoomed .medina-canvas:active {
+  cursor: grabbing;
+}
+.medina-zoom {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+  background: #fffffff0;
+  box-shadow: 0 6px 20px -8px #16130f80;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.medina-zoom span {
+  min-width: 26px;
+  text-align: center;
+}
+.medina-zoom button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--std-fg);
+  cursor: pointer;
+}
+.medina-zoom button:hover:not(:disabled) {
+  background: var(--std-accent-soft);
+}
+.medina-zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.medina-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.medina-stats div {
+  display: flex;
+  gap: 6px;
+}
+.medina-stats dt {
+  color: var(--std-muted);
+}
+.medina-stats dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.medina-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--std-muted);
+}
+
+@media (max-width: 960px) {
+  /* On small screens the map comes before its settings. */
+  .medina-work {
+    order: -1;
+  }
+  .medina-hint {
+    display: none;
+  }
+}

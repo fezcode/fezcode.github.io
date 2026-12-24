@@ -62,6 +62,7 @@ export const staticRoutes = [
   '/apps/magic-8-ball',
   '/apps/markdown-table-formatter',
   '/apps/mastermind',
+  '/apps/medina',
   '/apps/memory-game',
   '/apps/metabolic-hub',
   '/apps/morse-code-translator',

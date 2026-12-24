@@ -146,6 +146,7 @@ const SpirographPage = lazy(() => import('../pages/apps/SpirographPage'));
 const FractalFloraPage = lazy(() => import('../pages/apps/FractalFloraPage'));
 const CoralBloomPage = lazy(() => import('../pages/apps/CoralBloomPage'));
 const EbruPage = lazy(() => import('../pages/apps/EbruPage'));
+const MedinaPage = lazy(() => import('../pages/apps/MedinaPage'));
 const VitrayPage = lazy(() => import('../pages/apps/VitrayPage'));
 const MorphogenesisLabPage = lazy(
   () => import('../pages/apps/MorphogenesisLabPage'),
@@ -1083,6 +1084,10 @@ const AnimatedRoutes = ({
         <Route
           path="/apps::fng"
           element={<Navigate to="/apps/fantasy-name-generator" replace />}
+        />
+        <Route
+          path="/apps::med"
+          element={<Navigate to="/apps/medina" replace />}
         />
         <Route
           path="/apps::vgn"
@@ -3116,6 +3121,22 @@ const AnimatedRoutes = ({
             >
               <Suspense fallback={<Loading />}>
                 <EbruPage />
+              </Suspense>
+            </motion.div>
+          }
+        />
+        <Route
+          path="/apps/medina"
+          element={
+            <motion.div
+              initial="initial"
+              animate="in"
+              exit="out"
+              variants={pageVariants}
+              transition={pageTransition}
+            >
+              <Suspense fallback={<Loading />}>
+                <MedinaPage />
               </Suspense>
             </motion.div>
           }

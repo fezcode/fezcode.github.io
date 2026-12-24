@@ -181,6 +181,14 @@
     "order": 2,
     "apps": [
       {
+        "slug": "medina",
+        "to": "/apps/medina",
+        "title": "Medina",
+        "description": "Generative city maps in the spirit of al-Andalus, drawn only with right angles. Pick streets, water, walls and colours, then save the map as SVG or PNG.",
+        "icon": "SquaresFourIcon",
+        "created_at": "2026-12-24T12:00:00+03:00"
+      },
+      {
         "slug": "vitray",
         "to": "/apps/vitray",
         "title": "Vitray",
