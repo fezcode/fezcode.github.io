@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import '../styles/Studio.css';
+import StudioCloseButton from './studio/StudioCloseButton';
 import useStudioDialog from './studio/useStudioDialog';
 
 const StudioImageModal = ({ src, alt, onClose }) => {
@@ -51,14 +52,7 @@ const StudioImageModal = ({ src, alt, onClose }) => {
             <span className="std-label hidden md:inline">
               <kbd className="std-kbd">ESC</kbd> CLOSE
             </span>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="std-btn"
-            >
-              [×]
-            </button>
+            <StudioCloseButton onClick={onClose} />
           </div>
         </div>
 

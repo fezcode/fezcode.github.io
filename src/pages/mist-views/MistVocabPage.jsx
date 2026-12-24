@@ -15,6 +15,7 @@ import {
 } from '../../components/mist';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 const FOG_GRADIENT =
   'radial-gradient(1100px 600px at 80% -10%, #FFFFFF 0%, transparent 55%), radial-gradient(900px 700px at 0% 110%, #D2DBD8 0%, transparent 50%), radial-gradient(700px 500px at 95% 90%, #E5EBE9 0%, transparent 45%)';
 
@@ -147,7 +148,9 @@ const MistVocabPage = () => {
     openSidePanel(
       entry.title,
       <Suspense fallback={<Condensing />}>
-        <LazyComponent />
+        <VocabEntry>
+          <LazyComponent />
+        </VocabEntry>
       </Suspense>,
       600,
     );

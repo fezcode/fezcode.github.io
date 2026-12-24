@@ -6,6 +6,7 @@ import { StudioFolio, StudioNotice, StudioRule } from '../../components/studio';
 import '../../styles/Studio.css';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 const Retrieving = () => (
   <div className="std-root p-6">
     <StudioNotice>RETRIEVING ENTRY…</StudioNotice>
@@ -94,7 +95,9 @@ const StudioVocabPage = () => {
     openSidePanel(
       entry.title,
       <Suspense fallback={<Retrieving />}>
-        <LazyComponent />
+        <VocabEntry>
+          <LazyComponent />
+        </VocabEntry>
       </Suspense>,
       600,
     );

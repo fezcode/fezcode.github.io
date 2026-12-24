@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { CircleNotch } from '@phosphor-icons/react';
+import VocabEntry from './VocabEntry';
 
 /** Side-panel body for a vocabulary entry, whose definition loads on demand. */
 export default function vocabPanelContent(entry) {
@@ -12,7 +13,9 @@ export default function vocabPanelContent(entry) {
         </div>
       }
     >
-      <Definition />
+      <VocabEntry>
+        <Definition />
+      </VocabEntry>
     </Suspense>
   );
 }

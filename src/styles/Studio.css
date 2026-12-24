@@ -164,6 +164,23 @@
   padding: 12px 18px;
   background: var(--std-sunken);
 }
+.std-close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 99px;
+  background: #16130f0e;
+  color: var(--std-fg);
+  cursor: pointer;
+  transition: background 160ms;
+}
+.std-close:hover {
+  background: #16130f1c;
+}
 .std-button,
 .std-btn-primary {
   background: var(--std-fg);

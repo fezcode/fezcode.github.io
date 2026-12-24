@@ -13,6 +13,7 @@ import {
 import '../../styles/Knit.css';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 const Retrieving = () => (
   <div className="knt-root p-6">
     <KnitNotice>Finding the entry…</KnitNotice>
@@ -74,7 +75,9 @@ const KnitVocabPage = () => {
     openSidePanel(
       entry.title,
       <Suspense fallback={<Retrieving />}>
-        <LazyComponent />
+        <VocabEntry>
+          <LazyComponent />
+        </VocabEntry>
       </Suspense>,
       600,
     );
@@ -163,7 +166,11 @@ const KnitVocabPage = () => {
                       aria-label={`Open ${entry.title}`}
                     >
                       <div className="knt-row-body">
-                        <KnitText text={entry.title} fg={YARN.cream} maxLines={2} />
+                        <KnitText
+                          text={entry.title}
+                          fg={YARN.cream}
+                          maxLines={2}
+                        />
                         <KnitText
                           text={`/${entry.slug}/ · ${entry.category || 'term'}`}
                           size="small"

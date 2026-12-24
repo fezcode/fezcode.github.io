@@ -1,5 +1,6 @@
 import React from 'react';
 import '../styles/Studio.css';
+import StudioCloseButton from './studio/StudioCloseButton';
 import useStudioDialog from './studio/useStudioDialog';
 
 const StudioModal = ({
@@ -42,14 +43,7 @@ const StudioModal = ({
           >
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="std-btn shrink-0"
-          >
-            [×]
-          </button>
+          <StudioCloseButton onClick={onClose} />
         </div>
 
         <div

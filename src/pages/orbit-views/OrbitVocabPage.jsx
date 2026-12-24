@@ -6,6 +6,7 @@ import { OrbitFolio, OrbitNotice, OrbitRule } from '../../components/orbit';
 import '../../styles/Orbit.css';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 const Retrieving = () => (
   <div className="orb-root p-6">
     <OrbitNotice>RETRIEVING ENTRY…</OrbitNotice>
@@ -94,7 +95,9 @@ const OrbitVocabPage = () => {
     openSidePanel(
       entry.title,
       <Suspense fallback={<Retrieving />}>
-        <LazyComponent />
+        <VocabEntry>
+          <LazyComponent />
+        </VocabEntry>
       </Suspense>,
       600,
     );

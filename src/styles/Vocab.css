@@ -1,0 +1,82 @@
+/* Vocabulary entries open in the side panel of every theme, some light, some
+   dark. Greys, borders and boxes follow the panel's own text colour; accents
+   come in one set for paper and one for dark panels. */
+.vocab-entry {
+  --vocab-emerald: #036149;
+  --vocab-green: #166534;
+  --vocab-sky: #075985;
+  --vocab-cyan: #155e75;
+  --vocab-blue: #1d4ed8;
+  --vocab-purple: #7e22ce;
+  --vocab-pink: #9d174d;
+  --vocab-rose: #ab1138;
+  --vocab-red: #a81a1a;
+  --vocab-orange: #9a3412;
+  --vocab-amber: #92400e;
+  --vocab-yellow: #713f12;
+}
+.vocab-entry-dark {
+  --vocab-emerald: #34d399;
+  --vocab-green: #4ade80;
+  --vocab-sky: #38bdf8;
+  --vocab-cyan: #22d3ee;
+  --vocab-blue: #60a5fa;
+  --vocab-purple: #c084fc;
+  --vocab-pink: #f472b6;
+  --vocab-rose: #fd8fa0;
+  --vocab-red: #fc8f8f;
+  --vocab-orange: #fb923c;
+  --vocab-amber: #fbbf24;
+  --vocab-yellow: #facc15;
+}
+.vocab-entry [class*='text-emerald-'] {
+  color: var(--vocab-emerald);
+}
+.vocab-entry [class*='text-green-'] {
+  color: var(--vocab-green);
+}
+.vocab-entry [class*='text-sky-'] {
+  color: var(--vocab-sky);
+}
+.vocab-entry [class*='text-cyan-'] {
+  color: var(--vocab-cyan);
+}
+.vocab-entry [class*='text-blue-'] {
+  color: var(--vocab-blue);
+}
+.vocab-entry [class*='text-purple-'] {
+  color: var(--vocab-purple);
+}
+.vocab-entry [class*='text-pink-'] {
+  color: var(--vocab-pink);
+}
+.vocab-entry [class*='text-rose-'] {
+  color: var(--vocab-rose);
+}
+.vocab-entry [class*='text-red-'] {
+  color: var(--vocab-red);
+}
+.vocab-entry [class*='text-orange-'] {
+  color: var(--vocab-orange);
+}
+.vocab-entry [class*='text-amber-'] {
+  color: var(--vocab-amber);
+}
+.vocab-entry [class*='text-yellow-'] {
+  color: var(--vocab-yellow);
+}
+
+.vocab-entry [class*='text-gray-'] {
+  color: color-mix(in srgb, currentColor 80%, transparent);
+}
+.vocab-entry [class*='text-gray-'] [class*='text-gray-'],
+.vocab-entry .text-white {
+  color: inherit;
+}
+.vocab-entry [class*='border-white/'] {
+  border-color: color-mix(in srgb, currentColor 18%, transparent);
+}
+.vocab-entry .bg-black,
+.vocab-entry [class*='bg-white/'] {
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+}

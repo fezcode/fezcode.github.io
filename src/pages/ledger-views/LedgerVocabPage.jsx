@@ -2,14 +2,11 @@ import React, { Suspense, useMemo, useState } from 'react';
 import Seo from '../../components/Seo';
 import { vocabulary } from '../../data/vocabulary';
 import { useSidePanel } from '../../context/SidePanelContext';
-import {
-  LedgerFolio,
-  LedgerNotice,
-  LedgerRule,
-} from '../../components/ledger';
+import { LedgerFolio, LedgerNotice, LedgerRule } from '../../components/ledger';
 import '../../styles/Ledger.css';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 /**
  * Ledger view of the vocabulary — the GLOSSARY folio. Terms filed under
  * ruled letter headings with a running entry number; opening one retrieves
@@ -25,7 +22,11 @@ const Retrieving = () => (
 
 const EntryRow = ({ entry, defIndex, onOpen }) => (
   <li>
-    <button type="button" className="ldg-row-link w-full text-left" onClick={onOpen}>
+    <button
+      type="button"
+      className="ldg-row-link w-full text-left"
+      onClick={onOpen}
+    >
       <span className="ldg-rank">{String(defIndex).padStart(3, '0')}</span>
       <span className="font-bold whitespace-nowrap">{entry.title}</span>
       <span
@@ -35,7 +36,10 @@ const EntryRow = ({ entry, defIndex, onOpen }) => (
         /{entry.slug}/
       </span>
       <span className="ldg-leader" aria-hidden="true" />
-      <span className="ldg-muted hidden md:inline" style={{ fontSize: '0.76rem' }}>
+      <span
+        className="ldg-muted hidden md:inline"
+        style={{ fontSize: '0.76rem' }}
+      >
         {entry.category || 'TERM'}
       </span>
       <span className="ldg-accent whitespace-nowrap">OPEN →</span>
@@ -98,7 +102,9 @@ const LedgerVocabPage = () => {
     openSidePanel(
       entry.title,
       <Suspense fallback={<Retrieving />}>
-        <LazyComponent />
+        <VocabEntry>
+          <LazyComponent />
+        </VocabEntry>
       </Suspense>,
       600,
     );

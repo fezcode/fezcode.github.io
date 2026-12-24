@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import '../styles/Studio.css';
+import StudioCloseButton from './studio/StudioCloseButton';
 import useStudioDialog from './studio/useStudioDialog';
 
 /* A prism style written in Studio's Daylight palette — every colour is a --std-*
@@ -63,14 +64,7 @@ const StudioCodeModal = ({ isOpen, onClose, children, language }) => {
             >
               {copied ? 'COPIED ✓' : 'COPY'}
             </button>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="std-btn"
-            >
-              [×]
-            </button>
+            <StudioCloseButton onClick={onClose} />
           </div>
         </div>
 

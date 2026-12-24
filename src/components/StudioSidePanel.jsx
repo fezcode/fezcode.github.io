@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSidePanel } from '../context/SidePanelContext';
 import { StudioRule } from './studio';
 import '../styles/Studio.css';
+import StudioCloseButton from './studio/StudioCloseButton';
 import useStudioDialog from './studio/useStudioDialog';
 
 const StudioSidePanel = () => {
@@ -101,13 +102,7 @@ const StudioSidePanel = () => {
                 {panelTitle}
               </h2>
             </div>
-            <button
-              onClick={closeSidePanel}
-              aria-label="Close panel"
-              className="std-btn shrink-0"
-            >
-              [×]
-            </button>
+            <StudioCloseButton onClick={closeSidePanel} label="Close panel" />
           </div>
           <StudioRule className="mt-4" />
         </div>

@@ -13,6 +13,7 @@ import {
 } from '../../components/terracotta';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 const PAPER_GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0.28 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")`;
 const PAPER_GRADIENT =
   'radial-gradient(1100px 600px at 85% -10%, #E8DECE 0%, transparent 55%), radial-gradient(900px 700px at 0% 110%, #EDE3D3 0%, transparent 50%)';
@@ -42,8 +43,7 @@ const EntryRow = ({ entry, onOpen, defIndex }) => (
         <h3
           className="font-fraunces text-[26px] md:text-[34px] tracking-[-0.02em] leading-[1.05] text-[#1A1613] group-hover:text-[#9E4A2F] transition-colors"
           style={{
-            fontVariationSettings:
-              '"opsz" 48, "SOFT" 40, "WONK" 1, "wght" 440',
+            fontVariationSettings: '"opsz" 48, "SOFT" 40, "WONK" 1, "wght" 440',
           }}
         >
           {entry.title}
@@ -53,9 +53,7 @@ const EntryRow = ({ entry, onOpen, defIndex }) => (
         </span>
       </div>
 
-      <span
-        className="hidden md:inline-flex font-ibm-plex-mono text-[9.5px] tracking-[0.22em] uppercase text-[#2E2620]/70"
-      >
+      <span className="hidden md:inline-flex font-ibm-plex-mono text-[9.5px] tracking-[0.22em] uppercase text-[#2E2620]/70">
         {entry.category || 'term'}
       </span>
 
@@ -121,7 +119,13 @@ const TerracottaVocabPage = () => {
 
   const openVocab = (entry) => {
     const LazyComponent = React.lazy(entry.loader);
-    openSidePanel(entry.title, <LazyComponent />, 600);
+    openSidePanel(
+      entry.title,
+      <VocabEntry>
+        <LazyComponent />
+      </VocabEntry>,
+      600,
+    );
   };
 
   const scrollToLetter = (letter) => {
@@ -169,7 +173,10 @@ const TerracottaVocabPage = () => {
             <div>
               <div className="font-ibm-plex-mono text-[11px] tracking-[0.2em] uppercase text-[#9E4A2F] mb-6 flex items-center gap-3">
                 <span>Codex entry · §</span>
-                <span aria-hidden="true" className="h-px flex-1 max-w-[60px] bg-[#9E4A2F]/50" />
+                <span
+                  aria-hidden="true"
+                  className="h-px flex-1 max-w-[60px] bg-[#9E4A2F]/50"
+                />
                 <span>VII</span>
               </div>
               <div className="flex items-baseline gap-5 flex-wrap">
@@ -189,8 +196,7 @@ const TerracottaVocabPage = () => {
               <div
                 className="mt-3 font-fraunces italic text-[22px] text-[#2E2620]"
                 style={{
-                  fontVariationSettings:
-                    '"opsz" 28, "SOFT" 100, "wght" 360',
+                  fontVariationSettings: '"opsz" 28, "SOFT" 100, "wght" 360',
                 }}
               >
                 /ˈlɛk.sɪ.kɒn/ · also: glossary · terms · index

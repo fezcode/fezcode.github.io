@@ -10,6 +10,7 @@ import { vocabulary } from '../../data/vocabulary';
 import { useSidePanel } from '../../context/SidePanelContext';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 const LuxeVocabPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const { openSidePanel } = useSidePanel();
@@ -52,7 +53,13 @@ const LuxeVocabPage = () => {
 
   const handleOpenVocab = (entry) => {
     const LazyComponent = React.lazy(entry.loader);
-    openSidePanel(entry.title, <LazyComponent />, 600);
+    openSidePanel(
+      entry.title,
+      <VocabEntry>
+        <LazyComponent />
+      </VocabEntry>,
+      600,
+    );
   };
 
   const scrollToLetter = (letter) => {

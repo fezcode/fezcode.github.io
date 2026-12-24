@@ -13,6 +13,7 @@ import { BlissWindow, BlissIcon, BlissNotice } from '../../components/bliss';
 import '../../styles/Bliss.css';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 const Retrieving = () => (
   <div className="bl-root p-6">
     <BlissNotice>Finding the entry…</BlissNotice>
@@ -74,7 +75,9 @@ const BlissVocabPage = () => {
     openSidePanel(
       entry.title,
       <Suspense fallback={<Retrieving />}>
-        <LazyComponent />
+        <VocabEntry>
+          <LazyComponent />
+        </VocabEntry>
       </Suspense>,
       600,
     );
@@ -232,7 +235,11 @@ const BlissVocabPage = () => {
                         </span>
                       </span>
                     </span>
-                    <CaretRightIcon size={16} weight="bold" aria-hidden="true" />
+                    <CaretRightIcon
+                      size={16}
+                      weight="bold"
+                      aria-hidden="true"
+                    />
                   </button>
                 </li>
               ))}

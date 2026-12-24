@@ -12,6 +12,7 @@ import Seo from '../../components/Seo';
 import { useSidePanel } from '../../context/SidePanelContext';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 const BauhausShapes = ({ seed }) => {
   const shapes = useMemo(() => {
     // Simple deterministic RNG based on string seed
@@ -135,7 +136,13 @@ const VocabPage = () => {
 
   const handleOpenVocab = (entry) => {
     const LazyComponent = React.lazy(entry.loader);
-    openSidePanel(entry.title, <LazyComponent />, 600);
+    openSidePanel(
+      entry.title,
+      <VocabEntry>
+        <LazyComponent />
+      </VocabEntry>,
+      600,
+    );
   };
 
   const scrollToLetter = (letter) => {

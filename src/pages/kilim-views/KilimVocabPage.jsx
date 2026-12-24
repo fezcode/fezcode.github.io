@@ -15,6 +15,7 @@ import '../../styles/Kilim.css';
 import './kilim-utility.css';
 
 import { scrollToElement } from '../../utils/scrollToElement';
+import VocabEntry from '../../components/VocabEntry';
 /*
  * The vocabulary as a weaver's glossary written on an ivory runner: a narrow
  * rug with fringe at both ends and sawtooth selvedges, the letters woven as
@@ -82,7 +83,9 @@ const KilimVocabPage = () => {
     openSidePanel(
       entry.title,
       <Suspense fallback={<Retrieving />}>
-        <LazyComponent />
+        <VocabEntry>
+          <LazyComponent />
+        </VocabEntry>
       </Suspense>,
       600,
     );
@@ -184,7 +187,10 @@ const KilimVocabPage = () => {
                         >
                           <span className="klm-vocab-term">{entry.title}</span>
                           <span className="klm-vocab-pron">/{entry.slug}/</span>
-                          <span className="klm-vocab-leader" aria-hidden="true" />
+                          <span
+                            className="klm-vocab-leader"
+                            aria-hidden="true"
+                          />
                           <span className="klm-vocab-cat">
                             {entry.category || 'term'}
                           </span>
