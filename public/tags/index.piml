@@ -34,8 +34,8 @@
   > (item)
     (slug) drama
     (label) Drama
-    (count) 41
-    (logs) 41
+    (count) 42
+    (logs) 42
   > (item)
     (slug) philosophy
     (label) Philosophy
@@ -286,6 +286,11 @@
     (count) 10
     (logs) 10
   > (item)
+    (slug) romance
+    (label) Romance
+    (count) 10
+    (logs) 10
+  > (item)
     (slug) space
     (label) Space
     (count) 10
@@ -326,11 +331,6 @@
   > (item)
     (slug) post-apocalyptic
     (label) Post apocalyptic
-    (count) 9
-    (logs) 9
-  > (item)
-    (slug) romance
-    (label) Romance
     (count) 9
     (logs) 9
   > (item)
@@ -2674,6 +2674,11 @@
     (label) Md4c
     (count) 1
     (projects) 1
+  > (item)
+    (slug) memory
+    (label) Memory
+    (count) 1
+    (logs) 1
   > (item)
     (slug) memory-management
     (label) Memory management
@@ -7395,6 +7400,18 @@
       > satire
       > politics
       > british
+  > (item)
+    (id) log/movie/the-vow-2012
+    (type) log
+    (title) The Vow (2012)
+    (path) /logs/movie/the-vow-2012
+    (date) 2026-03-01
+    (category) movie
+    (description) Michael Sucsy's romantic drama about a husband trying to win back his wife after a car crash erases every memory she has of him. Inspired by a true story.
+    (tags)
+      > romance
+      > drama
+      > memory
   > (item)
     (id) log/movie/what-women-want-2000
     (type) log
