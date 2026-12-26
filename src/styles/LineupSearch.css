@@ -1,0 +1,408 @@
+/* The search opened from the top of the page. A strip holds the query and runs
+   down through the results, which are shifted so their matching letters fall
+   inside it. LineupSearch.jsx measures --strip (its width) and --pivot (its
+   left edge); each theme sets the colours and type at the end of this file. */
+
+.ls {
+  --head: 96px;
+  --row: clamp(46px, 5.2vw, 58px);
+  --size: clamp(21px, 3.3vw, 38px);
+  --gap: 14px;
+  --foot: 52px;
+  --move: 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+
+  --ls-bg: #050505;
+  --ls-fg: #fff;
+  --ls-dim: color-mix(in srgb, var(--ls-fg) 62%, var(--ls-bg));
+  --ls-rule: var(--ls-fg);
+  --ls-strip: #10b981;
+  --ls-ink: #050505;
+  --ls-font: inherit;
+  --ls-weight: 600;
+  --ls-style: normal;
+  --ls-track: -0.03em;
+  --ls-case: none;
+  --ls-small: inherit;
+  --ls-radius: 0px;
+
+  position: relative;
+  z-index: 50;
+  width: 100%;
+  height: var(--head);
+  color: var(--ls-fg);
+}
+.ls-ground {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--head);
+  background-color: var(--ls-bg);
+  transition: height var(--move);
+}
+.ls.is-open .ls-ground {
+  height: calc(
+    var(--head) + var(--gap) * 2 + var(--rows) * var(--row) + var(--foot)
+  );
+  box-shadow: 0 30px 50px -30px rgb(0 0 0 / 0.45);
+}
+.ls-ornament {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.ls-line {
+  position: absolute;
+  top: calc(var(--head) - 2px);
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ls-rule);
+}
+.ls-inner {
+  position: relative;
+  width: min(1100px, 100% - 2rem);
+  margin: 0 auto;
+}
+.ls-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--strip);
+  height: var(--head);
+  background: var(--ls-strip);
+  border-radius: 0 0 var(--ls-radius) var(--ls-radius);
+  transform: translateX(var(--pivot));
+  transition:
+    width var(--move),
+    height var(--move),
+    transform var(--move);
+}
+.ls.is-lined .ls-strip {
+  height: calc(var(--head) + var(--gap) * 1.7 + var(--lined) * var(--row));
+}
+
+.ls-big {
+  font-family: var(--ls-font);
+  font-size: var(--size);
+  font-style: var(--ls-style);
+  font-weight: var(--ls-weight);
+  font-variant-ligatures: none;
+  letter-spacing: var(--ls-track);
+  text-transform: var(--ls-case);
+  white-space: pre;
+}
+.ls-measure {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.ls-measure > span {
+  position: absolute;
+}
+
+.ls-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--head);
+}
+.ls-label {
+  flex: none;
+  width: var(--pivot);
+  padding-right: 14px;
+  overflow: hidden;
+  text-align: right;
+  white-space: nowrap;
+  transition: width var(--move);
+}
+.ls-label,
+.ls-count,
+.ls-type,
+.ls-foot {
+  font-family: var(--ls-small);
+  text-transform: var(--ls-case);
+}
+.ls-label,
+.ls-count {
+  font-size: clamp(14px, 1.6vw, 18px);
+  font-weight: 600;
+}
+.ls-slot {
+  flex: none;
+  width: var(--strip);
+  transition: width var(--move);
+}
+/* The field takes its final width at once, so the text never scrolls while
+   the strip is still catching up. */
+.ls .ls-input {
+  display: block;
+  width: var(--strip);
+  height: calc(var(--size) * 1.5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ls-ink);
+  caret-color: var(--ls-ink);
+  line-height: 1.5;
+  text-align: center;
+}
+.ls .ls-input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+.ls .ls-input::placeholder {
+  color: var(--ls-ink);
+  opacity: 0.72;
+}
+.ls-count {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px 0 14px;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ls-close {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ls-panel {
+  position: absolute;
+  top: var(--head);
+  left: 0;
+  right: 0;
+}
+.ls-list {
+  padding-top: var(--gap);
+}
+.ls .ls-row {
+  display: flex;
+  align-items: center;
+  height: var(--row);
+  color: var(--ls-dim);
+  text-decoration: none;
+}
+.ls .ls-row.is-active {
+  color: var(--ls-fg);
+}
+.ls-pre,
+.ls-hit,
+.ls-post {
+  line-height: var(--row);
+}
+.ls-pre {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  width: var(--pivot);
+  padding-right: 0.1em;
+  overflow: hidden;
+  /* A long beginning fades out at the edge instead of being cut. */
+  mask-image: linear-gradient(90deg, transparent, #000 28px);
+  transition: width var(--move);
+}
+.ls-hit {
+  flex: none;
+  width: var(--strip);
+  color: var(--ls-ink);
+  text-align: center;
+  transition: width var(--move);
+}
+.ls-post {
+  flex: 1;
+  min-width: 0;
+  padding-left: 0.1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* No letters to line up: these start at the strip's left edge, below its end. */
+.ls-row.is-also .ls-hit {
+  width: 0;
+}
+.ls-row.is-also .ls-post {
+  font-size: calc(var(--size) * 0.66);
+}
+.ls-type {
+  flex: none;
+  padding-left: 18px;
+  font-size: 15px;
+}
+.ls-foot {
+  height: var(--foot);
+  margin: var(--gap) 0 0;
+  overflow: hidden;
+  color: var(--ls-dim);
+  font-size: 14px;
+  line-height: var(--foot);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ls-foot strong {
+  color: var(--ls-fg);
+}
+
+@media (max-width: 640px) {
+  .ls {
+    --head: 76px;
+  }
+  .ls-label {
+    padding-right: 8px;
+  }
+  .ls-type {
+    display: none;
+  }
+}
+.ls.is-still *,
+.ls.is-still {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls * {
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------ themes */
+
+.ls-brutalist {
+  --ls-font: 'JetBrains Mono', ui-monospace, monospace;
+  --ls-small: 'JetBrains Mono', ui-monospace, monospace;
+  --ls-weight: 700;
+  --ls-case: uppercase;
+  --ls-rule: rgb(255 255 255 / 0.25);
+}
+.ls-studio {
+  --ls-bg: var(--std-bg);
+  --ls-fg: var(--std-fg);
+  --ls-strip: var(--std-accent);
+  --ls-ink: #fff;
+  --ls-font: 'Studio Display', 'Studio Inter', sans-serif;
+  --ls-radius: 18px;
+}
+.ls-luxe {
+  --ls-bg: #f5f5f0;
+  --ls-fg: #1a1a1a;
+  --ls-rule: rgb(26 26 26 / 0.2);
+  --ls-strip: #8d4004;
+  --ls-ink: #f5f5f0;
+  --ls-font: 'Playfair Display', serif;
+  --ls-small: 'Outfit', sans-serif;
+  --ls-weight: 500;
+  --ls-style: italic;
+  --ls-track: -0.01em;
+}
+.ls-terracotta {
+  --ls-bg: #f3ece0;
+  --ls-fg: #1a1613;
+  --ls-rule: #c96442;
+  --ls-strip: #9e4a2f;
+  --ls-ink: #f3ece0;
+  --ls-font: 'Fraunces', 'Times New Roman', serif;
+  --ls-small: 'JetBrains Mono', ui-monospace, monospace;
+  --ls-weight: 500;
+}
+/* Mist has no hard edges: the strip and the rule both dissolve. */
+.ls-mist {
+  --ls-bg: #eef2f1;
+  --ls-fg: #3c4845;
+  --ls-dim: #66736f;
+  --ls-rule: linear-gradient(90deg, transparent, #8fa8bc, transparent);
+  --ls-strip: linear-gradient(180deg, #7f9f98, #4f7169 60px);
+  --ls-ink: #fff;
+  --ls-font: 'Instrument Serif', serif;
+  --ls-small: 'IBM Plex Mono', monospace;
+  --ls-weight: 400;
+  --ls-style: italic;
+  --ls-track: 0;
+  --ls-radius: 28px;
+}
+.ls-mist .ls-strip {
+  box-shadow: 0 0 34px rgb(79 113 105 / 0.4);
+}
+.ls-ledger {
+  --ls-bg: var(--ldg-bg);
+  --ls-fg: var(--ldg-highlight);
+  --ls-dim: var(--ldg-muted);
+  --ls-strip: var(--ldg-highlight);
+  --ls-ink: var(--ldg-bg);
+  --ls-font: 'JetBrains Mono', ui-monospace, monospace;
+  --ls-weight: 700;
+  --ls-case: uppercase;
+}
+.ls-ledger .ls-row {
+  background: radial-gradient(circle, var(--ldg-rule) 1px, transparent 1.4px) 0
+    100% / 8px 3px repeat-x;
+}
+.ls-orbit {
+  --ls-bg: var(--orb-bg);
+  --ls-fg: var(--orb-highlight);
+  --ls-dim: var(--orb-muted);
+  --ls-rule: var(--orb-rule);
+  --ls-strip: var(--orb-accent);
+  --ls-ink: var(--orb-bg);
+  --ls-font: 'DM Sans', Arial, sans-serif;
+  --ls-radius: 12px;
+}
+/* A strip of felt, sewn on with a running stitch. */
+.ls-knit {
+  --ls-bg: var(--knt-bark);
+  --ls-fg: var(--knt-fg);
+  --ls-dim: var(--knt-muted);
+  --ls-rule: var(--knt-gold);
+  --ls-strip: var(--knt-felt);
+  --ls-ink: var(--knt-ink);
+  --ls-font: 'Nunito', 'Trebuchet MS', sans-serif;
+  --ls-weight: 800;
+  --ls-radius: 12px;
+}
+.ls-knit .ls-strip {
+  outline: 2px dashed var(--knt-thread);
+  outline-offset: -5px;
+}
+.ls-kilim {
+  --ls-bg: var(--klm-walnut);
+  --ls-fg: var(--klm-ivory);
+  --ls-dim: #c9ae92;
+  --ls-rule: var(--klm-madder);
+  --ls-strip: var(--klm-saffron);
+  --ls-ink: var(--klm-walnut);
+  --ls-font: var(--klm-ui);
+  --ls-small: var(--klm-text);
+  --ls-weight: 700;
+  --ls-track: 0;
+}
+/* A search window: beige toolbar, white list, selection blue. */
+.ls-bliss {
+  --ls-bg: var(--bl-paper);
+  --ls-fg: var(--bl-ink);
+  --ls-dim: var(--bl-muted);
+  --ls-rule: var(--bl-frame);
+  --ls-strip: var(--bl-select);
+  --ls-ink: #fff;
+  --ls-font: var(--bl-font-title);
+  --ls-weight: 700;
+  --ls-track: -0.02em;
+}
+.ls-bliss .ls-ground {
+  border-bottom: 3px solid var(--bl-frame);
+  background-image: linear-gradient(var(--bl-window), var(--bl-window));
+  background-repeat: no-repeat;
+  background-size: 100% var(--head);
+}

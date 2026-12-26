@@ -1,29 +1,19 @@
 import React from 'react';
-import StudioSearch from './StudioSearch';
 import { useVisualSettings } from '../context/VisualSettingsContext';
-import BrutalistSearch from './BrutalistSearch';
-import LuxeSearch from './LuxeSearch';
-import TerracottaSearch from './TerracottaSearch';
-import MistSearch from './MistSearch';
-import LedgerSearch from './LedgerSearch';
-import OrbitSearch from './OrbitSearch';
-import KnitSearch from './KnitSearch';
-import KilimSearch from './KilimSearch';
-import BlissSearch from './BlissSearch';
+import LineupSearch from './lineup/LineupSearch';
+import { SKINS } from './lineup/skins';
 
-const Search = (props) => {
+// The search behind the button at the top of the page. One component serves
+// every theme; Ctrl+K has its own palettes.
+const Search = ({ isVisible, toggleSearch }) => {
   const { fezcodexTheme } = useVisualSettings();
-
-  if (fezcodexTheme === 'studio') return <StudioSearch {...props} />;
-  if (fezcodexTheme === 'luxe') return <LuxeSearch {...props} />;
-  if (fezcodexTheme === 'terracotta') return <TerracottaSearch {...props} />;
-  if (fezcodexTheme === 'mist') return <MistSearch {...props} />;
-  if (fezcodexTheme === 'ledger') return <LedgerSearch {...props} />;
-  if (fezcodexTheme === 'orbit') return <OrbitSearch {...props} />;
-  if (fezcodexTheme === 'knit') return <KnitSearch {...props} />;
-  if (fezcodexTheme === 'kilim') return <KilimSearch {...props} />;
-  if (fezcodexTheme === 'bliss') return <BlissSearch {...props} />;
-  return <BrutalistSearch {...props} />;
+  if (!isVisible) return null;
+  return (
+    <LineupSearch
+      theme={SKINS[fezcodexTheme] ? fezcodexTheme : 'brutalist'}
+      toggleSearch={toggleSearch}
+    />
+  );
 };
 
 export default Search;
