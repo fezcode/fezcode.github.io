@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
@@ -18,529 +18,28 @@ import StudioSurface from '../../components/studio/StudioSurface';
 import StudioFlow from '../../components/studio/StudioFlow';
 import StudioShapes from '../../components/studio/StudioShapes';
 import '../../styles/StudioApp.css';
+import {
+  CADENCES,
+  LINEAGE_KEYS,
+  SOUNDS,
+  STYLES,
+  createNameMaker,
+} from './fantasy-names/nameEngine';
 import './FantasyNameGenerator.css';
 
 const STORAGE_KEY = 'fezcodex_fantasy_name_favorites';
 
-const NAME_PARTS = {
-  human: {
-    label: 'Human',
-    blurb: 'Grounded medieval & frontier syllables with sturdy endings.',
-    prefixes: [
-      'Ael',
-      'Bor',
-      'Cael',
-      'Dra',
-      'El',
-      'Fen',
-      'Gor',
-      'Hal',
-      'Isol',
-      'Jor',
-      'Kal',
-      'Lor',
-      'Mor',
-      'Nor',
-      'Orin',
-      'Per',
-      'Quinn',
-      'Roric',
-      'Ser',
-      'Thorn',
-      'Ulric',
-      'Val',
-      'Wyn',
-      'Ald',
-      'Bran',
-      'Cor',
-      'Dain',
-      'Ed',
-      'Finn',
-      'Gareth',
-      'Haldor',
-      'Ivar',
-      'Kaelen',
-      'Leif',
-      'Magnus',
-      'Niall',
-      'Odin',
-      'Perrin',
-      'Ragnar',
-      'Sten',
-      'Torvin',
-      'Ulf',
-      'Vance',
-      'Wulf',
-    ],
-    middles: [
-      'an',
-      'den',
-      'ric',
-      'wyn',
-      'gar',
-      'lin',
-      'dor',
-      'mar',
-      'van',
-      'thar',
-      'mond',
-      'bert',
-      'fred',
-      'gorn',
-      'hald',
-      'kiel',
-      'land',
-      'morn',
-      'niel',
-      'rath',
-      'sian',
-      'tian',
-      'vyn',
-      'ard',
-      'ast',
-      'ber',
-      'dal',
-      'dred',
-      'eon',
-      'fyn',
-      'glen',
-      'hark',
-      'ing',
-      'kyn',
-      'lar',
-      'mond',
-      'nys',
-      'oth',
-      'pyr',
-      'quen',
-      'ryn',
-      'syl',
-      'tav',
-      'und',
-      'ver',
-      'wynn',
-    ],
-    suffixes: [
-      'us',
-      'a',
-      'on',
-      'en',
-      'or',
-      'yn',
-      'ia',
-      'eth',
-      'an',
-      'ar',
-      'da',
-      'el',
-      'is',
-      'ra',
-      'os',
-      'er',
-      'in',
-      'of',
-      'um',
-      'ald',
-      'ard',
-      'bert',
-      'mond',
-      'red',
-      'son',
-      'ton',
-      'born',
-      'brook',
-      'field',
-      'ford',
-      'ham',
-      'hurst',
-      'ley',
-      'mont',
-      'ridge',
-      'shire',
-      'stead',
-      'ton',
-      'vale',
-      'wood',
-      'wick',
-      'worth',
-      'stone',
-      'shield',
-      'blade',
-      'heart',
-    ],
-  },
-  elf: {
-    label: 'Elf',
-    blurb: 'Airy vowel-rich roots and lyrical woodland cadences.',
-    prefixes: [
-      'Aer',
-      'Ael',
-      'El',
-      'Fael',
-      'Lae',
-      'Lir',
-      'Sil',
-      'Thran',
-      'Val',
-      'Xyl',
-      'Yl',
-      'Zyl',
-      'Aen',
-      'Alat',
-      'Aran',
-      'Bael',
-      'Caelen',
-      'Dae',
-      'Eil',
-      'Fin',
-      'Gael',
-      'Hael',
-      'Ili',
-      'Jor',
-      'Kael',
-      'Loth',
-      'Mael',
-      'Nym',
-      'Olen',
-      'Pael',
-      'Quen',
-      'Riel',
-      'Sael',
-      'Tael',
-      'Ulen',
-      'Ven',
-      'Wyl',
-    ],
-    middles: [
-      'an',
-      'ara',
-      'en',
-      'iel',
-      'ion',
-      'ith',
-      'or',
-      'wen',
-      'yn',
-      'dor',
-      'mar',
-      'van',
-      'thal',
-      'rion',
-      'syl',
-      'tir',
-      'aen',
-      'al',
-      'ath',
-      'dar',
-      'dran',
-      'eon',
-      'fiel',
-      'glen',
-      'hian',
-      'ian',
-      'ith',
-      'lan',
-      'lin',
-      'mir',
-      'nys',
-      'oth',
-      'phyr',
-      'quel',
-      'ryn',
-      'sian',
-      'tian',
-      'und',
-      'vyn',
-      'wen',
-    ],
-    suffixes: [
-      'as',
-      'a',
-      'el',
-      'en',
-      'ia',
-      'ion',
-      'is',
-      'or',
-      'os',
-      'ra',
-      'us',
-      'wyn',
-      'ys',
-      'eth',
-      'iel',
-      'in',
-      'on',
-      'ril',
-      'wen',
-      'dore',
-      'fiel',
-      'las',
-      'mar',
-      'nys',
-      'ore',
-      'riel',
-      'sil',
-      'thas',
-      'van',
-      'wen',
-      'wyn',
-      'ys',
-      'aen',
-      'dar',
-      'ion',
-      'ith',
-      'lan',
-      'lin',
-      'mir',
-    ],
-  },
-  dwarf: {
-    label: 'Dwarf',
-    blurb: 'Forged consonants and mountain-clan compound endings.',
-    prefixes: [
-      'Bor',
-      'Dur',
-      'Gim',
-      'Kael',
-      'Thrain',
-      'Bal',
-      'Dwal',
-      'Fili',
-      'Kili',
-      'Oin',
-      'Gloin',
-      'Thor',
-      'Bif',
-      'Bof',
-      'Bomb',
-      'Bard',
-      'Brok',
-      'Dori',
-      'Farin',
-      'Flint',
-      'Gror',
-      'Haldor',
-      'Iron',
-      'Khard',
-      'Lodur',
-      'Mordin',
-      'Nain',
-      'Orik',
-      'Roric',
-      'Stone',
-      'Throk',
-      'Ulfgar',
-      'Volk',
-    ],
-    middles: [
-      'in',
-      'grim',
-      'li',
-      'son',
-      'gar',
-      'rek',
-      'und',
-      'orn',
-      'rak',
-      'dal',
-      'mar',
-      'stone',
-      'beard',
-      'hammer',
-      'axe',
-      'axe',
-      'beard',
-      'braid',
-      'breaker',
-      'delver',
-      'fist',
-      'forge',
-      'hand',
-      'heart',
-      'helm',
-      'hide',
-      'iron',
-      'rock',
-      'shield',
-      'stone',
-      'stride',
-      'tamer',
-      'thane',
-      'hammer',
-    ],
-    suffixes: [
-      'son',
-      'in',
-      'grim',
-      'li',
-      'rek',
-      'und',
-      'orn',
-      'rak',
-      'dal',
-      'mar',
-      'stone',
-      'beard',
-      'hammer',
-      'axe',
-      'foot',
-      'hand',
-      'shield',
-      'born',
-      'brook',
-      'delver',
-      'dottir',
-      'fist',
-      'forge',
-      'hand',
-      'heart',
-      'helm',
-      'hide',
-      'iron',
-      'rock',
-      'shield',
-      'son',
-      'stone',
-      'stride',
-      'tamer',
-      'thane',
-      'hammer',
-    ],
-  },
-  orc: {
-    label: 'Orc',
-    blurb: 'Hard percussive roots and fierce warband epithets.',
-    prefixes: [
-      'Grak',
-      'Thorg',
-      'Ur',
-      'Morg',
-      'Grish',
-      'Azog',
-      'Bolg',
-      'Drog',
-      'Grog',
-      'Karg',
-      'Maug',
-      'Snag',
-      'Blud',
-      'Drak',
-      'Frak',
-      'Gnar',
-      'Harg',
-      'Krag',
-      'Lurg',
-      'Mulg',
-      'Oog',
-      'Ragn',
-      'Skarg',
-      'Trog',
-      'Vorg',
-      'Zog',
-    ],
-    middles: [
-      'ash',
-      'uk',
-      'og',
-      'nar',
-      'gul',
-      'rak',
-      'oth',
-      'fang',
-      'skull',
-      'blood',
-      'hide',
-      'tooth',
-      'bash',
-      'bone',
-      'gut',
-      'head',
-      'jaw',
-      'maul',
-      'rend',
-      'rip',
-      'snarl',
-      'smash',
-      'spike',
-      'tusk',
-      'gore',
-      'flesh',
-    ],
-    suffixes: [
-      'ak',
-      'ug',
-      'osh',
-      'uk',
-      'a',
-      'ar',
-      'da',
-      'er',
-      'ish',
-      'ok',
-      'or',
-      'oth',
-      'ra',
-      'rag',
-      'rot',
-      'ruk',
-      'um',
-      'un',
-      'ur',
-      'blood',
-      'fang',
-      'fist',
-      'hide',
-      'killer',
-      'maul',
-      'ripper',
-      'scar',
-      'skull',
-      'smasher',
-      'tooth',
-      'axe',
-      'blade',
-      'gut',
-      'jaw',
-    ],
-  },
-};
+const BATCH_SIZES = [6, 12, 18, 30];
 
-const RACE_KEYS = Object.keys(NAME_PARTS);
-const BATCH_SIZES = [6, 12, 18];
-const CADENCE_MODES = [
-  { id: 'classic', label: 'Classic', middleChance: 0.7 },
-  { id: 'short', label: 'Short', middleChance: 0.15 },
-  { id: 'grand', label: 'Grand', middleChance: 1.0 },
-];
-
-const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-function craftName(raceKey, middleChance = 0.7) {
-  const parts = NAME_PARTS[raceKey];
-  if (!parts) return '';
-  let name = pickRandom(parts.prefixes);
-  if (Math.random() < middleChance) {
-    name += pickRandom(parts.middles);
-  }
-  name += pickRandom(parts.suffixes);
-  return name.charAt(0).toUpperCase() + name.slice(1);
+function createBatch(makeName, race, count, options) {
+  return Array.from({ length: count }, () => ({
+    name: makeName(race, options),
+    race,
+  }));
 }
 
-function createBatch(raceKey, count, middleChance) {
-  const seen = new Set();
-  const list = [];
-  let guard = 0;
-  while (list.length < count && guard < count * 8) {
-    guard += 1;
-    const candidate = craftName(raceKey, middleChance);
-    if (!seen.has(candidate)) {
-      seen.add(candidate);
-      list.push({ name: candidate, race: raceKey });
-    }
-  }
-  return list;
-}
+const inThousands = (count) =>
+  `${(Math.floor(count / 1e4) * 1e4).toLocaleString('en-US')}+`;
 
 function loadFavorites() {
   try {
@@ -558,20 +57,16 @@ const FantasyNameGeneratorPage = () => {
 
   const [nameType, setNameType] = useState('human');
   const [cadence, setCadence] = useState('classic');
+  const [style, setStyle] = useState('first');
+  // One maker per visit, so nothing it has shown comes back.
+  const [makeName] = useState(createNameMaker);
   const [batchSize, setBatchSize] = useState(12);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [copiedSpotlight, setCopiedSpotlight] = useState(false);
   const [favorites, setFavorites] = useState(loadFavorites);
 
-  const middleChance = useMemo(
-    () => CADENCE_MODES.find((c) => c.id === cadence)?.middleChance ?? 0.7,
-    [cadence],
-  );
-
-  const [batch, setBatch] = useState(() => createBatch('human', 12, 0.7));
-  const [generatedName, setGeneratedName] = useState(
-    () => batch[0]?.name || craftName('human', 0.7),
-  );
+  const [batch, setBatch] = useState(() => createBatch(makeName, 'human', 12));
+  const [generatedName, setGeneratedName] = useState(() => batch[0].name);
 
   useEffect(() => {
     try {
@@ -581,54 +76,42 @@ const FantasyNameGeneratorPage = () => {
     }
   }, [favorites]);
 
-  const rollSingle = useCallback(
-    (raceOverride) => {
-      const targetRace = raceOverride || nameType;
-      const next = craftName(targetRace, middleChance);
-      setGeneratedName(next);
-      setCopiedSpotlight(false);
-      setBatch((prev) => {
-        const filtered = prev.filter((item) => item.name !== next);
-        return [{ name: next, race: targetRace }, ...filtered].slice(
-          0,
-          batchSize,
-        );
-      });
-    },
-    [nameType, middleChance, batchSize],
-  );
+  const rollSingle = useCallback(() => {
+    const next = makeName(nameType, { cadence, style });
+    setGeneratedName(next);
+    setCopiedSpotlight(false);
+    setBatch((prev) =>
+      [{ name: next, race: nameType }, ...prev].slice(0, batchSize),
+    );
+  }, [makeName, nameType, cadence, style, batchSize]);
 
-  const rollBatch = useCallback(
-    (raceOverride, sizeOverride, chanceOverride) => {
-      const targetRace = raceOverride || nameType;
-      const targetSize = sizeOverride || batchSize;
-      const targetChance =
-        typeof chanceOverride === 'number' ? chanceOverride : middleChance;
-      const nextBatch = createBatch(targetRace, targetSize, targetChance);
-      setBatch(nextBatch);
-      if (nextBatch[0]) {
-        setGeneratedName(nextBatch[0].name);
-        setCopiedSpotlight(false);
-      }
-    },
-    [nameType, batchSize, middleChance],
-  );
-
-  const handleRaceChange = (nextRace) => {
-    setNameType(nextRace);
-    rollBatch(nextRace, batchSize, middleChance);
+  // Rolls a fresh batch, with whichever setting has just changed.
+  const rollBatch = (change = {}) => {
+    const next = { race: nameType, size: batchSize, cadence, style, ...change };
+    const names = createBatch(makeName, next.race, next.size, next);
+    setBatch(names);
+    setGeneratedName(names[0].name);
+    setCopiedSpotlight(false);
   };
 
-  const handleBatchSizeChange = (nextSize) => {
-    setBatchSize(nextSize);
-    rollBatch(nameType, nextSize, middleChance);
+  const handleRaceChange = (race) => {
+    setNameType(race);
+    rollBatch({ race });
+  };
+
+  const handleBatchSizeChange = (size) => {
+    setBatchSize(size);
+    rollBatch({ size });
   };
 
   const handleCadenceChange = (nextCadence) => {
     setCadence(nextCadence);
-    const nextChance =
-      CADENCE_MODES.find((c) => c.id === nextCadence)?.middleChance ?? 0.7;
-    rollBatch(nameType, batchSize, nextChance);
+    rollBatch({ cadence: nextCadence });
+  };
+
+  const handleStyleChange = (nextStyle) => {
+    setStyle(nextStyle);
+    rollBatch({ style: nextStyle });
   };
 
   const copyText = useCallback(
@@ -681,7 +164,7 @@ const FantasyNameGeneratorPage = () => {
   const handleDownloadFavorites = () => {
     if (favorites.length === 0) return;
     const content = favorites
-      .map((item) => `${item.name} (${NAME_PARTS[item.race]?.label || item.race})`)
+      .map((item) => `${item.name} (${SOUNDS[item.race]?.label || item.race})`)
       .join('\n');
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -732,14 +215,14 @@ const FantasyNameGeneratorPage = () => {
     nameType,
   ]);
 
-  const currentParts = NAME_PARTS[nameType];
+  const currentParts = SOUNDS[nameType];
   const spotlightSaved = isFavorite(generatedName);
 
   return (
     <StudioSurface>
       <Seo
         title="Fantasy Name Generator | Fezcodex"
-        description="Generate fantasy character names for humans, elves, dwarves, and orcs in batches and save your favorites."
+        description="Generate fantasy character names for thirteen peoples, from elves and goblins to post-apocalyptic wastelanders, with surnames and titles."
         keywords={[
           'Fezcodex',
           'fantasy name generator',
@@ -748,6 +231,10 @@ const FantasyNameGeneratorPage = () => {
           'elf names',
           'dwarf names',
           'orc names',
+          'goblin names',
+          'giant names',
+          'fae names',
+          'post-apocalyptic names',
         ]}
       />
       <div className="std-page sapp fng">
@@ -760,9 +247,9 @@ const FantasyNameGeneratorPage = () => {
             <p className="std-eyebrow">GENERATORS · FANTASY</p>
             <h1 className="std-title">Fantasy name generator</h1>
             <p className="std-intro">
-              Roll character names for humans, elves, dwarves, and orcs. Browse
-              a full batch at once and keep a shortlist in your favorites
-              drawer.
+              Roll character names for thirteen peoples, from elves and goblins
+              to post-apocalyptic wastelanders. Add a surname or a title, and
+              keep the good ones in your favorites drawer.
             </p>
           </div>
           <div className="sapp-head-actions">
@@ -791,8 +278,12 @@ const FantasyNameGeneratorPage = () => {
           </h2>
 
           <div className="fng-stage-top">
-            <div className="sapp-tabs" role="group" aria-label="Race or culture">
-              {RACE_KEYS.map((key) => (
+            <div
+              className="sapp-tabs fng-peoples"
+              role="group"
+              aria-label="People"
+            >
+              {LINEAGE_KEYS.map((key) => (
                 <button
                   key={key}
                   type="button"
@@ -800,13 +291,13 @@ const FantasyNameGeneratorPage = () => {
                   aria-pressed={nameType === key}
                   onClick={() => handleRaceChange(key)}
                 >
-                  {NAME_PARTS[key].label}
+                  {SOUNDS[key].label}
                 </button>
               ))}
             </div>
 
             <div className="sapp-tabs" role="group" aria-label="Name cadence">
-              {CADENCE_MODES.map((mode) => (
+              {CADENCES.map((mode) => (
                 <button
                   key={mode.id}
                   type="button"
@@ -818,10 +309,28 @@ const FantasyNameGeneratorPage = () => {
                 </button>
               ))}
             </div>
+
+            <div className="sapp-tabs" role="group" aria-label="Name style">
+              {STYLES.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className="sapp-tab"
+                  aria-pressed={style === option.id}
+                  onClick={() => handleStyleChange(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="fng-spotlight" aria-live="polite" aria-atomic="true">
-            <p className="fng-spotlight-name">{generatedName}</p>
+            <p
+              className={`fng-spotlight-name${generatedName.length > 14 ? ' is-long' : ''}`}
+            >
+              {generatedName}
+            </p>
             <span className="fng-spotlight-meta">
               <strong>{currentParts.label}</strong> · {currentParts.blurb}
             </span>
@@ -946,7 +455,7 @@ const FantasyNameGeneratorPage = () => {
                     >
                       <span className="fng-name-text">{item.name}</span>
                       <span className="fng-name-sub">
-                        {NAME_PARTS[item.race]?.label}
+                        {SOUNDS[item.race]?.label}
                       </span>
                     </button>
                     <div className="fng-row-actions">
@@ -982,14 +491,10 @@ const FantasyNameGeneratorPage = () => {
 
           <div className="sapp-stack">
             <section className="sapp-card" aria-labelledby="fng-lineages-title">
-              <h2 id="fng-lineages-title">Lineages & syllable pools</h2>
+              <h2 id="fng-lineages-title">Peoples</h2>
               <div className="fng-lineage-list">
-                {RACE_KEYS.map((key) => {
-                  const info = NAME_PARTS[key];
-                  const combos =
-                    info.prefixes.length *
-                    (info.middles.length + 1) *
-                    info.suffixes.length;
+                {LINEAGE_KEYS.map((key) => {
+                  const info = SOUNDS[key];
                   return (
                     <button
                       key={key}
@@ -1001,7 +506,7 @@ const FantasyNameGeneratorPage = () => {
                       <span className="fng-lineage-head">
                         <span>{info.label}</span>
                         <span className="fng-lineage-count">
-                          {combos.toLocaleString()} combinations
+                          {inThousands(info.combinations)} first names
                         </span>
                       </span>
                       <span className="fng-lineage-desc">{info.blurb}</span>
@@ -1148,7 +653,7 @@ const FantasyNameGeneratorPage = () => {
                     <div className="fng-fav-info">
                       <span className="fng-fav-name">{item.name}</span>
                       <span className="fng-fav-race">
-                        {NAME_PARTS[item.race]?.label || item.race}
+                        {SOUNDS[item.race]?.label || item.race}
                       </span>
                     </div>
                     <div className="fng-row-actions">

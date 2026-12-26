@@ -378,7 +378,7 @@
         "slug": "fantasy-name-generator",
         "to": "/apps/fantasy-name-generator",
         "title": "Fantasy Name Generator",
-        "description": "Generate fantasy names for characters, places, and items.",
+        "description": "Roll character names for thirteen peoples, from elves and goblins to post-apocalyptic wastelanders, with surnames and titles.",
         "icon": "SparkleIcon",
         "created_at": "2025-11-07T20:00:38+03:00"
       },
