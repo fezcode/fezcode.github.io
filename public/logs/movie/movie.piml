@@ -375,6 +375,49 @@
     (director) Michael Sucsy
   > (item)
     (category) Movie
+    (date) 2026-03-01
+    (link) https://www.imdb.com/title/tt0181689/
+    (rating) 4
+    (slug) minority-report-2002
+    (tags)
+      > science-fiction
+      > thriller
+      > dystopia
+      > crime
+    (title) Minority Report (2002)
+    (image) /images/discovery/covers/movie/minority-report-2002.webp
+    (imageSource)
+      (provider) IMDb poster artwork
+      (page) https://www.imdb.com/title/tt0181689/
+      (url) https://m.media-amazon.com/images/M/MV5BYTdmNzM3YzItZTRkYS00MTY5LTg4ZmItNjFmNTk2N2Q2NmNlXkEyXkFqcGc@._V1_.jpg
+      (title) Minority Report
+      (width) 1000
+      (height) 1500
+    (description) Steven Spielberg's science-fiction chase film, loosely based on a Philip K. Dick novella, about a police unit that arrests murderers before they kill, and its chief, who is named as the next one.
+    (director) Steven Spielberg
+  > (item)
+    (category) Movie
+    (date) 2026-03-01
+    (link) https://www.imdb.com/title/tt3402138/
+    (rating) 3
+    (slug) the-naked-gun-2025
+    (tags)
+      > comedy
+      > parody
+      > action
+    (title) The Naked Gun (2025)
+    (image) /images/discovery/covers/movie/the-naked-gun-2025.webp
+    (imageSource)
+      (provider) IMDb poster artwork
+      (page) https://www.imdb.com/title/tt3402138/
+      (url) https://m.media-amazon.com/images/M/MV5BNGFlNDhkNzItZjgxNC00OGYzLWFjZDAtZTJmNDY5ZmEyZDc0XkEyXkFqcGc@._V1_.jpg
+      (title) The Naked Gun
+      (width) 2025
+      (height) 3000
+    (description) Akiva Schaffer's revival of the police spoof series, with Liam Neeson as the son of Lt. Frank Drebin, trying to keep Police Squad from being shut down.
+    (director) Akiva Schaffer
+  > (item)
+    (category) Movie
     (date) 2026-02-18
     (link) https://www.imdb.com/title/tt0086935/
     (rating) 3

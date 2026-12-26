@@ -18,8 +18,8 @@
   > (item)
     (slug) action
     (label) Action
-    (count) 53
-    (logs) 53
+    (count) 54
+    (logs) 54
   > (item)
     (slug) education
     (label) Education
@@ -29,8 +29,8 @@
   > (item)
     (slug) comedy
     (label) Comedy
-    (count) 48
-    (logs) 48
+    (count) 49
+    (logs) 49
   > (item)
     (slug) drama
     (label) Drama
@@ -46,9 +46,9 @@
   > (item)
     (slug) crime
     (label) Crime
-    (count) 33
+    (count) 34
     (posts) 1
-    (logs) 32
+    (logs) 33
   > (item)
     (slug) history
     (label) History
@@ -76,6 +76,11 @@
   > (item)
     (slug) science-fiction
     (label) Science fiction
+    (count) 23
+    (logs) 23
+  > (item)
+    (slug) thriller
+    (label) Thriller
     (count) 22
     (logs) 22
   > (item)
@@ -102,11 +107,6 @@
     (count) 21
     (posts) 19
     (projects) 2
-  > (item)
-    (slug) thriller
-    (label) Thriller
-    (count) 21
-    (logs) 21
   > (item)
     (slug) dark-comedy
     (label) Dark comedy
@@ -574,6 +574,11 @@
     (logs) 1
     (projects) 4
   > (item)
+    (slug) dystopia
+    (label) Dystopia
+    (count) 5
+    (logs) 5
+  > (item)
     (slug) espionage
     (label) Espionage
     (count) 5
@@ -647,11 +652,6 @@
     (label) Canvas
     (count) 4
     (posts) 4
-  > (item)
-    (slug) dystopia
-    (label) Dystopia
-    (count) 4
-    (logs) 4
   > (item)
     (slug) eli5
     (label) Eli5
@@ -735,6 +735,11 @@
   > (item)
     (slug) memes
     (label) Memes
+    (count) 4
+    (logs) 4
+  > (item)
+    (slug) parody
+    (label) Parody
     (count) 4
     (logs) 4
   > (item)
@@ -970,11 +975,6 @@
   > (item)
     (slug) parkour
     (label) Parkour
-    (count) 3
-    (logs) 3
-  > (item)
-    (slug) parody
-    (label) Parody
     (count) 3
     (logs) 3
   > (item)
@@ -7400,6 +7400,31 @@
       > satire
       > politics
       > british
+  > (item)
+    (id) log/movie/minority-report-2002
+    (type) log
+    (title) Minority Report (2002)
+    (path) /logs/movie/minority-report-2002
+    (date) 2026-03-01
+    (category) movie
+    (description) Steven Spielberg's science-fiction chase film, loosely based on a Philip K. Dick novella, about a police unit that arrests murderers before they kill, and its chief, who is named…
+    (tags)
+      > science-fiction
+      > thriller
+      > dystopia
+      > crime
+  > (item)
+    (id) log/movie/the-naked-gun-2025
+    (type) log
+    (title) The Naked Gun (2025)
+    (path) /logs/movie/the-naked-gun-2025
+    (date) 2026-03-01
+    (category) movie
+    (description) Akiva Schaffer's revival of the police spoof series, with Liam Neeson as the son of Lt. Frank Drebin, trying to keep Police Squad from being shut down.
+    (tags)
+      > comedy
+      > parody
+      > action
   > (item)
     (id) log/movie/the-vow-2012
     (type) log
