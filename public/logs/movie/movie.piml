@@ -252,7 +252,7 @@
   > (item)
     (category) Movie
     (date) 2026-03-11
-    (link) 
+    (link) https://www.imdb.com/title/tt0099810/
     (rating) 4
     (slug) the-hunt-for-red-october
     (tags)
@@ -287,6 +287,71 @@
       (url) https://upload.wikimedia.org/wikipedia/en/7/77/Twinless_film_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled
     (description) A darkly comedic exploration of grief, following a chronic liar navigating the loss of his twin through a bereavement support group.
     (director) James Sweeney
+  > (item)
+    (category) Movie
+    (date) 2026-03-01
+    (link) https://www.imdb.com/title/tt1226774/
+    (rating) 4
+    (slug) in-the-loop-2009
+    (tags)
+      > comedy
+      > satire
+      > politics
+      > british
+    (title) In the Loop (2009)
+    (image) /images/discovery/covers/movie/in-the-loop-2009.webp
+    (imageSource)
+      (provider) IMDb poster artwork
+      (page) https://www.imdb.com/title/tt1226774/
+      (url) https://m.media-amazon.com/images/M/MV5BMTU2NzQxNzA1OF5BMl5BanBnXkFtZTcwNzQ0NDk0Mg@@._V1_.jpg
+      (title) In the Loop
+      (width) 972
+      (height) 1440
+    (description) Armando Iannucci's political satire, spun off from The Thick of It, about a hapless British minister who misspeaks on the radio and gets dragged into the run-up to a war.
+    (director) Armando Iannucci
+  > (item)
+    (category) Movie
+    (date) 2026-03-01
+    (link) https://www.imdb.com/title/tt2347569/
+    (rating) 3
+    (slug) frances-ha-2012
+    (tags)
+      > comedy
+      > drama
+      > friendship
+      > new-york
+    (title) Frances Ha (2012)
+    (image) /images/discovery/covers/movie/frances-ha-2012.webp
+    (imageSource)
+      (provider) IMDb poster artwork
+      (page) https://www.imdb.com/title/tt2347569/
+      (url) https://m.media-amazon.com/images/M/MV5BOTY0NDQ2NzQ2N15BMl5BanBnXkFtZTcwMTU0OTkwOQ@@._V1_.jpg
+      (title) Frances Ha
+      (width) 1306
+      (height) 2048
+    (description) Noah Baumbach's black-and-white comedy-drama, co-written with its star Greta Gerwig, about a 27-year-old dancer adrift in New York after her best friend moves out.
+    (director) Noah Baumbach
+  > (item)
+    (category) Movie
+    (date) 2026-03-01
+    (link) https://www.imdb.com/title/tt0207201/
+    (rating) 3
+    (slug) what-women-want-2000
+    (tags)
+      > comedy
+      > romance
+      > fantasy
+    (title) What Women Want (2000)
+    (image) /images/discovery/covers/movie/what-women-want-2000.webp
+    (imageSource)
+      (provider) IMDb poster artwork
+      (page) https://www.imdb.com/title/tt0207201/
+      (url) https://m.media-amazon.com/images/M/MV5BZjA3ZDkzNGEtZmU1OS00YzNiLWJiMzItNTk0ZTZhOWM5ZTUxXkEyXkFqcGc@._V1_.jpg
+      (title) What Women Want
+      (width) 1059
+      (height) 1497
+    (description) Nancy Meyers' romantic comedy about a chauvinist advertising executive who, after an accident at home, can suddenly hear what women are thinking.
+    (director) Nancy Meyers
   > (item)
     (category) Movie
     (date) 2026-02-18

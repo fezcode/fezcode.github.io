@@ -29,13 +29,13 @@
   > (item)
     (slug) comedy
     (label) Comedy
-    (count) 45
-    (logs) 45
+    (count) 48
+    (logs) 48
   > (item)
     (slug) drama
     (label) Drama
-    (count) 40
-    (logs) 40
+    (count) 41
+    (logs) 41
   > (item)
     (slug) philosophy
     (label) Philosophy
@@ -175,6 +175,11 @@
     (count) 15
     (posts) 15
   > (item)
+    (slug) fantasy
+    (label) Fantasy
+    (count) 14
+    (logs) 14
+  > (item)
     (slug) mystery
     (label) Mystery
     (count) 14
@@ -195,17 +200,17 @@
     (count) 14
     (logs) 14
   > (item)
+    (slug) british
+    (label) British
+    (count) 13
+    (logs) 13
+  > (item)
     (slug) design
     (label) Design
     (count) 13
     (posts) 3
     (logs) 6
     (projects) 4
-  > (item)
-    (slug) fantasy
-    (label) Fantasy
-    (count) 13
-    (logs) 13
   > (item)
     (slug) frontend
     (label) Frontend
@@ -238,15 +243,16 @@
     (logs) 11
     (projects) 1
   > (item)
-    (slug) british
-    (label) British
-    (count) 12
-    (logs) 12
-  > (item)
     (slug) first-person-shooter
     (label) First-person shooter
     (count) 12
     (logs) 12
+  > (item)
+    (slug) satire
+    (label) Satire
+    (count) 12
+    (posts) 1
+    (logs) 11
   > (item)
     (slug) architecture
     (label) Architecture
@@ -268,12 +274,6 @@
     (count) 11
     (posts) 5
     (projects) 6
-  > (item)
-    (slug) satire
-    (label) Satire
-    (count) 11
-    (posts) 1
-    (logs) 10
   > (item)
     (slug) strategy
     (label) Strategy
@@ -326,6 +326,11 @@
   > (item)
     (slug) post-apocalyptic
     (label) Post apocalyptic
+    (count) 9
+    (logs) 9
+  > (item)
+    (slug) romance
+    (label) Romance
     (count) 9
     (logs) 9
   > (item)
@@ -394,11 +399,6 @@
   > (item)
     (slug) noir
     (label) Noir
-    (count) 8
-    (logs) 8
-  > (item)
-    (slug) romance
-    (label) Romance
     (count) 8
     (logs) 8
   > (item)
@@ -983,6 +983,11 @@
     (count) 3
     (posts) 3
   > (item)
+    (slug) politics
+    (label) Politics
+    (count) 3
+    (logs) 3
+  > (item)
     (slug) procedural-generation
     (label) Procedural generation
     (count) 3
@@ -1281,6 +1286,11 @@
     (count) 2
     (posts) 2
   > (item)
+    (slug) friendship
+    (label) Friendship
+    (count) 2
+    (logs) 2
+  > (item)
     (slug) gemini-2-5-flash
     (label) Gemini 2 5 flash
     (count) 2
@@ -1397,11 +1407,6 @@
     (count) 2
     (logs) 1
     (projects) 1
-  > (item)
-    (slug) politics
-    (label) Politics
-    (count) 2
-    (logs) 2
   > (item)
     (slug) pop
     (label) Pop
@@ -2275,11 +2280,6 @@
     (count) 1
     (posts) 1
   > (item)
-    (slug) friendship
-    (label) Friendship
-    (count) 1
-    (logs) 1
-  > (item)
     (slug) function-calling
     (label) Function calling
     (count) 1
@@ -2797,6 +2797,11 @@
   > (item)
     (slug) neutral-milk-hotel
     (label) Neutral milk hotel
+    (count) 1
+    (logs) 1
+  > (item)
+    (slug) new-york
+    (label) New york
     (count) 1
     (logs) 1
   > (item)
@@ -7364,6 +7369,44 @@
       > react
       > threejs
       > game-dev
+  > (item)
+    (id) log/movie/frances-ha-2012
+    (type) log
+    (title) Frances Ha (2012)
+    (path) /logs/movie/frances-ha-2012
+    (date) 2026-03-01
+    (category) movie
+    (description) Noah Baumbach's black-and-white comedy-drama, co-written with its star Greta Gerwig, about a 27-year-old dancer adrift in New York after her best friend moves out.
+    (tags)
+      > comedy
+      > drama
+      > friendship
+      > new-york
+  > (item)
+    (id) log/movie/in-the-loop-2009
+    (type) log
+    (title) In the Loop (2009)
+    (path) /logs/movie/in-the-loop-2009
+    (date) 2026-03-01
+    (category) movie
+    (description) Armando Iannucci's political satire, spun off from The Thick of It, about a hapless British minister who misspeaks on the radio and gets dragged into the run-up to a war.
+    (tags)
+      > comedy
+      > satire
+      > politics
+      > british
+  > (item)
+    (id) log/movie/what-women-want-2000
+    (type) log
+    (title) What Women Want (2000)
+    (path) /logs/movie/what-women-want-2000
+    (date) 2026-03-01
+    (category) movie
+    (description) Nancy Meyers' romantic comedy about a chauvinist advertising executive who, after an accident at home, can suddenly hear what women are thinking.
+    (tags)
+      > comedy
+      > romance
+      > fantasy
   > (item)
     (id) log/series/doom-patrol-tv-series
     (type) log
