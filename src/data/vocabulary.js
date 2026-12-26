@@ -267,6 +267,10 @@ export const vocabulary = {
     title: 'P99 (99th Percentile)',
     loader: () => import('./vocab/p99'),
   },
+  'pathological-altruism': {
+    title: 'Pathological Altruism',
+    loader: () => import('./vocab/pathological-altruism'),
+  },
   phaedo: {
     title: 'Phaedo',
     loader: () => import('./vocab/phaedo'),
