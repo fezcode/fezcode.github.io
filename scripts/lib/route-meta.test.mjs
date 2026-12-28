@@ -77,7 +77,11 @@ describe('Awards share metadata', () => {
     const { awards } = piml.parse(
       readFileSync(join(PUBLIC, 'awards', 'awards.piml'), 'utf8'),
     );
-    for (const { year, categories } of awards) {
+    for (const { year, categories, locked } of awards) {
+      if (locked) {
+        expect(metadata.has(`/awards/${year}`)).toBe(false);
+        continue;
+      }
       const { title, description, image } = metadata.get(`/awards/${year}`);
       expect(existsSync(join(PUBLIC, image)), image).toBe(true);
       expect(title).toBe(`Fezcode Awards ${year} | Fezcodex`);

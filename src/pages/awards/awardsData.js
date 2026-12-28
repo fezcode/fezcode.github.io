@@ -117,13 +117,16 @@ function resolveNominee(raw, folder, logs) {
 /**
  * Joins the awards file with the logs it points at. In every category the
  * winner comes first in `items`; a category without a known winner is left out.
+ * A locked year is announced, but has no page and says nothing about its picks.
  */
 export function resolveAwards(raw, logs) {
   return (raw?.awards || [])
-    .map((award) => ({
-      year: Number(award.year),
-      style: text(award.style),
-      categories: (award.categories || [])
+    .map((award) => ({ ...award, locked: text(award.locked) === 'true' }))
+    .map(({ year, style, locked, categories }) => ({
+      year: Number(year),
+      style: text(style),
+      locked,
+      categories: (locked ? [] : categories || [])
         .map((category) => {
           const name = text(category.name);
           const items = (category.nominees || [])
@@ -141,7 +144,9 @@ export function resolveAwards(raw, logs) {
         })
         .filter((category) => category.items.length),
     }))
-    .filter((award) => award.year && award.categories.length)
+    .filter(
+      (award) => award.year && (award.locked || award.categories.length),
+    )
     .sort((a, b) => b.year - a.year);
 }
 

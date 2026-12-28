@@ -41,7 +41,7 @@ export default function AwardsFrame({
   );
 }
 
-export function AwardsMessage({ error, year }) {
+export function AwardsMessage({ error, year, locked }) {
   return (
     <AwardsFrame
       className="aw-hub"
@@ -57,7 +57,12 @@ export function AwardsMessage({ error, year }) {
         )}
         {!error && year && (
           <>
-            <h1>There are no awards for {year}</h1>
+            <h1>
+              {locked
+                ? `The ${year} awards are still locked`
+                : `There are no awards for ${year}`}
+            </h1>
+            {locked && <p>They open once I have picked the winners.</p>}
             <p>
               <Link to="/awards">See every year</Link>
             </p>

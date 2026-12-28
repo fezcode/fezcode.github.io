@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { LockIcon } from '@phosphor-icons/react';
 import AwardsFrame, { AwardsMessage } from './AwardsFrame';
 import { useAwards } from './useAwards';
 import { AWARDS_DESCRIPTION } from './yearSeo';
@@ -71,6 +72,35 @@ function YearBand({ award }) {
   );
 }
 
+const BAND = '/images/awards/band';
+
+/** The year to come: a picture of its place, with no way in yet. */
+function LockedBand({ award }) {
+  return (
+    <li>
+      <div className={`aw-band is-locked is-${award.style}`}>
+        <h2 className="aw-sr">{award.year}</h2>
+        <picture>
+          <source
+            media="(max-width: 820px)"
+            srcSet={`${BAND}-${award.year}-small.webp`}
+          />
+          <img
+            src={`${BAND}-${award.year}-medium.webp`}
+            srcSet={`${BAND}-${award.year}-medium.webp 1920w, ${BAND}-${award.year}.webp 3840w`}
+            sizes="100vw"
+            alt=""
+          />
+        </picture>
+        <p className="aw-band-names">
+          <LockIcon weight="fill" aria-hidden="true" /> Locked until I have
+          picked the winners
+        </p>
+      </div>
+    </li>
+  );
+}
+
 export default function AwardsPage() {
   const { awards, error } = useAwards();
   if (error) return <AwardsMessage error />;
@@ -88,9 +118,13 @@ export default function AwardsPage() {
           <Link to="/">Fezcodex</Link>
         </header>
         <ul>
-          {awards.map((award) => (
-            <YearBand key={award.year} award={award} />
-          ))}
+          {awards.map((award) =>
+            award.locked ? (
+              <LockedBand key={award.year} award={award} />
+            ) : (
+              <YearBand key={award.year} award={award} />
+            ),
+          )}
         </ul>
       </main>
     </AwardsFrame>

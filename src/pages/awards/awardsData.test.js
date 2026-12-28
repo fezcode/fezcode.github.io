@@ -127,6 +127,27 @@ describe('resolveAwards', () => {
   });
 });
 
+describe('a locked year', () => {
+  const locked = { year: 2027, style: 'dunes', locked: true };
+
+  it('is kept without any picks', () => {
+    expect(resolveAwards({ awards: [locked] }, {})).toEqual([
+      { ...locked, categories: [] },
+    ]);
+  });
+
+  it('gives nothing away when picks were written down early', () => {
+    const nominee = { slug: 'heat', title: 'Heat', art: '/heat.webp' };
+    const categories = [
+      { name: 'Movie', winner: 'heat', nominees: [nominee] },
+    ];
+    const [early] = resolveAwards({ awards: [{ ...locked, categories }] }, {});
+    expect(early.categories).toEqual([]);
+    const open = { ...locked, locked: false, categories };
+    expect(resolveAwards({ awards: [open] }, {})[0].categories).toHaveLength(1);
+  });
+});
+
 describe('public/awards/awards.piml', () => {
   const raw = parse('awards/awards.piml');
   const logs = Object.fromEntries(
@@ -141,7 +162,7 @@ describe('public/awards/awards.piml', () => {
     expect(awards).toHaveLength(raw.awards.length);
     for (const award of raw.awards) {
       const resolved = awards.find((entry) => entry.year === award.year);
-      for (const category of award.categories) {
+      for (const category of award.categories || []) {
         const label = `${award.year} ${category.name}`;
         const match = resolved.categories.find((c) => c.name === category.name);
         expect(match, `${label} has a winner`).toBeTruthy();

@@ -7,8 +7,17 @@
 # (note) (art). Something never logged works too, if it has a (title) and (art).
 # Only the winner's (note) is shown.
 #
-# (style) is hall or sunlit-walls. (log) is the folder under public/logs.
+# (style) is hall, sunlit-walls or dunes. (log) is the folder under public/logs.
+#
+# A year with (locked) true is only announced on /awards: it has no page yet.
+# To open it, remove (locked) and add its (categories). Anyone can read this
+# file, so don't write the winners down here before then. While developing,
+# ?style=dunes at the end of /awards/2026 shows that year in the other look.
 (awards)
+  > (item)
+    (year) 2027
+    (style) dunes
+    (locked) true
   > (item)
     (year) 2025
     (style) hall

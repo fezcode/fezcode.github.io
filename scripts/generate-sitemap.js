@@ -183,12 +183,12 @@ const generateSitemap = async () => {
     console.error('Error reading wordup/words.piml:', error);
   }
 
-  // One page for each awards year.
+  // One page for each awards year that is open.
   try {
     const awardsPath = path.join(publicDirectory, 'awards', 'awards.piml');
     if (fs.existsSync(awardsPath)) {
       const { awards = [] } = piml.parse(fs.readFileSync(awardsPath, 'utf-8'));
-      awards.filter(award => award.year).forEach(award => {
+      awards.filter(award => award.year && !award.locked).forEach(award => {
         urls.push({
           loc: `${baseUrl}/awards/${award.year}`,
           lastmod: new Date().toISOString(),

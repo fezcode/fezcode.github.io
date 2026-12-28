@@ -2,12 +2,27 @@ import { useEffect, useState } from 'react';
 import { useAnimation } from '../../context/AnimationContext';
 import { loadAwards } from './awardsData';
 
+/**
+ * While developing, ?style=dunes dresses the newest open year in another look,
+ * so a style can be tried before its own year has any picks.
+ */
+function tryStyle(awards) {
+  const style =
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get('style');
+  if (!style) return awards;
+  const newest = awards.find((award) => !award.locked);
+  return awards.map((award) =>
+    award === newest ? { ...award, style } : award,
+  );
+}
+
 export function useAwards() {
   const [state, setState] = useState({ awards: null, error: false });
   useEffect(() => {
     const controller = new AbortController();
     loadAwards(controller.signal)
-      .then((awards) => setState({ awards, error: false }))
+      .then((awards) => setState({ awards: tryStyle(awards), error: false }))
       .catch((error) => {
         if (error.name === 'AbortError') return;
         console.error('Could not load the awards:', error);

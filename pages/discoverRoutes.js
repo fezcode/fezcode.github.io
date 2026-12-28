@@ -243,8 +243,9 @@ function awardsRoutes() {
   const file = join(PUBLIC, 'awards', 'awards.piml');
   if (!existsSync(file)) return [];
   const { awards = [] } = piml.parse(readFileSync(file, 'utf8'));
+  // A locked year has no page yet.
   return awards
-    .filter((award) => award.year)
+    .filter((award) => award.year && !award.locked)
     .map((award) => `/awards/${award.year}`);
 }
 

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meadow, Fezcode Awards 2027</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9,900,100&family=Figtree:wght@500;700&display=swap">
+<link rel="stylesheet" href="meadow/kit.css">
+<style>
+body{font-family:Figtree,sans-serif;font-weight:500;color:#fff;font-size:clamp(17px,.55vw + 9px,32px);line-height:1.42}
+.cap{left:6vw;right:6vw;bottom:9vh;color:#fff}
+.cap.is-win,.cap.is-open,.rail{text-shadow:0 0 .5em #0009,0 0 1.2em #0009}
+.cap h2{font-family:Fraunces,serif;font-weight:900;letter-spacing:-.015em;line-height:1;text-wrap:balance}
+.cap.is-open p{max-width:24em}
+.cap.is-nominee{width:40vw;right:auto;bottom:auto;top:24vh}
+.cap.is-nominee.is-r{left:auto;right:6vw;text-align:right}
+.cap.is-nominee h2{font-size:clamp(30px,4.4vw,170px);margin-bottom:.22em}
+.cap.is-win{top:15vh;bottom:auto;left:0;right:0;pointer-events:none}
+.cap.is-win.on a{pointer-events:auto}
+.cap.is-win h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cap.is-win div{position:absolute;top:0;width:19vw}
+.cap.is-win .l{right:calc(50% + var(--w,14vw) + 2.4vw);text-align:right}
+.cap.is-win .r{left:calc(50% + var(--w,14vw) + 2.4vw)}
+.cap b{display:block;font-weight:700}
+.cap a{text-underline-offset:.2em}
+.cap.is-end{bottom:auto;top:15vh;text-align:center}
+.cap.is-end h2{font-size:clamp(32px,4.6vw,170px)}
+.cap.is-end ul{list-style:none;display:none}
+@media(max-width:760px){
+ .cap,.cap.is-nominee,.cap.is-nominee.is-r{left:20px;right:20px;width:auto;top:auto;bottom:74px;text-align:left}
+ .cap.is-win{top:auto;bottom:70px;left:20px;right:20px}.cap.is-win div{position:static;width:auto;text-align:left!important}
+ .cap.is-end{top:auto;bottom:74px;text-align:left}.cap.is-end ul{display:block;margin-top:8px}.cap.is-end li b{display:inline;margin-right:.5em}
+}
+</style>
+<canvas id="c"></canvas>
+<script>window.JOURNEY = 4600;</script>
+<script src="meadow/data.js"></script>
+<script src="meadow/kit.js"></script>
+<script src="meadow/world.js"></script>
+<script>
+const { T, mix, lin, clamp, ease } = W, { small, stops } = KIT;
+const FONT = (s) => `900 ${s}px Fraunces`;
+
+// Every category is another field at another hour.
+const FIELDS = [
+  { zen: '#0038a8', hor: '#5cb0f0', sun: '#ffe9b8', amb: '#4a86d0', low: '#062a10', tip: '#4c9420', petal: '#d80408', petal2: '#ff2a10', heart: '#140306', el: 26, power: 2.1, night: 0, cloud: 1 },   // poppies, morning
+  { zen: '#2a1280', hor: '#c060b0', sun: '#ffcf8a', amb: '#6a48c0', low: '#0a2c10', tip: '#4f8a24', petal: '#ffb800', petal2: '#ffd400', heart: '#6a2c00', el: 19, power: 2.2, night: 0, cloud: .9 },   // rapeseed under violet
+  { zen: '#0f6fa8', hor: '#ffb870', sun: '#ffb870', amb: '#5a80d0', low: '#0a2a24', tip: '#3f8458', petal: '#7a1cff', petal2: '#a84aff', heart: '#ffd24a', el: 14, power: 2.6, night: 0, cloud: .7 },   // violet, evening
+  { zen: '#0a2f5a', hor: '#ff6a4a', sun: '#ff8a50', amb: '#4a6ab0', low: '#06302c', tip: '#1f7a64', petal: '#ff2f90', petal2: '#ff8ac4', heart: '#ffd23a', el: 8, power: 2.7, night: .1, cloud: .9 },   // cosmos, sunset
+  { zen: '#020a28', hor: '#0f4a78', sun: '#9cc4ff', amb: '#1c4a8a', low: '#02101c', tip: '#0f5a6a', petal: '#0fa8ec', petal2: '#5fe0ff', heart: '#ffffff', el: 28, power: .95, night: 1, cloud: .35 }, // night bloom
+].map((h) => Object.fromEntries(Object.entries(h).map(([k, v]) => [k, typeof v === 'string' ? lin(v) : v])));
+
+const FOV = 38, TAN = Math.tan((FOV / 2) * Math.PI / 180), LEN = 190, EYE = 1.55;
+const bend = (z) => 16 * Math.sin(z * 0.017);
+const sizeOf = (item, tall) => { const r = item.w / item.h, h = tall * (r > 1.2 ? 0.66 : r > 0.9 ? 0.84 : 1); return [h * r, h]; };
+
+const LAND = `
+float bendAt(float z){return 16.*sin(z*.017);}
+float land(vec2 p){float a=abs(p.x-bendAt(p.y)),o=smoothstep(16.,120.,a);
+  return o*(9.+7.*sin(p.x*.031+p.y*.012)+5.*sin(p.y*.043+p.x*.017)+2.*sin(p.x*.09-p.y*.07))+.12*sin(p.x*.4+p.y*.23)*sin(p.y*.31);}
+`;
+const WIND = `
+// Gusts roll over the field as long soft waves.
+float gust(vec2 p){vec2 d=vec2(.84,.54);float q=dot(p,d);float n=noise(p*.045-d*time*.42);return .5+.5*sin(q*.32-time*1.5+n*7.)*(.35+.65*n);}`;
+const SHADE = `
+uniform vec4 slabs[6];
+float standing(vec3 p){float lit=1.;for(int i=0;i<6;i++){float t=(slabs[i].z-p.z)/sunDir.z;if(t<0.||t>90.)continue;vec2 q=p.xy+sunDir.xy*t;float s=.06+t*.02;
+  lit=min(lit,1.-smoothstep(s,-s,abs(q.x-slabs[i].x)-slabs[i].w)*smoothstep(s,-s,q.y-slabs[i].y));}return lit;}`;
+const SKY = `
+uniform vec3 zen,hor,sunCol,sunDir,cam,amb;uniform float night,time,power,cloud;
+vec3 sky(vec3 d,float detail){
+  float y=max(d.y,0.),s=max(dot(d,sunDir),0.);
+  vec3 c=mix(hor,zen,1.-exp(-y*3.6));
+  c+=sunCol*(pow(s,7.)*.18+pow(s,70.)*.4)*mix(1.,.3,night);
+  if(detail>.5){
+    if(night>.02){vec2 g=vec2(atan(d.x,-d.z),d.y)*170.,i=floor(g),f=fract(g)-.5;float h=hash(i);
+      c+=vec3(.8,.9,1.)*night*(.7+.3*sin(time*(1.+h*3.)+h*40.))*step(.955,h)*smoothstep(.2,0.,length(f-(vec2(hash(i+3.),hash(i+9.))-.5)*.6))*1.6*fract(h*317.)*smoothstep(.02,.2,d.y);}
+    c+=sunCol*smoothstep(.9994,.9997,dot(d,sunDir))*mix(7.,3.,night);
+    // Heaped clouds: density, then the same a little nearer the sun for light.
+    vec2 q=d.xz/(d.y+.16)*.9+vec2(time*.008,0.);
+    float a=fbm(q*1.15),b=fbm((q+normalize(sunDir.xz)*.16)*1.15);
+    float body=smoothstep(.52,.68,a)*smoothstep(.015,.16,d.y)*smoothstep(.42,.20,d.y)*cloud;
+    float lit=clamp(.55+(a-b)*3.2,0.,1.);
+    vec3 puff=mix(mix(zen,hor,.55)*.85+amb*.12,sunCol*1.15+hor*.25,lit)*mix(1.,.22,night);
+    c=mix(c,puff+sunCol*pow(s,10.)*.5,body*.92);
+  }
+  return c;
+}`;
+// Shared look of anything thin and alive: lit from the front, glowing from behind.
+const LIFE = `
+vec3 leaf(vec3 base,vec3 n,vec3 v,float shade,float thin){
+  float f=dot(n,sunDir),l=.5+.5*abs(f),t=pow(max(dot(v,sunDir),0.),2.5);
+  return base*(sunCol*power*shade*(l*.62+t*thin*1.7)+mix(hor,amb,.6)*.62);
+}
+vec3 haze(vec3 c,vec3 v,float away){return mix(c,sky(normalize(vec3(v.x,max(v.y,.02),v.z)),0.),1.-exp(-pow(away*.0027,1.6)));}`;
+
+KIT.load().then(async () => {
+  await Promise.all([document.fonts.load('900 40px Fraunces', CATS.map((c) => c.items.at(-1).title).join('') + '2027'), document.fonts.load('500 20px Figtree')]).catch(() => {});
+  const list = stops, S = W.stage(frame), { renderer, scene, camera } = S;
+  const light = innerWidth < 900 || /Mobi/.test(navigator.userAgent) ? 0.4 : 1;
+
+  const U = { slabs: { value: [0, 1, 2, 3, 4, 5].map(() => new T.Vector4(0, 0, 9999, 0)) }, sunDir: { value: new T.Vector3() }, cam: { value: new T.Vector3() }, focus: { value: new T.Vector2() },
+    time: { value: 0 }, unproject: { value: new T.Matrix4() }, mown: { value: new T.Vector4(0, 9999, 1, 1) }, wave: { value: new T.Vector4(0, 9999, 0, 0) }, sunCol: { value: new T.Color() } };
+  for (const k of ['zen', 'hor', 'amb', 'low', 'tip', 'petal', 'petal2', 'heart']) U[k] = { value: new T.Color() };
+  for (const k of ['power', 'night', 'cloud']) U[k] = { value: 0 };
+
+  scene.add(W.full(`varying vec3 ray;${W.NOISE}${SKY}void main(){gl_FragColor=vec4(srgb(film(sky(normalize(ray),1.)))+(hash(gl_FragCoord.xy)-.5)/200.,1.);}`, U));
+
+  // The ground, seen between the blades nearby and as the field far away.
+  {
+    const rings = 200, spokes = 300, pos = [], index = [];
+    for (let r = 0; r < rings; r++) for (let s = 0; s < spokes; s++) {
+      const a = (s / (spokes - 1) - 0.5) * 3; pos.push(Math.sin(a), 0.6 * Math.pow(1300, r / (rings - 1)) - 0.55, -Math.cos(a));
+      if (r && s) { const i = r * spokes + s; index.push(i - spokes - 1, i - spokes, i, i - spokes - 1, i, i - 1); }
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(index);
+    const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms: U, side: T.DoubleSide,
+      vertexShader: `varying vec3 at;uniform vec3 cam;${LAND}void main(){vec2 p=cam.xz+position.xz*position.y;at=vec3(p.x,land(p),p.y);gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);}`,
+      fragmentShader: `varying vec3 at;uniform vec3 low,tip,petal,petal2;uniform vec4 wave;${W.NOISE}${SKY}${LAND}${WIND}${SHADE}${LIFE}void main(){
+        vec3 v=at-cam;float away=length(v);v/=away;vec2 p=at.xz;
+        vec3 n=normalize(vec3(land(p)-land(p+vec2(1.,0.)),1.,land(p)-land(p+vec2(0.,1.))));
+        float far=smoothstep(12.,70.,away);
+        float rough=noise(p*vec2(1.6,.5))*.6+noise(p*4.)*.4*(1.-smoothstep(60.,200.,away));
+        vec3 base=mix(low*.55,mix(low,tip,.30+.42*rough+.22*gust(p)),far);
+        float patchy=smoothstep(.52,.75,fbm(p*.035+3.));
+        base=mix(base,mix(petal,petal2,noise(p*.4)),far*patchy*(.35+.4*rough));
+        vec3 c=leaf(base,n,v,standing(at),.35);
+        gl_FragColor=vec4(srgb(film(haze(c,v,away)))+(hash(gl_FragCoord.xy)-.5)/200.,1.);}` }));
+    m.frustumCulled = false; scene.add(m);
+  }
+
+  // Grass in three rings: many fine blades nearby, fewer wide ones far off.
+  const WRAP = `vec2 root(vec2 r,float span){vec2 q=r*span-focus;return mod(q,span)-span*.5+focus+0.*r;}`;
+  const TALL = `uniform vec4 mown;float tall(vec2 p){vec2 q=abs(p-mown.xy)-mown.zw;float in_=smoothstep(3.,-.6,max(q.x,q.y)),clear_=0.;
+    for(int i=0;i<6;i++){vec2 d=p-slabs[i].xz;clear_=max(clear_,smoothstep(1.6,0.,abs(d.x)-slabs[i].w)*smoothstep(-1.,0.,d.y)*smoothstep(8.5,5.,d.y));}
+    return mix(mix(.72+.55*noise(p*.22),.36,in_),.26,clear_);}`;
+  const grass = (count, span, inner, wide, segs) => {
+    count = Math.round(count * light);
+    const g = new T.InstancedBufferGeometry(), pos = [], index = [];
+    for (let i = 0; i <= segs; i++) { const y = i / segs; if (i < segs) pos.push(-1, y, 0, 1, y, 0); else pos.push(0, 1, 0); if (i < segs - 1) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); else if (i === segs - 1) index.push(i * 2, i * 2 + 1, i * 2 + 2); }
+    const r = new Float32Array(count * 4), side = Math.ceil(Math.sqrt(count));
+    for (let i = 0; i < count; i++) { r[i * 4] = ((i % side) + Math.random()) / side; r[i * 4 + 1] = (Math.floor(i / side) + Math.random()) / side; r[i * 4 + 2] = Math.random(); r[i * 4 + 3] = Math.random(); }
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(index); g.setAttribute('r', new T.InstancedBufferAttribute(r, 4)); g.instanceCount = count;
+    const m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, span: { value: span }, inner: { value: inner }, wide: { value: wide } },
+      vertexShader: `attribute vec4 r;uniform float span,inner,wide;uniform vec2 focus;uniform vec3 low,tip;varying vec3 col;${W.NOISE}${SKY}${LAND}${WIND}${SHADE}${LIFE}${WRAP}${TALL}
+      void main(){
+        vec2 p=root(r.xy,span);vec3 b=vec3(p.x,land(p),p.y);vec3 v=b-cam;float away=length(v.xz);
+        float edge=length(p-focus)/(span*.5),keep=smoothstep(1.,.86,edge)*smoothstep(inner*.72,inner,length(p-focus)+inner*step(inner,.01));
+        float g=gust(p),y=position.y,h=tall(p)*(.55+.75*r.z)*keep;
+        float a=r.w*6.283,ay=.35+.5*r.z+g*.55;
+        // Blades turn a little toward the reader so none is seen edge on.
+        vec2 face=normalize(vec2(cos(a),sin(a))+normalize(vec2(-v.z,v.x))*.9);
+        vec2 lean=normalize(vec2(sin(a*3.),cos(a*3.))*.45+vec2(.84,.54)*(.25+g));
+        float flick=sin(time*(3.+r.z*2.)+r.w*40.)*.05*(.4+g);
+        vec3 q=b;q.xz+=face*position.x*wide*(1.-y*.75)*(.7+.6*r.w)*step(.001,h);
+        q.xz+=lean*h*y*y*(ay+flick);q.y+=h*(y-.28*ay*y*y);
+        vec3 n=normalize(vec3(-lean.x*.5,.9,-lean.y*.5)+vec3(face.y,0.,-face.x)*.5);
+        vec3 base=mix(low*.5,tip,pow(y,1.25)*(.62+.5*r.z))*(.78+.5*g*y);base=mix(base,base*vec3(1.35,1.1,.6),step(.86,r.w)*.6*y);
+        v=normalize(q-cam);col=leaf(base,n,v,mix(.12,1.,standing(q+vec3(0.,.1,0.))),y);col*=mix(mix(.35,.8,smoothstep(20.,60.,away)),1.,y);
+        col=haze(col,v,away);gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);if(h<.01)gl_Position=vec4(2.);}`,
+      fragmentShader: `varying vec3 col;${W.NOISE}void main(){gl_FragColor=vec4(srgb(film(col)),1.);}` }));
+    m.frustumCulled = false; scene.add(m);
+  };
+  grass(150000, 26, 0, 0.011, 5); grass(150000, 84, 12, 0.026, 3); grass(150000, 240, 38, 0.05, 2);
+
+  // One blossom: six petals that open from a bud, around a small heart.
+  const blossom = () => {
+    const pos = [], index = [], rows = [[0, 0.1], [0.38, 0.4], [0.74, 0.5], [0.95, 0.24], [1.02, 0.02]];
+    for (let k = 0; k < 6; k++) rows.forEach(([r, w], j) => { const o = pos.length / 3; pos.push(k, r, -w, k, r, w); if (j < rows.length - 1) index.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); });
+    const c = pos.length / 3; pos.push(9, 0, 0); for (let k = 0; k < 6; k++) { pos.push(9, 0.2, k); index.push(c, c + 1 + k, c + 1 + ((k + 1) % 6)); }
+    const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(index); return g;
+  };
+  const PETAL = `uniform vec3 petal,petal2,heart;varying vec3 col;
+    vec3 bloomAt(float open,float size,vec3 up,float spin,out vec3 n){
+      vec3 s=normalize(cross(up,abs(up.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),t=cross(up,s);
+      if(position.x>8.){float a=position.z*1.0472;n=up;return (s*cos(a)+t*sin(a))*position.y*size*(.4+.6*open)+up*size*(.10+.04*step(.1,position.y)*-1.);}
+      float a=position.x*1.0472+spin,r=position.y;vec3 out_=s*cos(a)+t*sin(a),across=cross(up,out_);
+      float lift=mix(1.35,.32,open)+.12*sin(position.x*2.4+spin*3.),bow=r*r*mix(-.25,.38,open);
+      n=normalize(up*cos(lift)-out_*sin(lift)*.8);
+      return (out_*cos(lift)*r+up*(sin(lift)*r-bow+.1*abs(position.z))+across*position.z*mix(.6,1.,open))*size;}
+    vec3 petalCol(float k){if(position.x>8.)return heart;vec3 c=mix(petal,petal2,k);return mix(c*.32,c,smoothstep(.05,.62,position.y))*(.86+.22*position.y);}`;
+  const PAINT = `varying vec3 col;${W.NOISE}void main(){gl_FragColor=vec4(srgb(film(col)),1.);}`;
+
+  // Wild flowers all over the field; the bloom spreads out from the winner.
+  const wild = (count, span, size) => {
+    count = Math.round(count * light);
+    const g = blossom(), r = new Float32Array(count * 4); for (let i = 0; i < r.length; i++) r[i] = Math.random();
+    g.setAttribute('r', new T.InstancedBufferAttribute(r, 4)); g.instanceCount = count;
+    const m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, span: { value: span }, big: { value: size } },
+      vertexShader: `attribute vec4 r;uniform float span,big;uniform vec2 focus;uniform vec4 wave;${W.NOISE}${SKY}${LAND}${WIND}${SHADE}${LIFE}${WRAP}${TALL}${PETAL}
+      void main(){vec2 p=root(r.xy,span);float away=length(p-cam.xz),edge=length(p-focus)/(span*.5);
+        float patch_=smoothstep(.50,.66,noise(p*.11)*.6+noise(p*.31)*.4),spread=smoothstep(3.,-3.,length(p-wave.xy)-wave.z);
+        float there=step(r.z,.10+.55*patch_+spread*.6);
+        vec2 q2=abs(p-mown.xy)-mown.zw;there*=step(.2+r.w*1.5,max(q2.x,q2.y));
+        for(int i=0;i<6;i++){vec2 d=p-slabs[i].xz;there*=1.-step(abs(d.x)-slabs[i].w,.5)*step(-.6,d.y)*step(d.y,15.);}
+        there*=step(2.6,away);
+        float open=clamp(.35+.5*r.w+spread,0.,1.),g=gust(p),h=tall(p)*(.72+.42*r.w);
+        float size=big*(.6+.6*r.z)*there*smoothstep(1.,.85,edge)*(1.+.7*spread*smoothstep(1.2,0.,abs(length(p-wave.xy)-wave.z)));
+        vec3 b=vec3(p.x,land(p)+h,p.y);b.xz+=vec2(.84,.54)*h*(.15+g*.32);
+        vec3 up=normalize(vec3((r.x-.5)*.9+g*.4,1.,.35+(r.w-.5)*.8)),n;
+        vec3 q=b+bloomAt(open,size,up,r.w*6.,n),v=normalize(q-cam);
+        col=haze(leaf(petalCol(fract(r.z*7.)),n,v,mix(.15,1.,standing(b)),.75)+petalCol(.5)*night*.55,v,away);
+        gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);if(size<.004)gl_Position=vec4(2.);}`, fragmentShader: PAINT }));
+    m.frustumCulled = false; scene.add(m);
+  };
+  wild(16000, 60, 0.085); wild(26000, 200, 0.17);
+
+  const makeSlab = (item, tall, x, z) => {
+    const [w, h] = sizeOf(item, tall), rim = tall * 0.014, foot = tall * 0.16, deep = 0.16;
+    const g = new T.BoxGeometry(w + rim * 2, h + rim + foot + 0.5, deep); g.translate(0, (h + rim - foot - 0.5) / 2, -deep / 2);
+    const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms: { ...U, map: { value: W.texture(item.img, false) }, box: { value: new T.Vector2(w, h) } },
+      vertexShader: 'varying vec3 nor;varying vec2 q;void main(){nor=normal;q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec3 nor;varying vec2 q;uniform sampler2D map;uniform vec2 box;${W.NOISE}${SKY}void main(){vec2 u=q/box+vec2(.5,0.);
+        if(nor.z>.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){gl_FragColor=vec4(texture2D(map,u).rgb,1.);return;}
+        gl_FragColor=vec4(srgb(film(vec3(.97,.95,.9)*(sunCol*power*max(dot(nor,sunDir),0.)+mix(mix(hor,amb,.4),vec3(1.),.45)*.8*mix(1.,.3,night)))),1.);}` }));
+    m.position.set(x, foot, z); m.frustumCulled = false; scene.add(m);
+    return { m, w: w + rim * 2, iw: w, h, foot, x, z, top: h + rim + foot, rise: 1 };
+  };
+  const cats = CATS.map((cat, ci) => {
+    const z0 = -20 - ci * LEN;
+    const slabs = cat.items.map((item, k) => { const win = k === cat.items.length - 1, z = z0 - k * 24 - (win ? 26 : 0), side = k % 2 ? 1 : -1;
+      return Object.assign(makeSlab(item, win ? 8 : 4.6, bend(z) + (win ? 0 : side * 4.2), z), { win, side }); });
+    return { slabs, win: slabs.at(-1), title: cat.items.at(-1).title };
+  });
+  const endZ = -20 - CATS.length * LEN - 130, row = CATS.map((c) => makeSlab(c.items.at(-1), 4.6, 0, endZ));
+
+  // Blossoms that cover the winner, then fly down and write its title.
+  const crowd = (() => {
+    const N = Math.round(46000 * Math.max(light, 0.5)), g = blossom();
+    const r = new Float32Array(N * 4); for (let i = 0; i < r.length; i++) r[i] = Math.random();
+    const home = new T.InstancedBufferAttribute(new Float32Array(N * 2), 2); home.setUsage(T.DynamicDrawUsage);
+    g.setAttribute('r', new T.InstancedBufferAttribute(r, 4)); g.setAttribute('home', home); g.instanceCount = N;
+    const u = { ...U, fly: { value: 0 }, wall: { value: new T.Vector4() }, page: { value: new T.Vector4() }, big: { value: 0.2 }, wallZ: { value: 0 } };
+    const m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: u,
+      vertexShader: `attribute vec4 r;attribute vec2 home;uniform float fly,big,wallZ;uniform vec4 wall,page;${W.NOISE}${SKY}${LAND}${WIND}${SHADE}${LIFE}${PETAL}
+      void main(){
+        // On the wall: an even sheet of flowers a little larger than the cover.
+        vec2 w=(r.xy-.5)*vec2(1.06,1.03);vec3 A=vec3(wall.x+w.x*wall.z,wall.y+w.y*wall.w,wallZ+.1+.22*r.z);
+        vec3 B=vec3(page.x+(home.x-.5)*page.z,.30+.12*r.z,page.y+(home.y-.5)*page.w);
+        // The wind takes them from one corner across.
+        float order=.62*(r.x*.55+(1.-r.y)*.45)+.10*noise(r.xy*9.),t=clamp((fly-order*.55)/.50,0.,1.),s=t*t*(3.-2.*t);
+        vec3 p=mix(A,B,s);float arc=sin(3.1416*t);
+        p.y+=arc*(1.6+2.6*r.w);p.x+=arc*(2.8*(r.z-.35)+1.5*sin(t*5.+r.w*6.));p.z+=arc*(3.4*r.w);
+        float g=gust(B.xz);p.x+=s*g*.10;
+        float air=smoothstep(0.,.12,t)*smoothstep(1.,.86,t),roll=time*3.+r.w*30.+t*9.;
+        vec3 up=normalize(mix(vec3((r.z-.5)*.7,(r.w-.5)*.7+.2,1.),vec3((r.z-.5)*.5+g*.25,1.,.55),s));
+        up=normalize(mix(up,vec3(sin(roll),cos(roll*.8),sin(roll*1.3)+.3),air*.85));
+        vec3 n;float size=big*(.8+.45*r.z)*mix(1.,.86,air);
+        vec3 q=p+bloomAt(mix(.95,.55,air),size,up,r.w*6.,n),v=normalize(q-cam);
+        float sh=mix(1.,standing(p),s);
+        col=leaf(petalCol(fract(r.z*7.)*.8),n,v,mix(.45,1.,sh),.7)*mix(.92,1.25,s)+petalCol(.5)*night*.35;
+        gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`, fragmentShader: PAINT }));
+    m.frustumCulled = false; scene.add(m);
+    // Even points inside the letters of a title.
+    const plans = new Map();
+    const plan = (title, shape) => {
+      const key = title + shape.toFixed(2);
+      if (plans.has(key)) return plans.get(key);
+      const lines = W.breakTitle(title, FONT, shape, 1, { lead: 0.92, cap: 0.74 }), t = W.letters(lines, FONT, { size: 150, lead: 0.92, cap: 0.74, pad: 4, track: 0.02 });
+      const c = t.tex.image, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, inside = [];
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 130) inside.push(x, y);
+      const n = inside.length / 2, out = new Float32Array(N * 2), step = n / N;
+      // A golden-ratio walk over the ink spreads the flowers without clumps.
+      for (let i = 0; i < N; i++) { const k = Math.floor(((i * 0.6180339887) % 1) * n) * 2; out[i * 2] = (inside[k] + Math.random()) / c.width; out[i * 2 + 1] = (inside[k + 1] + Math.random()) / c.height; }
+      const res = { out, ratio: c.width / c.height, ink: n / (c.width * c.height) }; plans.set(key, res); return res;
+    };
+    let shown = '';
+    return { m, u, set(title, shape) { const p = plan(title, shape), key = title + shape.toFixed(2); if (key !== shown) { shown = key; home.array.set(p.out); home.needsUpdate = true; } return p; }, plan };
+  })();
+
+  // Fireflies for the night field.
+  const flies = (() => { const n = 500, r = new Float32Array(n * 3).map(() => Math.random()), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(r, 3));
+    const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, px: { value: 1 } },
+      vertexShader: `uniform vec2 focus;uniform float time,px,night;varying float a;void main(){vec2 p=mod(position.xy*50.-focus,50.)-25.+focus;p+=vec2(sin(time*.5+position.z*40.),cos(time*.4+position.x*50.))*.8;
+        vec4 q=viewMatrix*vec4(p.x,.5+position.z*2.4+sin(time*.7+position.y*30.)*.3,p.y,1.);a=night*pow(.5+.5*sin(time*(1.+position.z)+position.x*60.),3.);gl_Position=projectionMatrix*q;gl_PointSize=min(.13*px/-q.z,60.);if(a<.01)gl_Position=vec4(2.);}`,
+      fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.9,.45)*(pow(max(1.-d,0.),3.)+smoothstep(.22,.1,d))*a,1.);}' }));
+    m.frustumCulled = false; scene.add(m); return m; })();
+
+  // Where the reader stands. Winners are seen from above, over their title.
+  const winView = (c) => {
+    const a = innerWidth / innerHeight, tiny = small(), s = c.win, y = 11, frac = tiny ? 0.4 : 0.5;
+    const D = Math.max(s.h / (2 * frac * TAN), s.w / 2 / (tiny ? 0.8 : 0.5) / (TAN * a)), topAt = tiny ? 0.8 : 0.82;
+    const sy = topAt - (s.top - y) / (D * TAN), at = (ndc) => y / ((sy - ndc) * TAN);
+    // The strip of ground on which the letters lie, from under the cover down.
+    const head = Math.min(D - 1.2, at(tiny ? -0.12 : -0.27)), feet = at(tiny ? -0.42 : -0.9);
+    return { D, sy, y, head, feet, squash: (2 * y) / (head + feet), wide: 2 * feet * TAN * a * (tiny ? 0.86 : 0.8) };
+  };
+  const pose = (stop) => {
+    const a = innerWidth / innerHeight, tiny = small(), base = { fov: FOV, yaw: 0, pitch: 0, sx: 0, ...FIELDS[stop.ci] };
+    if (stop.type === 'open') { const v = openView(); return { ...base, x: bend(20), y: v.y, z: 20 + v.D, sy: v.sy, az: -24 }; }
+    if (stop.type === 'end') {
+      let w = 0; const gap = 1; row.forEach((s) => (w += s.w + gap)); w -= gap; let x = bend(endZ) - w / 2; row.forEach((s) => { s.m.position.x = s.x = x + s.w / 2; x += s.w + gap; });
+      return { ...base, x: bend(endZ), y: 1.6, z: endZ + w / 2 / 0.84 / (TAN * a), sy: tiny ? 0 : -0.42, az: 18 };
+    }
+    const c = cats[stop.ci], s = c.slabs[stop.k];
+    if (stop.type === 'win') { const v = winView(c); return { ...base, x: s.x, y: v.y, z: s.z + v.D, sy: v.sy, az: -40 }; }
+    const D = Math.max(s.h / (2 * (tiny ? 0.5 : 0.68) * TAN), s.w / 2 / (tiny ? 0.84 : 0.48) / (TAN * a)), half = D * TAN * a, ax = tiny ? 0 : s.side * 0.46;
+    return { ...base, x: s.x - ax * half, y: EYE, z: s.z + D, sy: (tiny ? 0.24 : 0.04) - (s.foot + s.h / 2 - EYE) / (D * TAN), az: -52 };
+  };
+  const openView = () => { const a = innerWidth / innerHeight, tiny = small(); const y = 11, sy = tiny ? 0.35 : 0.5, at = (n) => y / ((sy - n) * TAN), feet = at(tiny ? -0.35 : -0.62), head = at(tiny ? 0.05 : -0.02); return { D: 34, y, sy, head, feet, squash: (2 * y) / (head + feet), wide: 2 * feet * TAN * a * 0.86 }; };
+
+  const road = KIT.track(list, { rest: { open: 0.4, nominee: 0.35, win: 1.1, end: 0.6 }, turn: 1.1 });
+  const mark = KIT.header(road);
+  const say = KIT.captions(list, (s) =>
+    s.type === 'open' ? `<h1 class="sr">Fezcode Awards 2027</h1><p>Everything I watched, played and heard this year, and the five that won.</p>`
+    : s.type === 'nominee' ? `<h2>${KIT.esc(s.item.title)}</h2><p>${KIT.esc(s.item.by)}</p>`
+    : s.type === 'win' ? `<div class="l"><p>${s.cat.name} of the year</p><h2>${KIT.esc(s.item.title)}</h2><b>${KIT.esc(s.item.by)}</b><p>${s.item.dates}</p></div><div class="r"><p>${KIT.esc(s.item.note)}</p>${KIT.log(s.item)}</div>`
+    : `<h2>The winners of 2027</h2><ul>${CATS.map((c) => `<li><b>${KIT.esc(c.items.at(-1).title)}</b>${c.name}</li>`).join('')}</ul>`);
+  const nominees = list.filter((s) => s.type === 'nominee');
+  document.querySelectorAll('.cap.is-nominee').forEach((el, i) => el.classList.toggle('is-r', nominees[i].k % 2 === 0));
+  const dir = (az, el) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return new T.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); };
+
+  scene.traverse((m) => { const map = m.material?.uniforms?.map?.value; if (map) renderer.initTexture(map); });
+  cats.forEach((c) => { const v = winView(c); crowd.plan(c.title, v.wide / (v.head - v.feet) / v.squash); });
+  S.start();
+
+  function frame(dt, time) {
+    const { i, t, held } = road.step(dt), stop = list[i], next = list[Math.min(i + 1, list.length - 1)];
+    mark(stop, i);
+    const A = pose(stop), B = pose(next), reveal = next.type === 'win' && i !== list.length - 1;
+    let p;
+    if (reveal) {
+      // First up close at eye level, then up and back to read the flowers.
+      const s = cats[next.ci].win, a = innerWidth / innerHeight, D = Math.max(s.h / (2 * 0.62 * TAN), s.w / 2 / 0.8 / (TAN * a));
+      const M = { ...B, y: 1.7, z: s.z + D * 1.25, sy: 0.12 - (s.foot + s.h / 2 - 1.7) / (D * 1.25 * TAN) };
+      const g1 = ease(t / 0.42), g2 = ease((t - 0.44) / 0.5);
+      p = W.blend(W.blend(A, M, g1), B, g2);
+    } else { p = W.blend(A, B, ease(t)); if (stop.type === 'win' || stop.type === 'open') p.y += Math.sin(Math.PI * ease(t)) * (stop.type === 'win' ? 7 : 1); }
+    p.x += S.mouse.x * 0.35; p.y += -S.mouse.y * 0.12 + Math.sin(time * 0.5) * 0.015;
+    S.place(p);
+    for (const k of ['zen', 'hor', 'amb', 'low', 'tip', 'petal', 'petal2', 'heart']) U[k].value.copy(p[k]);
+    U.sunCol.value.copy(p.sun); for (const k of ['power', 'night', 'cloud']) U[k].value = p[k];
+    U.sunDir.value.copy(dir(p.az, p.el)); U.time.value = time; U.cam.value.set(p.x, p.y, p.z);
+    U.unproject.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
+    // The finest grass sits where the reader is looking: nearer when low.
+    const ahead = 9 + clamp((p.y - 2) / 5) * 5; U.focus.value.set(p.x, p.z - ahead);
+
+    const at = stop.type === 'open' ? -1 : stop.type === 'end' ? CATS.length : stop.ci;
+    const ci = reveal ? next.ci : at, c = cats[ci], flown = reveal ? clamp((t - 0.3) / 0.62) : stop.type === 'win' ? 1 : 0;
+    if (c) {
+      const v = winView(c), s = c.win, depth = v.head - v.feet, plan = crowd.set(c.title, v.wide / depth / v.squash);
+      const wide = Math.min(v.wide, plan.ratio * depth * v.squash), deep = wide / plan.ratio / v.squash;
+      const z = s.z + v.D - (v.head + v.feet) / 2;
+      crowd.u.page.value.set(s.x, z, wide, deep); crowd.u.wall.value.set(s.x, s.top / 2, s.w, s.top); crowd.u.wallZ.value = s.z; crowd.u.fly.value = flown * 1.0;
+      crowd.u.big.value = mix(0.16, clamp(Math.sqrt(wide * deep * plan.ink / 46000) * 1.22, 0.07, 0.2), ease(flown));
+      crowd.m.visible = true;
+      U.mown.value.set(s.x, z, (wide / 2 + 1) * 1, (deep / 2 + 0.6) * 1);
+      U.wave.value.set(s.x, s.z, reveal ? ease((t - 0.42) / 0.58) * 60 : stop.type === 'win' ? 60 : 0, 0);
+      document.documentElement.style.setProperty('--w', `${(s.w / 2 / (v.D * TAN * camera.aspect)) * 50}vw`);
+    } else if (at < 0) {
+      const v = openView(), depth = v.head - v.feet, plan = crowd.set('2027', v.wide / depth / v.squash), wide = Math.min(v.wide, plan.ratio * depth * v.squash), z = 20 + v.D - (v.head + v.feet) / 2;
+      crowd.u.page.value.set(bend(20), z, wide, wide / plan.ratio / v.squash); crowd.u.wall.value.set(bend(20), 9, 20, 6); crowd.u.wallZ.value = 6; crowd.u.fly.value = 1; crowd.u.big.value = 0.17; crowd.m.visible = true;
+      U.mown.value.set(bend(20), z, wide / 2 + 1, depth / 2 + 0.6); U.wave.value.set(0, 9999, 0, 0);
+    } else { crowd.m.visible = false; U.mown.value.set(0, 9999, 1, 1); U.wave.value.set(bend(endZ), endZ, 60, 0); }
+
+    cats.forEach((q, k) => { const seen = k === Math.max(at, 0) || (k === at + 1 && stop.type === 'win' && t > 0.35); q.slabs.forEach((s) => { s.rise = seen && !(s.win && k !== at) ? 1 : 0; s.m.visible = !!s.rise; }); });
+    const last = stop.type === 'end' || (next.type === 'end' && t > 0.35); row.forEach((s) => { s.rise = last ? 1 : 0; s.m.visible = last; });
+    const near = [...cats.flatMap((q) => q.slabs), ...row].filter((s) => s.rise && s.z < p.z + 14).sort((q, r) => Math.abs(q.z - p.z + 10) - Math.abs(r.z - p.z + 10));
+    for (let k = 0; k < 6; k++) { const s = near[k]; if (s) U.slabs.value[k].set(s.x, s.top, s.z, s.w / 2); else U.slabs.value[k].set(0, -5, 9999, 0); }
+    flies.visible = p.night > 0.05; flies.material.uniforms.px.value = renderer.domElement.height / (2 * TAN);
+    renderer.render(scene, camera);
+    say(i, t, held);
+  }
+}).catch((e) => { console.error(e.stack || e); });
+</script>
+</html>

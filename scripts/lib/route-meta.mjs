@@ -182,6 +182,7 @@ function awardsMeta(routeMap) {
     logs[category.log] = piml.parse(readFileSync(log, 'utf8')).logs || [];
   }
   for (const award of resolveAwards({ awards }, logs)) {
+    if (award.locked) continue;
     const { title, description, image } = yearSeo(award);
     routeMap.set(`/awards/${award.year}`, {
       title: `${title} | Fezcodex`,

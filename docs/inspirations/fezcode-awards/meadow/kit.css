@@ -1,0 +1,26 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#111;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+a{color:inherit}
+.top{position:fixed;z-index:5;inset:0 0 auto;display:flex;gap:28px;align-items:center;padding:18px 3vw;font-size:clamp(16px,.5vw + 9px,30px);font-weight:600;color:var(--top,#fff)}
+.top>a:first-child{margin-right:auto}
+.top a{text-decoration:none}
+.top nav{display:flex;gap:20px}
+.top nav a{padding:4px 0;border-bottom:2px solid transparent}
+.top nav a[aria-current=true]{border-color:currentColor}
+.cap{position:fixed;z-index:3;opacity:0;pointer-events:none}
+.cap.on{pointer-events:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+@media(max-width:760px){.top{padding:14px 18px;font-size:14px;gap:14px}.top nav{gap:12px}.top a span{display:none}}
+
+.rail{position:fixed;z-index:6;right:3vw;bottom:1.4vh;display:flex;align-items:center;gap:.6em;font-size:clamp(16px,.5vw + 9px,30px);font-weight:600;color:var(--rail,#fff)}
+.rail div{display:flex}.rail i{position:relative;width:.5em;height:2em;cursor:pointer}
+.rail i::before{content:'';position:absolute;top:50%;left:50%;width:.12em;height:.6em;background:currentColor;opacity:.5;transform:translate(-50%,-50%);transition:height .2s}
+.rail i.is-row{display:none}.rail i.is-win{margin-right:.5em}.rail i.is-win::before{height:1.05em}.rail i[data-at=past]::before{opacity:1}.rail i:hover::before{height:1.3em}
+.rail i[data-at=here]::before{width:.22em;height:1.8em;opacity:1}
+.rail button{width:2.2em;height:2.2em;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.rail button:hover{background:#8885}
+@media(max-width:760px){.rail{left:18px;right:10px;bottom:6px;font-size:15px}.rail div{flex:1}.rail i{flex:1}.rail p{white-space:nowrap}}
+.rail{transition:opacity .25s}.revealing .rail{opacity:0;pointer-events:none}
+@media(max-width:760px){.rail div{min-width:0}.rail i{width:auto;min-width:0}.rail i.is-win{margin-right:2px}.rail button{flex:none}}

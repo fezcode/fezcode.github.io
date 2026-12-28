@@ -146,6 +146,30 @@
   transform: translateX(-330px);
 }
 
+/* 2027: the number is still half under the sand, and there is no way in. */
+.aw-band.is-dunes {
+  background: #b5452a;
+  color: #fff;
+}
+.is-locked img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left;
+}
+.is-locked .aw-band-names {
+  text-shadow:
+    0 0 0.3em #5a1210,
+    0 0 0.8em #5a1210;
+}
+.is-locked svg {
+  display: inline;
+  margin-right: 0.15em;
+  vertical-align: -0.12em;
+}
+
 .aw-plain {
   display: grid;
   gap: 24px;
