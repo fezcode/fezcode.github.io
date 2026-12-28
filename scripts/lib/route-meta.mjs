@@ -2,6 +2,12 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import piml from 'piml';
 import { storyEntries } from '../../pages/discoverRoutes.js';
+import { resolveAwards } from '../../src/pages/awards/awardsData.js';
+import {
+  AWARDS_DESCRIPTION,
+  AWARDS_IMAGE,
+  yearSeo,
+} from '../../src/pages/awards/yearSeo.js';
 
 export const PUBLIC = 'public';
 export const DIST = 'dist/client';
@@ -154,6 +160,34 @@ function wordupMeta(routeMap) {
       image:
         word.ogImage || word.image || `/images/og/wordup/${word.slug}.webp`,
       type: 'article',
+    });
+  }
+}
+
+// Same words as the pages' own <Seo> tags: see src/pages/awards/yearSeo.js.
+function awardsMeta(routeMap) {
+  routeMap.set('/awards', {
+    title: 'Fezcode Awards | Fezcodex',
+    description: AWARDS_DESCRIPTION,
+    image: AWARDS_IMAGE,
+    type: 'website',
+  });
+  const file = join(PUBLIC, 'awards', 'awards.piml');
+  if (!existsSync(file)) return;
+  const logs = {};
+  const { awards = [] } = piml.parse(readFileSync(file, 'utf8'));
+  for (const category of awards.flatMap((award) => award.categories || [])) {
+    const log = join(PUBLIC, 'logs', category.log, `${category.log}.piml`);
+    if (logs[category.log] || !existsSync(log)) continue;
+    logs[category.log] = piml.parse(readFileSync(log, 'utf8')).logs || [];
+  }
+  for (const award of resolveAwards({ awards }, logs)) {
+    const { title, description, image } = yearSeo(award);
+    routeMap.set(`/awards/${award.year}`, {
+      title: `${title} | Fezcodex`,
+      description,
+      image,
+      type: 'website',
     });
   }
 }
@@ -429,6 +463,7 @@ export function buildRouteMetaMap() {
   logsMeta(map);
   projectsMeta(map);
   wordupMeta(map);
+  awardsMeta(map);
   return map;
 }
 

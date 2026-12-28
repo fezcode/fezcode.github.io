@@ -1,0 +1,209 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&family=Imbue:opsz,wght@10..100,300..700&family=Sofia+Sans+Extra+Condensed:wght@900&display=swap');
+
+.aw-hub {
+  background: #fff;
+  color: #000;
+  font:
+    500 18px/1.4 Archivo,
+    'Helvetica Neue',
+    sans-serif;
+  color-scheme: light;
+}
+
+/* The years share the screen; with more than two the page scrolls. */
+.aw-home {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.aw-home > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 34px;
+  align-items: baseline;
+  padding: 18px 4vw;
+}
+.aw-home h1 {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+.aw-home header p {
+  flex: 1 1 320px;
+}
+.aw .aw-home > ul {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.aw-home li {
+  display: flex;
+  flex: 1 0 auto;
+}
+.aw .aw-band {
+  --tall: clamp(270px, 44vh, 560px);
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: var(--tall);
+  overflow: hidden;
+  text-decoration: none;
+}
+.aw .aw-band:focus-visible {
+  z-index: 1;
+  outline: 5px solid #1746d1;
+  outline-offset: -5px;
+}
+.aw-band-year {
+  position: absolute;
+  bottom: 0.08em;
+  left: 4vw;
+  font-size: calc(var(--tall) * 0.9);
+  font-weight: 800;
+  line-height: 0.8;
+}
+.aw-band-names {
+  position: absolute;
+  z-index: 1;
+  right: 4vw;
+  bottom: 26px;
+  max-width: 40vw;
+  font-size: clamp(18px, 1.7vw, 25px);
+  line-height: 1.25;
+  text-align: right;
+}
+
+/* 2025: the number stands in black water between concrete piers. */
+.aw .is-hall {
+  background:
+    linear-gradient(#0000 66%, #020304 66%),
+    radial-gradient(ellipse 46% 80% at 24% 62%, #7f93a24d, #0000),
+    repeating-linear-gradient(
+      90deg,
+      #020304 0 7vw,
+      #15191c 7vw 9.5vw,
+      #0a0c0e 9.5vw 14vw
+    );
+  color: #eef0ec;
+}
+.is-hall :is(.aw-band-year, .aw-band-water) {
+  position: absolute;
+  top: calc(66% - 0.71em);
+  bottom: auto;
+  height: 0.71em;
+  font:
+    900 calc(var(--tall) * 0.76) / 0.71 'Sofia Sans Extra Condensed',
+    'Arial Narrow',
+    sans-serif;
+  opacity: 0.86;
+  transition: opacity 0.5s;
+}
+.aw-band-water {
+  left: 4vw;
+  transform: translateY(100%) scaleY(-1);
+  -webkit-mask-image: linear-gradient(#0000 38%, #000000a6);
+  mask-image: linear-gradient(#0000 38%, #000000a6);
+  filter: blur(2px);
+}
+.aw .is-hall:is(:hover, :focus-visible) :is(.aw-band-year, .aw-band-water) {
+  opacity: 1;
+}
+
+/* 2026: a painted wall under the sky, in window light. */
+.aw .is-sunlit-walls {
+  background: linear-gradient(#2f7fd0, #8cc6ea 40%);
+  color: #fff3e2;
+}
+.aw-band-wall {
+  position: absolute;
+  inset: 0;
+  background: #e23e79;
+  clip-path: polygon(0 24%, 100% 6%, 100% 100%, 0 100%);
+}
+.is-sunlit-walls .aw-band-year {
+  bottom: 0.09em;
+  font:
+    400 calc(var(--tall) * 0.98) / 0.72 Imbue,
+    'Bodoni 72',
+    Didot,
+    serif;
+  letter-spacing: -0.05em;
+}
+.aw-light {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  fill: #aca2cf;
+  filter: blur(3px);
+  mix-blend-mode: multiply;
+}
+.aw-light-panes {
+  transform: translateX(-230px);
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.is-sunlit-walls:is(:hover, :focus-visible) .aw-light-panes {
+  transform: translateX(-330px);
+}
+
+.aw-plain {
+  display: grid;
+  gap: 24px;
+  max-width: 900px;
+  padding: 24px 4vw 80px;
+}
+.aw-plain h1 {
+  font-size: 90px;
+  font-weight: 850;
+  line-height: 1;
+}
+.aw-plain section {
+  display: grid;
+  grid-template-columns: minmax(90px, 220px) 1fr;
+  gap: 24px;
+}
+.aw-plain h2 {
+  font-size: 34px;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+@media (max-width: 820px) {
+  .aw-home > header {
+    padding: 14px 18px;
+  }
+  .aw-home header p {
+    flex-basis: 100%;
+    order: 3;
+  }
+  .aw-home header a {
+    margin-left: auto;
+  }
+  .aw .aw-band {
+    --tall: clamp(270px, 40vh, 64vw + 60px);
+  }
+  .aw-band-year,
+  .aw-band-water {
+    left: 18px;
+  }
+  .aw-band-names {
+    right: 18px;
+    bottom: 14px;
+    left: 18px;
+    max-width: none;
+    text-align: left;
+  }
+  .is-hall :is(.aw-band-year, .aw-band-water) {
+    font-size: min(calc(var(--tall) * 0.76), 52vw);
+  }
+  .is-sunlit-walls .aw-band-year {
+    bottom: 58px;
+    font-size: min(calc(var(--tall) * 0.86), 58vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw-band *,
+  .aw-light * {
+    transition: none !important;
+  }
+}

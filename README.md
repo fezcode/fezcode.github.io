@@ -39,6 +39,7 @@ Fezcodex is one person's website, built as a place to keep everything: essays, r
 | [Glossary](https://fezcode.com/vocab) | Short explanations of technical and philosophical terms | 99 terms |
 | [Demystify](https://fezcode.com/demystify) | Music genres and films taken apart | 74 entries |
 | [Wordup](https://fezcode.com/wordup) | Invented Turkish and English words | 8 words |
+| [Awards](https://fezcode.com/awards) | The best things watched, played and heard each year | 2 years |
 
 A few things that tie it together:
 

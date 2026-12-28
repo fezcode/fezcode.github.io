@@ -239,6 +239,15 @@ function wordupRoutes() {
     .map((word) => `/wordup/${word.slug}`);
 }
 
+function awardsRoutes() {
+  const file = join(PUBLIC, 'awards', 'awards.piml');
+  if (!existsSync(file)) return [];
+  const { awards = [] } = piml.parse(readFileSync(file, 'utf8'));
+  return awards
+    .filter((award) => award.year)
+    .map((award) => `/awards/${award.year}`);
+}
+
 // Tag pages come from the generated index. Only tags shared by a few items are
 // prerendered: one-off tags would add hundreds of near-empty pages to every
 // build for no reader. The rest still work, rendered in the browser.
@@ -264,6 +273,7 @@ export function discoverAllRoutes() {
   for (const r of demystifyRoutes()) all.add(r);
   for (const r of vocabRoutes()) all.add(r);
   for (const r of wordupRoutes()) all.add(r);
+  for (const r of awardsRoutes()) all.add(r);
   for (const r of tagRoutes()) all.add(r);
   return Array.from(all);
 }

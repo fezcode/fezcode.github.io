@@ -112,6 +112,7 @@ export const staticRoutes = [
   '/apps/whiteboard',
   '/apps/word-counter',
   '/apps/word-ladder',
+  '/awards',
   '/blog',
   '/brufez',
   '/brufez/panels',

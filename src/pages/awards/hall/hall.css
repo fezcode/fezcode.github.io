@@ -1,0 +1,291 @@
+@import url('https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@400;600;900&family=Sofia+Sans+Condensed:wght@400;600&display=swap');
+
+.aw-hall {
+  --tall: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  background: #020304;
+  color: #eef0ec;
+  font:
+    400 19px/1.4 'Sofia Sans Condensed',
+    'Arial Narrow',
+    sans-serif;
+  color-scheme: dark;
+  scrollbar-width: none;
+}
+.aw-hall-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+.aw-hall-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.6s;
+}
+.aw-hall[data-ready] canvas {
+  opacity: 1;
+}
+.aw-hall .aw-top {
+  font: 600 24px/1 var(--tall);
+  transition: opacity 0.8s;
+}
+.aw-hall.is-drifting .aw-top {
+  opacity: 0.25;
+}
+.aw-hall-intro {
+  position: absolute;
+  bottom: 30px;
+  left: 4vw;
+  max-width: 380px;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.aw-hall .aw-hall-drift {
+  position: absolute;
+  right: 4vw;
+  bottom: 24px;
+  padding: 10px 0;
+  border-bottom: 3px solid;
+  font: 600 22px/1 var(--tall);
+}
+
+/* The winner: its name stands in the water, the rest sits below it. */
+.aw-hall-card {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.aw-hall-card :is(a, button) {
+  pointer-events: auto;
+}
+.aw-hall-card::before {
+  position: absolute;
+  inset: 62% 0 0 34vw;
+  background: #020304;
+  content: '';
+  opacity: 0.86;
+  mask:
+    linear-gradient(#0000, #000 24%) intersect,
+    linear-gradient(90deg, #0000, #000 24%);
+}
+.aw-hall-cat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: 600 38px/1 var(--tall);
+}
+.aw-hall-card h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.aw-hall-cols {
+  position: absolute;
+  top: 67%;
+  right: 4vw;
+  left: 47.5vw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr);
+  gap: 34px;
+}
+.aw .aw-hall-by {
+  margin-bottom: 6px;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.aw .aw-hall-note {
+  margin-bottom: 10px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.aw .aw-hall-also ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 64px));
+  gap: 9px;
+  margin-top: 9px;
+}
+.aw-hall-cols.is-many {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.75fr);
+}
+.aw .is-many .aw-hall-also ul {
+  grid-template-columns: repeat(6, minmax(0, 64px));
+}
+.aw-hall-also button {
+  display: block;
+  width: 100%;
+}
+.aw-hall-also img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+.aw-hall-also.is-music img {
+  aspect-ratio: 1;
+}
+.aw-hall-also button:hover img {
+  opacity: 1;
+}
+
+.aw-hall-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+.aw-hall-tag > * {
+  display: block;
+  width: max-content;
+  max-width: min(30vw, 420px);
+}
+.aw-hall-tag b {
+  font: 900 clamp(40px, 4.6vw, 76px) / 0.88 var(--tall);
+  text-wrap: balance;
+}
+.aw-hall-tag span {
+  margin-top: 9px;
+  font-size: 21px;
+}
+.aw-hall-tag.is-right {
+  text-align: right;
+}
+.aw-hall-tag.is-right > * {
+  translate: -100% 0;
+}
+
+.aw-hall-end {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 110px 4vw 90px;
+  background: linear-gradient(#0000, #020304d9 45%);
+  text-align: center;
+  visibility: hidden;
+}
+.aw-hall-end h2 {
+  margin-bottom: 20px;
+  font: 900 clamp(44px, 6vw, 96px) / 0.9 var(--tall);
+}
+.aw .aw-hall-end ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  max-width: 1080px;
+  margin: 0 auto 20px;
+}
+.aw .aw-hall-end button {
+  font: 600 27px/1.05 var(--tall);
+  text-align: center;
+}
+.aw-hall-end li span {
+  display: block;
+  font:
+    400 18px/1.4 'Sofia Sans Condensed',
+    sans-serif;
+}
+.aw-hall-end a {
+  font-size: 21px;
+}
+
+@media (max-width: 820px) {
+  .aw-hall .aw-top {
+    font-size: 22px;
+  }
+  .aw-hall-intro {
+    right: 18px;
+    bottom: 74px;
+    left: 18px;
+  }
+  .aw-hall .aw-hall-drift {
+    right: 18px;
+    bottom: 12px;
+  }
+  .aw .aw-hall-card {
+    top: 49%;
+    padding: 0 18px;
+  }
+  .aw-hall-card::before {
+    inset: -4vh 0 0;
+    background: linear-gradient(#0000, #020304c4 16%, #020304ee);
+    mask: none;
+  }
+  .aw-hall-card > * {
+    position: relative;
+  }
+  .aw-hall-cat {
+    position: relative;
+    font-size: 27px;
+  }
+  .aw .aw-hall-card h2 {
+    position: relative;
+    width: auto;
+    height: auto;
+    margin: 2px 0 8px;
+    clip-path: none;
+    font: 900 clamp(48px, 16vw, 80px) / 0.84 var(--tall);
+  }
+  .aw .aw-hall-card h2.is-long {
+    font-size: min(11.5vw, 54px);
+  }
+  .aw .aw-hall-also ul {
+    grid-template-columns: repeat(6, 42px);
+    margin-top: 2px;
+  }
+  .aw .aw-hall-cols {
+    top: auto;
+    right: auto;
+    left: auto;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .aw .aw-hall-by {
+    margin: 0;
+    font-size: 20px;
+  }
+  .aw .aw-hall-note {
+    margin-bottom: 2px;
+    font-size: 18px;
+  }
+  .aw-hall-also p {
+    display: none;
+  }
+  .aw-hall .aw-hall-tag > * {
+    max-width: 88vw;
+    text-align: center;
+    translate: -50% 0;
+  }
+  .aw-hall-tag b {
+    font-size: 46px;
+  }
+  .aw-hall-end {
+    padding-bottom: 70px;
+  }
+  .aw .aw-hall-end ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+@media (max-height: 760px) and (min-width: 821px) {
+  .aw-hall-cols {
+    gap: 24px;
+    font-size: 17px;
+  }
+  .aw .aw-hall-note {
+    font-size: 18px;
+  }
+}
+/* Short phones have no room for the row of covers; the hall itself has them. */
+@media (max-width: 820px) and (max-height: 740px) {
+  .aw-hall-also {
+    display: none;
+  }
+}

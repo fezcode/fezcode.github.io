@@ -1,0 +1,324 @@
+@import url('https://fonts.googleapis.com/css2?family=Imbue:opsz,wght@10..100,300..700&family=Host+Grotesk:wght@400;500;600&display=swap');
+
+.aw-walls {
+  --display: Imbue, 'Bodoni 72', 'Didot', serif;
+  background: #0d1440;
+  color: #fff3e2;
+  font:
+    400 18px/1.42 'Host Grotesk',
+    sans-serif;
+  scrollbar-width: none;
+  /* The walls grow as covers load; the scene keeps the place itself. */
+  overflow-anchor: none;
+}
+.aw-walls :is(h1, h2, .aw-wall-word, .aw-top) {
+  font-family: var(--display);
+  font-optical-sizing: auto;
+}
+.aw-walls .aw-top {
+  font-size: 25px;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+.aw-walls .aw-top.is-ink {
+  color: #1d1230;
+}
+/* Everything on the walls is multiplied by the sun and its shadows. */
+.aw-walls-sun {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.aw-walls-open {
+  position: relative;
+  height: 135vh;
+  overflow: hidden;
+  background: linear-gradient(#2f7fd0, #8cc6ea 34vh);
+}
+.aw-walls-open i {
+  position: absolute;
+  inset: 0;
+}
+.aw-walls-open .is-side {
+  background: #f4b421;
+  clip-path: polygon(66% 17vh, 100% 8vh, 100% 100%, 66% 100%);
+}
+.aw-walls-open .is-front {
+  background: #e23e79;
+  clip-path: polygon(0 26vh, 70% 14vh, 70% 100%, 0 100%);
+}
+.aw-walls-open .is-edge {
+  background: #c22c63;
+  clip-path: polygon(70% 14vh, 72.5% 17.5vh, 72.5% 100%, 70% 100%);
+}
+.aw-walls-open h1 {
+  position: absolute;
+  top: 31vh;
+  left: 4vw;
+  font-size: min(35vw, 66vh);
+  line-height: 0.72;
+  letter-spacing: -0.05em;
+}
+.aw-walls-name {
+  position: absolute;
+  top: calc(34vh + min(27vw, 51vh));
+  left: 4.4vw;
+  font: 500 clamp(34px, 4.2vw, 66px) / 1 var(--display);
+}
+.aw-walls-intro {
+  position: absolute;
+  top: 48vh;
+  left: 74.5vw;
+  width: 21vw;
+  color: #1d1230;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.aw-wall {
+  position: relative;
+  height: 330vh;
+  color: var(--ink);
+}
+.aw-wall-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--wall);
+}
+.aw-plaster {
+  position: absolute;
+  inset: 0;
+  background-image: var(--plaster);
+  background-size: 512px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+.aw-wall-word {
+  position: absolute;
+  top: 7vh;
+  left: 3vw;
+  font-size: min(34vw, 74vh);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  will-change: transform;
+}
+.aw-print {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.aw-print img {
+  width: 100%;
+  height: 100%;
+  border: clamp(3px, 0.45vw, 7px) solid #fffaf0;
+  box-shadow: var(--sun-x) var(--sun-y) 0 0
+    color-mix(in srgb, var(--wall), #120a2c 42%);
+  object-fit: cover;
+}
+.aw-print figcaption {
+  position: absolute;
+  top: calc(100% + 13px);
+  left: 0;
+  width: max-content;
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.aw-wall-text {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 44vw;
+  padding: 9vh 0 4vh;
+  opacity: 0;
+}
+[data-side='left'] .aw-wall-text {
+  left: 52vw;
+}
+.aw-wall-text > p:first-child {
+  font-size: 21px;
+  font-weight: 500;
+}
+.aw .aw-wall-text h2 {
+  margin: 0.08em 0 0.2em;
+  font-size: var(--size);
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.aw-wall-by {
+  font-size: 20px;
+  font-weight: 600;
+}
+.aw .aw-wall-note {
+  max-width: 32ch;
+  margin-top: 14px;
+  font-size: 21px;
+  line-height: 1.36;
+}
+.aw .aw-wall-log {
+  margin-top: 12px;
+}
+
+.aw-wall-also {
+  max-width: 41vw;
+  margin-top: 3.4vh;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.aw-wall-also p {
+  font-weight: 600;
+}
+.aw-wall-also li {
+  display: inline;
+}
+.aw-wall-also li:not(:last-child)::after {
+  content: ', ';
+}
+.aw .aw-wall-also button {
+  display: inline;
+  font: inherit;
+  text-align: left;
+}
+.aw .aw-wall-also button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.aw-walls-night {
+  position: relative;
+  min-height: 100vh;
+  padding: 16vh 4vw 8vh;
+  background: linear-gradient(#0d1440, #1b2566);
+}
+.aw .aw-walls-night h2 {
+  margin-bottom: 5vh;
+  font-size: clamp(50px, 8vw, 140px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+.aw .aw-walls-night ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 3vw;
+  align-items: end;
+  margin-bottom: 6vh;
+}
+.aw-walls-night button {
+  display: block;
+  width: 100%;
+}
+.aw-walls-night img {
+  width: 100%;
+  margin-bottom: 12px;
+  border: 5px solid #fffaf0;
+}
+.aw-walls-night b {
+  display: block;
+  font: 500 clamp(24px, 2.3vw, 38px) / 1 var(--display);
+}
+
+@media (max-width: 820px) {
+  .aw .aw-wall-text {
+    top: 49%;
+    right: 18px;
+    bottom: auto;
+    left: 18px;
+    justify-content: flex-start;
+    width: auto;
+    padding: 0;
+  }
+  .aw .aw-wall-text h2 {
+    margin: 0.02em 0 0.14em;
+    font-size: min(var(--size), 17vw);
+  }
+  .aw-wall-text > p {
+    font-size: 15px;
+  }
+  .aw .aw-wall-note {
+    margin-top: 6px;
+    font-size: 17px;
+  }
+  .aw .aw-wall-log {
+    margin-top: 4px;
+  }
+  .aw .aw-wall-also {
+    max-width: none;
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .aw-print figcaption {
+    top: calc(100% + 7px);
+    font-size: 13px;
+  }
+  .aw-walls-open h1 {
+    left: 18px;
+    font-size: 47vw;
+  }
+  .aw-walls-name {
+    top: calc(31vh + 40vw);
+    left: 18px;
+  }
+  .aw-walls-intro {
+    top: auto;
+    bottom: 42vh;
+    left: 18px;
+    width: 66vw;
+    color: inherit;
+  }
+  .aw-walls-open .is-side {
+    clip-path: polygon(84% 14vh, 100% 11vh, 100% 100%, 84% 100%);
+  }
+  .aw-walls-open .is-front {
+    clip-path: polygon(0 26vh, 86% 14vh, 86% 100%, 0 100%);
+  }
+  .aw-walls-open .is-edge {
+    clip-path: polygon(86% 14vh, 90% 17vh, 90% 100%, 86% 100%);
+  }
+  .aw-wall-word {
+    top: 15vh;
+    font-size: 46vw;
+  }
+  .aw .aw-walls-night ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+}
+@media (max-height: 760px) and (min-width: 821px) {
+  .aw .aw-wall-text {
+    padding: 13vh 0 3vh;
+    font-size: 16px;
+  }
+  .aw .aw-wall-text h2 {
+    margin: 0.04em 0 0.12em;
+    font-size: calc(var(--size) * 0.84);
+  }
+  .aw .aw-wall-note {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+  .aw .aw-wall-log {
+    margin-top: 6px;
+  }
+  .aw-wall-also {
+    margin-top: 2vh;
+    font-size: 15px;
+    line-height: 1.42;
+  }
+}

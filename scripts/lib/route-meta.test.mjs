@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import piml from 'piml';
@@ -66,6 +66,26 @@ describe('Wordup share metadata', () => {
       );
     } finally {
       read.mockImplementation(originalRead);
+    }
+  });
+});
+
+describe('Awards share metadata', () => {
+  it('describes every year without naming a winner', () => {
+    const metadata = buildRouteMetaMap();
+    expect(metadata.get('/awards').title).toBe('Fezcode Awards | Fezcodex');
+    const { awards } = piml.parse(
+      readFileSync(join(PUBLIC, 'awards', 'awards.piml'), 'utf8'),
+    );
+    for (const { year, categories } of awards) {
+      const { title, description, image } = metadata.get(`/awards/${year}`);
+      expect(existsSync(join(PUBLIC, image)), image).toBe(true);
+      expect(title).toBe(`Fezcode Awards ${year} | Fezcodex`);
+      for (const { name, winner, nominees } of categories) {
+        const { title: winnerTitle } = nominees.find((n) => n.slug === winner);
+        expect(description).toContain(name.toLowerCase());
+        expect(description).not.toContain(winnerTitle);
+      }
     }
   });
 });

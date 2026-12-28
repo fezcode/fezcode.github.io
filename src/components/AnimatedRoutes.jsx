@@ -245,6 +245,8 @@ const TagsPage = lazy(() => import('../pages/tags/TagsPage'));
 const TagPage = lazy(() => import('../pages/tags/TagPage'));
 const WordupPage = lazy(() => import('../pages/wordup/WordupPage'));
 const WordupDetailPage = lazy(() => import('../pages/wordup/WordupDetailPage'));
+const AwardsPage = lazy(() => import('../pages/awards/AwardsPage'));
+const AwardsYearPage = lazy(() => import('../pages/awards/AwardsYearPage'));
 const SitemapPage = lazy(() => import('../pages/SitemapPage'));
 const WelcomePage = lazy(() => import('../pages/WelcomePage'));
 const DashboardPage = lazy(() => import('../pages/DashboardPage'));
@@ -573,6 +575,22 @@ const AnimatedRoutes = ({
           element={
             <Suspense fallback={<Loading />}>
               <WordupDetailPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/awards"
+          element={
+            <Suspense fallback={<Loading />}>
+              <AwardsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/awards/:year"
+          element={
+            <Suspense fallback={<Loading />}>
+              <AwardsYearPage />
             </Suspense>
           }
         />

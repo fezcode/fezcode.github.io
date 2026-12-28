@@ -70,6 +70,10 @@
         (label) The Vague
         (to) /the-vague
         (icon) FilePdfIcon
+      > (item)
+        (label) Awards
+        (to) /awards
+        (icon) MedalIcon
 
   > (section)
     (id) isSoftwareOpen

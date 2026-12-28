@@ -155,6 +155,8 @@ const Layout = ({
   const isColophonPage = location.pathname.startsWith('/colophon');
   const isWordupPage =
     location.pathname === '/wordup' || location.pathname.startsWith('/wordup/');
+  const isAwardsPage =
+    location.pathname === '/awards' || location.pathname.startsWith('/awards/');
   const hideLayout =
     (isAboutPage && !isOrbitAboutPage) ||
     isGraphPage ||
@@ -165,11 +167,14 @@ const Layout = ({
     isColophonPage ||
     isWordupPage ||
     isStoriesPage ||
+    isAwardsPage ||
     (isAppDetail && isAppFullscreen);
 
-  // The stories app is rendered bare, outside the theme frame, so no theme's
-  // descendant rules (fonts, scrollbars, motion switches) reach into it.
-  const mainContent = isStoriesPage ? (
+  // The stories app and the awards are rendered bare, outside the theme frame,
+  // so no theme's descendant rules (fonts, scrollbars, motion switches) reach
+  // into them.
+  const isBarePage = isStoriesPage || isAwardsPage;
+  const mainContent = isBarePage ? (
     children
   ) : (
     <div
@@ -385,8 +390,8 @@ const Layout = ({
       {!isImmersiveShowcase &&
         !isWordupPage &&
         !isGraphPage &&
-        !isStoriesPage && <Banner />}
-      {!isStoriesPage && <FalloutOverlay />}
+        !isBarePage && <Banner />}
+      {!isBarePage && <FalloutOverlay />}
       {isGarden && !hideLayout && <DigitalFlowers />}
       {isAutumn && !hideLayout && <DigitalLeaves />}
       {isRain && !hideLayout && <NaturalRain />}
@@ -402,7 +407,7 @@ const Layout = ({
       {!isImmersiveShowcase &&
         !isWordupPage &&
         !isGraphPage &&
-        !isStoriesPage && <SyntaxSprite />}
+        !isBarePage && <SyntaxSprite />}
     </>
   );
 };

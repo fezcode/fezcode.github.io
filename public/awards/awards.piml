@@ -1,0 +1,531 @@
+# Fezcode Awards. One entry per year; the pages at /awards read this file.
+#
+# To change an award, edit (winner) and the slugs under (nominees). A slug is
+# the last part of a log's address: /discovery/movie/heat-1995-movie. Title,
+# maker, date and cover come from that log. Everything else on a nominee is
+# optional and replaces what the log says: (title) (by) (released) (kind)
+# (note) (art). Something never logged works too, if it has a (title) and (art).
+# Only the winner's (note) is shown.
+#
+# (style) is hall or sunlit-walls. (log) is the folder under public/logs.
+(awards)
+  > (item)
+    (year) 2025
+    (style) hall
+    (categories)
+      > (item)
+        (name) Movie
+        (log) movie
+        (winner) heat-1995-movie
+        (nominees)
+          > (item)
+            (slug) heat-1995-movie
+            (title) Heat
+            (by) Michael Mann
+            (released) 1995
+            (note) Realistic action, complex characters, and an atmospheric portrayal of Los Angeles.
+            (art) /images/awards/heat-1995-movie.webp
+          > (item)
+            (slug) no-country-for-old-men-movie
+            (title) No Country for Old Men
+            (by) Joel and Ethan Coen
+            (released) 2007
+            (art) /images/awards/no-country-for-old-men-movie.webp
+          > (item)
+            (slug) 21-jump-street-movie
+            (title) 21 Jump Street
+            (by) Phil Lord and Christopher Miller
+            (released) 2012
+            (art) /images/awards/21-jump-street-movie.webp
+          > (item)
+            (slug) 22-jump-street-movie
+            (title) 22 Jump Street
+            (by) Phil Lord and Christopher Miller
+            (released) 2014
+            (art) /images/awards/22-jump-street-movie.webp
+          > (item)
+            (slug) caught-stealing-2025
+            (title) Caught Stealing
+            (by) Darren Aronofsky
+            (released) 2025
+            (art) /images/awards/caught-stealing-2025.webp
+          > (item)
+            (slug) tucker-and-dale-vs-evil-2010
+            (title) Tucker & Dale vs. Evil
+            (by) Eli Craig
+            (released) 2010
+            (art) /images/awards/tucker-and-dale-vs-evil-2010.webp
+      > (item)
+        (name) Game
+        (log) game
+        (winner) the-legend-of-zelda-breath-of-the-wild
+        (nominees)
+          > (item)
+            (slug) the-legend-of-zelda-breath-of-the-wild
+            (title) Breath of the Wild
+            (by) Nintendo
+            (released) 2017
+            (art) /images/awards/the-legend-of-zelda-breath-of-the-wild.webp
+          > (item)
+            (slug) bloodlines-2
+            (title) Bloodlines 2
+            (by) The Chinese Room
+            (released) 2025
+            (art) /images/awards/bloodlines-2.webp
+          > (item)
+            (slug) age-of-wonders-4
+            (title) Age of Wonders 4
+            (by) Triumph Studios
+            (released) 2023
+            (art) /images/awards/age-of-wonders-4.webp
+          > (item)
+            (slug) prey-2017
+            (title) Prey
+            (by) Arkane Studios
+            (released) 2017
+            (art) /images/awards/prey-2017.webp
+      > (item)
+        (name) Music
+        (log) music
+        (winner) kingdom-two-crowns-norse-lands-soundtrack-extended
+        (nominees)
+          > (item)
+            (slug) kingdom-two-crowns-norse-lands-soundtrack-extended
+            (title) Kingdom Two Crowns: Norse Lands
+            (by) Kalandra
+            (released) 2022
+            (kind) Soundtrack
+            (note) From the serene exploration of new lands to the intense battles against the Greed.
+          > (item)
+            (slug) maxs-choice-duty-vs-passion
+            (title) Max’s Choice: Duty vs. Passion
+            (by) Kärtsy Hatakka & Kimmo Kajasto
+            (released) 2003
+            (kind) Song
+            (art) /images/awards/maxs-choice-duty-vs-passion.webp
+          > (item)
+            (slug) dhanush-why-this-kolaveri-di
+            (title) Why This Kolaveri Di
+            (by) Dhanush
+            (released) 2011
+            (kind) Song
+          > (item)
+            (slug) de-la-soul-stakes-is-high
+            (title) Stakes Is High
+            (by) De La Soul
+            (released) 1996
+            (kind) Song
+          > (item)
+            (slug) special-ed-neva-go-back
+            (title) Neva Go Back
+            (by) Special Ed
+            (released) 1995
+            (kind) Song
+          > (item)
+            (slug) morcheeba-easier-said-than-done
+            (title) Easier Said Than Done
+            (by) Morcheeba
+            (released) 2010
+            (kind) Song
+          > (item)
+            (slug) yoo-se-yoon-dont-skip-the-interlude
+            (title) Don’t Skip the Interlude
+            (by) Yoo Se Yoon
+            (released) 2025
+            (kind) Song
+          > (item)
+            (slug) johnny-ps-caddy
+            (title) Johnny P’s Caddy
+            (by) Benny the Butcher & J. Cole
+            (released) 2022
+            (kind) Song
+          > (item)
+            (slug) kids-see-ghosts
+            (title) Kids See Ghosts
+            (by) Kanye West & Kid Cudi
+            (released) 2018
+            (kind) Album
+      > (item)
+        (name) Series
+        (log) series
+        (winner) the-bear
+        (nominees)
+          > (item)
+            (slug) the-bear
+            (title) The Bear
+            (by) Christopher Storer
+            (released) 2022
+            (note) The pacing, the character development, and the raw intensity of the kitchen are all top-notch.
+          > (item)
+            (slug) smiling-friends-tv-series
+            (title) Smiling Friends
+            (by) Zach Hadel and Michael Cusack
+            (released) 2020
+          > (item)
+            (slug) shogun-tv-series
+            (title) Shōgun
+            (by) Rachel Kondo and Justin Marks
+            (released) 2024
+          > (item)
+            (slug) freaks-and-geeks-tv-series
+            (title) Freaks and Geeks
+            (by) Paul Feig
+            (released) 1999
+          > (item)
+            (slug) firefly-tv-series
+            (title) Firefly
+            (by) Joss Whedon
+            (released) 2002
+          > (item)
+            (slug) 1670-tv-series
+            (title) 1670
+            (released) 2023
+          > (item)
+            (slug) harley-quinn-tv-series
+            (title) Harley Quinn
+            (by) Justin Halpern, Patrick Schumacker and Dean Lorey
+            (released) 2019
+          > (item)
+            (slug) midnight-mass-tv-series
+            (title) Midnight Mass
+            (by) Mike Flanagan
+            (released) 2021
+          > (item)
+            (slug) pluribus-tv-series
+            (title) Pluribus
+            (by) Vince Gilligan
+            (released) 2025
+          > (item)
+            (slug) tokyo-vice-tv-series
+            (title) Tokyo Vice
+            (by) J.T. Rogers
+            (released) 2022
+      > (item)
+        (name) Video
+        (log) video
+        (winner) solving-reddits-cylinder-problem-with-science
+        (nominees)
+          > (item)
+            (slug) solving-reddits-cylinder-problem-with-science
+            (title) Solving Reddit’s Cylinder Problem with Science
+            (by) Nate Scovill
+            (note) Three months of figuring out how to get a cylinder out of a Mini M&M’s tube.
+            (art) /images/awards/solving-reddits-cylinder-problem-with-science.webp
+          > (item)
+            (slug) mickey-never-came-back
+            (title) Mickey Never Came Back
+            (by) Ethereal Snake
+
+  > (item)
+    (year) 2026
+    (style) sunlit-walls
+    (categories)
+      > (item)
+        (name) Movie
+        (log) movie
+        (winner) die-hard
+        (nominees)
+          > (item)
+            (slug) die-hard
+            (title) Die Hard
+            (by) John McTiernan
+            (released) 1988
+            (note) The blueprint for the perfect action movie. Grounded, vulnerable, and perfectly paced.
+            (art) /images/awards/die-hard.webp
+          > (item)
+            (slug) dark-city-1998
+            (title) Dark City
+            (by) Alex Proyas
+            (released) 1998
+          > (item)
+            (slug) children-of-men-2006
+            (title) Children of Men
+            (by) Alfonso Cuarón
+            (released) 2006
+            (art) /images/awards/children-of-men-2006.webp
+          > (item)
+            (slug) batman-mask-of-the-phantasm
+            (title) Mask of the Phantasm
+            (by) Eric Radomski and Bruce Timm
+            (released) 1993
+            (art) /images/awards/batman-mask-of-the-phantasm.webp
+          > (item)
+            (slug) black-dynamite-2009
+            (title) Black Dynamite
+            (by) Scott Sanders
+            (released) 2009
+            (art) /images/awards/black-dynamite-2009.webp
+          > (item)
+            (slug) in-the-loop-2009
+            (title) In the Loop
+            (by) Armando Iannucci
+            (released) 2009
+          > (item)
+            (slug) minority-report-2002
+            (title) Minority Report
+            (by) Steven Spielberg
+            (released) 2002
+          > (item)
+            (slug) mr-and-mrs-smith-2005
+            (title) Mr. & Mrs. Smith
+            (by) Doug Liman
+            (released) 2005
+            (art) /images/awards/mr-and-mrs-smith-2005.webp
+          > (item)
+            (slug) eternal-sunshine-of-the-spotless-mind-2004
+            (title) Eternal Sunshine of the Spotless Mind
+            (by) Michel Gondry
+            (released) 2004
+            (art) /images/awards/eternal-sunshine-of-the-spotless-mind-2004.webp
+      > (item)
+        (name) Game
+        (log) game
+        (winner) avowed
+        (nominees)
+          > (item)
+            (slug) avowed
+            (title) Avowed
+            (by) Obsidian Entertainment
+            (released) 2025
+            (note) It looks alive and fights fast. The story loses momentum in the final stretch, but the journey is well worth taking.
+          > (item)
+            (slug) kane-and-lynch-2-dog-days
+            (title) Kane & Lynch 2: Dog Days
+            (by) IO Interactive
+            (released) 2010
+          > (item)
+            (slug) ball-x-pit
+            (title) Ball x Pit
+            (by) Kenny Sun
+            (released) 2025
+          > (item)
+            (slug) 007-first-light
+            (title) 007 First Light
+            (by) IO Interactive
+            (released) 2026
+          > (item)
+            (slug) resident-evil-requiem
+            (title) Resident Evil Requiem
+            (by) Capcom
+            (released) 2026
+          > (item)
+            (slug) songs-of-conquest
+            (title) Songs of Conquest
+            (by) Lavapotion
+            (released) 2024
+          > (item)
+            (slug) mafia-the-old-country
+            (title) Mafia: The Old Country
+            (by) Hangar 13
+            (released) 2025
+          > (item)
+            (slug) gears-of-war-e-day
+            (title) Gears of War: E-Day
+            (released) 2026
+          > (item)
+            (slug) alan-wake-2
+            (title) Alan Wake 2
+            (by) Remedy
+            (released) 2023
+            (art) /images/awards/alan-wake-2.webp
+      > (item)
+        (name) Music
+        (log) music
+        (winner) katatonia-unfurl
+        (nominees)
+          > (item)
+            (slug) katatonia-unfurl
+            (title) Unfurl
+            (by) Katatonia
+            (released) 2006
+            (kind) Song
+            (note) Five minutes that feel like a long grey afternoon, in the best way.
+            (art) /images/awards/katatonia-unfurl.webp
+          > (item)
+            (slug) tir-na-nog-1971
+            (title) Tír na nÓg
+            (by) Tír na nÓg
+            (released) 1971
+            (kind) Album
+          > (item)
+            (slug) porcupine-tree-trains
+            (title) Trains
+            (by) Porcupine Tree
+            (released) 2002
+            (kind) Song
+          > (item)
+            (slug) adamlar-ruyalarda-burusmusuz
+            (title) Rüyalarda Buruşmuşuz
+            (by) Adamlar
+            (released) 2016
+            (kind) Album
+          > (item)
+            (slug) rococco-kansai-midnight-club-ii
+            (title) Rococco
+            (by) Kansai
+            (kind) Song
+          > (item)
+            (slug) common-pete-rock-all-kind-of-ideas
+            (title) All Kind of Ideas
+            (by) Common & Pete Rock
+            (released) 2024
+            (kind) Song
+            (note) Pete Rock joins Common on the mic, as well as handling the production.
+          > (item)
+            (slug) the-weeknd-dawn-fm
+            (title) Dawn FM
+            (by) The Weeknd
+            (released) 2022
+            (kind) Album
+          > (item)
+            (slug) katatonia-day-live
+            (title) Day (Live)
+            (by) Katatonia
+            (released) 2015
+            (kind) Song
+          > (item)
+            (slug) katatonia-decima
+            (title) Decima
+            (by) Katatonia
+            (released) 2016
+            (kind) Song
+          > (item)
+            (slug) dreamed-at-dawn
+            (title) Dreamed at Dawn
+            (by) The Away Days
+            (released) 2017
+            (kind) Album
+          > (item)
+            (slug) hooverphonic-eden
+            (title) Eden
+            (by) Hooverphonic
+            (released) 1998
+            (kind) Song
+      > (item)
+        (name) Series
+        (log) series
+        (winner) andor-tv-series
+        (nominees)
+          > (item)
+            (slug) andor-tv-series
+            (title) Andor
+            (by) Tony Gilroy
+            (released) 2022
+            (note) Each season was great. The best thing to ever wear the Star Wars name.
+          > (item)
+            (slug) arcane-tv-series
+            (title) Arcane
+            (by) Christian Linke and Alex Yee
+            (released) 2021
+          > (item)
+            (slug) detectorists-tv-series
+            (title) Detectorists
+            (by) Mackenzie Crook
+            (released) 2014
+          > (item)
+            (slug) fallout-tv-series
+            (title) Fallout
+            (by) Geneva Robertson-Dworet and Graham Wagner
+            (released) 2024
+          > (item)
+            (slug) invincible-tv-series
+            (title) Invincible
+            (by) Robert Kirkman
+            (released) 2021
+          > (item)
+            (slug) luther-tv-series
+            (title) Luther
+            (by) Neil Cross
+            (released) 2010
+          > (item)
+            (slug) only-murders-in-the-building
+            (title) Only Murders in the Building
+            (by) Steve Martin and John Hoffman
+            (released) 2021
+          > (item)
+            (slug) 11-22-63
+            (title) 11.22.63
+            (by) Bridget Carpenter
+            (released) 2016
+          > (item)
+            (slug) sifir-bir-tv-series
+            (title) Sıfır Bir
+            (by) Kadri Beran Taşkın
+            (released) 2016
+          > (item)
+            (slug) the-night-of-tv-series
+            (title) The Night Of
+            (by) Richard Price and Steven Zaillian
+            (released) 2016
+            (art) /images/awards/the-night-of-tv-series.webp
+          > (item)
+            (slug) the-penguin-tv-series
+            (title) The Penguin
+            (by) Lauren LeFranc
+            (released) 2024
+          > (item)
+            (slug) true-detective-tv-series
+            (title) True Detective
+            (by) Nic Pizzolatto
+            (released) 2014
+            (art) /images/awards/true-detective-tv-series.webp
+          > (item)
+            (slug) ayak-isleri-tv-series
+            (title) Ayak İşleri
+            (by) Caner Özyurtlu
+            (released) 2021
+          > (item)
+            (slug) class-of-07-tv-series
+            (title) Class of ’07
+            (by) Kacie Anning
+            (released) 2023
+          > (item)
+            (slug) lanterns-tv-series
+            (title) Lanterns
+            (by) Chris Mundy, Damon Lindelof and Tom King
+            (released) 2026
+          > (item)
+            (slug) severance-tv-series
+            (title) Severance
+            (by) Dan Erickson
+            (released) 2022
+          > (item)
+            (slug) ted-2024-series
+            (title) Ted
+            (by) Seth MacFarlane
+            (released) 2024
+      > (item)
+        (name) Video
+        (log) video
+        (winner) adobe-must-die
+        (nominees)
+          > (item)
+            (slug) adobe-must-die
+            (title) Adobe Must Die
+            (by) hbomberguy
+            (note) A four-and-a-half-hour essay on Adobe and the end of owning your software. Worth every minute.
+            (art) /images/awards/adobe-must-die.webp
+          > (item)
+            (slug) can-you-solve-the-pirate-riddle
+            (title) Can you solve the pirate riddle?
+            (by) TED-Ed
+          > (item)
+            (slug) wu-tang-financial
+            (title) Wu-Tang Financial
+            (by) Chappelle’s Show
+          > (item)
+            (slug) will-you-comply
+            (title) Will You Comply?
+            (by) Sangrin
+          > (item)
+            (slug) had-to-be-me-mordin-solus
+            (title) Had to be me
+            (by) Mordin Solus, Mass Effect 3
+          > (item)
+            (slug) dont-tell-comedy
+            (title) Don’t Tell Comedy
+            (art) /images/awards/dont-tell-comedy.webp
+          > (item)
+            (slug) akbabalar-cagi-tum-bolumler
+            (title) Akbabalar Çağı
+            (by) Mustafa Şahin

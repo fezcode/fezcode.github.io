@@ -1,5 +1,13 @@
 (timeline)
   > (item)
+    (date) 2026-12-28
+    (title) Fezcode Awards
+    (description) A yearly awards section for the best movies, games, music, series and videos logged that year, whenever they came out. Every year has its own design. 2025 is a flooded concrete hall that scrolling walks you through, with covers glowing over black water. 2026 is a row of painted walls in moving sunlight, where the nominees pass by before the winner steps forward. The main page lists only the years, so nothing is spoiled. Picks live in one PIML file and take their details from the discovery logs. Released as v0.98.0.
+    (type) feature
+    (icon) MedalIcon
+    (link) /awards
+
+  > (item)
     (date) 2026-12-07
     (title) Reactions and Visit Counts
     (description) Every post and series episode now ends with its read count and six emoji reactions (👍 ❤️ 😂 🤯 🤔 😢) that readers can turn on and off; no comments and no custom reactions. Each of the 15 post themes has its own footer. The numbers come from fezcodex-pulse at pulse.fezcode.studio, a small Go service that stores only counts, forgets readers after a day, accepts only real posts and is rate limited per reader and server-wide. Released as v0.78.0.

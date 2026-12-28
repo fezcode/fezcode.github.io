@@ -112,6 +112,10 @@ async function crawlOne(browser, baseUrl, route) {
         '#react-root .wf-word-node, #react-root .wf-field-state:not([role])';
     } else if (routePath.startsWith('/wordup/')) {
       contentSelector = '#react-root .wf-entry .wf-markdown';
+    } else if (routePath === '/awards') {
+      contentSelector = '#react-root .aw-band';
+    } else if (routePath.startsWith('/awards/')) {
+      contentSelector = '#react-root .aw-top';
     } else if (routePath === '/timeline') {
       contentSelector = '#react-root main .space-y-16 h2';
     } else if (routePath === '/logs' || routePath === '/discovery') {

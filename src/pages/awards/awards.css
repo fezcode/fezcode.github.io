@@ -1,0 +1,117 @@
+/* Shared by /awards and every year. Each year's look is in its own file. */
+.aw {
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
+  outline: none;
+  overscroll-behavior: contain;
+  -webkit-text-size-adjust: 100%;
+}
+.aw *,
+.aw *::before,
+.aw *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.aw :is(h1, h2, h3, p, ul, li, figure) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aw :is(h1, h2, h3, b, th) {
+  font-weight: inherit;
+}
+.aw img {
+  display: block;
+  max-width: 100%;
+}
+.aw :is(a, button) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.aw button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: inherit;
+}
+.aw a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+.aw :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+.aw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header of a year. It ignores the pointer between its links, so the wheel
+   still reaches the page underneath. */
+.aw-top {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 30px;
+  padding: 16px 4vw;
+  pointer-events: none;
+}
+.aw-top :is(a, button) {
+  display: inline-block;
+  padding: 9px 0;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.aw-top > a {
+  margin-right: auto;
+}
+.aw-top nav {
+  display: flex;
+  gap: 22px;
+}
+.aw-top nav :is(a, button):hover,
+.aw-top [aria-current='true'],
+.aw-top [aria-current='page'] {
+  border-color: currentColor;
+}
+@media (max-width: 820px) {
+  .aw-top {
+    gap: 0 18px;
+    padding: 10px 18px;
+  }
+  .aw-top nav {
+    gap: 16px;
+  }
+  .aw-top .aw-cats {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.aw-message {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-height: 100%;
+  padding: 24px 4vw;
+  font-size: 21px;
+}
+.aw-message h1 {
+  font-size: 34px;
+  font-weight: 750;
+  line-height: 1.1;
+}
