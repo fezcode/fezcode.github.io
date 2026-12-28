@@ -1,0 +1,16 @@
+# Dark City (1998)
+
+- **Category:** Movie
+- **Director:** Alex Proyas
+- **Year:** 1998
+- **Date:** December 2026
+- **Rating:** 5/5
+- **Link:** [IMDb](https://www.imdb.com/title/tt0118929/)
+
+## About
+
+**Dark City** is a 1998 neo-noir science-fiction film directed by Alex Proyas, who wrote it with Lem Dobbs and David S. Goyer. John Murdoch (Rufus Sewell) wakes up in a hotel bathtub with no memory and finds himself suspected of murder. While he tries to work out who he is, he is hunted by a group called the Strangers, in a city where something happens every night at midnight. Also starring Kiefer Sutherland, Jennifer Connelly and William Hurt. [Film details — Wikipedia](https://en.wikipedia.org/wiki/Dark_City_(1998_film)).
+
+It also gave me a name for deploying at midnight: [Dark Deploy](/blog/dark-deploy).
+
+**5/5.**

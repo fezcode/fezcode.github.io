@@ -1,0 +1,45 @@
+# Dark Deploy
+
+I was watching [*Dark City*](/logs/movie/dark-city-1998) (1998). Every night at 00:00 the whole city falls asleep, pale men in long coats rearrange the buildings, and in the morning nobody notices a thing.
+
+Then I realised that I also deploy at 00:00.
+
+The industry has names for this: *after-hours deployment*, *maintenance window*, *change window*. They all sound like a form you have to fill in. So here are better ones.
+
+*Mild spoilers for the setup of the film. None for the ending.*
+
+## The three you need
+
+**Dark Deploy** (n.)
+
+A deploy that goes out at midnight, while the users are asleep. The city stops, the buildings move, the city starts again. If it went well, everyone believes it was always like this.
+
+**Dark Tuning** (n., v.)
+
+Changing things directly in production, by hand. No pipeline, no review, no commit. In the film, *tuning* is bending reality by thinking at it. In real life it is `ssh` and confidence.
+
+> A Dark Deploy has a git history. Dark Tuning has a witness, at best.
+
+**Shell Beach** (n.)
+
+Staging. Everybody remembers it. Everybody says it's lovely. Ask how to get there and nobody can quite tell you.
+
+## The rest of the city
+
+| Name | What it is | Why |
+|---|---|---|
+| **The Strangers** | Whoever is awake for the deploy | Pale, nocturnal, not fond of sunlight |
+| **Sleep** | Maintenance mode | One word, and everybody stops where they are |
+| **The Machine** | The CI runner | It's somewhere underneath, it does all the work, and nobody visits until it breaks |
+| **Imprint** | A database migration | You wake up with a different past and it feels like yours |
+| **Murdoch** | The one user who was online at 00:00 | Saw everything. Has questions |
+| **Bumstead** | The postmortem | Arrives afterwards, very tidy, wants to know what happened |
+| **Walenski** | Whoever had this codebase before you | Left strange notes everywhere. You think they're mad, until you've read enough of the code |
+
+## In a sentence
+
+> "Shell Beach was down, so I did a Dark Deploy without it. The Imprint failed halfway, I had to do some Dark Tuning, and now there are two Murdochs in the support inbox."
+
+## Not to be confused with
+
+A **dark launch**, which is a real term: the code is already in production, but it's hidden from users until you switch it on. A dark launch hides the feature. A Dark Deploy hides the developer.

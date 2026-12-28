@@ -1,6 +1,28 @@
 (logs)
   > (item)
     (category) Movie
+    (date) 2026-12-28
+    (link) https://www.imdb.com/title/tt0118929/
+    (rating) 5
+    (slug) dark-city-1998
+    (tags)
+      > science-fiction
+      > neo-noir
+      > mystery
+      > thriller
+    (title) Dark City (1998)
+    (image) /images/discovery/covers/movie/dark-city-1998.webp
+    (imageSource)
+      (provider) IMDb poster artwork
+      (page) https://www.imdb.com/title/tt0118929/
+      (url) https://m.media-amazon.com/images/M/MV5BMTczNDQ3YWUtZTkxNS00MTFlLWE4Y2UtNGIxZTc3ZmEwMzgxXkEyXkFqcGc@._V1_.jpg
+      (title) Dark City
+      (width) 916
+      (height) 1374
+    (description) Alex Proyas's science-fiction noir about a man who wakes up with no memory, wanted for murder, in a city where something happens every night at midnight.
+    (director) Alex Proyas
+  > (item)
+    (category) Movie
     (date) 2026-11-28
     (link) https://www.imdb.com/title/tt0307453/
     (rating) 3

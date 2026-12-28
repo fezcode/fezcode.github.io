@@ -76,13 +76,13 @@
   > (item)
     (slug) science-fiction
     (label) Science fiction
-    (count) 23
-    (logs) 23
+    (count) 24
+    (logs) 24
   > (item)
     (slug) thriller
     (label) Thriller
-    (count) 22
-    (logs) 22
+    (count) 23
+    (logs) 23
   > (item)
     (slug) dev
     (label) Dev
@@ -164,6 +164,11 @@
     (posts) 1
     (logs) 14
   > (item)
+    (slug) mystery
+    (label) Mystery
+    (count) 15
+    (logs) 15
+  > (item)
     (slug) open-source
     (label) Open source
     (count) 15
@@ -177,11 +182,6 @@
   > (item)
     (slug) fantasy
     (label) Fantasy
-    (count) 14
-    (logs) 14
-  > (item)
-    (slug) mystery
-    (label) Mystery
     (count) 14
     (logs) 14
   > (item)
@@ -281,6 +281,11 @@
     (logs) 10
     (projects) 1
   > (item)
+    (slug) fun
+    (label) Fun
+    (count) 10
+    (posts) 10
+  > (item)
     (slug) hip-hop
     (label) Hip-hop
     (count) 10
@@ -313,15 +318,16 @@
     (posts) 4
     (logs) 6
   > (item)
-    (slug) fun
-    (label) Fun
-    (count) 9
-    (posts) 9
-  > (item)
     (slug) hitman
     (label) Hitman
     (count) 9
     (logs) 9
+  > (item)
+    (slug) language
+    (label) Language
+    (count) 9
+    (posts) 7
+    (logs) 2
   > (item)
     (slug) pixel-art
     (label) Pixel art
@@ -378,12 +384,6 @@
     (label) Internet culture
     (count) 8
     (logs) 8
-  > (item)
-    (slug) language
-    (label) Language
-    (count) 8
-    (posts) 6
-    (logs) 2
   > (item)
     (slug) linux
     (label) Linux
@@ -628,6 +628,12 @@
     (posts) 4
     (logs) 1
   > (item)
+    (slug) vocabulary
+    (label) Vocabulary
+    (count) 5
+    (posts) 4
+    (projects) 1
+  > (item)
     (slug) age-of-empires
     (label) Age of empires
     (count) 4
@@ -798,12 +804,6 @@
     (posts) 1
     (projects) 3
   > (item)
-    (slug) vocabulary
-    (label) Vocabulary
-    (count) 4
-    (posts) 3
-    (projects) 1
-  > (item)
     (slug) alignment
     (label) Alignment
     (count) 3
@@ -839,6 +839,11 @@
   > (item)
     (slug) data-science
     (label) Data science
+    (count) 3
+    (posts) 3
+  > (item)
+    (slug) deployment
+    (label) Deployment
     (count) 3
     (posts) 3
   > (item)
@@ -1218,11 +1223,6 @@
   > (item)
     (slug) data-structures
     (label) Data structures
-    (count) 2
-    (posts) 2
-  > (item)
-    (slug) deployment
-    (label) Deployment
     (count) 2
     (posts) 2
   > (item)
@@ -2800,6 +2800,11 @@
     (count) 1
     (projects) 1
   > (item)
+    (slug) neo-noir
+    (label) Neo noir
+    (count) 1
+    (logs) 1
+  > (item)
     (slug) neutral-milk-hotel
     (label) Neutral milk hotel
     (count) 1
@@ -3853,6 +3858,32 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) log/movie/dark-city-1998
+    (type) log
+    (title) Dark City (1998)
+    (path) /logs/movie/dark-city-1998
+    (date) 2026-12-28
+    (category) movie
+    (description) Alex Proyas's science-fiction noir about a man who wakes up with no memory, wanted for murder, in a city where something happens every night at midnight.
+    (tags)
+      > science-fiction
+      > neo-noir
+      > mystery
+      > thriller
+  > (item)
+    (id) post/dark-deploy
+    (type) post
+    (title) Dark Deploy
+    (path) /blog/dark-deploy
+    (date) 2026-12-28
+    (category) gist
+    (description) In Dark City, everything gets rearranged at midnight while the city sleeps. I deploy at midnight too. A small glossary: Dark Deploy, Dark Tuning, Shell Beach and the rest of the c…
+    (tags)
+      > deployment
+      > fun
+      > language
+      > vocabulary
   > (item)
     (id) post/a-city-made-of-rectangles
     (type) post

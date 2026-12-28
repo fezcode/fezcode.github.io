@@ -1,5 +1,23 @@
 [
   {
+    "slug": "dark-deploy",
+    "title": "Dark Deploy",
+    "date": "2026-12-28",
+    "updated": "2026-12-28",
+    "description": "In Dark City, everything gets rearranged at midnight while the city sleeps. I deploy at midnight too. A small glossary: Dark Deploy, Dark Tuning, Shell Beach and the rest of the city.",
+    "tags": [
+      "deployment",
+      "fun",
+      "language",
+      "vocabulary"
+    ],
+    "category": "gist",
+    "filename": "dark-deploy.txt",
+    "authors": [
+      "fezcode"
+    ]
+  },
+  {
     "slug": "a-city-made-of-rectangles",
     "title": "A City Made of Rectangles",
     "date": "2026-12-24",
