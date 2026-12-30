@@ -18,8 +18,8 @@
   > (item)
     (slug) action
     (label) Action
-    (count) 54
-    (logs) 54
+    (count) 55
+    (logs) 55
   > (item)
     (slug) education
     (label) Education
@@ -37,18 +37,18 @@
     (count) 42
     (logs) 42
   > (item)
+    (slug) crime
+    (label) Crime
+    (count) 35
+    (posts) 1
+    (logs) 34
+  > (item)
     (slug) philosophy
     (label) Philosophy
     (count) 35
     (posts) 24
     (logs) 11
     (description) Essays, thinkers and the books, shows and games that made me think.
-  > (item)
-    (slug) crime
-    (label) Crime
-    (count) 34
-    (posts) 1
-    (logs) 33
   > (item)
     (slug) history
     (label) History
@@ -81,8 +81,8 @@
   > (item)
     (slug) thriller
     (label) Thriller
-    (count) 23
-    (logs) 23
+    (count) 24
+    (logs) 24
   > (item)
     (slug) dev
     (label) Dev
@@ -595,6 +595,11 @@
     (count) 5
     (logs) 5
   > (item)
+    (slug) martial-arts
+    (label) Martial arts
+    (count) 5
+    (logs) 5
+  > (item)
     (slug) resident-evil
     (label) Resident evil
     (count) 5
@@ -728,11 +733,6 @@
     (count) 4
     (posts) 2
     (projects) 2
-  > (item)
-    (slug) martial-arts
-    (label) Martial arts
-    (count) 4
-    (logs) 4
   > (item)
     (slug) media
     (label) Media
@@ -3858,6 +3858,19 @@
     (alias) web-development
     (tag) webdev
 (items)
+  > (item)
+    (id) log/movie/the-raid-redemption-2011
+    (type) log
+    (title) The Raid: Redemption (2011)
+    (path) /logs/movie/the-raid-redemption-2011
+    (date) 2027-01-01
+    (category) movie
+    (description) Gareth Evans' Indonesian action film about a police squad trapped inside a Jakarta apartment block run by a drug lord, with no way out except fighting through it floor by floor.
+    (tags)
+      > action
+      > martial-arts
+      > thriller
+      > crime
   > (item)
     (id) log/movie/dark-city-1998
     (type) log

@@ -1,6 +1,28 @@
 (logs)
   > (item)
     (category) Movie
+    (date) 2027-01-01
+    (link) https://www.imdb.com/title/tt1899353/
+    (rating) 5
+    (slug) the-raid-redemption-2011
+    (tags)
+      > action
+      > martial-arts
+      > thriller
+      > crime
+    (title) The Raid: Redemption (2011)
+    (image) /images/discovery/covers/movie/the-raid-redemption-2011.webp
+    (imageSource)
+      (provider) TMDB poster artwork
+      (page) https://www.themoviedb.org/movie/94329
+      (url) https://image.tmdb.org/t/p/original/p4BpjDKDtWu9A6BFVVAb1FYqbP6.jpg
+      (title) The Raid: Redemption
+      (width) 2000
+      (height) 3000
+    (description) Gareth Evans' Indonesian action film about a police squad trapped inside a Jakarta apartment block run by a drug lord, with no way out except fighting through it floor by floor.
+    (director) Gareth Evans
+  > (item)
+    (category) Movie
     (date) 2026-12-28
     (link) https://www.imdb.com/title/tt0118929/
     (rating) 5
