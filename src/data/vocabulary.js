@@ -263,6 +263,10 @@ export const vocabulary = {
     title: 'Open Graph Protocol',
     loader: () => import('./vocab/open-graph'),
   },
+  ostrichism: {
+    title: 'Ostrichism',
+    loader: () => import('./vocab/ostrichism'),
+  },
   p99: {
     title: 'P99 (99th Percentile)',
     loader: () => import('./vocab/p99'),
@@ -310,6 +314,10 @@ export const vocabulary = {
   qualia: {
     title: 'Qualia',
     loader: () => import('./vocab/qualia'),
+  },
+  'rational-ignorance': {
+    title: 'Rational Ignorance',
+    loader: () => import('./vocab/rational-ignorance'),
   },
   'redirect-uri': {
     title: 'Redirect URI',
@@ -394,5 +402,13 @@ export const vocabulary = {
   'will-to-live': {
     title: 'Will to Live',
     loader: () => import('./vocab/will-to-live'),
+  },
+  'willful-blindness': {
+    title: 'Willful Blindness',
+    loader: () => import('./vocab/willful-blindness'),
+  },
+  'willful-ignorance': {
+    title: 'Willful Ignorance',
+    loader: () => import('./vocab/willful-ignorance'),
   },
 };
