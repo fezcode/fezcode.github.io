@@ -319,6 +319,10 @@ export const vocabulary = {
     title: 'Rational Ignorance',
     loader: () => import('./vocab/rational-ignorance'),
   },
+  'reactive-abuse': {
+    title: 'Reactive Abuse',
+    loader: () => import('./vocab/reactive-abuse'),
+  },
   'redirect-uri': {
     title: 'Redirect URI',
     loader: () => import('./vocab/redirect-uri'),
