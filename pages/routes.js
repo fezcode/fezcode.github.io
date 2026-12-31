@@ -47,6 +47,7 @@ export const staticRoutes = [
   '/apps/galactic-age',
   '/apps/github-thumbnail-generator',
   '/apps/gokturkish-converter',
+  '/apps/gooey-melt',
   '/apps/hash-generator',
   '/apps/image-studio',
   '/apps/js-masterclass',
