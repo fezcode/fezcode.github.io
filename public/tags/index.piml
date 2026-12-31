@@ -67,17 +67,17 @@
     (count) 25
     (projects) 25
   > (item)
+    (slug) science-fiction
+    (label) Science fiction
+    (count) 25
+    (logs) 25
+  > (item)
     (slug) gaming
     (label) Gaming
     (count) 24
     (posts) 4
     (logs) 14
     (projects) 6
-  > (item)
-    (slug) science-fiction
-    (label) Science fiction
-    (count) 24
-    (logs) 24
   > (item)
     (slug) thriller
     (label) Thriller
@@ -134,6 +134,12 @@
     (count) 17
     (projects) 17
   > (item)
+    (slug) animation
+    (label) Animation
+    (count) 16
+    (posts) 1
+    (logs) 15
+  > (item)
     (slug) developer-tools
     (label) Developer tools
     (count) 16
@@ -143,6 +149,11 @@
   > (item)
     (slug) horror
     (label) Horror
+    (count) 16
+    (logs) 16
+  > (item)
+    (slug) mystery
+    (label) Mystery
     (count) 16
     (logs) 16
   > (item)
@@ -157,17 +168,6 @@
     (posts) 9
     (logs) 5
     (projects) 2
-  > (item)
-    (slug) animation
-    (label) Animation
-    (count) 15
-    (posts) 1
-    (logs) 14
-  > (item)
-    (slug) mystery
-    (label) Mystery
-    (count) 15
-    (logs) 15
   > (item)
     (slug) open-source
     (label) Open source
@@ -329,6 +329,11 @@
     (posts) 7
     (logs) 2
   > (item)
+    (slug) noir
+    (label) Noir
+    (count) 9
+    (logs) 9
+  > (item)
     (slug) pixel-art
     (label) Pixel art
     (count) 9
@@ -396,11 +401,6 @@
     (count) 8
     (posts) 7
     (logs) 1
-  > (item)
-    (slug) noir
-    (label) Noir
-    (count) 8
-    (logs) 8
   > (item)
     (slug) security
     (label) Security
@@ -3881,6 +3881,19 @@
       > martial-arts
       > thriller
       > crime
+  > (item)
+    (id) log/movie/ray-gunn-2026
+    (type) log
+    (title) Ray Gunn (2026)
+    (path) /logs/movie/ray-gunn-2026
+    (date) 2026-12-31
+    (category) movie
+    (description) Brad Bird's animated sci-fi noir about the last human private detective, hired to look into a pop star in a retro-futuristic city shared by humans and aliens.
+    (tags)
+      > animation
+      > science-fiction
+      > noir
+      > mystery
   > (item)
     (id) log/quote/not-cool-to-try
     (type) log

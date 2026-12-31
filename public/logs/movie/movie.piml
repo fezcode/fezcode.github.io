@@ -23,6 +23,28 @@
     (director) Gareth Evans
   > (item)
     (category) Movie
+    (date) 2026-12-31
+    (link) https://www.imdb.com/title/tt18270542/
+    (rating) 3
+    (slug) ray-gunn-2026
+    (tags)
+      > animation
+      > science-fiction
+      > noir
+      > mystery
+    (title) Ray Gunn (2026)
+    (image) /images/discovery/covers/movie/ray-gunn-2026.webp
+    (imageSource)
+      (provider) IMDb poster artwork
+      (page) https://www.imdb.com/title/tt18270542/
+      (url) https://m.media-amazon.com/images/M/MV5BNzBiOThmMTMtNTM4Zi00MDE2LWEyNmQtZTU0M2Q0NTM1NTU4XkEyXkFqcGc@._V1_.jpg
+      (title) Ray Gunn
+      (width) 1500
+      (height) 2222
+    (description) Brad Bird's animated sci-fi noir about the last human private detective, hired to look into a pop star in a retro-futuristic city shared by humans and aliens.
+    (director) Brad Bird
+  > (item)
+    (category) Movie
     (date) 2026-12-28
     (link) https://www.imdb.com/title/tt0118929/
     (rating) 5
