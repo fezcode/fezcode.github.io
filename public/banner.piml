@@ -1,5 +1,13 @@
 (banners)
   > (banner)
+    (id) happy-new-year-2027
+    (type) info
+    (from) 2027-01-01T00:00:00
+    (to) 2027-01-01T23:59:59
+    (text) Happy New Year! Thank you for stopping by, and welcome to 2027.
+    (isActive) true
+
+  > (banner)
     (id) discovery-shelf-view-launch
     (type) info
     (from) 2026-11-14T00:00:00+03:00
