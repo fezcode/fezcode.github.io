@@ -742,13 +742,22 @@ html:has(.dc-root) {
   font-size: clamp(7px, 0.75vw, 10px);
   opacity: 0.65;
   margin-top: 6px;
+  /* Clipped boxes shrink in a flex column; never cut a credit line in half. */
+  flex-shrink: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.dc-case-content > p {
+/* The description takes whatever room is left, in whole lines only. */
+.dc-case-inner-text {
+  flex: 1 1 0;
+  min-height: 0;
   margin-top: 13px;
+  overflow: hidden;
+}
+.dc-case-inner-text > p {
+  max-height: round(down, 100%, 1lh);
   font-size: clamp(8px, 0.8vw, 11px);
   line-height: 1.65;
   display: -webkit-box;
@@ -1273,10 +1282,12 @@ html:has(.dc-root) {
   .dc-case-inner-symbol {
     font-size: 38px;
   }
-  .dc-case-content > p {
+  .dc-case-inner-text {
+    margin-top: 9px;
+  }
+  .dc-case-inner-text > p {
     font-size: 9px;
     -webkit-line-clamp: 4;
-    margin-top: 9px;
   }
   .dc-case-inner-credit {
     font-size: 8px;

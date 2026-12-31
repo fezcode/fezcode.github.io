@@ -373,9 +373,12 @@ function OpenCase({ entry, origin, open, reducedMotion }) {
               {entry.credit && (
                 <span className="dc-case-inner-credit">{entry.credit}</span>
               )}
-              <p>
-                {entry.description || 'A discovery worth keeping on the shelf.'}
-              </p>
+              <div className="dc-case-inner-text">
+                <p>
+                  {entry.description ||
+                    'A discovery worth keeping on the shelf.'}
+                </p>
+              </div>
               <div className="dc-case-inner-footer">
                 <Rating value={entry.rating} />
                 <span>{dateLabel(entry.date)}</span>
