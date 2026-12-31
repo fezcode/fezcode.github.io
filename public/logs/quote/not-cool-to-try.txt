@@ -1,0 +1,93 @@
+# Since when has it become not cool to try?
+
+> *"Since when has it become not cool to try?"*
+>
+> **A$AP Rocky**
+
+<iframe width="100%" height="450" src="https://www.youtube.com/embed/j29hH1wSOAw" title="Since When Has It Become Not Cool To Try - A$ap Rocky Motivational Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+The clip is a motivational edit by the channel Untangle Knot. The line reportedly comes from an interview, but the original is untraced.
+
+He means it as a complaint about now. But the question is very old, and philosophers have been answering it for about 2,500 years. His line is the modern take.
+
+## Since when? Since 1528, at least
+
+There is almost a literal answer. In *The Book of the Courtier*, printed in Venice in 1528, **Baldassare Castiglione** explains how to be admired at court. The rule is to hide the work:
+
+> [...] to practise in everything a certain nonchalance that shall conceal design and show that what is done and said is done without effort and almost without thought.
+>
+> Castiglione, *The Book of the Courtier*, Book I (tr. Opdycke)
+
+His word for it was ***sprezzatura***. Being seen to strive, he says, is "extremely ungraceful". That is the rule of cool, written down five centuries ago.
+
+Look at what it says, though. The courtier does try. He practises, and then he hides it. Not trying was never the point. It only had to look that way.
+
+## Confucius: you are limiting yourself
+
+A student, Yen Ch'iu, tells his teacher that he likes his doctrines but is not strong enough for them. The answer:
+
+> Those whose strength is insufficient give over in the middle of the way but now you limit yourself.
+>
+> *Analects* 6.10 (tr. Legge)
+
+If you were really too weak, you would find out halfway. Stopping before the start is not weakness, it is a decision.
+
+People found Confucius himself a little ridiculous for this. A gatekeeper describes him as the man "who knows the impracticable nature of the times and yet will be doing in them" (14.41). It was meant as a shrug. It reads like a compliment.
+
+## Seneca: it is hard because you don't dare
+
+> *Non quia difficilia sunt non audemus, sed quia non audemus difficilia sunt.*
+>
+> Our lack of confidence is not the result of difficulty; the difficulty comes from our lack of confidence.
+>
+> Seneca, *Letters to Lucilius* 104.26 (tr. Gummere)
+
+More literally: it is not because things are hard that we do not dare, it is because we do not dare that they are hard. Just before it he asks who ever tried these things and did not find them easier in the doing.
+
+## Epictetus: they will laugh, so be ready
+
+> If you have an earnest desire toward philosophy, prepare yourself from the very first to have the multitude laugh and sneer [...] if you are persistent, those very persons who at first ridiculed will afterwards admire you. But if you are conquered by them, you will incur a double ridicule.
+>
+> Epictetus, *Enchiridion* 22 (tr. Higginson)
+
+This is the closest one to Rocky. Trying looks silly at the start, and everybody can see it. Quit because they laughed, and they get to laugh twice.
+
+## Nietzsche: why we call people geniuses
+
+Why would anyone want effort to be uncool? **Nietzsche** has an uncomfortable answer. It lets the rest of us off:
+
+> To call any one "divine" is as much as saying "here we have no occasion for rivalry." [...] everything of which the development is seen is looked on coldly.
+>
+> Nietzsche, *Human, All-Too-Human* 162 (tr. Zimmern)
+
+If great people are born that way, nobody has to compare themselves with them. We admire the finished thing and look away from the drafts. His next section opens: "Do not talk of gifts, of inborn talents!" The great ones, he says, became geniuses, by learning to make the parts properly before daring to make a whole.
+
+## Roosevelt: the sneer is the easy part
+
+Not a philosopher, but he was speaking at the Sorbonne. From the "man in the arena" speech, Paris, 1910:
+
+> The poorest way to face life is to face it with a sneer.
+>
+> Theodore Roosevelt, "Citizenship in a Republic"
+
+He goes on to call the habit of criticising work you never try to perform yourself a mark "not [...] of superiority but of weakness".
+
+## Put together
+
+| Who | When | What they say about not trying |
+| --- | --- | --- |
+| Confucius | 5th century BC | You drew the line yourself |
+| Seneca | 1st century | Not daring is what makes it hard |
+| Epictetus | 2nd century | They laugh first and admire later |
+| Castiglione | 1528 | Try, but hide it |
+| Nietzsche | 1878 | We hide effort to protect our vanity |
+| Roosevelt | 1910 | The sneer is weakness |
+| A$AP Rocky | now | Since when is this not cool? |
+
+So it was never cool to be *seen* trying. The people worth quoting did it anyway.
+
+## See also
+
+- [Castiglione, *The Book of the Courtier*](https://www.gutenberg.org/ebooks/67799), [Epictetus, *Enchiridion*](https://www.gutenberg.org/ebooks/45109), [*The Analects*](https://www.gutenberg.org/ebooks/3330) and [Nietzsche, *Human, All-Too-Human*](https://www.gutenberg.org/ebooks/51935), free on Project Gutenberg.
+- [Seneca, Letter 104](https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_104) and [Roosevelt, "Citizenship in a Republic"](https://en.wikisource.org/wiki/Citizenship_in_a_Republic), on Wikisource.
+- [If everything seems under control, you're not going fast enough](/logs/quote/not-going-fast-enough), the racing driver's version.

@@ -37,18 +37,18 @@
     (count) 42
     (logs) 42
   > (item)
+    (slug) philosophy
+    (label) Philosophy
+    (count) 36
+    (posts) 24
+    (logs) 12
+    (description) Essays, thinkers and the books, shows and games that made me think.
+  > (item)
     (slug) crime
     (label) Crime
     (count) 35
     (posts) 1
     (logs) 34
-  > (item)
-    (slug) philosophy
-    (label) Philosophy
-    (count) 35
-    (posts) 24
-    (logs) 11
-    (description) Essays, thinkers and the books, shows and games that made me think.
   > (item)
     (slug) history
     (label) History
@@ -269,6 +269,11 @@
     (count) 11
     (logs) 11
   > (item)
+    (slug) hip-hop
+    (label) Hip-hop
+    (count) 11
+    (logs) 11
+  > (item)
     (slug) javascript
     (label) JavaScript
     (count) 11
@@ -285,11 +290,6 @@
     (label) Fun
     (count) 10
     (posts) 10
-  > (item)
-    (slug) hip-hop
-    (label) Hip-hop
-    (count) 10
-    (logs) 10
   > (item)
     (slug) romance
     (label) Romance
@@ -2765,6 +2765,11 @@
     (count) 1
     (logs) 1
   > (item)
+    (slug) motivation
+    (label) Motivation
+    (count) 1
+    (logs) 1
+  > (item)
     (slug) motorsport
     (label) Motorsport
     (count) 1
@@ -3330,6 +3335,11 @@
     (count) 1
     (logs) 1
   > (item)
+    (slug) stoicism
+    (label) Stoicism
+    (count) 1
+    (logs) 1
+  > (item)
     (slug) stories
     (label) Stories
     (count) 1
@@ -3871,6 +3881,19 @@
       > martial-arts
       > thriller
       > crime
+  > (item)
+    (id) log/quote/not-cool-to-try
+    (type) log
+    (title) ""Since when has it become not cool to try?""
+    (path) /logs/quote/not-cool-to-try
+    (date) 2026-12-31
+    (category) quote
+    (description) A$AP Rocky's question is a modern take on a very old one. Castiglione gave the rule of cool a name in 1528: sprezzatura, hiding the effort. Confucius told a student who gave up ea…
+    (tags)
+      > philosophy
+      > stoicism
+      > hip-hop
+      > motivation
   > (item)
     (id) log/movie/dark-city-1998
     (type) log
